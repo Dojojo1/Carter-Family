@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Icône provisoire (cadre + point) : à remplacer par le logo officiel. -->
+  <rect width="64" height="64" rx="14" fill="#080808"/>
+  <rect x="13" y="13" width="38" height="38" fill="none" stroke="#B89A56" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="3" fill="#B89A56"/>
+</svg>
