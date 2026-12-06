@@ -124,6 +124,34 @@
     position: absolute; inset: 0; pointer-events: none;
     background: radial-gradient(circle, color-mix(in srgb, var(--color-ivoire) 35%, transparent), transparent 60%);
   }
+  /* Effet « piratage » : suivi HUD + glitch sur certaines photos du tunnel */
+  .pf-hud { position: absolute; inset: 0; pointer-events: none; color: var(--color-or); }
+  .pf-lines { position: absolute; inset: 0; background: repeating-linear-gradient(to bottom, rgba(8, 8, 8, 0.55) 0 1px, transparent 1px 4px); mix-blend-mode: multiply; }
+  .pf-scan {
+    position: absolute; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--color-or) 30%, var(--color-ivoire) 50%, var(--color-or) 70%, transparent);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--color-or) 70%, transparent);
+  }
+  .pf-br { position: absolute; width: 11%; aspect-ratio: 1; border: 0 solid currentColor; }
+  .pf-br--tl { left: -2%; top: -2%; border-left-width: 2px; border-top-width: 2px; }
+  .pf-br--tr { right: -2%; top: -2%; border-right-width: 2px; border-top-width: 2px; }
+  .pf-br--bl { left: -2%; bottom: -2%; border-left-width: 2px; border-bottom-width: 2px; }
+  .pf-br--br { right: -2%; bottom: -2%; border-right-width: 2px; border-bottom-width: 2px; }
+  .pf-target { position: absolute; color: var(--color-ivoire); }
+  .pf-target .pf-br { width: 20%; border-width: 0; border-color: currentColor; left: auto; right: auto; top: auto; bottom: auto; }
+  .pf-target .pf-br--tl { left: 0; top: 0; border-left-width: 2px; border-top-width: 2px; } .pf-target .pf-br--tr { right: 0; top: 0; border-right-width: 2px; border-top-width: 2px; }
+  .pf-target .pf-br--bl { left: 0; bottom: 0; border-left-width: 2px; border-bottom-width: 2px; } .pf-target .pf-br--br { right: 0; bottom: 0; border-right-width: 2px; border-bottom-width: 2px; }
+  .pf-cross { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; translate: -50% -50%; }
+  .pf-cross::before, .pf-cross::after { content: ""; position: absolute; background: currentColor; }
+  .pf-cross::before { left: 50%; top: 0; width: 1px; height: 100%; } .pf-cross::after { top: 50%; left: 0; height: 1px; width: 100%; }
+  .pf-tag, .pf-meta { position: absolute; font-size: 0.72rem; letter-spacing: 0.28em; text-transform: uppercase; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .pf-tag { left: 0; bottom: -1.6em; color: var(--color-or); }
+  .pf-meta { color: color-mix(in srgb, var(--color-ivoire) 75%, transparent); }
+  .pf-meta--tl { left: 0; top: -2.2em; } .pf-meta--bl { left: 0; bottom: -2.2em; }
+  .pf-ghost { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: screen; pointer-events: none; }
+  .pf-ghost--red { filter: sepia(1) saturate(5) hue-rotate(-40deg) brightness(0.9); }
+  .pf-ghost--cold { filter: sepia(1) saturate(3) hue-rotate(150deg) brightness(0.85); }
+  .pf-ghost--band { mix-blend-mode: normal; filter: contrast(1.25) brightness(1.15); }
   .pf-skip {
     position: fixed; right: 28px; bottom: max(24px, env(safe-area-inset-bottom));
     background: none; border: 0; cursor: pointer; padding: 8px 8px 8px 11px;

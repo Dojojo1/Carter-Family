@@ -24,7 +24,78 @@ const LAYOUT = [
   { x: -34, y: 4, z: 150, ry: 36, rz: 2, w: 28 }, { x: 14, y: -20, z: 400, ry: -22, rz: 5, w: 30 },
 ];
 
-function Frame({ i, src, cam, k }: { i: number; src: string; cam: MotionValue<number>; k: number }) {
+/** Photos qui reçoivent l'effet « piratage » (suivi HUD + glitch) : seulement certaines, réparties dans le tunnel. */
+const HACKED = new Set([1, 3, 5, 7]);
+// Cadre de suivi sur le sujet (en % de la photo) : x, y, largeur, hauteur.
+const TARGETS = [
+  { x: 33, y: 14, w: 34, h: 26 }, { x: 38, y: 18, w: 30, h: 24 }, { x: 30, y: 12, w: 36, h: 28 },
+  { x: 36, y: 16, w: 32, h: 25 }, { x: 34, y: 20, w: 33, h: 24 }, { x: 31, y: 15, w: 35, h: 27 },
+  { x: 37, y: 13, w: 31, h: 26 }, { x: 32, y: 17, w: 34, h: 25 }, { x: 35, y: 19, w: 32, h: 24 }, { x: 33, y: 14, w: 33, h: 27 },
+];
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+const rand = (n: number) => {
+  const r = Math.sin(n * 12.9898) * 43758.5453;
+  return r - Math.floor(r);
+};
+
+/**
+ * Effet « piratage » : la caméra verrouille le sujet (cadre de suivi qui se resserre, ligne de balayage,
+ * mentions techniques) et l'image se dérègle par à-coups brefs (décalage des couleurs, bande déplacée).
+ * `calm` : sans glitch (réduire les animations) ; `lite` : sans calques fantômes (mobile).
+ */
+function HackOverlay({ i, src, z, cam, calm, lite }: { i: number; src: string; z: number; cam: MotionValue<number>; calm: boolean; lite: boolean }) {
+  const t = TARGETS[i % TARGETS.length];
+  // 0 → 1 → 0 quand la photo traverse la zone de « verrouillage »
+  const focus = useTransform(cam, (c) => clamp01(1 - Math.abs(z + c + 420) / 520));
+  const hud = useTransform(focus, [0, 0.12, 1], [0, 1, 1]);
+  const lock = useTransform(focus, [0.5, 0.65], [0, 1]);
+  const box = useTransform(focus, [0, 1], [1.35, 1]);
+  const scan = useTransform(cam, (c) => `${clamp01((z + c + 900) / 900) * 100}%`);
+  const lines = useTransform(focus, (f) => f * 0.5);
+  // Rafales de glitch : une valeur tirée toutes les 70 px de déplacement, environ 2 à 3 par seconde, très brèves.
+  const burst = useTransform(cam, (c) => {
+    const f = clamp01(1 - Math.abs(z + c + 420) / 520);
+    const tick = Math.floor((z + c) / 70);
+    return !calm && f > 0.08 && rand(tick + i * 31) > 0.8 ? f : 0;
+  });
+  const dx = useTransform(burst, (b) => b * 9);
+  const dxNeg = useTransform(burst, (b) => b * -9);
+  const dxBand = useTransform(burst, (b) => b * 22);
+  const ghost = useTransform(burst, (b) => b * 0.7);
+  const band = useTransform(cam, (c) => {
+    const tick = Math.floor((z + c) / 70);
+    const top = rand(tick * 3 + i * 17) * 78;
+    return `inset(${top}% 0% ${100 - top - 12}% 0%)`;
+  });
+
+  return (
+    <>
+      {!lite && (
+        <>
+          <motion.img className="pf-ghost pf-ghost--red" src={src} alt="" aria-hidden draggable={false} style={{ x: dx, opacity: ghost }} />
+          <motion.img className="pf-ghost pf-ghost--cold" src={src} alt="" aria-hidden draggable={false} style={{ x: dxNeg, opacity: ghost }} />
+          <motion.img className="pf-ghost pf-ghost--band" src={src} alt="" aria-hidden draggable={false} style={{ x: dxBand, opacity: burst, clipPath: band }} />
+        </>
+      )}
+      <motion.div className="pf-hud" style={{ opacity: hud }} aria-hidden>
+        <motion.div className="pf-lines" style={{ opacity: lines }} />
+        <motion.span className="pf-scan" style={{ top: scan }} />
+        {/* cadre extérieur */}
+        <i className="pf-br pf-br--tl" /><i className="pf-br pf-br--tr" /><i className="pf-br pf-br--bl" /><i className="pf-br pf-br--br" />
+        {/* cadre de suivi du sujet */}
+        <motion.div className="pf-target" style={{ left: `${t.x}%`, top: `${t.y}%`, width: `${t.w}%`, height: `${t.h}%`, scale: box }}>
+          <i className="pf-br pf-br--tl" /><i className="pf-br pf-br--tr" /><i className="pf-br pf-br--bl" /><i className="pf-br pf-br--br" />
+          <b className="pf-cross" />
+          <motion.span className="pf-tag" style={{ opacity: lock }}>VERROUILLÉ</motion.span>
+        </motion.div>
+        <span className="pf-meta pf-meta--tl">SCAN {String(i + 1).padStart(2, "0")}</span>
+        <span className="pf-meta pf-meta--bl">SIGNAL {70 + ((i * 7) % 28)}%</span>
+      </motion.div>
+    </>
+  );
+}
+
+function Frame({ i, src, cam, k, calm, lite }: { i: number; src: string; cam: MotionValue<number>; k: number; calm: boolean; lite: boolean }) {
   const l = LAYOUT[i % LAYOUT.length];
   // apparition dans la profondeur, disparition en passant la caméra
   const opacity = useTransform(cam, (c) => {
@@ -46,6 +117,7 @@ function Frame({ i, src, cam, k }: { i: number; src: string; cam: MotionValue<nu
       }}
     >
       <img src={src} alt="" draggable={false} decoding="async" />
+      {HACKED.has(i) && <HackOverlay i={i} src={src} z={l.z} cam={cam} calm={calm} lite={lite} />}
     </motion.div>
   );
 }
@@ -90,7 +162,7 @@ export default function PhotoFlight({ photos, onDone, duration = 4.4, force = fa
     <motion.div className="pf-root" style={{ opacity: layer }} aria-hidden>
       <div className="pf-stage">
         <motion.div className="pf-world" style={{ z: cam, rotateZ: rot, rotateY: sway }}>
-          {!reduce && photos.slice(0, count).map((src, i) => <Frame key={i} i={i} src={src} cam={cam} k={spread} />)}
+          {!reduce && photos.slice(0, count).map((src, i) => <Frame key={i} i={i} src={src} cam={cam} k={spread} calm={!!systemReduce} lite={spread !== 1} />)}
         </motion.div>
       </div>
       <motion.div className="pf-flash" style={{ opacity: flash }} />
