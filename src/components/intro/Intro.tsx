@@ -9,6 +9,13 @@ import PhotoFlight from "./PhotoFlight";
 const FLIGHT_DURATION = 4.4; // secondes
 const FLIGHT_MAX = 10; // emplacements disponibles dans PhotoFlight
 
+/**
+ * false : la traversée photographique est toujours jouée au clic sur « Entrer », même si le système
+ *         du visiteur demande de réduire les animations (réglage actuel, voulu pour la vitrine).
+ * true  : respecte ce réglage système (la traversée est alors sautée) — recommandé pour l'accessibilité.
+ */
+const RESPECT_REDUCED_MOTION = false;
+
 /** Grain + vignette de la page d'entrée. */
 function FilmLook() {
   return (
@@ -56,7 +63,6 @@ type Props = {
 export function Intro({ cover, tunnel, brand, onReveal, onDone }: Props) {
   const reduced = useReducedMotion();
   const [phase, setPhase] = useState<"entrance" | "flight">("entrance");
-  const [forceMotion, setForceMotion] = useState(false);
   const [exiting, setExiting] = useState(false);
   const finished = useRef(false);
   const preloaded = useRef<HTMLImageElement[]>([]);
@@ -108,17 +114,11 @@ export function Intro({ cover, tunnel, brand, onReveal, onDone }: Props) {
 
   const enter = () => {
     if (phase !== "entrance") return;
-    // Sans photographie, ou avec « réduire les animations », on va directement au site.
-    if (flightPhotos.length === 0 || reduced) {
+    // Sans photographie (ou si l'on respecte « réduire les animations »), on va directement au site.
+    if (flightPhotos.length === 0 || (RESPECT_REDUCED_MOTION && reduced)) {
       leave();
       return;
     }
-    setPhase("flight");
-  };
-
-  /** Visiteur qui a réduit les animations : la traversée est sautée, mais il peut la lancer volontairement. */
-  const playAnyway = () => {
-    setForceMotion(true);
     setPhase("flight");
   };
 
@@ -196,19 +196,6 @@ export function Intro({ cover, tunnel, brand, onReveal, onDone }: Props) {
               </motion.div>
             </div>
 
-            {reduced && flightPhotos.length > 0 && (
-              <motion.button
-                type="button"
-                onClick={playAnyway}
-                className="absolute inset-x-0 top-[calc(50%+4.5rem)] mx-auto w-fit px-3 py-2 text-xs text-ivoire/60 underline decoration-ivoire/20 underline-offset-4 transition-colors duration-300 hover:text-ivoire focus-visible:text-ivoire"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 2.2, duration: 1.2 }}
-              >
-                Voir l’animation d’entrée
-              </motion.button>
-            )}
-
             <motion.button
               type="button"
               onClick={leave}
@@ -231,7 +218,7 @@ export function Intro({ cover, tunnel, brand, onReveal, onDone }: Props) {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.9, ease: "easeInOut" }}
         >
-          <PhotoFlight photos={flightPhotos} onDone={leave} duration={FLIGHT_DURATION} force={forceMotion} />
+          <PhotoFlight photos={flightPhotos} onDone={leave} duration={FLIGHT_DURATION} force={!RESPECT_REDUCED_MOTION} />
         </motion.div>
       )}
     </motion.div>
