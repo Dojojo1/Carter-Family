@@ -19,7 +19,9 @@ export const own = (src: string, alt: string, focus = "50% 50%"): Photo => ({ sr
 /** Même photo, autre point de cadrage. */
 export const refocus = (photo: Photo, focus: string): Photo => ({ ...photo, focus });
 
-const url = (path: string) => path;
+/** Préfixe de déploiement (GitHub Pages dans un sous-dossier). Vide partout ailleurs. */
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+const url = (path: string) => `${BASE}${path}`;
 
 /** Capture de la bibliothèque : `gNN.webp` (plein format) + `tNN.webp` (vignette 4:5 pour la traversée). */
 const cap = (n: number, alt: string, focus = "50% 50%"): Photo => {
