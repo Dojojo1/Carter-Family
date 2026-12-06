@@ -56,6 +56,7 @@ type Props = {
 export function Intro({ cover, tunnel, brand, onReveal, onDone }: Props) {
   const reduced = useReducedMotion();
   const [phase, setPhase] = useState<"entrance" | "flight">("entrance");
+  const [forceMotion, setForceMotion] = useState(false);
   const [exiting, setExiting] = useState(false);
   const finished = useRef(false);
   const preloaded = useRef<HTMLImageElement[]>([]);
@@ -112,6 +113,12 @@ export function Intro({ cover, tunnel, brand, onReveal, onDone }: Props) {
       leave();
       return;
     }
+    setPhase("flight");
+  };
+
+  /** Visiteur qui a réduit les animations : la traversée est sautée, mais il peut la lancer volontairement. */
+  const playAnyway = () => {
+    setForceMotion(true);
     setPhase("flight");
   };
 
@@ -189,6 +196,19 @@ export function Intro({ cover, tunnel, brand, onReveal, onDone }: Props) {
               </motion.div>
             </div>
 
+            {reduced && flightPhotos.length > 0 && (
+              <motion.button
+                type="button"
+                onClick={playAnyway}
+                className="absolute inset-x-0 top-[calc(50%+4.5rem)] mx-auto w-fit px-3 py-2 text-xs text-ivoire/60 underline decoration-ivoire/20 underline-offset-4 transition-colors duration-300 hover:text-ivoire focus-visible:text-ivoire"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 2.2, duration: 1.2 }}
+              >
+                Voir l’animation d’entrée
+              </motion.button>
+            )}
+
             <motion.button
               type="button"
               onClick={leave}
@@ -211,7 +231,7 @@ export function Intro({ cover, tunnel, brand, onReveal, onDone }: Props) {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.9, ease: "easeInOut" }}
         >
-          <PhotoFlight photos={flightPhotos} onDone={leave} duration={FLIGHT_DURATION} />
+          <PhotoFlight photos={flightPhotos} onDone={leave} duration={FLIGHT_DURATION} force={forceMotion} />
         </motion.div>
       )}
     </motion.div>

@@ -7,6 +7,8 @@ type Props = {
   photos: string[]; // URLs de vos images (10 emplacements au plus, 7 sur mobile)
   onDone: () => void; // appelé à la fin (ou au clic sur "Passer")
   duration?: number; // secondes, 4.4 par défaut
+  /** Joue la traversée complète même si le système demande de réduire les animations (choix explicite du visiteur). */
+  force?: boolean;
 };
 
 const CAM_TRAVEL = 2800;
@@ -48,8 +50,9 @@ function Frame({ i, src, cam, k }: { i: number; src: string; cam: MotionValue<nu
   );
 }
 
-export default function PhotoFlight({ photos, onDone, duration = 4.4 }: Props) {
-  const reduce = useReducedMotion();
+export default function PhotoFlight({ photos, onDone, duration = 4.4, force = false }: Props) {
+  const systemReduce = useReducedMotion();
+  const reduce = systemReduce && !force;
   const [count, setCount] = useState(Math.min(photos.length, LAYOUT.length));
   const [spread, setSpread] = useState(1);
 
