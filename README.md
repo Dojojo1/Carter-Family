@@ -10,8 +10,12 @@ Next.js (App Router), React 19, Tailwind CSS v4, Motion.
 ## En local / VPS
 ```bash
 npm install
-npm run dev            # développement
-npm run build && npm start   # production (Node)
+npm run dev      # développement
+npm run build    # produit le dossier out/ (site statique)
+npm start        # sert out/ sur http://localhost:3000
 ```
 
 Les photos sont dans `public/images/carter/` ; contenus et choix graphiques dans `src/config/`. Direction artistique : `DESIGN.md`.
+
+## Coolify / VPS
+Le site est statique : `npm run build` produit `out/`. Avec Coolify (Railpack ou Nixpacks), le build détecte l'export statique et le sert via Caddy sur le port 80. Avec Nginx, pointez `root` vers le dossier `out/`.
