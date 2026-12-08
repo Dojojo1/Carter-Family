@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-12-08 — Activités sur deux colonnes
+
+Page Activités : dernières déclarations à gauche, formulaire à droite (au-dessus sur mobile). Le formulaire
+suit 4 étapes numérotées (Quoi, Qui, Objets, Argent). Chaque ligne d'objet est une petite carte ; les
+retraits récents forment une liste compacte et disparaissent une fois rattachés.
+Contrôles : typecheck, lint, format, 50 tests ; vérifié en 1440 px et 390 px.
+
 ## 2026-12-08 — Données d'exemple
 
 `pnpm gestion:demo` ajoute en local 5 membres fictifs, 17 objets du catalogue et un « Entrepôt démo »

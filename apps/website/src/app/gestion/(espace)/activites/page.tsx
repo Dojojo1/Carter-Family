@@ -83,88 +83,99 @@ export default async function ActivitiesPage() {
         <Stat label="Gains déclarés" value={dollars(weekGain)} note="Hors transacs" />
       </StatGrid>
 
-      <Section title="Déclarer">
-        <ActivityForm
-          kinds={kinds}
-          members={members.map((m) => ({ id: m.id, name: m.rpName }))}
-          items={items}
-          now={toParisInput(new Date())}
-          recent={recent.flatMap((w) =>
-            w.memberId
-              ? [
-                  {
-                    id: w.id,
-                    memberId: w.memberId,
-                    memberName: w.actorName,
-                    itemId: w.itemId,
-                    itemName: w.item.name,
-                    quantity: w.quantity,
-                    at: formatDateTime(w.at).slice(-5),
-                  },
-                ]
-              : [],
-          )}
-        />
-      </Section>
-
-      <Section title="Dernières déclarations">
-        {activities.length === 0 ? (
-          <Empty>Aucune activité déclarée pour l’instant.</Empty>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {activities.map((a) => (
-              <li
-                key={a.id}
-                className="rounded-[14px] bg-noir/40 p-4 shadow-[inset_0_0_0_1px_rgba(231,224,210,0.05)]"
-              >
-                <div className="flex flex-wrap items-center gap-3">
-                  <Badge tone="gold">{ACTIVITY_LABELS[a.kind]}</Badge>
-                  {a.label && <span className="text-ivoire">{a.label}</span>}
-                  <span className="text-xs tabular-nums text-ivoire/45">
-                    {formatDateTime(a.at)}
-                  </span>
-                  {a.amount > 0 && (
-                    <span className="ml-auto font-display text-xl tabular-nums text-or">
-                      {dollars(a.amount)}
-                    </span>
-                  )}
-                </div>
-                {a.participants.length > 0 && (
-                  <p className="mt-2 text-sm text-ivoire/65">
-                    {a.participants.map((p) => p.member.rpName).join(', ')}
-                  </p>
-                )}
-                {a.lines.length > 0 && (
-                  <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ivoire/55">
-                    {a.lines.map((l) => (
-                      <li key={l.id}>
-                        <span className={l.produced ? 'text-emerald-300/80' : 'text-red-300/80'}>
-                          {l.produced ? '+' : '−'}
-                          {count(l.quantity)}
-                        </span>{' '}
-                        {l.item.name}
-                        {l.member && <span className="text-ivoire/40"> ({l.member.rpName})</span>}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {a.note && <p className="mt-2 text-sm italic text-ivoire/45">{a.note}</p>}
-                <div className="mt-2 flex items-center gap-3 text-xs text-ivoire/35">
-                  <span>Déclaré par {a.createdBy?.username ?? 'compte supprimé'}</span>
-                  {(a.createdById === account.id || canModerate) && (
-                    <form action={deleteActivity} className="ml-auto">
-                      <input type="hidden" name="id" value={a.id} />
-                      <button type="submit" className={dangerButtonClass}>
-                        Supprimer
-                      </button>
-                    </form>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Section>
+      {/* Deux colonnes : la liste à gauche, le formulaire à droite
+          (au-dessus de la liste sur mobile). */}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_420px] xl:grid-cols-[minmax(0,1fr)_460px]">
+        <div className="lg:order-2">
+          <Section title="Déclarer">
+            <ActivityForm
+              kinds={kinds}
+              members={members.map((m) => ({ id: m.id, name: m.rpName }))}
+              items={items}
+              now={toParisInput(new Date())}
+              recent={recent.flatMap((w) =>
+                w.memberId
+                  ? [
+                      {
+                        id: w.id,
+                        memberId: w.memberId,
+                        memberName: w.actorName,
+                        itemId: w.itemId,
+                        itemName: w.item.name,
+                        quantity: w.quantity,
+                        at: formatDateTime(w.at).slice(-5),
+                      },
+                    ]
+                  : [],
+              )}
+            />
+          </Section>
+        </div>
+        <div className="min-w-0 lg:order-1">
+          <Section title="Dernières déclarations">
+            {activities.length === 0 ? (
+              <Empty>Aucune activité déclarée pour l’instant.</Empty>
+            ) : (
+              <ul className="flex flex-col gap-2">
+                {activities.map((a) => (
+                  <li
+                    key={a.id}
+                    className="rounded-[14px] bg-noir/40 p-4 shadow-[inset_0_0_0_1px_rgba(231,224,210,0.05)]"
+                  >
+                    <div className="flex flex-wrap items-center gap-3">
+                      <Badge tone="gold">{ACTIVITY_LABELS[a.kind]}</Badge>
+                      {a.label && <span className="text-ivoire">{a.label}</span>}
+                      <span className="text-xs tabular-nums text-ivoire/45">
+                        {formatDateTime(a.at)}
+                      </span>
+                      {a.amount > 0 && (
+                        <span className="ml-auto font-display text-xl tabular-nums text-or">
+                          {dollars(a.amount)}
+                        </span>
+                      )}
+                    </div>
+                    {a.participants.length > 0 && (
+                      <p className="mt-2 text-sm text-ivoire/65">
+                        {a.participants.map((p) => p.member.rpName).join(', ')}
+                      </p>
+                    )}
+                    {a.lines.length > 0 && (
+                      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ivoire/55">
+                        {a.lines.map((l) => (
+                          <li key={l.id}>
+                            <span
+                              className={l.produced ? 'text-emerald-300/80' : 'text-red-300/80'}
+                            >
+                              {l.produced ? '+' : '−'}
+                              {count(l.quantity)}
+                            </span>{' '}
+                            {l.item.name}
+                            {l.member && (
+                              <span className="text-ivoire/40"> ({l.member.rpName})</span>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {a.note && <p className="mt-2 text-sm italic text-ivoire/45">{a.note}</p>}
+                    <div className="mt-2 flex items-center gap-3 text-xs text-ivoire/35">
+                      <span>Déclaré par {a.createdBy?.username ?? 'compte supprimé'}</span>
+                      {(a.createdById === account.id || canModerate) && (
+                        <form action={deleteActivity} className="ml-auto">
+                          <input type="hidden" name="id" value={a.id} />
+                          <button type="submit" className={dangerButtonClass}>
+                            Supprimer
+                          </button>
+                        </form>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Section>
+        </div>
+      </div>
     </>
   );
 }

@@ -95,15 +95,25 @@ export function ActivityForm({
   if (kinds.length === 0)
     return <p className="text-sm text-ivoire/50">Ton grade ne peut déclarer aucune activité.</p>;
 
+  const step = 'flex items-center gap-2.5 font-display text-lg text-ivoire';
+  const stepNumber =
+    'grid size-6 place-items-center rounded-full bg-or/15 font-sans text-xs tabular-nums text-or';
+  const chip =
+    'flex h-9 cursor-pointer items-center gap-2 rounded-full px-3.5 text-sm text-ivoire/65 shadow-[inset_0_0_0_1px_rgba(231,224,210,0.1)] transition-[background-color,color,box-shadow] duration-150 hover:text-ivoire';
+
   return (
-    <form key={formKey} onSubmit={onSubmit} className="flex flex-col gap-6">
+    <form key={formKey} onSubmit={onSubmit} className="flex flex-col gap-7">
+      {/* 1. Type */}
       <fieldset className="flex flex-col gap-3">
-        <legend className={cn(labelClass, 'mb-2')}>Type d’activité</legend>
-        <div className="flex flex-wrap gap-2">
+        <legend className={cn(step, 'mb-3')}>
+          <span className={stepNumber}>1</span>
+          Quoi
+        </legend>
+        <div className="grid grid-cols-3 gap-1.5">
           {kinds.map((k) => (
             <label
               key={k}
-              className="flex h-10 cursor-pointer items-center rounded-full px-4 text-sm text-ivoire/70 shadow-[inset_0_0_0_1px_rgba(231,224,210,0.12)] transition-[background-color,color,box-shadow] duration-150 hover:text-ivoire has-[:checked]:bg-[#3a1016]/70 has-[:checked]:text-ivoire has-[:checked]:shadow-[inset_0_0_0_1px_rgba(184,154,86,0.45)]"
+              className="flex h-10 cursor-pointer items-center justify-center rounded-[10px] text-sm text-ivoire/65 shadow-[inset_0_0_0_1px_rgba(231,224,210,0.1)] transition-[background-color,color,box-shadow] duration-150 hover:text-ivoire has-[:checked]:bg-[#3a1016]/70 has-[:checked]:text-ivoire has-[:checked]:shadow-[inset_0_0_0_1px_rgba(184,154,86,0.45)] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-or"
             >
               <input
                 type="radio"
@@ -124,64 +134,55 @@ export function ActivityForm({
             </label>
           ))}
         </div>
-        <p className="text-sm text-ivoire/50">{ACTIVITY_HELP[kind]}</p>
+        <p className="text-pretty text-sm text-ivoire/50">{ACTIVITY_HELP[kind]}</p>
+        <div className="grid grid-cols-2 gap-3">
+          <label className={labelClass}>
+            Quand
+            <input
+              name="at"
+              type="datetime-local"
+              required
+              defaultValue={now}
+              className={inputClass}
+            />
+          </label>
+          <label className={labelClass}>
+            Précision
+            <input
+              name="label"
+              maxLength={80}
+              list={kind === 'ACTION' ? 'action-suggestions' : undefined}
+              placeholder={kind === 'ACTION' ? 'ATM, Go Fast…' : 'Facultatif'}
+              className={inputClass}
+            />
+            <datalist id="action-suggestions">
+              {ACTION_SUGGESTIONS.map((s) => (
+                <option key={s} value={s} />
+              ))}
+            </datalist>
+          </label>
+        </div>
       </fieldset>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <label className={labelClass}>
-          Quand
-          <input
-            name="at"
-            type="datetime-local"
-            required
-            defaultValue={now}
-            className={inputClass}
-          />
-        </label>
-        <label className={labelClass}>
-          Précision
-          <input
-            name="label"
-            maxLength={80}
-            list={kind === 'ACTION' ? 'action-suggestions' : undefined}
-            placeholder={kind === 'ACTION' ? 'ATM, Go Fast…' : 'Facultatif'}
-            className={inputClass}
-          />
-          <datalist id="action-suggestions">
-            {ACTION_SUGGESTIONS.map((s) => (
-              <option key={s} value={s} />
-            ))}
-          </datalist>
-        </label>
-        <label className={labelClass}>
-          {kind === 'TRANSACTION' ? 'Montant ($)' : 'Argent gagné ($)'}
-          <input name="amount" type="number" min={0} defaultValue={0} className={inputClass} />
-        </label>
-        <label className={labelClass}>
-          Argent
-          <select name="money" defaultValue="DIRTY" className={inputClass}>
-            <option value="DIRTY">Sale</option>
-            <option value="CLEAN">Propre</option>
-          </select>
-        </label>
-        {kind === 'TRANSACTION' && (
-          <label className={labelClass}>
-            Sens
-            <select name="purchase" defaultValue="0" className={inputClass}>
-              <option value="0">Vente (l’argent rentre)</option>
-              <option value="1">Achat (l’argent sort)</option>
-            </select>
-          </label>
-        )}
-      </div>
-
+      {/* 2. Participants */}
       <fieldset>
-        <legend className={cn(labelClass, 'mb-3')}>Participants</legend>
-        <div className="flex flex-wrap gap-2">
+        <legend className={cn(step, 'mb-3')}>
+          <span className={stepNumber}>2</span>
+          Qui
+          {participants.length > 0 && (
+            <span className="font-sans text-xs text-ivoire/45">
+              {participants.length} sélectionné{participants.length > 1 ? 's' : ''}
+            </span>
+          )}
+        </legend>
+        <div className="flex flex-wrap gap-1.5">
           {members.map((m) => (
             <label
               key={m.id}
-              className="flex h-9 cursor-pointer items-center gap-2 rounded-full px-3.5 text-sm text-ivoire/65 shadow-[inset_0_0_0_1px_rgba(231,224,210,0.1)] transition-[background-color,color] duration-150 hover:text-ivoire has-[:checked]:bg-or/15 has-[:checked]:text-ivoire"
+              className={cn(
+                chip,
+                'has-[:checked]:bg-or/15 has-[:checked]:text-ivoire has-[:checked]:shadow-[inset_0_0_0_1px_rgba(184,154,86,0.4)]',
+              )}
             >
               <input
                 type="checkbox"
@@ -200,33 +201,43 @@ export function ActivityForm({
         </div>
       </fieldset>
 
-      {recent.length > 0 && (
-        <div className="rounded-xl bg-noir/40 p-4 shadow-[inset_0_0_0_1px_rgba(184,154,86,0.18)]">
-          <p className="text-sm text-ivoire/75">
-            Retraits des 2 dernières heures — clique pour les rattacher à cette déclaration :
-          </p>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {recent.map((w) => (
-              <li key={w.id}>
-                <button
-                  type="button"
-                  disabled={used.includes(w.id)}
-                  onClick={() => attachWithdrawal(w)}
-                  className="h-9 rounded-full bg-ivoire/[0.05] px-3.5 text-sm text-ivoire/80 transition-[background-color,opacity,scale] duration-150 hover:bg-or/15 active:scale-[0.96] disabled:opacity-35"
-                >
-                  {w.memberName} · {count(w.quantity)}x {w.itemName}{' '}
-                  <span className="text-ivoire/40">{w.at}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
+      {/* 3. Objets */}
       <fieldset className="flex flex-col gap-2">
-        <legend className={cn(labelClass, 'mb-3')}>Objets</legend>
+        <legend className={cn(step, 'mb-3')}>
+          <span className={stepNumber}>3</span>
+          Objets
+        </legend>
+
+        {recent.some((w) => !used.includes(w.id)) && (
+          <div className="mb-2 rounded-xl bg-noir/40 p-3 shadow-[inset_0_0_0_1px_rgba(184,154,86,0.18)]">
+            <p className="text-xs text-ivoire/60">Retraits récents — un clic pour les rattacher</p>
+            <ul className="mt-2 flex flex-col gap-1">
+              {recent
+                .filter((w) => !used.includes(w.id))
+                .map((w) => (
+                  <li key={w.id}>
+                    <button
+                      type="button"
+                      onClick={() => attachWithdrawal(w)}
+                      className="flex h-9 w-full items-center gap-2 rounded-[8px] px-2.5 text-left text-sm text-ivoire/80 transition-[background-color] duration-150 hover:bg-or/10"
+                    >
+                      <span className="text-or">+</span>
+                      <span className="min-w-0 flex-1 truncate">
+                        {w.memberName} · {count(w.quantity)}x {w.itemName}
+                      </span>
+                      <span className="text-xs tabular-nums text-ivoire/40">{w.at}</span>
+                    </button>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        )}
+
         {lines.map((line) => (
-          <div key={line.key} className="grid gap-2 sm:grid-cols-[1.4fr_1.2fr_110px_150px_auto]">
+          <div
+            key={line.key}
+            className="grid grid-cols-[minmax(0,1fr)_84px_40px] gap-2 rounded-xl bg-noir/30 p-2 shadow-[inset_0_0_0_1px_rgba(231,224,210,0.05)]"
+          >
             <select
               name="lineItem"
               value={line.itemId}
@@ -241,20 +252,6 @@ export function ActivityForm({
                 </option>
               ))}
             </select>
-            <select
-              name="lineMember"
-              value={line.memberId}
-              onChange={(e) => update(line.key, { memberId: e.target.value })}
-              aria-label="Membre"
-              className={inputClass}
-            >
-              <option value="">Qui ? (facultatif)</option>
-              {members.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                </option>
-              ))}
-            </select>
             <input
               name="lineQty"
               type="number"
@@ -265,16 +262,6 @@ export function ActivityForm({
               aria-label="Quantité"
               className={inputClass}
             />
-            <select
-              name="lineProduced"
-              value={line.produced ? '1' : '0'}
-              onChange={(e) => update(line.key, { produced: e.target.value === '1' })}
-              aria-label="Sens"
-              className={inputClass}
-            >
-              <option value="0">Sorti / utilisé</option>
-              <option value="1">Produit / récolté</option>
-            </select>
             <button
               type="button"
               onClick={() =>
@@ -285,30 +272,85 @@ export function ActivityForm({
                 )
               }
               aria-label="Retirer la ligne"
-              className="grid h-11 w-11 place-items-center rounded-[10px] text-ivoire/45 transition-[background-color,color] duration-150 hover:bg-red-400/10 hover:text-red-300"
+              className="grid size-11 place-items-center rounded-[10px] text-ivoire/45 transition-[background-color,color] duration-150 hover:bg-red-400/10 hover:text-red-300"
             >
               ×
             </button>
+            <select
+              name="lineMember"
+              value={line.memberId}
+              onChange={(e) => update(line.key, { memberId: e.target.value })}
+              aria-label="Membre"
+              className={cn(inputClass, 'h-10 text-ivoire/80')}
+            >
+              <option value="">Qui ? (facultatif)</option>
+              {members.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </select>
+            <select
+              name="lineProduced"
+              value={line.produced ? '1' : '0'}
+              onChange={(e) => update(line.key, { produced: e.target.value === '1' })}
+              aria-label="Sens"
+              className={cn(inputClass, 'col-span-2 h-10 text-ivoire/80')}
+            >
+              <option value="0">Sorti / utilisé</option>
+              <option value="1">Produit / récolté</option>
+            </select>
           </div>
         ))}
         <div>
           <button
             type="button"
             onClick={() => setLines((all) => [...all, emptyLine(PRODUCES[kind])])}
-            className="mt-1 h-10 rounded-[10px] px-3 text-sm text-or transition-[background-color,scale] duration-150 hover:bg-or/10 active:scale-[0.96]"
+            className="h-10 rounded-[10px] px-3 text-sm text-or transition-[background-color,scale] duration-150 hover:bg-or/10 active:scale-[0.96]"
           >
             + Ajouter un objet
           </button>
         </div>
       </fieldset>
 
-      <label className={labelClass}>
-        Note
-        <textarea name="note" rows={2} maxLength={1000} className={textareaClass} />
-      </label>
+      {/* 4. Argent */}
+      <fieldset className="flex flex-col gap-3">
+        <legend className={cn(step, 'mb-3')}>
+          <span className={stepNumber}>4</span>
+          Argent
+        </legend>
+        <div className="grid grid-cols-2 gap-3">
+          <label className={labelClass}>
+            {kind === 'TRANSACTION' ? 'Montant ($)' : 'Gagné ($)'}
+            <input name="amount" type="number" min={0} defaultValue={0} className={inputClass} />
+          </label>
+          <label className={labelClass}>
+            Argent
+            <select name="money" defaultValue="DIRTY" className={inputClass}>
+              <option value="DIRTY">Sale</option>
+              <option value="CLEAN">Propre</option>
+            </select>
+          </label>
+          {kind === 'TRANSACTION' && (
+            <label className={cn(labelClass, 'col-span-2')}>
+              Sens
+              <select name="purchase" defaultValue="0" className={inputClass}>
+                <option value="0">Vente (l’argent rentre)</option>
+                <option value="1">Achat (l’argent sort)</option>
+              </select>
+            </label>
+          )}
+        </div>
+        <label className={labelClass}>
+          Note
+          <textarea name="note" rows={2} maxLength={1000} className={textareaClass} />
+        </label>
+      </fieldset>
 
-      <div className="flex flex-wrap items-center gap-4">
-        <Submit pending={pending}>Déclarer</Submit>
+      <div className="flex flex-col gap-3">
+        <Submit pending={pending} className="w-full">
+          Déclarer
+        </Submit>
         {state?.error && (
           <p
             role="alert"
