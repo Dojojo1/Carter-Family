@@ -31,7 +31,8 @@ export function createDatabase(
       connectionString,
       max: maxConnections,
       connectionTimeoutMillis: 5_000,
-      idleTimeoutMillis: 10_000,
+      // Connexion rendue vite quand rien ne se passe : utile avec la base locale à connexion unique.
+      idleTimeoutMillis: maxConnections === 1 ? 1_000 : 10_000,
     }),
   });
 
