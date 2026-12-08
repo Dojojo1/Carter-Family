@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { deleteAccount, updateAccountGrade } from '@/app/gestion/actions';
-import { Section } from '@/components/gestion/Panel';
+import { PageHeader, Section } from '@/components/gestion/Panel';
 import { AccountCreateForm, ResetPasswordForm } from '@/components/gestion/forms';
-import { inputClass } from '@/components/gestion/styles';
+import { dangerButtonClass, inputClass } from '@/components/gestion/styles';
 import { requireAccount, requireDatabase } from '@/server/session';
 
 export const metadata: Metadata = { title: 'Comptes' };
@@ -20,31 +20,47 @@ export default async function AccountsPage() {
 
   return (
     <>
-      <h1 className="font-display text-4xl">Comptes</h1>
+      <PageHeader eyebrow="Accès" title="Comptes">
+        Qui peut se connecter à la gestion. Un mot de passe provisoire est généré à la création ; la
+        personne le change à sa première connexion.
+      </PageHeader>
+
       <Section title="Créer un compte">
-        <p className="mb-4 text-sm text-ivoire/55">
-          Un mot de passe provisoire est généré : transmets-le en privé, la personne le changera à
-          sa première connexion.
-        </p>
         <AccountCreateForm grades={grades} />
       </Section>
-      <Section title={`Comptes (${accounts.length})`}>
-        <ul className="divide-y divide-ivoire/10">
+
+      <Section
+        title="Comptes"
+        action={<span className="text-xs tabular-nums text-ivoire/40">{accounts.length}</span>}
+        flush
+      >
+        <ul className="flex flex-col gap-1">
           {accounts.map((a) => (
-            <li key={a.id} className="flex flex-wrap items-start justify-between gap-4 py-4">
-              <div>
-                <p className="text-lg">
+            <li
+              key={a.id}
+              className="flex flex-wrap items-center gap-4 rounded-[10px] p-3 transition-[background-color] duration-150 hover:bg-ivoire/[0.025]"
+            >
+              <span
+                aria-hidden
+                className="grid size-10 shrink-0 place-items-center rounded-full bg-ivoire/[0.05] font-display text-lg uppercase text-or"
+              >
+                {a.username.charAt(0)}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[0.95rem]">
                   {a.username}
-                  {a.id === viewer.id && <span className="text-sm text-ivoire/40"> (toi)</span>}
+                  {a.id === viewer.id && <span className="text-ivoire/40"> · toi</span>}
                 </p>
-                <p className="text-sm text-ivoire/50">
+                <p className="text-xs text-ivoire/50">
                   {a.isOwner ? (
-                    <span className="text-or">Propriétaire — tous les droits</span>
-                  ) : null}
-                  {a.mustChangePassword ? ' · mot de passe provisoire' : ''}
+                    <span className="text-or/90">Propriétaire · tous les droits</span>
+                  ) : (
+                    'Compte'
+                  )}
+                  {a.mustChangePassword && ' · mot de passe provisoire'}
                 </p>
               </div>
-              <div className="flex flex-wrap items-start gap-4">
+              <div className="flex flex-wrap items-start gap-2">
                 {!a.isOwner && (
                   <form action={updateAccountGrade} className="flex gap-2">
                     <input type="hidden" name="id" value={a.id} />
@@ -52,7 +68,7 @@ export default async function AccountsPage() {
                       name="gradeId"
                       defaultValue={a.gradeId ?? ''}
                       aria-label={`Grade de ${a.username}`}
-                      className={inputClass + ' w-40'}
+                      className={`${inputClass} h-10 w-40`}
                     >
                       <option value="">— Aucun —</option>
                       {grades.map((g) => (
@@ -61,7 +77,10 @@ export default async function AccountsPage() {
                         </option>
                       ))}
                     </select>
-                    <button type="submit" className="text-xs text-or hover:underline">
+                    <button
+                      type="submit"
+                      className="h-10 rounded-[10px] px-3 text-xs text-or transition-[background-color,scale] duration-150 hover:bg-or/10 active:scale-[0.96]"
+                    >
                       Appliquer
                     </button>
                   </form>
@@ -70,10 +89,7 @@ export default async function AccountsPage() {
                 {!a.isOwner && a.id !== viewer.id && (
                   <form action={deleteAccount}>
                     <input type="hidden" name="id" value={a.id} />
-                    <button
-                      type="submit"
-                      className="py-2 text-xs text-red-300/70 hover:text-red-300"
-                    >
+                    <button type="submit" className={dangerButtonClass}>
                       Supprimer
                     </button>
                   </form>

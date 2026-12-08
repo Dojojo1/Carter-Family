@@ -24,6 +24,13 @@ export function getDatabase(): DatabaseConnection | null {
   const parsed = databaseUrlSchema.safeParse(process.env.DATABASE_URL);
   // Ne jamais inclure la valeur reçue : elle contient le mot de passe.
   if (!parsed.success) throw new Error('Invalid DATABASE_URL configuration');
-  database = parsed.data ? createDatabase(parsed.data) : null;
+  const pool = z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(50)
+    .catch(5)
+    .parse(process.env.DATABASE_POOL_MAX ?? 5);
+  database = parsed.data ? createDatabase(parsed.data, { maxConnections: pool }) : null;
   return database;
 }

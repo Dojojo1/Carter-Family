@@ -1,5 +1,13 @@
 # Historique
 
+## 2026-12-08 — Direction artistique de la gestion
+
+Gestion alignée sur le site vitrine (noir, ivoire, or, titres Cormorant) : barre latérale fixe et
+défilante (tiroir sur mobile), surfaces à ombre fine, rayons 16/10 px concentriques, champs et boutons
+de 44 px, retour au clic (`scale 0.96`), chiffres alignés, entrée de page discrète (désactivée si
+« réduire les animations »). `DATABASE_POOL_MAX` (1 avec la base locale `prisma dev`, qui n'accepte
+qu'une connexion). Contrôles : 4 builds, typecheck, lint, format, 31 tests, 3 E2E, Prisma et structure réussis.
+
 ## 2026-12-08 — Espace de gestion
 
 Connexion par identifiant et mot de passe (scrypt, cookie signé, essais limités), changement obligatoire

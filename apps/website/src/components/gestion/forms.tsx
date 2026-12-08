@@ -13,20 +13,44 @@ import {
   type FormState,
 } from '@/app/gestion/actions';
 import { cn } from '@/utils/cn';
-import { inputClass, labelClass, STATUS_LABELS } from './styles';
+import {
+  ghostButtonClass,
+  inputClass,
+  labelClass,
+  primaryButtonClass,
+  STATUS_LABELS,
+  textareaClass,
+} from './styles';
 
-export function Submit({ children, className }: { children: ReactNode; className?: string }) {
+export function Submit({
+  children,
+  variant = 'primary',
+  className,
+}: {
+  children: ReactNode;
+  variant?: 'primary' | 'ghost';
+  className?: string;
+}) {
   const { pending } = useFormStatus();
   return (
     <button
       type="submit"
       disabled={pending}
+      aria-busy={pending}
       className={cn(
-        'border border-or/50 px-4 py-2 text-sm text-or transition-colors hover:bg-or hover:text-noir disabled:opacity-50',
+        'relative',
+        variant === 'primary' ? primaryButtonClass : ghostButtonClass,
         className,
       )}
     >
-      {pending ? '…' : children}
+      {/* Le libellé garde sa place pendant l'envoi : pas de saut de mise en page. */}
+      <span className={pending ? 'opacity-0' : undefined}>{children}</span>
+      {pending && (
+        <span
+          aria-hidden
+          className="absolute size-4 animate-spin rounded-full border-2 border-current border-r-transparent"
+        />
+      )}
     </button>
   );
 }
@@ -34,22 +58,25 @@ export function Submit({ children, className }: { children: ReactNode; className
 function Feedback({ state, success }: { state: FormState; success?: string }) {
   if (state?.error)
     return (
-      <p role="alert" className="text-sm text-red-300">
+      <p role="alert" className="rounded-[10px] bg-red-400/10 px-3.5 py-2.5 text-sm text-red-200">
         {state.error}
       </p>
     );
   if (state?.password)
     return (
-      <p role="status" className="border border-or/40 bg-or/10 p-3 text-sm text-ivoire">
-        Mot de passe provisoire (affiché une seule fois, à transmettre en privé) :{' '}
-        <code className="select-all font-mono text-or">{state.password}</code>
-        <br />
-        <span className="text-ivoire/60">Il devra être changé à la première connexion.</span>
-      </p>
+      <div role="status" className="rounded-[10px] bg-or/10 p-4 text-sm text-ivoire">
+        <p className="text-ivoire/70">Mot de passe provisoire — affiché une seule fois :</p>
+        <code className="mt-2 block select-all font-mono text-lg tracking-wider text-or">
+          {state.password}
+        </code>
+        <p className="mt-2 text-xs text-ivoire/50">
+          Transmets-le en privé ; il devra être changé à la première connexion.
+        </p>
+      </div>
     );
   if (state?.ok && success)
     return (
-      <p role="status" className="text-sm text-emerald-300">
+      <p role="status" className="text-sm text-emerald-300/90">
         {success}
       </p>
     );
@@ -59,7 +86,7 @@ function Feedback({ state, success }: { state: FormState; success?: string }) {
 export function LoginForm() {
   const [state, action] = useActionState(login, undefined);
   return (
-    <form action={action} className="flex flex-col gap-5">
+    <form action={action} className="flex flex-col gap-4">
       <label className={labelClass}>
         Identifiant
         <input
@@ -82,7 +109,7 @@ export function LoginForm() {
         />
       </label>
       <Feedback state={state} />
-      <Submit>Se connecter</Submit>
+      <Submit className="mt-2 w-full">Se connecter</Submit>
     </form>
   );
 }
@@ -90,7 +117,7 @@ export function LoginForm() {
 export function PasswordForm() {
   const [state, action] = useActionState(changePassword, undefined);
   return (
-    <form action={action} className="flex flex-col gap-5">
+    <form action={action} className="flex flex-col gap-4">
       <label className={labelClass}>
         Nouveau mot de passe
         <input
@@ -114,7 +141,7 @@ export function PasswordForm() {
         />
       </label>
       <Feedback state={state} />
-      <Submit>Enregistrer</Submit>
+      <Submit className="mt-2 w-full">Enregistrer</Submit>
     </form>
   );
 }
@@ -199,10 +226,10 @@ export function MemberForm({ grades, member }: { grades: GradeOption[]; member?:
           rows={2}
           maxLength={1000}
           defaultValue={member?.note}
-          className={inputClass}
+          className={textareaClass}
         />
       </label>
-      <div className="flex items-center gap-4 sm:col-span-2">
+      <div className="flex flex-wrap items-center gap-4 pt-1 sm:col-span-2">
         <Submit>{member ? 'Enregistrer' : 'Ajouter le membre'}</Submit>
         <Feedback state={state} success={member ? 'Enregistré.' : 'Membre ajouté.'} />
       </div>
@@ -237,7 +264,9 @@ export function ResetPasswordForm({ accountId }: { accountId: string }) {
   return (
     <form action={action} className="flex flex-col gap-2">
       <input type="hidden" name="id" value={accountId} />
-      <Submit className="border-ivoire/20 text-xs text-ivoire/70">Nouveau mot de passe</Submit>
+      <Submit variant="ghost" className="h-10 px-3.5 text-xs">
+        Nouveau mot de passe
+      </Submit>
       <Feedback state={state} />
     </form>
   );
@@ -251,11 +280,11 @@ export function GradeCreateForm() {
   }, [state]);
   return (
     <form ref={form} action={action} className="flex flex-wrap items-end gap-3">
-      <label className={labelClass}>
+      <label className={cn(labelClass, 'min-w-0 flex-1 sm:max-w-xs')}>
         Nouveau grade
         <input name="name" required maxLength={40} className={inputClass} />
       </label>
-      <Submit>Ajouter</Submit>
+      <Submit variant="ghost">Ajouter</Submit>
       <Feedback state={state} />
     </form>
   );

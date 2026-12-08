@@ -35,6 +35,7 @@ Espace de gestion : connexion par compte, grades et autorisations cochables, lis
 - Docker absent du poste : image construite seulement par Coolify, jamais en local.
 - Gestion pas encore en ligne : il faudra une base PostgreSQL sur Coolify, `SESSION_SECRET`
   et `prisma migrate deploy`. Image Docker avec Prisma jamais construite localement.
+- Base locale `prisma dev` : une seule connexion, donc arrêter le site avant `pnpm gestion:owner`.
 - HTTPS non valide sur l'adresse `sslip.io` : un vrai nom de domaine est nécessaire.
 - `next start` avertit à cause de `output: standalone` (fonctionne ; les images utilisent `server.js`).
 - Plugins d'`eslint-config-next` déclarés pour ESLint ≤ 9 (fonctionnent avec ESLint 10).

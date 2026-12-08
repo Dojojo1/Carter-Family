@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { deleteMember } from '@/app/gestion/actions';
-import { Section } from '@/components/gestion/Panel';
+import { PageHeader, Section } from '@/components/gestion/Panel';
 import { MemberForm } from '@/components/gestion/forms';
-import { STATUS_LABELS } from '@/components/gestion/styles';
+import { dangerButtonClass, STATUS_DOT, STATUS_LABELS } from '@/components/gestion/styles';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
 
@@ -19,47 +19,77 @@ export default async function MembersPage() {
     }),
     prisma.grade.findMany({ orderBy: { rank: 'asc' }, select: { id: true, name: true } }),
   ]);
-  // Tri par grade (le plus haut d'abord), puis par nom.
+  // Tri par grade (le plus haut d'abord) ; le tri par statut puis nom est conservé à égalité.
   members.sort((a, b) => (a.grade?.rank ?? 999) - (b.grade?.rank ?? 999));
 
   return (
     <>
-      <h1 className="font-display text-4xl">Membres</h1>
+      <PageHeader eyebrow="Famille" title="Membres">
+        Les personnages de la famille, leur grade et leur statut.
+      </PageHeader>
+
       {editable && (
         <Section title="Ajouter un membre">
           <MemberForm grades={grades} />
         </Section>
       )}
-      <Section title={`Liste (${members.length})`}>
+
+      <Section
+        title="Liste"
+        action={<span className="text-xs tabular-nums text-ivoire/40">{members.length}</span>}
+        flush
+      >
         {members.length === 0 ? (
-          <p className="text-sm text-ivoire/50">Aucun membre pour l’instant.</p>
+          <p className="px-3.5 pb-4 text-sm text-ivoire/50">Aucun membre pour l’instant.</p>
         ) : (
-          <ul className="divide-y divide-ivoire/10">
+          <ul className="flex flex-col gap-1">
             {members.map((m) => (
-              <li key={m.id} className="py-4">
-                <div className="flex flex-wrap items-baseline justify-between gap-3">
-                  <div>
-                    <p className="text-lg">{m.rpName}</p>
-                    <p className="text-sm text-ivoire/50">
-                      <span className="text-or">{m.grade?.name ?? 'Sans grade'}</span> ·{' '}
-                      {STATUS_LABELS[m.status]} · arrivé le{' '}
-                      {m.joinedAt.toLocaleDateString('fr-FR', { timeZone: 'UTC' })}
+              <li
+                key={m.id}
+                className="rounded-[10px] transition-[background-color] duration-150 hover:bg-ivoire/[0.025]"
+              >
+                <div className="flex items-center gap-4 p-3">
+                  <span
+                    aria-hidden
+                    className="grid size-10 shrink-0 place-items-center rounded-full bg-ivoire/[0.05] font-display text-lg uppercase text-or"
+                  >
+                    {m.rpName.charAt(0)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[0.95rem] text-ivoire">{m.rpName}</p>
+                    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ivoire/50">
+                      <span className="text-or/90">{m.grade?.name ?? 'Sans grade'}</span>
+                      <span className="flex items-center gap-1.5">
+                        <span
+                          aria-hidden
+                          className={`size-1.5 rounded-full ${STATUS_DOT[m.status]}`}
+                        />
+                        {STATUS_LABELS[m.status]}
+                      </span>
+                      <span className="tabular-nums">
+                        depuis le {m.joinedAt.toLocaleDateString('fr-FR', { timeZone: 'UTC' })}
+                      </span>
                     </p>
-                    {m.note && <p className="mt-1 text-sm text-ivoire/65">{m.note}</p>}
                   </div>
                   {editable && (
                     <form action={deleteMember}>
                       <input type="hidden" name="id" value={m.id} />
-                      <button type="submit" className="text-xs text-red-300/70 hover:text-red-300">
+                      <button type="submit" className={dangerButtonClass}>
                         Supprimer
                       </button>
                     </form>
                   )}
                 </div>
+                {m.note && (
+                  <p className="px-3 pb-3 pl-[4.25rem] text-pretty text-sm text-ivoire/60">
+                    {m.note}
+                  </p>
+                )}
                 {editable && (
-                  <details className="mt-3">
-                    <summary className="cursor-pointer text-xs uppercase tracking-[0.2em] text-ivoire/45 hover:text-ivoire">
-                      Modifier
+                  <details className="group px-3 pb-3 pl-[4.25rem]">
+                    <summary className="w-fit cursor-pointer list-none text-xs text-ivoire/40 transition-[color] duration-150 hover:text-ivoire">
+                      <span className="group-open:hidden">Modifier</span>
+                      <span className="hidden group-open:inline">Fermer</span>
                     </summary>
                     <div className="mt-4">
                       <MemberForm

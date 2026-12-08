@@ -11,7 +11,11 @@ export interface DatabaseConnection {
 }
 
 /** Connexion paresseuse : sa création n'ouvre aucune connexion réseau. */
-export function createDatabase(connectionString: string): DatabaseConnection {
+/** `maxConnections` : 1 pour la base locale `prisma dev`, qui n'accepte qu'une connexion. */
+export function createDatabase(
+  connectionString: string,
+  { maxConnections = 5 }: { maxConnections?: number } = {},
+): DatabaseConnection {
   let url: URL;
   try {
     url = new URL(connectionString);
@@ -25,7 +29,7 @@ export function createDatabase(connectionString: string): DatabaseConnection {
   const prisma = new PrismaClient({
     adapter: new PrismaPg({
       connectionString,
-      max: 5,
+      max: maxConnections,
       connectionTimeoutMillis: 5_000,
       idleTimeoutMillis: 10_000,
     }),
