@@ -50,7 +50,7 @@ export function AuthPanel({ title, children }: { title: string; children: ReactN
 
 /** Surface : ombre fine plutôt qu'une bordure, rayon 16 px (contenus internes en 10 px). */
 export const surfaceClass =
-  'rounded-2xl bg-[#121212]/90 shadow-[inset_0_0_0_1px_rgba(231,224,210,0.09),0_12px_32px_-16px_rgba(0,0,0,0.7)]';
+  'rounded-xl bg-[linear-gradient(180deg,#141210,#0e0d0c)] shadow-[inset_0_0_0_1px_rgba(184,154,86,0.16),0_16px_36px_-18px_rgba(0,0,0,0.8)]';
 
 export function Section({
   title,
@@ -69,10 +69,12 @@ export function Section({
       <div
         className={cn(
           'flex items-center justify-between gap-4',
-          flush ? 'px-3.5 pb-3 pt-3.5 sm:px-[1.125rem] sm:pt-[1.125rem]' : 'mb-5',
+          flush
+            ? 'px-3.5 pb-3 pt-3.5 sm:px-[1.125rem] sm:pt-[1.125rem]'
+            : 'mb-4 border-b border-ivoire/[0.08] pb-4',
         )}
       >
-        <h2 className="font-display text-[1.7rem] leading-tight text-ivoire">{title}</h2>
+        <h2 className="font-display text-[1.6rem] leading-tight text-ivoire">{title}</h2>
         {action}
       </div>
       {children}

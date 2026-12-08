@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { Icon } from '@/components/gestion/Icon';
 import { PageHero } from '@/components/gestion/PageHero';
@@ -21,15 +22,16 @@ export default async function DashboardPage({
     <>
       <PageHero
         photo={cover.hero}
+        tall
         title={
           <>
-            <span className="text-ivoire/85">Bonjour,</span>{' '}
-            <span className="text-ivoire">{account.username}</span>
+            <span className="font-normal text-ivoire/85">Bienvenue,</span>{' '}
+            <span className="font-semibold text-ivoire">{account.username}</span>
           </>
         }
         badge={account.isOwner ? <Icon name="crown" filled className="size-8 text-or" /> : null}
       >
-        Voici la situation actuelle de la famille.
+        Panneau de gestion de la Carter Family.
       </PageHero>
 
       {refus && (
@@ -47,14 +49,22 @@ export default async function DashboardPage({
               href={card.href}
               className={cn(
                 surfaceClass,
-                'flex items-center gap-5 p-5 backdrop-blur-md transition-[background-color,scale] duration-150 hover:bg-anthracite active:scale-[0.98]',
+                'group relative isolate flex items-center gap-5 overflow-hidden p-5 transition-[scale] duration-150 active:scale-[0.98]',
               )}
             >
+              <Image
+                src={card.photo.src}
+                alt=""
+                fill
+                sizes="(min-width: 1280px) 15vw, 45vw"
+                className="-z-10 object-cover opacity-35 transition-[opacity] duration-300 [mask-image:linear-gradient(90deg,transparent_45%,black_95%)] group-hover:opacity-55"
+                style={{ objectPosition: card.photo.focus }}
+              />
               <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-[#241f16] text-or shadow-[inset_0_0_0_1px_rgba(184,154,86,0.12)]">
                 <Icon name={card.icon} className="size-7" />
               </span>
               <span className="flex min-w-0 flex-col">
-                <span className="text-[0.95rem] text-ivoire/75">{card.label}</span>
+                <span className="font-display text-lg text-ivoire/85">{card.label}</span>
                 <span className="mt-0.5 font-display text-4xl leading-none text-ivoire [font-variant-numeric:lining-nums_tabular-nums]">
                   {card.value}
                 </span>
@@ -96,11 +106,13 @@ export default async function DashboardPage({
                     href={item.href}
                     className="flex items-center gap-4 rounded-[10px] px-2 py-3.5 transition-[background-color] duration-150 hover:bg-ivoire/[0.03]"
                   >
-                    <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#241f16] text-or">
+                    <span className="grid size-12 shrink-0 place-items-center rounded-[10px] bg-[#241f16] text-or shadow-[inset_0_0_0_1px_rgba(184,154,86,0.12)]">
                       <Icon name={item.icon} className="size-5" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-base text-ivoire">{item.title}</span>
+                      <span className="block font-display text-lg leading-snug text-ivoire">
+                        {item.title}
+                      </span>
                       <span className="block truncate text-sm text-ivoire/55">{item.text}</span>
                     </span>
                     <span className="shrink-0 text-sm text-ivoire/45">{item.ago}</span>
@@ -123,7 +135,7 @@ export default async function DashboardPage({
                     <li key={part.name} className="flex items-center gap-3 text-sm">
                       <span
                         aria-hidden
-                        className="size-2.5 shrink-0 rounded-full"
+                        className="size-3 shrink-0 rounded-[3px]"
                         style={{ background: part.color }}
                       />
                       <span className="flex-1 text-ivoire/75">{part.name}</span>

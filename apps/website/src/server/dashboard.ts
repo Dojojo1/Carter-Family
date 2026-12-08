@@ -1,11 +1,13 @@
 import 'server-only';
 import type { IconName } from '@/components/gestion/Icon';
 import { STATUS_LABELS } from '@/components/gestion/styles';
+import { gallery } from '@/config/assets';
+import type { Photo } from '@/config/types';
 import { can } from './permissions';
 import { requireDatabase, type CurrentAccount } from './session';
 
 const WEEK = 7 * 24 * 3600 * 1000;
-const DONUT_COLORS = ['#b89a56', '#d8c08a', '#8a7142', '#5e4d2b', '#e7e0d2', '#3f3420'];
+const DONUT_COLORS = ['#6b1f2a', '#b89a56', '#d8c08a', '#8a7142', '#a3434f', '#5e4d2b'];
 const relative = new Intl.RelativeTimeFormat('fr', { numeric: 'auto' });
 
 function timeAgo(date: Date, now: number) {
@@ -49,6 +51,7 @@ export async function loadDashboard(account: CurrentAccount) {
     label: string;
     value: number;
     note: string;
+    photo: Photo;
     /** Hausse réelle : affichée en vert avec ▲, le reste reste neutre. */
     trend?: boolean;
   }[] = [];
@@ -60,6 +63,7 @@ export async function loadDashboard(account: CurrentAccount) {
       label: 'Membres actifs',
       value: members.filter((m) => m.status === 'ACTIVE').length,
       note: newThisWeek ? `+${newThisWeek} cette semaine` : `${members.length} au total`,
+      photo: gallery.g01,
       trend: newThisWeek > 0,
     });
     cards.push({
@@ -68,6 +72,7 @@ export async function loadDashboard(account: CurrentAccount) {
       label: 'Absents',
       value: members.filter((m) => m.status === 'ABSENT').length,
       note: 'en ce moment',
+      photo: gallery.g07,
     });
   }
   if (accounts)
@@ -77,6 +82,7 @@ export async function loadDashboard(account: CurrentAccount) {
       label: 'Comptes',
       value: accounts.length,
       note: 'accès à la gestion',
+      photo: gallery.g14,
     });
   if (can(account, 'permissions.manage'))
     cards.push({
@@ -85,6 +91,7 @@ export async function loadDashboard(account: CurrentAccount) {
       label: 'Grades',
       value: grades,
       note: 'hiérarchie',
+      photo: gallery.g09,
     });
 
   // ───── Activité récente (données réelles) ─────

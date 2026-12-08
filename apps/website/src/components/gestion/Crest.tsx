@@ -1,4 +1,4 @@
-/** Blason de la famille : couronne, lauriers et initiale, au trait or. */
+/** Blason de la famille : couronne, lauriers et monogramme « CF », au trait or. */
 export function Crest({ className = 'size-16' }: { className?: string }) {
   const leaves = [0, 1, 2, 3, 4, 5];
   return (
@@ -43,11 +43,25 @@ export function Crest({ className = 'size-16' }: { className?: string }) {
         y="41.5"
         textAnchor="middle"
         fontFamily="var(--font-display)"
-        fontSize="21"
+        fontSize="19"
+        letterSpacing="-2.5"
         fill="currentColor"
       >
-        C
+        CF
       </text>
     </svg>
+  );
+}
+
+/** Filet ornemental : deux traits qui s'estompent vers l'extérieur et un losange central. */
+export function Ornament({ className = 'w-36' }: { className?: string }) {
+  return (
+    <span aria-hidden className={`flex items-center gap-1.5 ${className}`}>
+      <span className="h-px flex-1 bg-gradient-to-r from-transparent to-current" />
+      <span className="size-1 rounded-full bg-current" />
+      <span className="size-2 rotate-45 border border-current" />
+      <span className="size-1 rounded-full bg-current" />
+      <span className="h-px flex-1 bg-gradient-to-l from-transparent to-current" />
+    </span>
   );
 }

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/utils/cn';
-import { Crest } from './Crest';
+import { Crest, Ornament } from './Crest';
 import { Icon, type IconName } from './Icon';
 
 export type NavLink = { href: string; label: string; icon: IconName };
@@ -48,10 +48,15 @@ export function GestionShell({ links, username, role, logout, children }: Props)
       <aside
         id="gestion-sidebar"
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col bg-[#0b0b0b] shadow-[1px_0_0_rgba(231,224,210,0.06)] transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col bg-[radial-gradient(120%_60%_at_50%_0%,#1b1512_0%,#0b0a09_60%)] shadow-[1px_0_0_rgba(184,154,86,0.12)] transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] lg:translate-x-0',
           open ? 'translate-x-0' : '-translate-x-full',
         )}
       >
+        {/* Cadre orné */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-2.5 rounded-[18px] shadow-[inset_0_0_0_1px_rgba(184,154,86,0.22)]"
+        />
         <button
           type="button"
           onClick={() => setOpen(false)}
@@ -64,19 +69,22 @@ export function GestionShell({ links, username, role, logout, children }: Props)
         <Link
           href="/gestion"
           onClick={() => setOpen(false)}
-          className="flex shrink-0 flex-col items-center px-6 pb-8 pt-9 text-center"
+          className="relative flex shrink-0 flex-col items-center px-6 pb-7 pt-10 text-center"
         >
-          <Crest className="size-[88px] text-or" />
-          <span className="mt-3 font-display text-[2.15rem] leading-none text-ivoire">
+          <Crest className="size-[96px] text-or" />
+          <span className="mt-4 font-display text-[2.1rem] leading-none tracking-[0.03em] text-ivoire [font-variant-caps:small-caps]">
             Carter Family
           </span>
-          <span className="mt-2 font-display text-lg text-or/70">Gestion de la famille</span>
+          <span className="mt-2.5 text-[0.7rem] uppercase tracking-[0.32em] text-ivoire/55">
+            Système de gestion
+          </span>
+          <Ornament className="mt-5 w-36 text-or/70" />
         </Link>
 
         {/* Zone défilante : la navigation ne pousse jamais le bas de la barre hors de l'écran */}
         <nav
           aria-label="Gestion"
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4"
+          className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-4"
         >
           <ul className="flex flex-col gap-1.5">
             {links.map((link) => {
@@ -88,16 +96,16 @@ export function GestionShell({ links, username, role, logout, children }: Props)
                     onClick={() => setOpen(false)}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'group flex h-[3.25rem] items-center gap-4 rounded-xl px-4 text-[1.05rem] transition-[background-color,color] duration-150',
+                      'group flex h-[3.25rem] items-center gap-4 rounded-[10px] px-4 font-display text-[1.2rem] transition-[background-color,color] duration-150',
                       active
-                        ? 'bg-[linear-gradient(90deg,#3d3120,#2a2318)] text-ivoire'
-                        : 'text-ivoire/65 hover:bg-ivoire/[0.04] hover:text-ivoire',
+                        ? 'bg-[linear-gradient(90deg,#5e1c25,#33121a_70%,#24100f)] text-ivoire shadow-[inset_0_0_0_1px_rgba(196,96,96,0.28),0_8px_20px_-10px_rgba(94,28,37,0.9)]'
+                        : 'text-ivoire/75 hover:bg-ivoire/[0.04] hover:text-ivoire',
                     )}
                   >
                     <span
                       className={cn(
                         'transition-[color] duration-150',
-                        active ? 'text-ivoire' : 'text-ivoire/50 group-hover:text-ivoire/80',
+                        active ? 'text-or' : 'text-or/70 group-hover:text-or',
                       )}
                     >
                       <Icon name={link.icon} className="size-[22px]" />
@@ -110,10 +118,11 @@ export function GestionShell({ links, username, role, logout, children }: Props)
           </ul>
         </nav>
 
-        <div className="shrink-0 p-4 shadow-[0_-1px_0_rgba(231,224,210,0.06)]">
+        <div className="relative flex shrink-0 flex-col items-center gap-3 px-5 pb-6 pt-2">
+          <Ornament className="w-28 text-or/50" />
           <Link
             href="/"
-            className="flex h-11 items-center gap-3 rounded-xl px-4 text-sm text-ivoire/50 transition-[background-color,color] duration-150 hover:bg-ivoire/[0.04] hover:text-ivoire"
+            className="flex h-11 w-full items-center gap-3 rounded-[10px] px-4 text-sm text-ivoire/50 transition-[background-color,color] duration-150 hover:bg-ivoire/[0.04] hover:text-ivoire"
           >
             <Icon name="external" />
             Voir le site vitrine
@@ -172,10 +181,16 @@ function AccountMenu({ username, role, logout }: Omit<Props, 'links' | 'children
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={`Compte de ${username}`}
-        className="flex items-center gap-2 rounded-full p-1 pr-2 transition-[background-color,scale] duration-150 hover:bg-ivoire/[0.06] active:scale-[0.96]"
+        className="flex items-center gap-3 rounded-full bg-noir/40 p-1 pr-3 shadow-[inset_0_0_0_1px_rgba(184,154,86,0.18)] backdrop-blur-md transition-[background-color,scale] duration-150 hover:bg-noir/60 active:scale-[0.96]"
       >
-        <span className="grid size-10 place-items-center rounded-full bg-[linear-gradient(135deg,#b89a56,#6e5a30)] text-sm font-medium uppercase text-noir">
+        <span className="grid size-10 place-items-center rounded-full bg-[linear-gradient(135deg,#b89a56,#6e5a30)] font-display text-base font-semibold uppercase text-noir shadow-[0_0_0_2px_#0b0a09,0_0_0_3px_rgba(184,154,86,0.6)]">
           {username.slice(0, 2)}
+        </span>
+        <span className="hidden text-left leading-tight sm:block">
+          <span className="block max-w-40 truncate font-display text-base text-ivoire">
+            {username}
+          </span>
+          <span className="block text-xs text-or/75">{role}</span>
         </span>
         <Icon
           name="chevron"

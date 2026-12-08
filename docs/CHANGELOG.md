@@ -1,5 +1,13 @@
 # Historique
 
+## 2026-12-08 — Gestion : direction « cabinet de la famille »
+
+Barre latérale à cadre orné : blason au monogramme « CF », « Carter Family » en petites capitales,
+« Système de gestion », filets ornementaux ; libellés en serif et élément actif bordeaux. Menu de compte
+avec nom et grade. Accueil « Bienvenue, … » sur une photo plus haute, cartes de chiffres sur photo
+fondue, surfaces à liseré doré, titres de section soulignés, bordeaux dans la répartition par grade.
+Contrôles : 4 builds, typecheck, lint, format, 31 tests, 3 E2E et structure réussis.
+
 ## 2026-12-08 — Gestion plus fidèle à la maquette
 
 Photo d'en-tête plus lumineuse, titres et textes plus grands, couronne pleine pour le propriétaire ;
