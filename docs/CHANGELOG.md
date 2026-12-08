@@ -1,5 +1,14 @@
 # Historique
 
+## 2026-12-08 — Tableau de bord de la gestion
+
+Nouvelle mise en page inspirée de la maquette fournie : blason et « Gestion de la famille » dans la barre
+latérale, élément actif en dégradé or, photo d'en-tête étendue derrière le haut de page, menu de compte
+en haut à droite. Tableau de bord sur données réelles : chiffres (dont nouveaux membres de la semaine),
+activité récente (ajouts de membres, fiches mises à jour, comptes créés), anneau de répartition par grade
+et compte par statut. Calculs dans `src/server/dashboard.ts`.
+Contrôles : 4 builds, typecheck, lint, format, 31 tests, 3 E2E et structure réussis.
+
 ## 2026-12-08 — Photos dans la gestion
 
 Bandeaux photo façon site vitrine en tête de chaque page (photo de la famille, dégradé, grain, zoom lent

@@ -26,7 +26,7 @@ export default async function MembersPage() {
 
   return (
     <>
-      <PageHero photo={gallery.g01} eyebrow="Famille" title="Membres">
+      <PageHero photo={gallery.g01} title="Membres">
         Les personnages de la famille, leur grade et leur statut.
       </PageHero>
 

@@ -22,7 +22,7 @@ export default async function AccountsPage() {
 
   return (
     <>
-      <PageHero photo={gallery.g05} eyebrow="Accès" title="Comptes">
+      <PageHero photo={gallery.g05} title="Comptes">
         Qui peut se connecter à la gestion. Un mot de passe provisoire est généré à la création ; la
         personne le change à sa première connexion.
       </PageHero>

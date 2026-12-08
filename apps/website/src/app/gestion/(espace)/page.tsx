@@ -1,101 +1,44 @@
 import Link from 'next/link';
-import { Icon, type IconName } from '@/components/gestion/Icon';
-import Image from 'next/image';
-import { surfaceClass } from '@/components/gestion/Panel';
+import { Icon } from '@/components/gestion/Icon';
 import { PageHero } from '@/components/gestion/PageHero';
-import { brand, cover, memberPhotos } from '@/config/assets';
-import { can } from '@/server/permissions';
-import { requireAccount, requireDatabase } from '@/server/session';
+import { Section, surfaceClass } from '@/components/gestion/Panel';
+import { STATUS_DOT, STATUS_LABELS } from '@/components/gestion/styles';
+import { cover } from '@/config/assets';
+import { loadDashboard } from '@/server/dashboard';
+import { requireAccount } from '@/server/session';
 import { cn } from '@/utils/cn';
 
-export default async function ManagementHomePage({
+export default async function DashboardPage({
   searchParams,
 }: {
   searchParams: Promise<{ refus?: string }>;
 }) {
   const account = await requireAccount();
   const { refus } = await searchParams;
-  const prisma = requireDatabase();
-  const seeMembers = can(account, 'members.view');
-  const [active, absent, accounts, grades] = await Promise.all([
-    seeMembers ? prisma.member.count({ where: { status: 'ACTIVE' } }) : null,
-    seeMembers ? prisma.member.count({ where: { status: 'ABSENT' } }) : null,
-    can(account, 'accounts.manage') ? prisma.account.count() : null,
-    can(account, 'permissions.manage') ? prisma.grade.count() : null,
-  ]);
-
-  const cards: { href: string; icon: IconName; label: string; value: number; unit: string }[] = [];
-  if (active !== null)
-    cards.push({
-      href: '/gestion/membres',
-      icon: 'users',
-      label: 'Membres actifs',
-      value: active,
-      unit: 'membres',
-    });
-  if (absent !== null)
-    cards.push({
-      href: '/gestion/membres',
-      icon: 'users',
-      label: 'Absents',
-      value: absent,
-      unit: 'membres',
-    });
-  if (accounts !== null)
-    cards.push({
-      href: '/gestion/comptes',
-      icon: 'key',
-      label: 'Comptes',
-      value: accounts,
-      unit: 'accès',
-    });
-  if (grades !== null)
-    cards.push({
-      href: '/gestion/autorisations',
-      icon: 'shield',
-      label: 'Grades',
-      value: grades,
-      unit: 'grades',
-    });
+  const { cards, recent, distribution, total, statusCounts } = await loadDashboard(account);
 
   return (
     <>
       <PageHero
         photo={cover.hero}
-        eyebrow={brand.tagline}
-        title={`Bonjour, ${account.username}`}
-        size="lg"
+        title={
+          <>
+            <span className="text-ivoire/80">Bonjour,</span> {account.username}
+          </>
+        }
+        badge={account.isOwner ? <Icon name="crown" className="size-7 text-or" /> : null}
       >
-        <p>{brand.motto}</p>
-        <div className="mt-5 flex items-center gap-3">
-          <div className="flex -space-x-3">
-            {memberPhotos.map((photo) => (
-              <span
-                key={photo.src}
-                className="relative size-11 overflow-hidden rounded-full shadow-[0_0_0_2px_#080808]"
-              >
-                <Image
-                  src={photo.src}
-                  alt={photo.alt}
-                  fill
-                  sizes="44px"
-                  className="object-cover"
-                  style={{ objectPosition: photo.focus }}
-                />
-              </span>
-            ))}
-          </div>
-          <span className="text-xs text-ivoire/50">La famille Carter</span>
-        </div>
+        Voici la situation actuelle de la famille.
       </PageHero>
 
       {refus && (
         <p role="alert" className="rounded-2xl bg-red-400/10 px-5 py-4 text-sm text-red-200">
-          Ton grade n’a pas accès à cette partie. Demande à un responsable de cocher l’autorisation.
+          Ton grade n’a pas accès à cette partie. Un responsable peut cocher l’autorisation dans «
+          Grades et droits ».
         </p>
       )}
 
-      {cards.length > 0 ? (
+      {cards.length > 0 && (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {cards.map((card) => (
             <Link
@@ -103,28 +46,154 @@ export default async function ManagementHomePage({
               href={card.href}
               className={cn(
                 surfaceClass,
-                'group flex flex-col gap-6 p-5 transition-[background-color,scale] duration-150 hover:bg-anthracite active:scale-[0.98]',
+                'flex items-start gap-4 p-5 backdrop-blur-md transition-[background-color,scale] duration-150 hover:bg-anthracite active:scale-[0.98]',
               )}
             >
-              <div className="flex items-center justify-between text-ivoire/45">
-                <span className="text-xs uppercase tracking-[0.2em]">{card.label}</span>
-                <span className="grid size-9 place-items-center rounded-[10px] bg-ivoire/[0.04] text-or">
-                  <Icon name={card.icon} />
+              <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-or/[0.12] text-or">
+                <Icon name={card.icon} className="size-[22px]" />
+              </span>
+              <span className="flex min-w-0 flex-col">
+                <span className="text-sm text-ivoire/70">{card.label}</span>
+                <span className="mt-1 text-3xl font-light tabular-nums text-ivoire">
+                  {card.value}
                 </span>
-              </div>
-              <p className="font-display text-5xl leading-none tabular-nums [font-variant-numeric:lining-nums_tabular-nums]">
-                {card.value}
-                <span className="ml-2 font-sans text-sm text-ivoire/40">{card.unit}</span>
-              </p>
+                <span className="mt-1.5 text-xs text-emerald-300/80">{card.note}</span>
+              </span>
             </Link>
           ))}
         </div>
-      ) : (
-        <p className={cn(surfaceClass, 'p-6 text-sm text-ivoire/55')}>
-          Ton grade n’a encore accès à aucune partie. Un responsable peut te donner des droits dans
-          « Autorisations ».
-        </p>
       )}
+
+      <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+        <Section
+          title="Activité récente"
+          action={
+            statusCounts && (
+              <Link
+                href="/gestion/membres"
+                className="flex items-center gap-1.5 text-sm text-or transition-[color] duration-150 hover:text-[#d4bd84]"
+              >
+                Voir tout <Icon name="arrow" className="size-4" />
+              </Link>
+            )
+          }
+        >
+          {recent.length === 0 ? (
+            <p className="text-sm text-ivoire/50">
+              Rien pour l’instant. Les ajouts de membres et de comptes apparaîtront ici.
+            </p>
+          ) : (
+            <ul className="-mx-2 flex flex-col">
+              {recent.map((item, i) => (
+                <li key={i}>
+                  <Link
+                    href={item.href}
+                    className="flex items-center gap-4 rounded-[10px] px-2 py-3 transition-[background-color] duration-150 hover:bg-ivoire/[0.03]"
+                  >
+                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-ivoire/[0.05] text-or">
+                      <Icon name={item.icon} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[0.95rem] text-ivoire">{item.title}</span>
+                      <span className="block truncate text-sm text-ivoire/55">{item.text}</span>
+                    </span>
+                    <span className="shrink-0 text-xs text-ivoire/40">{item.ago}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+
+        {statusCounts && (
+          <Section title="Répartition par grade">
+            {total === 0 ? (
+              <p className="text-sm text-ivoire/50">Aucun membre pour l’instant.</p>
+            ) : (
+              <div className="flex flex-col items-center gap-6 sm:flex-row lg:flex-col xl:flex-row">
+                <Donut parts={distribution} total={total} />
+                <ul className="flex w-full flex-col gap-3">
+                  {distribution.map((part) => (
+                    <li key={part.name} className="flex items-center gap-3 text-sm">
+                      <span
+                        aria-hidden
+                        className="size-2.5 shrink-0 rounded-full"
+                        style={{ background: part.color }}
+                      />
+                      <span className="flex-1 text-ivoire/75">{part.name}</span>
+                      <span className="tabular-nums text-ivoire">
+                        {Math.round((part.count / total) * 100)} %
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 border-t border-ivoire/[0.06] pt-5 text-xs text-ivoire/55">
+              {statusCounts.map(({ status, count }) => (
+                <span key={status} className="flex items-center gap-2">
+                  <span aria-hidden className={`size-1.5 rounded-full ${STATUS_DOT[status]}`} />
+                  {STATUS_LABELS[status]}
+                  <span className="tabular-nums text-ivoire">{count}</span>
+                </span>
+              ))}
+            </div>
+          </Section>
+        )}
+      </div>
     </>
+  );
+}
+
+/** Anneau SVG : une part par grade, total au centre. */
+function Donut({
+  parts,
+  total,
+}: {
+  parts: { name: string; count: number; color: string }[];
+  total: number;
+}) {
+  const radius = 42;
+  const circumference = 2 * Math.PI * radius;
+  const segments = parts.reduce<{ part: (typeof parts)[number]; start: number }[]>((list, part) => {
+    const previous = list.at(-1);
+    const start = previous ? previous.start + (previous.part.count / total) * circumference : 0;
+    return [...list, { part, start }];
+  }, []);
+  return (
+    <div className="relative size-44 shrink-0">
+      <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden>
+        <circle
+          cx="50"
+          cy="50"
+          r={radius}
+          fill="none"
+          stroke="rgba(231,224,210,0.06)"
+          strokeWidth="11"
+        />
+        {segments.map(({ part, start }) => {
+          const length = (part.count / total) * circumference;
+          return (
+            <circle
+              key={part.name}
+              cx="50"
+              cy="50"
+              r={radius}
+              fill="none"
+              stroke={part.color}
+              strokeWidth="11"
+              strokeDasharray={`${Math.max(length - (parts.length > 1 ? 1 : 0), 0)} ${circumference}`}
+              strokeDashoffset={-start}
+            />
+          );
+        })}
+      </svg>
+      <div className="absolute inset-0 grid place-items-center text-center">
+        <div>
+          <p className="text-3xl font-light tabular-nums">{total}</p>
+          <p className="text-xs text-ivoire/50">membres</p>
+        </div>
+      </div>
+    </div>
   );
 }

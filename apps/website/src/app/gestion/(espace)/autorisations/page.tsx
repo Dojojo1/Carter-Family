@@ -8,7 +8,7 @@ import { dangerButtonClass, inputClass } from '@/components/gestion/styles';
 import { PERMISSIONS } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
 
-export const metadata: Metadata = { title: 'Autorisations' };
+export const metadata: Metadata = { title: 'Grades et droits' };
 
 const smallButton =
   'grid size-10 place-items-center rounded-[10px] text-ivoire/55 transition-[background-color,color,scale] duration-150 hover:bg-ivoire/[0.05] hover:text-ivoire active:scale-[0.96] disabled:pointer-events-none disabled:opacity-20';
@@ -19,11 +19,11 @@ export default async function PermissionsPage() {
 
   return (
     <>
-      <PageHero photo={gallery.g09} eyebrow="Accès" title="Autorisations">
+      <PageHero photo={gallery.g09} title="Grades et droits">
         Coche ce que chaque grade peut faire. Le propriétaire garde toujours tous les droits.
       </PageHero>
 
-      <Section title="Accès par grade">
+      <Section title="Droits par grade">
         {grades.length === 0 ? (
           <p className="text-sm text-ivoire/50">Ajoute d’abord un grade ci-dessous.</p>
         ) : (
@@ -73,7 +73,7 @@ export default async function PermissionsPage() {
         )}
       </Section>
 
-      <Section title="Grades — du plus haut au plus bas">
+      <Section title="Hiérarchie des grades">
         <ul className="mb-6 flex flex-col gap-2">
           {grades.map((g, i) => (
             <li

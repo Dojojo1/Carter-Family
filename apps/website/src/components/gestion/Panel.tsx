@@ -50,7 +50,7 @@ export function AuthPanel({ title, children }: { title: string; children: ReactN
 
 /** Surface : ombre fine plutôt qu'une bordure, rayon 16 px (contenus internes en 10 px). */
 export const surfaceClass =
-  'rounded-2xl bg-anthracite/60 shadow-[0_0_0_1px_rgba(231,224,210,0.06),0_8px_24px_-12px_rgba(0,0,0,0.6)]';
+  'rounded-2xl bg-[#111111]/80 shadow-[0_0_0_1px_rgba(231,224,210,0.06),0_8px_24px_-12px_rgba(0,0,0,0.6)]';
 
 export function Section({
   title,
@@ -72,7 +72,7 @@ export function Section({
           flush ? 'px-3.5 pb-3 pt-3.5 sm:px-[1.125rem] sm:pt-[1.125rem]' : 'mb-5',
         )}
       >
-        <h2 className="text-xs uppercase tracking-[0.22em] text-ivoire/50">{title}</h2>
+        <h2 className="font-display text-2xl text-ivoire">{title}</h2>
         {action}
       </div>
       {children}
