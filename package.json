@@ -1,0 +1,40 @@
+{
+  "name": "carter-family",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=26.13.1 <27"
+  },
+  "scripts": {
+    "check:structure": "node scripts/maintenance/check-structure.mjs",
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "eslint . --max-warnings 0 && node scripts/maintenance/check-boundaries.mjs",
+    "typecheck": "turbo run typecheck && tsc -p tsconfig.tools.json",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "dev:website": "pnpm exec turbo run build --filter=@carter-family/website^... && pnpm --filter @carter-family/website dev",
+    "dev:management": "pnpm exec turbo run build --filter=@carter-family/management^... && pnpm --filter @carter-family/management dev",
+    "dev:api": "pnpm exec turbo run build --filter=@carter-family/api^... && pnpm --filter @carter-family/api dev",
+    "dev:bot": "pnpm exec turbo run build --filter=@carter-family/discord-bot^... && pnpm --filter @carter-family/discord-bot dev",
+    "db:validate": "pnpm --filter @carter-family/database db:validate",
+    "audit:dependencies": "pnpm audit --prod"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "26.6.11",
+    "eslint": "10.16.0",
+    "prettier": "3.10.2",
+    "turbo": "2.11.13",
+    "typescript": "5.9.3",
+    "vite": "8.0.0",
+    "vitest": "5.1.2",
+    "tsx": "4.23.15",
+    "@carter-family/config-eslint": "workspace:*",
+    "eslint-config-next": "16.5.0"
+  }
+}

@@ -1,0 +1,30 @@
+# Historique
+
+## 2026-12-08 — Git et authentification
+
+Dépôt Git initialisé. Auth.js v5 encore en bêta : maintien de next-auth 4.24.15 (ADR 0002).
+
+## 2026-12-08 — Clôture phase 02
+
+Build, typecheck, lint, formatage, 40 tests Vitest, 2 E2E Playwright, validation Prisma,
+contrôle de structure et audit de production réussis. Bot vérifié hors ligne.
+Corrections : import NextAuth Discord, configuration TypeScript ciblée Next (ADR 0001),
+types Node du bot épinglés en 25.9.12, erreurs de typage API/api-client, accents corrompus,
+masquage des secrets OAuth dans les logs, duplication de validation retirée du bot,
+contrôle de structure adapté à l'installation. Prototype phase 03 déplacé dans .tmp.
+Limite : Docker absent, images non construites.
+
+## 2026-12-05 — Fondations
+
+Création de la structure monorepo, configurations préparatoires, exemples d'environnement,
+schéma Prisma sans modèles et documentation permanente en français.
+Recensement des skills natifs/plugins disponibles, sans installation.
+Vérification des versions par métadonnées npm ; exclusion de TypeScript 7 et de Prisma 8 RC.
+Aucune interface, donnée, intégration ou infrastructure fonctionnelle.
+
+Vérifications finales : contrôle natif réussi (104 dossiers, 25 JSON et 25 liens locaux),
+syntaxe des 7 fichiers .mjs validée par node --check, aucun diagnostic éditeur signalé.
+Inventaire final : 68 fichiers, dont 22 documents Markdown ; quatre applications et dix packages.
+Absence confirmée de node_modules, lockfile et fichiers .env réels.
+Les contrôles de typage, lint, build et tests applicatifs n'ont pas été exécutés,
+car les dépendances ne sont pas installées et aucun programme applicatif n'existe.

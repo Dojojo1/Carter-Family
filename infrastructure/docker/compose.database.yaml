@@ -1,0 +1,24 @@
+# Explicit opt-in overlay: add this file only for a local PostgreSQL service.
+services:
+  postgres:
+    profiles: [database]
+    image: postgres:17.11-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-carter_family}
+      POSTGRES_USER: ${POSTGRES_USER:-carter_family}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define a local PostgreSQL password outside version control}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - platform
+    # No published port: only containers attached to platform can access PostgreSQL.
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  postgres-data:

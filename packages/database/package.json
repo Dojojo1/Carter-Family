@@ -1,0 +1,31 @@
+{
+  "name": "@carter-family/database",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.check.json",
+    "lint": "eslint .",
+    "db:validate": "prisma validate",
+    "db:generate": "prisma generate"
+  },
+  "dependencies": {
+    "@carter-family/logger": "workspace:*",
+    "@prisma/client": "7.10.1",
+    "@prisma/adapter-pg": "7.10.1",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@carter-family/config-typescript": "workspace:*",
+    "@carter-family/config-eslint": "workspace:*",
+    "@types/pg": "8.15.6",
+    "prisma": "7.10.1"
+  }
+}

@@ -1,0 +1,10 @@
+// Aucun modèle métier ou donnée fictive.
+// L'URL est lue par prisma.config.ts, pas par ce schéma.
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
