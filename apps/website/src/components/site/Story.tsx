@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import type { SectionMeta, StoryContent } from '@/config/types';
 import { Picture } from '@/components/ui/Picture';
 import { EASE, Reveal, RevealPhoto, SectionHeader } from '@/components/ui/motion';
@@ -29,21 +29,21 @@ export function Story({ section, content }: { section: SectionMeta; content: Sto
           <div className="relative hidden lg:col-span-5 lg:block">
             <div className="sticky top-[14vh]">
               <div className="relative aspect-[4/5] w-full overflow-hidden bg-anthracite photo-edge">
-                <AnimatePresence initial={false}>
+                {/* Toutes les photos sont chargées d'avance et se fondent l'une dans l'autre. */}
+                {content.chapters.map((c, i) => (
                   <motion.div
-                    key={active}
+                    key={c.n}
                     className="absolute inset-0"
-                    initial={{ opacity: 0, scale: 1.12, clipPath: 'inset(0 0 100% 0)' }}
-                    animate={{ opacity: 1, scale: 1, clipPath: 'inset(0 0 0% 0)' }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 1.3, ease: EASE }}
+                    initial={false}
+                    animate={{ opacity: i === active ? 1 : 0, scale: i === active ? 1 : 1.06 }}
+                    transition={{ duration: 1.8, ease: 'easeInOut' }}
                   >
                     <Picture
-                      photo={current.photo}
+                      photo={c.photo}
                       className="brightness-[0.8] saturate-[0.8] contrast-[1.05]"
                     />
                   </motion.div>
-                </AnimatePresence>
+                ))}
                 <div
                   aria-hidden
                   className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_50%,rgba(8,8,8,0.55)_100%)]"

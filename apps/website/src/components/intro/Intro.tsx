@@ -4,9 +4,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion, useSpring, useTransform } from 'motion/react';
 import type { Brand, Photo } from '@/config/types';
 import { HeroBackdrop } from '@/components/ui/HeroBackdrop';
+import { GlitchBackdrop } from './GlitchBackdrop';
+import { TvInterference } from './TvInterference';
 import PhotoFlight from './PhotoFlight';
 
-const FLIGHT_DURATION = 4.4; // secondes
+const FLIGHT_DURATION = 6.5; // secondes
 const FLIGHT_MAX = 12; // emplacements disponibles dans PhotoFlight
 
 /**
@@ -93,8 +95,6 @@ export function Intro({ cover, tunnel, brand, onReveal, onDone }: Props) {
   const my = useSpring(0, { stiffness: 40, damping: 20 });
   const farX = useTransform(mx, (v) => v * -18);
   const farY = useTransform(my, (v) => v * -18);
-  const nearX = useTransform(mx, (v) => v * 34);
-  const nearY = useTransform(my, (v) => v * 34);
 
   useEffect(() => {
     if (reduced) return;
@@ -157,20 +157,13 @@ export function Intro({ cover, tunnel, brand, onReveal, onDone }: Props) {
         aria-hidden
         className="absolute inset-0"
         animate={{ opacity: inFlight ? 0 : 1 }}
-        transition={{ duration: inFlight ? 1.4 : 0, delay: inFlight ? 0.5 : 0, ease: 'easeInOut' }}
+        transition={{ duration: inFlight ? 1.6 : 0, delay: inFlight ? 0.3 : 0, ease: 'easeInOut' }}
       >
+        <GlitchBackdrop burst={inFlight} />
         {/* lueurs or et bordeaux qui dérivent */}
         <motion.div className="absolute -inset-[10%]" style={{ x: farX, y: farY }}>
           <div className="absolute left-[8%] top-[10%] size-[60vmax] rounded-full bg-[radial-gradient(closest-side,rgba(184,154,86,0.22),transparent)] mix-blend-screen animate-drift-a" />
           <div className="absolute -bottom-[10%] -right-[4%] size-[70vmax] rounded-full bg-[radial-gradient(closest-side,rgba(72,21,29,0.7),transparent)] mix-blend-screen animate-drift-b" />
-        </motion.div>
-        {/* faisceau de lumière qui respire */}
-        <motion.div className="absolute -inset-[10%]" style={{ x: nearX, y: nearY }}>
-          <motion.div
-            className="absolute left-1/2 -top-[10%] h-[120%] w-[34vw] -translate-x-1/2 -skew-x-[14deg] bg-[linear-gradient(90deg,transparent,rgba(231,224,210,0.5),transparent)] blur-[60px]"
-            animate={reduced ? { opacity: 0.08 } : { opacity: [0.05, 0.16, 0.05] }}
-            transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-          />
         </motion.div>
         <FilmLook />
       </motion.div>
@@ -230,14 +223,16 @@ export function Intro({ cover, tunnel, brand, onReveal, onDone }: Props) {
           className="absolute inset-0 z-10"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.25, ease: 'easeOut' }}
+          transition={{ duration: 1.2, delay: 0.2, ease: 'easeInOut' }}
         >
-          <PhotoFlight
-            photos={flightPhotos}
-            onDone={leave}
-            duration={FLIGHT_DURATION}
-            force={!RESPECT_REDUCED_MOTION}
-          />
+          <TvInterference>
+            <PhotoFlight
+              photos={flightPhotos}
+              onDone={leave}
+              duration={FLIGHT_DURATION}
+              force={!RESPECT_REDUCED_MOTION}
+            />
+          </TvInterference>
         </motion.div>
       )}
     </motion.div>

@@ -60,7 +60,7 @@ export function Hero({ ready, brand, photo }: { ready: boolean; brand: Brand; ph
                   show: { y: '0%', opacity: 1, transition: { duration: 1.6, ease: EASE } },
                 }}
               >
-                {l}
+                <Decode text={l} active={ready} delay={500 + i * 110} duration={800} />
               </motion.span>
             ))}
           </span>
@@ -79,7 +79,7 @@ export function Hero({ ready, brand, photo }: { ready: boolean; brand: Brand; ph
                 },
               }}
             >
-              {second.toLowerCase()}
+              <Decode text={second.toLowerCase()} active={ready} delay={900} duration={1300} />
             </motion.span>
           </span>
         </h1>

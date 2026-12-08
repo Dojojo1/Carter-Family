@@ -687,3 +687,27 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ───────── Intro : collage « piraté » ───────── */
+.glitch-base {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  object-fit: cover;
+  user-select: none;
+  pointer-events: none;
+  filter: blur(5px) brightness(0.42) saturate(0.7) contrast(1.1);
+}
+.glitch-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.glitch-scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.3) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
+}
