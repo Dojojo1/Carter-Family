@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-12-08 — Nature morte dans la barre latérale
+
+Visuel fourni (whisky, cigare, couronne, lettre au sceau CF) en fond de la barre latérale, calé en bas :
+il commence toujours sous le menu, se fond depuis le haut, et un voile en pied garde « Voir le site
+vitrine » lisible. `barre-laterale.webp` (61 Ko).
+Contrôles : 4 builds, typecheck, lint, format, 31 tests, 3 E2E et structure réussis.
+
 ## 2026-12-08 — Logo officiel de la gestion
 
 Logo fourni (blason, « Carter Family », « Système de gestion », filet) en tête de la barre latérale, à la

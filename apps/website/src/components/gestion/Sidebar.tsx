@@ -254,6 +254,19 @@ function SidebarFrame() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
       <div className="absolute inset-0 bg-[radial-gradient(140%_55%_at_50%_0%,#1c150e_0%,#0d0a07_48%,#070605_100%)]" />
+      {/* Nature morte calée en bas, toujours sous le menu (même sur un écran bas),
+          fondue depuis le haut ; voile en pied pour garder le lien lisible */}
+      <div className="absolute inset-x-0 bottom-0 top-[470px] overflow-hidden">
+        <Image
+          src={brandArt.sidebar}
+          alt=""
+          fill
+          priority
+          sizes="300px"
+          className="object-cover object-bottom [mask-image:linear-gradient(180deg,transparent_0%,black_32%)]"
+        />
+        <div className="absolute inset-x-0 bottom-0 h-36 bg-[linear-gradient(0deg,#070605_15%,rgba(7,6,5,0.75)_55%,rgba(7,6,5,0))]" />
+      </div>
       <div className="grain-layer absolute inset-0 opacity-[0.05] mix-blend-overlay" />
       <div className="absolute inset-y-0 right-0 w-px bg-[#b8914f]/75" />
     </div>

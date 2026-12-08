@@ -116,6 +116,8 @@ export const managementBanners = {
 export const brandArt = {
   logo: url('/images/gestion/logo.webp'),
   divider: url('/images/gestion/filet.webp'),
+  /** Fond de la barre latérale : nature morte (whisky, cigare, couronne, sceau) calée en bas. */
+  sidebar: url('/images/gestion/barre-laterale.webp'),
 };
 
 /* ───────── Traversée d'entrée ─────────
