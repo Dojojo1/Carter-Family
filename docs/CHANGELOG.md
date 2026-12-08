@@ -1,5 +1,13 @@
 # Historique
 
+## 2026-12-08 — Logo officiel de la gestion
+
+Logo fourni (blason, « Carter Family », « Système de gestion », filet) en tête de la barre latérale, à la
+place du blason redessiné et des textes. Filet doré fourni utilisé pour tous les ornements (bas de la
+barre, sous les titres de page). Images détourées et converties en WebP : `logo.webp` (123 Ko),
+`filet.webp` (9 Ko). `Crest.tsx` supprimé.
+Contrôles : 4 builds, typecheck, lint, format, 31 tests, 3 E2E et structure réussis.
+
 ## 2026-12-08 — Barre latérale sans cadre
 
 Cadre retiré en haut, en bas et à gauche : il ne reste qu'un filet doré sur toute la hauteur, entre la

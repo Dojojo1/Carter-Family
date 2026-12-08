@@ -112,6 +112,12 @@ export const managementBanners = {
   ),
 } satisfies Record<string, Photo>;
 
+/** Logo officiel de la gestion (blason, nom, « Système de gestion », filet) et filet seul, fonds transparents. */
+export const brandArt = {
+  logo: url('/images/gestion/logo.webp'),
+  divider: url('/images/gestion/filet.webp'),
+};
+
 /* ───────── Traversée d'entrée ─────────
  * Photographies traversées après le clic sur « Entrer », dans l'ordre de passage :
  * 10 emplacements au plus (7 sur mobile). Alternance de plans larges et rapprochés.

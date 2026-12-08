@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { brandArt } from '@/config/assets';
 import { cn } from '@/utils/cn';
-import { Crest } from './Crest';
 import { Ornament } from './Ornament';
 import { Icon, type IconName } from './Icon';
 
@@ -67,16 +68,16 @@ export function GestionShell({ links, username, role, logout, children }: Props)
         <Link
           href="/gestion"
           onClick={() => setOpen(false)}
-          className="relative flex shrink-0 flex-col items-center px-8 pb-5 pt-10 text-center"
+          className="relative flex shrink-0 flex-col items-center px-8 pb-8 pt-10 text-center"
         >
-          <Crest className="size-[118px] drop-shadow-[0_4px_14px_rgba(0,0,0,0.6)]" />
-          <span className="mt-2 bg-[linear-gradient(180deg,#f3e2b3_0%,#d4ae62_55%,#a7803f_100%)] bg-clip-text font-display text-[1.95rem] font-medium leading-none tracking-[0.05em] text-transparent [font-variant-caps:small-caps]">
-            Carter Family
-          </span>
-          <span className="mt-2.5 text-[0.66rem] font-medium uppercase tracking-[0.38em] text-[#cbb68c]/70">
-            Système de gestion
-          </span>
-          <Ornament className="mt-4 w-40 text-[#b8914f]" />
+          <Image
+            src={brandArt.logo}
+            alt="Carter Family, système de gestion"
+            width={640}
+            height={455}
+            priority
+            className="h-auto w-[236px] select-none drop-shadow-[0_6px_18px_rgba(0,0,0,0.65)]"
+          />
         </Link>
 
         {/* Zone défilante : la navigation ne pousse jamais le bas de la barre hors de l'écran */}
@@ -131,7 +132,7 @@ export function GestionShell({ links, username, role, logout, children }: Props)
         </nav>
 
         <div className="relative flex shrink-0 flex-col items-center gap-2 px-8 pb-12 pt-3">
-          <Ornament className="w-32 text-[#b8914f]/70" />
+          <Ornament className="w-36 opacity-80" />
           <Link
             href="/"
             className="flex h-10 items-center gap-2.5 rounded-[10px] px-3 font-display text-[0.95rem] text-ivoire/55 transition-[color] duration-150 hover:text-ivoire"

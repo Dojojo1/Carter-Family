@@ -38,7 +38,7 @@ export function PageHero({
             {children}
           </p>
         )}
-        <Ornament className="mt-4 w-32 text-or/70" />
+        <Ornament className="mt-4 w-44" />
       </header>
     </>
   );
