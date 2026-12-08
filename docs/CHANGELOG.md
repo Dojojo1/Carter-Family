@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-12-08 — Import du site vitrine
+
+Site vitrine de `carter-family-showcase` intégré à `apps/website` (composants, contenus, photos WebP,
+polices). Code adapté aux règles TypeScript strictes et aux règles des hooks React ; `no-img-element`
+désactivé seulement dans les 3 fichiers d'images (fondu/animation 3D). E2E de la page d'accueil ajouté.
+
 ## 2026-12-08 — Documentation allégée
 
 22 documents regroupés en 5 (ARCHITECTURE, SECURITY, DEPLOYMENT, STATUS, CHANGELOG) + décisions.

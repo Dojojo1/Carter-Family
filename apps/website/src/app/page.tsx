@@ -1,14 +1,10 @@
-import { readApiStatus } from '@/lib/api-status';
+import { Vitrine } from '@/components/Vitrine';
+import { getVitrineContent } from '@/lib/vitrine';
 
-export const dynamic = 'force-dynamic';
-
-export default async function TechnicalPage() {
-  const apiStatus = await readApiStatus();
-  return (
-    <main className="p-6">
-      <h1>Carter Family — site public — contrôle technique</h1>
-      <p>Application Next.js opérationnelle. API : {apiStatus}.</p>
-      <p>Phase 02 : aucune fonctionnalité métier et aucune interface définitive.</p>
-    </main>
-  );
+/**
+ * Page d'accueil Next.js (composant serveur).
+ * Les contenus sont préparés ici puis transmis à l'expérience cliente.
+ */
+export default function VitrinePage() {
+  return <Vitrine content={getVitrineContent()} />;
 }

@@ -17,12 +17,12 @@ Plateforme de la famille Carter (GTA RP) : site vitrine, espace de gestion rése
 | 04    | Bot connecté, base PostgreSQL réelle                                                                      | —                           |
 | 05    | Déploiement GitHub → VPS (Coolify)                                                                        | —                           |
 
-Ressource pour la phase 03 : prototype de direction artistique dans `.tmp/phase-03-prototype/`
-(non versionné, à intégrer ou abandonner).
+Phase 03 commencée : site vitrine importé depuis `carter-family-showcase` (page `/`, photos dans
+`apps/website/public/images/carter`). Contenus marqués « à renseigner » à compléter.
 
 ## Dernières vérifications (2026-12-08)
 
-`pnpm build` 8/8, `typecheck`, `lint` (+ frontières), `format:check`, `test` (40), `test:e2e` (2, Chromium),
+`pnpm build` 8/8, `typecheck`, `lint` (+ frontières), `format:check`, `test` (40), `test:e2e` (3, Chromium),
 `db:validate`, `check:structure` et `pnpm audit --prod` : tous réussis. Bot vérifié hors ligne.
 
 ## Limites connues
