@@ -27,7 +27,6 @@ L'architecture et ses règles sont dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE
 **apex** (planifier et exécuter une tâche complexe), **thermo-nuclear-code-quality-review** (revue de qualité),
 **impeccable** et **make-interfaces-feel-better** (UX, accessibilité, finitions),
 **design-taste-frontend** (conception frontend, seulement quand une direction artistique est demandée).
-Suivi APEX : `.agents/apex/runs/<phase>/`.
 
 ## Avant de conclure
 

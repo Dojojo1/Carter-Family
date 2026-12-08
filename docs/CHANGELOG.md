@@ -3,7 +3,7 @@
 ## 2026-12-08 — Documentation allégée
 
 22 documents regroupés en 5 (ARCHITECTURE, SECURITY, DEPLOYMENT, STATUS, CHANGELOG) + décisions.
-AGENTS.md réduit ; inventaire des skills remplacé par une liste courte. Suivi APEX conservé.
+AGENTS.md réduit ; inventaire des skills remplacé par une liste courte. Dossier de suivi APEX supprimé (copie dans .tmp/agents-old).
 
 ## 2026-12-08 — Simplification
 
