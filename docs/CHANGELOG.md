@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-12-08 — Barre latérale sans cadre
+
+Cadre retiré en haut, en bas et à gauche : il ne reste qu'un filet doré sur toute la hauteur, entre la
+barre et le contenu.
+Contrôles : 4 builds, typecheck, lint, format, 31 tests, 3 E2E et structure réussis.
+
 ## 2026-12-08 — Barre latérale dessinée, sans image
 
 Visuel marbre et lions retiré (découpe et logo jugés mauvais). La barre est désormais entièrement

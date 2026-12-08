@@ -248,57 +248,13 @@ function AccountMenu({ username, role, logout }: Omit<Props, 'links' | 'children
   );
 }
 
-/** Coin orné du cadre (haut gauche ; les autres coins par symétrie). */
-function FrameCorner({ className }: { className: string }) {
-  return (
-    <svg
-      viewBox="0 0 56 56"
-      aria-hidden
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      className={cn('absolute size-14 text-[#b8914f]', className)}
-    >
-      {/* Double filet arrondi dans l'angle */}
-      <path d="M6 56V20C6 12.3 12.3 6 20 6h36" strokeWidth="1" />
-      <path d="M12 56V24c0-6.6 5.4-12 12-12h32" strokeWidth="0.7" opacity="0.45" />
-      {/* Volutes */}
-      <path d="M19 33c0-7.7 6.3-14 14-14" strokeWidth="0.9" />
-      <path d="M33 19c4.2 0 6.4 3.2 4.6 5.8-1.6 2.2-5.2 1.6-5-1" strokeWidth="0.9" />
-      <path d="M19 33c0 4.2 3.2 6.4 5.8 4.6 2.2-1.6 1.6-5.2-1-5" strokeWidth="0.9" />
-      <path d="M24.5 24.5 27 27" strokeWidth="0.9" />
-      {/* Fleuron d'angle */}
-      <path d="M6 1 9 6 6 11 3 6z" fill="currentColor" stroke="none" />
-      <path d="M1 6 6 3l5 3-5 3z" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
-/** Fond velouté et double filet doré de la barre latérale, coins ornés et losange en bas. */
+/** Fond velouté de la barre latérale et filet doré sur toute la hauteur, côté contenu. */
 function SidebarFrame() {
-  const line = 'absolute bg-[#b8914f]';
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
       <div className="absolute inset-0 bg-[radial-gradient(140%_55%_at_50%_0%,#1c150e_0%,#0d0a07_48%,#070605_100%)]" />
       <div className="grain-layer absolute inset-0 opacity-[0.05] mix-blend-overlay" />
-      {/* Filet extérieur */}
-      <div className={cn(line, 'left-[60px] right-[60px] top-[10px] h-px')} />
-      <div className={cn(line, 'bottom-[10px] left-[60px] right-[60px] h-px')} />
-      <div className={cn(line, 'bottom-[60px] left-[10px] top-[60px] w-px')} />
-      <div className={cn(line, 'bottom-[60px] right-[10px] top-[60px] w-px')} />
-      {/* Filet intérieur, plus discret */}
-      <div className={cn(line, 'left-[60px] right-[60px] top-4 h-px opacity-45')} />
-      <div className={cn(line, 'bottom-4 left-[60px] right-[60px] h-px opacity-45')} />
-      <div className={cn(line, 'bottom-[60px] left-4 top-[60px] w-px opacity-45')} />
-      <div className={cn(line, 'bottom-[60px] right-4 top-[60px] w-px opacity-45')} />
-      <FrameCorner className="left-1 top-1" />
-      <FrameCorner className="right-1 top-1 -scale-x-100" />
-      <FrameCorner className="bottom-1 left-1 -scale-y-100" />
-      <FrameCorner className="bottom-1 right-1 -scale-100" />
-      {/* Losanges au milieu des côtés et du bas */}
-      <div className="absolute left-[6px] top-1/2 size-[9px] -translate-y-1/2 rotate-45 border border-[#b8914f] bg-[#070605]" />
-      <div className="absolute right-[6px] top-1/2 size-[9px] -translate-y-1/2 rotate-45 border border-[#b8914f] bg-[#070605]" />
-      <div className="absolute bottom-[5px] left-1/2 size-[11px] -translate-x-1/2 rotate-45 border border-[#b8914f] bg-[#070605]" />
+      <div className="absolute inset-y-0 right-0 w-px bg-[#b8914f]/75" />
     </div>
   );
 }
