@@ -1,7 +1,7 @@
 import 'server-only';
 import type { IconName } from '@/components/gestion/Icon';
 import { STATUS_LABELS } from '@/components/gestion/styles';
-import { gallery } from '@/config/assets';
+import { managementBanners as banners } from '@/config/assets';
 import type { Photo } from '@/config/types';
 import { can } from './permissions';
 import { requireDatabase, type CurrentAccount } from './session';
@@ -63,7 +63,7 @@ export async function loadDashboard(account: CurrentAccount) {
       label: 'Membres actifs',
       value: members.filter((m) => m.status === 'ACTIVE').length,
       note: newThisWeek ? `+${newThisWeek} cette semaine` : `${members.length} au total`,
-      photo: gallery.g01,
+      photo: banners.conseil,
       trend: newThisWeek > 0,
     });
     cards.push({
@@ -72,7 +72,7 @@ export async function loadDashboard(account: CurrentAccount) {
       label: 'Absents',
       value: members.filter((m) => m.status === 'ABSENT').length,
       note: 'en ce moment',
-      photo: gallery.g07,
+      photo: banners.bureau,
     });
   }
   if (accounts)
@@ -82,7 +82,7 @@ export async function loadDashboard(account: CurrentAccount) {
       label: 'Comptes',
       value: accounts.length,
       note: 'accès à la gestion',
-      photo: gallery.g14,
+      photo: banners.hall,
     });
   if (can(account, 'permissions.manage'))
     cards.push({
@@ -91,7 +91,7 @@ export async function loadDashboard(account: CurrentAccount) {
       label: 'Grades',
       value: grades,
       note: 'hiérarchie',
-      photo: gallery.g09,
+      photo: banners.coffre,
     });
 
   // ───── Activité récente (données réelles) ─────

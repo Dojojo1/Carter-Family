@@ -1,5 +1,15 @@
 # Historique
 
+## 2026-12-08 — Barre latérale en marbre et photos fondues
+
+Barre latérale sur le visuel fourni (marbre, cadre doré, blason aux lions), découpé en 9 parties avec
+`border-image` : blason et coins gardent leurs proportions, le marbre s'adapte à la hauteur. Les photos
+d'en-tête ne sont plus encadrées : elles se fondent dans le haut de la page. Une image cohérente par page
+(bureau pour le tableau de bord, en fondu avec les autres ; conseil pour Membres ; hall pour Comptes ;
+coffre pour Grades et droits), reprise dans les cartes de chiffres. Blason SVG retiré, filet ornemental
+déplacé dans `Ornament.tsx`.
+Contrôles : 4 builds, typecheck, lint, format, 31 tests, 3 E2E et structure réussis.
+
 ## 2026-12-08 — Bannières en fondu dans la gestion
 
 Quatre visuels de la famille (bureau, salle du conseil, hall, coffre) dans `public/images/gestion/`,

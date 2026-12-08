@@ -1,43 +1,45 @@
 import type { ReactNode } from 'react';
-import { managementBanners } from '@/config/assets';
+import type { Photo } from '@/config/types';
 import { BannerSlides } from './BannerSlides';
-import { Ornament } from './Crest';
+import { Ornament } from './Ornament';
 
 /**
- * Bannière de page : les photos de la famille se succèdent en fondu dans un cadre arrondi,
- * le titre posé en bas à gauche sur un dégradé. Chaque page commence par une image différente.
+ * En-tête de page : la photo (ou les photos en fondu enchaîné) occupe le haut de la colonne de contenu
+ * et se fond dans le noir de la page ; le titre est posé dessus, les cadres suivent sans attendre.
  */
 export function PageHero({
+  photos,
   title,
   children,
   badge,
-  start = 0,
 }: {
+  photos: Photo[];
   title: ReactNode;
   children?: ReactNode;
   badge?: ReactNode;
-  /** Image de départ dans `managementBanners`. */
-  start?: number;
 }) {
-  const photos = [...managementBanners.slice(start), ...managementBanners.slice(0, start)];
   return (
-    <header className="relative isolate flex min-h-[300px] flex-col justify-end overflow-hidden rounded-2xl p-6 shadow-[0_24px_48px_-24px_rgba(0,0,0,0.9)] sm:p-8 md:min-h-[380px] md:p-10">
-      <div aria-hidden className="absolute inset-0 -z-10">
+    <>
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[440px] overflow-hidden md:h-[540px] lg:left-[280px]"
+      >
         <BannerSlides photos={photos} />
-        <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(8,8,8,0.95)_0%,rgba(8,8,8,0.55)_38%,rgba(8,8,8,0)_72%),linear-gradient(90deg,rgba(8,8,8,0.55)_0%,rgba(8,8,8,0)_55%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(0deg,#080808_0%,rgba(8,8,8,0.82)_22%,rgba(8,8,8,0.25)_55%,rgba(8,8,8,0.35)_100%),linear-gradient(90deg,rgba(8,8,8,0.7)_0%,rgba(8,8,8,0)_45%,rgba(8,8,8,0)_85%,rgba(8,8,8,0.6)_100%)]" />
         <div className="grain-layer absolute -inset-[10%] opacity-[0.06] mix-blend-overlay" />
-        <div className="absolute inset-0 rounded-2xl shadow-[inset_0_0_0_1px_rgba(184,154,86,0.22)]" />
       </div>
-      <h1 className="flex flex-wrap items-center gap-x-3 text-balance font-display text-[2.4rem] leading-tight md:text-[3.25rem]">
-        {title}
-        {badge}
-      </h1>
-      {children && (
-        <p className="mt-1 max-w-2xl text-pretty font-display text-xl text-ivoire/80 md:text-2xl">
-          {children}
-        </p>
-      )}
-      <Ornament className="mt-4 w-32 text-or/70" />
-    </header>
+      <header className="flex flex-col pb-2 pt-20 md:pt-40">
+        <h1 className="flex flex-wrap items-center gap-x-3 text-balance font-display text-[2.4rem] leading-tight [text-shadow:0_2px_24px_rgba(0,0,0,0.6)] md:text-[3.25rem]">
+          {title}
+          {badge}
+        </h1>
+        {children && (
+          <p className="mt-1 max-w-2xl text-pretty font-display text-xl text-ivoire/80 [text-shadow:0_1px_12px_rgba(0,0,0,0.7)] md:text-2xl">
+            {children}
+          </p>
+        )}
+        <Ornament className="mt-4 w-32 text-or/70" />
+      </header>
+    </>
   );
 }

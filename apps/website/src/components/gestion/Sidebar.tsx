@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/utils/cn';
-import { Crest, Ornament } from './Crest';
+import { sidebarArt } from '@/config/assets';
+import { Ornament } from './Ornament';
 import { Icon, type IconName } from './Icon';
 
 export type NavLink = { href: string; label: string; icon: IconName };
@@ -48,14 +49,20 @@ export function GestionShell({ links, username, role, logout, children }: Props)
       <aside
         id="gestion-sidebar"
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col bg-[radial-gradient(120%_60%_at_50%_0%,#1b1512_0%,#0b0a09_60%)] shadow-[1px_0_0_rgba(184,154,86,0.12)] transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col bg-[#050505] transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] lg:translate-x-0',
           open ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        {/* Cadre orné */}
+        {/* Marbre, cadre doré et blason : image découpée en 9 parties. Le blason et les coins gardent
+            leurs proportions, seul le marbre s'étire avec la hauteur de l'écran. */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-2.5 rounded-[18px] shadow-[inset_0_0_0_1px_rgba(184,154,86,0.22)]"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            borderStyle: 'solid',
+            borderWidth: 0,
+            borderImage: `url(${sidebarArt}) 340 110 180 fill / 132px 43px 70px / 0 stretch`,
+          }}
         />
         <button
           type="button"
@@ -69,22 +76,22 @@ export function GestionShell({ links, username, role, logout, children }: Props)
         <Link
           href="/gestion"
           onClick={() => setOpen(false)}
-          className="relative flex shrink-0 flex-col items-center px-6 pb-7 pt-10 text-center"
+          aria-label="Carter Family, tableau de bord"
+          className="relative flex shrink-0 flex-col items-center px-6 pb-6 pt-[128px] text-center"
         >
-          <Crest className="size-[96px] text-or" />
-          <span className="mt-4 font-display text-[2.1rem] leading-none tracking-[0.03em] text-ivoire [font-variant-caps:small-caps]">
+          <span className="font-display text-[2.1rem] leading-none tracking-[0.03em] text-[#e6c98f] [font-variant-caps:small-caps] [text-shadow:0_1px_10px_rgba(0,0,0,0.8)]">
             Carter Family
           </span>
           <span className="mt-2.5 text-[0.7rem] uppercase tracking-[0.32em] text-ivoire/55">
             Système de gestion
           </span>
-          <Ornament className="mt-5 w-36 text-or/70" />
+          <Ornament className="mt-4 w-36 text-or/70" />
         </Link>
 
         {/* Zone défilante : la navigation ne pousse jamais le bas de la barre hors de l'écran */}
         <nav
           aria-label="Gestion"
-          className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-4"
+          className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-4"
         >
           <ul className="flex flex-col gap-1.5">
             {links.map((link) => {
@@ -118,8 +125,7 @@ export function GestionShell({ links, username, role, logout, children }: Props)
           </ul>
         </nav>
 
-        <div className="relative flex shrink-0 flex-col items-center gap-3 px-5 pb-6 pt-2">
-          <Ornament className="w-28 text-or/50" />
+        <div className="relative flex shrink-0 flex-col items-center px-6 pb-[60px] pt-2">
           <Link
             href="/"
             className="flex h-11 w-full items-center gap-3 rounded-[10px] px-4 text-sm text-ivoire/50 transition-[background-color,color] duration-150 hover:bg-ivoire/[0.04] hover:text-ivoire"

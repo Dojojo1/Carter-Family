@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { deleteGrade, moveGrade, renameGrade, savePermissions } from '@/app/gestion/actions';
 import { Section } from '@/components/gestion/Panel';
 import { PageHero } from '@/components/gestion/PageHero';
+import { managementBanners } from '@/config/assets';
 import { GradeCreateForm, Submit } from '@/components/gestion/forms';
 import { dangerButtonClass, inputClass } from '@/components/gestion/styles';
 import { PERMISSIONS } from '@/server/permissions';
@@ -18,7 +19,7 @@ export default async function PermissionsPage() {
 
   return (
     <>
-      <PageHero start={3} title="Grades et droits">
+      <PageHero photos={[managementBanners.coffre]} title="Grades et droits">
         Coche ce que chaque grade peut faire. Le propriétaire garde toujours tous les droits.
       </PageHero>
 

@@ -82,32 +82,38 @@ export const cover = {
   hero: refocus(gallery.g11, '50% 45%'),
 };
 
-/* ───────── Bannières de la gestion ─────────
- * Les images se succèdent en fondu en haut de chaque page de la gestion.
- * Chaque page commence par une image différente (voir PageHero).
+/* ───────── Gestion ─────────
+ * Photos d'en-tête, fondues dans le haut de chaque page, choisies selon le sujet de la page.
  */
-export const managementBanners: Photo[] = [
-  own(
+export const managementBanners = {
+  /** Tableau de bord : le bureau du patron. */
+  bureau: own(
     url('/images/gestion/bureau.webp'),
     'Bureau de la famille, blason Carter Family au mur',
     '50% 10%',
   ),
-  own(
+  /** Membres : la salle du conseil. */
+  conseil: own(
     url('/images/gestion/conseil.webp'),
     'Salle du conseil, blason Carter Family au mur',
     '50% 8%',
   ),
-  own(
+  /** Comptes : le hall d'entrée, là où l'on donne l'accès. */
+  hall: own(
     url('/images/gestion/hall.webp'),
     "Hall d'entrée, blason Carter Family au-dessus de l'accueil",
     '50% 22%',
   ),
-  own(
+  /** Grades et droits : le coffre. */
+  coffre: own(
     url('/images/gestion/coffre.webp'),
     'Bureau du coffre, blason Carter Family au mur',
     '50% 10%',
   ),
-];
+} satisfies Record<string, Photo>;
+
+/** Fond de la barre latérale : marbre, cadre doré et blason aux lions (découpé en 9 parties). */
+export const sidebarArt = url('/images/gestion/barre-laterale.webp');
 
 /* ───────── Traversée d'entrée ─────────
  * Photographies traversées après le clic sur « Entrer », dans l'ordre de passage :

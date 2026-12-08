@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Icon } from '@/components/gestion/Icon';
 import { PageHero } from '@/components/gestion/PageHero';
+import { managementBanners } from '@/config/assets';
 import { Section, surfaceClass } from '@/components/gestion/Panel';
 import { STATUS_DOT, STATUS_LABELS } from '@/components/gestion/styles';
 import { loadDashboard } from '@/server/dashboard';
@@ -20,6 +21,7 @@ export default async function DashboardPage({
   return (
     <>
       <PageHero
+        photos={Object.values(managementBanners)}
         title={
           <>
             <span className="font-normal text-ivoire/85">Bienvenue,</span>{' '}
