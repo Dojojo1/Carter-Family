@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import { Icon, type IconName } from '@/components/gestion/Icon';
-import { PageHeader, surfaceClass } from '@/components/gestion/Panel';
+import Image from 'next/image';
+import { surfaceClass } from '@/components/gestion/Panel';
+import { PageHero } from '@/components/gestion/PageHero';
+import { brand, cover, memberPhotos } from '@/config/assets';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { cn } from '@/utils/cn';
@@ -57,9 +60,34 @@ export default async function ManagementHomePage({
 
   return (
     <>
-      <PageHeader eyebrow="Accueil" title={`Bonjour, ${account.username}`}>
-        La famille avant tout. Voici l’essentiel de l’espace de gestion.
-      </PageHeader>
+      <PageHero
+        photo={cover.hero}
+        eyebrow={brand.tagline}
+        title={`Bonjour, ${account.username}`}
+        size="lg"
+      >
+        <p>{brand.motto}</p>
+        <div className="mt-5 flex items-center gap-3">
+          <div className="flex -space-x-3">
+            {memberPhotos.map((photo) => (
+              <span
+                key={photo.src}
+                className="relative size-11 overflow-hidden rounded-full shadow-[0_0_0_2px_#080808]"
+              >
+                <Image
+                  src={photo.src}
+                  alt={photo.alt}
+                  fill
+                  sizes="44px"
+                  className="object-cover"
+                  style={{ objectPosition: photo.focus }}
+                />
+              </span>
+            ))}
+          </div>
+          <span className="text-xs text-ivoire/50">La famille Carter</span>
+        </div>
+      </PageHero>
 
       {refus && (
         <p role="alert" className="rounded-2xl bg-red-400/10 px-5 py-4 text-sm text-red-200">

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { deleteGrade, moveGrade, renameGrade, savePermissions } from '@/app/gestion/actions';
-import { PageHeader, Section } from '@/components/gestion/Panel';
+import { Section } from '@/components/gestion/Panel';
+import { PageHero } from '@/components/gestion/PageHero';
+import { gallery } from '@/config/assets';
 import { GradeCreateForm, Submit } from '@/components/gestion/forms';
 import { dangerButtonClass, inputClass } from '@/components/gestion/styles';
 import { PERMISSIONS } from '@/server/permissions';
@@ -17,9 +19,9 @@ export default async function PermissionsPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Accès" title="Autorisations">
+      <PageHero photo={gallery.g09} eyebrow="Accès" title="Autorisations">
         Coche ce que chaque grade peut faire. Le propriétaire garde toujours tous les droits.
-      </PageHeader>
+      </PageHero>
 
       <Section title="Accès par grade">
         {grades.length === 0 ? (

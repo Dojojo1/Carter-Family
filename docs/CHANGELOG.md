@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-12-08 — Photos dans la gestion
+
+Bandeaux photo façon site vitrine en tête de chaque page (photo de la famille, dégradé, grain, zoom lent
+coupé si « réduire les animations ») ; accueil avec devise et portraits ; connexion sur le collage flouté
+de l'intro avec cadre en verre fumé. Images servies par `next/image`.
+Contrôles : 4 builds, typecheck, lint, format, 31 tests, 3 E2E et structure réussis.
+
 ## 2026-12-08 — Direction artistique de la gestion
 
 Gestion alignée sur le site vitrine (noir, ivoire, or, titres Cormorant) : barre latérale fixe et

@@ -727,3 +727,17 @@
     animation: none;
   }
 }
+/* Zoom très lent des photos d'en-tête (aller-retour, 24 s). */
+@keyframes gestion-kenburns {
+  to {
+    scale: 1.07;
+  }
+}
+.gestion-kenburns {
+  animation: gestion-kenburns 24s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gestion-kenburns {
+    animation: none;
+  }
+}

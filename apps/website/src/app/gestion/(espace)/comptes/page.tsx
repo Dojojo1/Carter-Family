@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { deleteAccount, updateAccountGrade } from '@/app/gestion/actions';
-import { PageHeader, Section } from '@/components/gestion/Panel';
+import { Section } from '@/components/gestion/Panel';
+import { PageHero } from '@/components/gestion/PageHero';
+import { gallery } from '@/config/assets';
 import { AccountCreateForm, ResetPasswordForm } from '@/components/gestion/forms';
 import { dangerButtonClass, inputClass } from '@/components/gestion/styles';
 import { requireAccount, requireDatabase } from '@/server/session';
@@ -20,10 +22,10 @@ export default async function AccountsPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Accès" title="Comptes">
+      <PageHero photo={gallery.g05} eyebrow="Accès" title="Comptes">
         Qui peut se connecter à la gestion. Un mot de passe provisoire est généré à la création ; la
         personne le change à sa première connexion.
-      </PageHeader>
+      </PageHero>
 
       <Section title="Créer un compte">
         <AccountCreateForm grades={grades} />
