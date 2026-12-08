@@ -21,16 +21,20 @@ Phase 03 commencée : site vitrine importé depuis `carter-family-showcase` (pag
 `apps/website/public/images/carter`). Contenus marqués « à renseigner » à compléter.
 Intro brouillée (vieille télé), traversée photo, titre décodé, menu discret et fondu des chapitres en place.
 API fusionnée dans le site et packages réduits ([ADR 0004](decisions/0004-api-in-website.md)).
-Dépôt sur GitHub (`Dojojo1/Carter-Family`) ; site déployé par l'utilisateur sur Coolify.
+Espace de gestion : connexion par compte, grades et autorisations cochables, liste des membres
+([ADR 0005](decisions/0005-management-accounts.md)). Dépôt sur GitHub (`Dojojo1/Carter-Family`) ; site déployé par l'utilisateur sur Coolify.
 
 ## Dernières vérifications (2026-12-08)
 
-`pnpm build` 4/4, `typecheck`, `lint` (+ frontières), `format:check`, `test` (26), `test:e2e` (3, Chromium),
-`db:validate` et `check:structure` : tous réussis. Rendu visuel vérifié dans le navigateur par l'utilisateur.
+`pnpm build` 4/4, `typecheck`, `lint` (+ frontières), `format:check`, `test` (31), `test:e2e` (3, Chromium),
+`db:validate` et `check:structure` : tous réussis. Parcours de la gestion testé dans un navigateur
+(connexion, refus, changement de mot de passe, membres, comptes, autorisations, déconnexion).
 
 ## Limites connues
 
 - Docker absent du poste : image construite seulement par Coolify, jamais en local.
+- Gestion pas encore en ligne : il faudra une base PostgreSQL sur Coolify, `SESSION_SECRET`
+  et `prisma migrate deploy`. Image Docker avec Prisma jamais construite localement.
 - HTTPS non valide sur l'adresse `sslip.io` : un vrai nom de domaine est nécessaire.
 - `next start` avertit à cause de `output: standalone` (fonctionne ; les images utilisent `server.js`).
 - Plugins d'`eslint-config-next` déclarés pour ESLint ≤ 9 (fonctionnent avec ESLint 10).

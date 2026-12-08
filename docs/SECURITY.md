@@ -11,6 +11,8 @@
 
 ## Mesures en place
 
+- Gestion : comptes créés par un gestionnaire, mots de passe scrypt, session en cookie `httpOnly` signé
+  (`SESSION_SECRET`), droits relus en base à chaque requête, essais de connexion limités.
 - OAuth Discord : scope `identify`, sessions JWT, cookies sécurisés en HTTPS ; désactivé (503) sans identifiants,
   configuration partielle refusée.
 - API (routes `/api` du site) : même origine que le site, erreurs sans détail ni valeur reçue.

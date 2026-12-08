@@ -8,9 +8,11 @@ test('showcase home renders in French', async ({ page }) => {
   await expect(page.locator('main, section').first()).toBeAttached();
 });
 
-test('management page renders', async ({ page }) => {
-  await page.goto('http://127.0.0.1:3000/gestion');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('gestion privée');
+test('management requires signing in', async ({ page }) => {
+  await page.goto('http://127.0.0.1:3000/gestion/membres');
+  await expect(page).toHaveURL(/\/gestion\/connexion$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Connexion');
+  await expect(page.getByLabel('Identifiant')).toBeVisible();
 });
 
 test('technical API and OAuth are safe without external credentials', async ({ request }) => {

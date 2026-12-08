@@ -10,21 +10,22 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc -p tsconfig.check.json",
+    "build": "prisma generate && tsc -p tsconfig.json",
+    "typecheck": "prisma generate && tsc -p tsconfig.check.json",
     "lint": "eslint .",
     "db:validate": "prisma validate",
-    "db:generate": "prisma generate"
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:local": "prisma dev -d --name carter-family"
   },
   "dependencies": {
     "@prisma/client": "7.10.1",
-    "@prisma/adapter-pg": "7.10.1",
-    "pg": "8.23.1"
+    "@prisma/adapter-pg": "7.10.1"
   },
   "devDependencies": {
     "@carter-family/config-typescript": "workspace:*",
     "@carter-family/config-eslint": "workspace:*",
-    "@types/pg": "8.15.6",
     "prisma": "7.10.1"
   }
 }

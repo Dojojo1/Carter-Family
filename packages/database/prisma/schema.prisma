@@ -1,4 +1,3 @@
-// Aucun modèle métier ou donnée fictive.
 // L'URL est lue par prisma.config.ts, pas par ce schéma.
 generator client {
   provider = "prisma-client"
@@ -7,4 +6,48 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+/// Grade RP (ex. Parrain, Soldat) : porte les autorisations cochées dans la gestion.
+model Grade {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  /// Ordre d'affichage : 0 = grade le plus haut.
+  rank        Int
+  permissions String[]
+  accounts    Account[]
+  members     Member[]
+  createdAt   DateTime  @default(now())
+}
+
+/// Compte de connexion à l'espace de gestion (identifiant + mot de passe).
+model Account {
+  id                 String   @id @default(cuid())
+  username           String   @unique
+  passwordHash       String
+  /// Le propriétaire a toujours tous les droits : impossible de se bloquer dehors.
+  isOwner            Boolean  @default(false)
+  mustChangePassword Boolean  @default(true)
+  gradeId            String?
+  grade              Grade?   @relation(fields: [gradeId], references: [id], onDelete: SetNull)
+  createdAt          DateTime @default(now())
+}
+
+enum MemberStatus {
+  ACTIVE
+  ABSENT
+  LEFT
+}
+
+/// Membre de la famille (personnage RP), indépendant des comptes de connexion.
+model Member {
+  id        String       @id @default(cuid())
+  rpName    String
+  gradeId   String?
+  grade     Grade?       @relation(fields: [gradeId], references: [id], onDelete: SetNull)
+  status    MemberStatus @default(ACTIVE)
+  joinedAt  DateTime     @db.Date
+  note      String       @default("")
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
 }

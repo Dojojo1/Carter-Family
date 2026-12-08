@@ -3,6 +3,7 @@ import { access, readFile, readdir, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import process from 'node:process';
+import { spawnSync } from 'node:child_process';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const directories = JSON.parse(
@@ -70,9 +71,12 @@ for (const forbidden of ['package-lock.json', 'yarn.lock', 'index.html', 'src', 
 }
 for (const file of files) {
   const name = path.basename(file);
-  // Seuls les modèles .env.example sont versionnables ; les vrais .env restent locaux.
+  // Seuls les modèles .env.example sont versionnables ; les vrais .env restent locaux :
+  // un .env ignoré par Git (jamais commitable) est accepté, un .env suivi ou non ignoré est refusé.
+  const ignored =
+    spawnSync('git', ['check-ignore', '-q', path.relative(root, file)], { cwd: root }).status === 0;
   assert.ok(
-    !/^.env(..+)?$/.test(name) || name.endsWith('.example'),
+    !/^.env(..+)?$/.test(name) || name.endsWith('.example') || ignored,
     'Fichier .env réel détecté : ' + path.relative(root, file),
   );
 }

@@ -1,15 +1,16 @@
-import { Pool } from 'pg';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from './generated/prisma/client.js';
+
+export type { Account, Grade, Member } from './generated/prisma/client.js';
+export { MemberStatus, Prisma } from './generated/prisma/client.js';
 
 export interface DatabaseConnection {
+  prisma: PrismaClient;
   checkReadiness(): Promise<void>;
   close(): Promise<void>;
 }
 
-/**
- * Sonde technique uniquement. Aucun accès métier ne doit être ajouté ici :
- * le schéma Prisma sera enrichi lorsque les premiers domaines seront validés.
- * Le pool est paresseux : sa création n'ouvre aucune connexion.
- */
+/** Connexion paresseuse : sa création n'ouvre aucune connexion réseau. */
 export function createDatabase(connectionString: string): DatabaseConnection {
   let url: URL;
   try {
@@ -21,26 +22,22 @@ export function createDatabase(connectionString: string): DatabaseConnection {
     throw new Error('DATABASE_URL must use PostgreSQL.');
   }
 
-  const pool = new Pool({
-    connectionString,
-    max: 2,
-    connectionTimeoutMillis: 2_000,
-    query_timeout: 2_000,
-    idleTimeoutMillis: 10_000,
-    allowExitOnIdle: true,
-  });
-
-  // pg émet les erreurs idle : journaliser sans exposer la charge utile sensible.
-  pool.on('error', () => {
-    console.warn('[database] DATABASE_IDLE_CONNECTION_FAILED');
+  const prisma = new PrismaClient({
+    adapter: new PrismaPg({
+      connectionString,
+      max: 5,
+      connectionTimeoutMillis: 5_000,
+      idleTimeoutMillis: 10_000,
+    }),
   });
 
   return {
+    prisma,
     async checkReadiness() {
-      await pool.query('SELECT 1');
+      await prisma.$queryRaw`SELECT 1`;
     },
     async close() {
-      await pool.end();
+      await prisma.$disconnect();
     },
   };
 }

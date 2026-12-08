@@ -6,3 +6,4 @@ Une fiche courte par choix structurant : contexte, décision, conséquences. Nom
 - [0002 — Version de la bibliothèque d'authentification](0002-auth-library-version.md)
 - [0003 — Une seule application web et packages réduits](0003-single-web-application.md)
 - [0004 — API intégrée au site, packages réduits](0004-api-in-website.md)
+- [0005 — Comptes de gestion par identifiant et mot de passe](0005-management-accounts.md)

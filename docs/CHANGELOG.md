@@ -1,5 +1,14 @@
 # Historique
 
+## 2026-12-08 — Espace de gestion
+
+Connexion par identifiant et mot de passe (scrypt, cookie signé, essais limités), changement obligatoire
+du mot de passe provisoire. Pages Membres (ajout, modification, suppression), Comptes (création avec mot de
+passe provisoire, grade, réinitialisation) et Autorisations (grille de cases par grade, grades renommables
+et ordonnés). Tables Prisma `Grade`, `Account`, `Member` ; base locale via `pnpm db:local` ;
+`pnpm gestion:owner`. `check:structure` accepte les `.env` ignorés par Git (ADR 0005).
+Contrôles : 4 builds, typecheck, lint, format, 31 tests, 3 E2E, Prisma et structure réussis.
+
 ## 2026-12-08 — API intégrée au site
 
 `apps/api` supprimée : `/api/health` et `/api/ready` servis par le site, code serveur dans
