@@ -5,14 +5,23 @@
  */
 import { createDatabase } from '@carter-family/database';
 import { generatePassword, hashPassword } from './password';
+import { PERMISSIONS } from './permissions';
 
 const DEFAULT_GRADES = [
+  { name: 'Chef', permissions: PERMISSIONS.map((p) => p.key) },
   {
-    name: 'Chef',
-    permissions: ['members.view', 'members.edit', 'accounts.manage', 'permissions.manage'],
+    name: 'Bras droit',
+    permissions: [
+      'members.view',
+      'members.edit',
+      'stock.view',
+      'activities.declare',
+      'transactions.declare',
+      'justifications.manage',
+      'accounting.view',
+    ],
   },
-  { name: 'Bras droit', permissions: ['members.view', 'members.edit'] },
-  { name: 'Membre', permissions: ['members.view'] },
+  { name: 'Membre', permissions: ['members.view', 'stock.view', 'activities.declare'] },
 ];
 
 const username = (process.argv[2] ?? '').trim().toLowerCase();

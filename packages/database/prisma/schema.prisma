@@ -10,17 +10,22 @@ datasource db {
 
 /// Grade RP (ex. Lead, Soldat) : porte les autorisations cochées dans la gestion.
 model Grade {
-  id            String       @id @default(cuid())
-  name          String       @unique
+  id             String       @id @default(cuid())
+  name           String       @unique
   /// Ordre d'affichage : 0 = grade le plus haut.
-  rank          Int
-  permissions   String[]
+  rank           Int
+  permissions    String[]
   /// Rôle Discord dont le grade suit le nom et la position ; absent pour un grade créé à la main.
-  discordRoleId String?      @unique
-  discordRole   DiscordRole? @relation(fields: [discordRoleId], references: [id], onDelete: SetNull)
-  accounts      Account[]
-  members       Member[]
-  createdAt     DateTime     @default(now())
+  discordRoleId  String?      @unique
+  discordRole    DiscordRole? @relation(fields: [discordRoleId], references: [id], onDelete: SetNull)
+  /// Quotas de la semaine (0 = pas de quota).
+  quotaLabs      Int          @default(0)
+  quotaHarvest   Int          @default(0)
+  quotaDrugSales Int          @default(0)
+  quotaActions   Int          @default(0)
+  accounts       Account[]
+  members        Member[]
+  createdAt      DateTime     @default(now())
 }
 
 /// Copie des rôles du serveur Discord, envoyée par le bot via l'API (ADR 0006).
@@ -38,15 +43,23 @@ model DiscordRole {
 
 /// Compte de connexion à l'espace de gestion (identifiant + mot de passe).
 model Account {
-  id                 String   @id @default(cuid())
-  username           String   @unique
+  id                 String                @id @default(cuid())
+  username           String                @unique
   passwordHash       String
   /// Le propriétaire a toujours tous les droits : impossible de se bloquer dehors.
-  isOwner            Boolean  @default(false)
-  mustChangePassword Boolean  @default(true)
+  isOwner            Boolean               @default(false)
+  mustChangePassword Boolean               @default(true)
   gradeId            String?
-  grade              Grade?   @relation(fields: [gradeId], references: [id], onDelete: SetNull)
-  createdAt          DateTime @default(now())
+  grade              Grade?                @relation(fields: [gradeId], references: [id], onDelete: SetNull)
+  /// Personnage du compte : ouvre son espace perso.
+  memberId           String?               @unique
+  member             Member?               @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  activities         Activity[]
+  ledgerEntries      LedgerEntry[]
+  warningsGiven      Warning[]
+  reviews            JustificationReview[]
+  events             Event[]
+  createdAt          DateTime              @default(now())
 }
 
 enum MemberStatus {
@@ -57,13 +70,255 @@ enum MemberStatus {
 
 /// Membre de la famille (personnage RP), indépendant des comptes de connexion.
 model Member {
-  id        String       @id @default(cuid())
-  rpName    String
-  gradeId   String?
-  grade     Grade?       @relation(fields: [gradeId], references: [id], onDelete: SetNull)
-  status    MemberStatus @default(ACTIVE)
-  joinedAt  DateTime     @db.Date
-  note      String       @default("")
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @updatedAt
+  id             String                @id @default(cuid())
+  rpName         String
+  gradeId        String?
+  grade          Grade?                @relation(fields: [gradeId], references: [id], onDelete: SetNull)
+  status         MemberStatus          @default(ACTIVE)
+  joinedAt       DateTime              @db.Date
+  note           String                @default("")
+  avatarId       String?               @unique
+  avatar         Image?                @relation(fields: [avatarId], references: [id], onDelete: SetNull)
+  account        Account?
+  movements      Movement[]
+  participations ActivityParticipant[]
+  activityLines  ActivityLine[]
+  warnings       Warning[]
+  reviews        JustificationReview[]
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+}
+
+/// Image stockée en base (photo de profil…), servie par /api/images/[id].
+model Image {
+  id        String   @id @default(cuid())
+  mime      String
+  data      Bytes
+  member    Member?
+  createdAt DateTime @default(now())
+}
+
+enum ItemCategory {
+  DRUGS
+  RAW_MATERIALS
+  MELEE_WEAPONS
+  FIREARMS
+  AMMO
+  HEIST_GEAR
+  MISC
+}
+
+/// À justifier : chaque sortie doit s'expliquer. Consommable : pas suivi. À rendre : doit revenir.
+enum ItemRule {
+  JUSTIFY
+  CONSUMABLE
+  RETURN
+}
+
+model Item {
+  id            String                @id @default(cuid())
+  name          String                @unique
+  category      ItemCategory          @default(MISC)
+  rule          ItemRule              @default(JUSTIFY)
+  /// Stock total sous ce seuil : urgent.
+  urgentBelow   Int?
+  /// Stock total au-dessus : trop.
+  okUpTo        Int?
+  /// Prix moyen en dollars.
+  unitPrice     Int                   @default(0)
+  movements     Movement[]
+  activityLines ActivityLine[]
+  reviews       JustificationReview[]
+  createdAt     DateTime              @default(now())
+}
+
+model Warehouse {
+  id               String     @id @default(cuid())
+  name             String     @unique
+  /// Salon « registre » de l'entrepôt.
+  discordChannelId String?    @unique
+  movements        Movement[]
+  createdAt        DateTime   @default(now())
+}
+
+enum MovementKind {
+  WITHDRAW
+  DEPOSIT
+  ADJUST
+}
+
+enum MovementSource {
+  MANUAL
+  DISCORD
+}
+
+/// Ligne de registre. Quantité positive, sauf correction d'inventaire (signée).
+model Movement {
+  id               String         @id @default(cuid())
+  warehouseId      String
+  warehouse        Warehouse      @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  itemId           String
+  item             Item           @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  memberId         String?
+  member           Member?        @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  /// Nom tel qu'écrit dans le registre (« Prénom Nom »).
+  actorName        String
+  kind             MovementKind
+  quantity         Int
+  at               DateTime
+  source           MovementSource @default(MANUAL)
+  discordMessageId String?        @unique
+  createdAt        DateTime       @default(now())
+
+  @@index([at])
+  @@index([memberId, itemId])
+}
+
+enum ActivityKind {
+  NPC_SALE
+  TRANSACTION
+  LAB
+  HARVEST
+  ACTION
+  HEIST
+}
+
+model Activity {
+  id           String                @id @default(cuid())
+  kind         ActivityKind
+  at           DateTime
+  /// Précision libre (ATM, Go Fast, nom de l'acheteur…).
+  label        String                @default("")
+  note         String                @default("")
+  /// Gain en dollars.
+  amount       Int                   @default(0)
+  createdById  String?
+  createdBy    Account?              @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  participants ActivityParticipant[]
+  lines        ActivityLine[]
+  ledger       LedgerEntry?
+  createdAt    DateTime              @default(now())
+
+  @@index([at])
+}
+
+model ActivityParticipant {
+  activityId String
+  activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  memberId   String
+  member     Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@id([activityId, memberId])
+}
+
+/// Objet sorti des mains d'un membre (vendu, utilisé, donné) ou produit (récolte, labo).
+model ActivityLine {
+  id         String   @id @default(cuid())
+  activityId String
+  activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  itemId     String
+  item       Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  memberId   String?
+  member     Member?  @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  quantity   Int
+  produced   Boolean  @default(false)
+}
+
+enum LedgerKind {
+  INCOME
+  EXPENSE
+  LAUNDERING
+}
+
+enum MoneyKind {
+  CLEAN
+  DIRTY
+}
+
+model LedgerEntry {
+  id          String     @id @default(cuid())
+  kind        LedgerKind
+  at          DateTime
+  label       String
+  /// Entrée ou sortie ; pour un blanchiment, l'argent sale donné.
+  amount      Int
+  money       MoneyKind  @default(DIRTY)
+  /// Blanchiment : argent propre reçu.
+  cleanAmount Int?
+  activityId  String?    @unique
+  activity    Activity?  @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  createdById String?
+  createdBy   Account?   @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime   @default(now())
+
+  @@index([at])
+}
+
+model Warning {
+  id          String   @id @default(cuid())
+  memberId    String
+  member      Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  reason      String
+  /// Posé tout seul à la clôture de la semaine (quota non atteint).
+  automatic   Boolean  @default(false)
+  createdById String?
+  createdBy   Account? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+}
+
+/// Semaine déjà clôturée (avertissements de quota posés une seule fois).
+model WeekClose {
+  weekStart DateTime @id
+  closedAt  DateTime @default(now())
+}
+
+enum ReviewStatus {
+  VALIDATED
+  EXPLAIN
+}
+
+/// Décision d'un chef sur l'écart d'un membre pour un objet : validé (la quantité est soldée)
+/// ou explication demandée.
+model JustificationReview {
+  id           String       @id @default(cuid())
+  memberId     String
+  member       Member       @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  itemId       String
+  item         Item         @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  status       ReviewStatus
+  /// Quantité soldée par une validation.
+  quantity     Int          @default(0)
+  note         String       @default("")
+  reviewedById String?
+  reviewedBy   Account?     @relation(fields: [reviewedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime     @default(now())
+
+  @@index([memberId, itemId])
+}
+
+enum EventScope {
+  PERSONAL
+  FAMILY
+}
+
+model Event {
+  id            String     @id @default(cuid())
+  title         String
+  description   String     @default("")
+  startsAt      DateTime
+  scope         EventScope
+  ownerId       String
+  owner         Account    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  /// Rappel envoyé autant de minutes avant (0 = pas de rappel).
+  remindMinutes Int        @default(60)
+  repeatWeekly  Boolean    @default(false)
+  createdAt     DateTime   @default(now())
+
+  @@index([startsAt])
+}
+
+/// Réglages simples (tolérance, identifiants Discord…).
+model Setting {
+  key   String @id
+  value String
 }

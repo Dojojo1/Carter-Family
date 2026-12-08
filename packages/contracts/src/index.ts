@@ -60,3 +60,20 @@ export const discordRolesSyncResponseSchema = z.object({
   roles: z.number().int().min(0),
 });
 export type DiscordRolesSyncResponse = z.infer<typeof discordRolesSyncResponseSchema>;
+
+// Ligne de registre d'entrepôt lue par le bot dans un salon Discord (ADR 0007).
+export const registreMovementSchema = z.object({
+  channelId: discordSnowflakeSchema,
+  messageId: discordSnowflakeSchema,
+  at: z.iso.datetime(),
+  actorName: z.string().trim().min(1).max(80),
+  kind: z.enum(['WITHDRAW', 'DEPOSIT']),
+  quantity: z.number().int().min(1).max(1_000_000),
+  itemName: z.string().trim().min(1).max(80),
+});
+export type RegistreMovement = z.infer<typeof registreMovementSchema>;
+
+export const registreMovementResponseSchema = z.object({
+  status: z.enum(['recorded', 'duplicate', 'ignored']),
+});
+export type RegistreMovementResponse = z.infer<typeof registreMovementResponseSchema>;

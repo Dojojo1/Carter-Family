@@ -45,6 +45,7 @@ export async function currentAccount() {
       username: true,
       isOwner: true,
       mustChangePassword: true,
+      memberId: true,
       grade: { select: { name: true, permissions: true } },
     },
   });

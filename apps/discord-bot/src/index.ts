@@ -5,6 +5,7 @@ import { createLogger } from './utils/logger.js';
 
 import { readBotEnvironment } from './config/environment.js';
 import { createDiscordClient } from './integrations/discord-client.js';
+import { registerRegistreEvents } from './events/registre.js';
 import { registerRoleEvents } from './events/roles.js';
 import { createBotApiClient } from './services/api.js';
 import { ApiClientError } from './services/api-client.js';
@@ -56,6 +57,12 @@ try {
         ),
     });
     registerRoleEvents(client, guildId, roleSync);
+    registerRegistreEvents(client, guildId, api, (error) =>
+      logger.warn(
+        { code: error instanceof ApiClientError ? error.code : 'REGISTRE_FORWARD_FAILED' },
+        'A warehouse log line could not be sent to the website.',
+      ),
+    );
     await client.login(token);
     logger.info({ mode: 'online' }, 'Discord bot connected.');
   } else {

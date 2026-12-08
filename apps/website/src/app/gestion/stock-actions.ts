@@ -1,0 +1,158 @@
+'use server';
+
+import { discordSnowflakeSchema } from '@carter-family/contracts';
+import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
+import { ItemCategory, ItemRule } from '@/server/database-helpers';
+import type { FormState } from '@/app/gestion/actions';
+import { isUniqueViolation } from '@/server/database-helpers';
+import { field, firstIssue, idSchema, optionalInt, quantitySchema, text } from '@/server/form-data';
+import { requireAccount, requireDatabase } from '@/server/session';
+import { stockByWarehouse } from '@/server/stock';
+import { fromParisInput } from '@/server/week';
+
+const done = (): FormState => {
+  revalidatePath('/gestion', 'layout');
+  return { ok: true };
+};
+
+// ───────── Objets ─────────
+
+const itemSchema = z.object({
+  name: text(80).min(1, 'Nom de l’objet obligatoire.'),
+  category: z.enum(ItemCategory),
+  rule: z.enum(ItemRule),
+  unitPrice: z.coerce.number().int().min(0, 'Prix invalide.').max(1_000_000_000),
+});
+
+function readItem(formData: FormData) {
+  const parsed = itemSchema.safeParse({
+    name: field(formData, 'name'),
+    category: field(formData, 'category'),
+    rule: field(formData, 'rule'),
+    unitPrice: field(formData, 'unitPrice') || '0',
+  });
+  if (!parsed.success) return { error: firstIssue(parsed.error) };
+  const urgentBelow = optionalInt(field(formData, 'urgentBelow'));
+  const okUpTo = optionalInt(field(formData, 'okUpTo'));
+  if (urgentBelow !== null && okUpTo !== null && okUpTo < urgentBelow)
+    return { error: 'Le seuil « trop » doit être au-dessus du seuil « urgent ».' };
+  return { data: { ...parsed.data, urgentBelow, okUpTo } };
+}
+
+export async function saveItem(_state: FormState, formData: FormData): Promise<FormState> {
+  await requireAccount('stock.manage');
+  const item = readItem(formData);
+  if (!item.data) return { error: item.error };
+  const id = field(formData, 'id');
+  const prisma = requireDatabase();
+  try {
+    if (id) await prisma.item.update({ where: { id: idSchema.parse(id) }, data: item.data });
+    else await prisma.item.create({ data: item.data });
+  } catch (error) {
+    if (isUniqueViolation(error)) return { error: 'Un objet porte déjà ce nom.' };
+    throw error;
+  }
+  return done();
+}
+
+export async function deleteItem(formData: FormData) {
+  await requireAccount('stock.manage');
+  await requireDatabase().item.delete({ where: { id: idSchema.parse(field(formData, 'id')) } });
+  revalidatePath('/gestion', 'layout');
+}
+
+// ───────── Entrepôts ─────────
+
+export async function saveWarehouse(_state: FormState, formData: FormData): Promise<FormState> {
+  await requireAccount('stock.manage');
+  const name = text(60).min(1, 'Nom de l’entrepôt obligatoire.').safeParse(field(formData, 'name'));
+  if (!name.success) return { error: firstIssue(name.error) };
+  const channel = field(formData, 'discordChannelId').trim();
+  if (channel && !discordSnowflakeSchema.safeParse(channel).success)
+    return { error: 'Identifiant de salon invalide (17 à 20 chiffres).' };
+  const data = { name: name.data, discordChannelId: channel || null };
+  const id = field(formData, 'id');
+  const prisma = requireDatabase();
+  try {
+    if (id) await prisma.warehouse.update({ where: { id: idSchema.parse(id) }, data });
+    else await prisma.warehouse.create({ data });
+  } catch (error) {
+    if (isUniqueViolation(error)) return { error: 'Ce nom ou ce salon est déjà utilisé.' };
+    throw error;
+  }
+  return done();
+}
+
+export async function deleteWarehouse(formData: FormData) {
+  await requireAccount('stock.manage');
+  await requireDatabase().warehouse.delete({
+    where: { id: idSchema.parse(field(formData, 'id')) },
+  });
+  revalidatePath('/gestion', 'layout');
+}
+
+// ───────── Mouvements ─────────
+
+/** Ligne ajoutée à la main (registre manqué par le bot, entrepôt sans salon). */
+export async function addMovement(_state: FormState, formData: FormData): Promise<FormState> {
+  await requireAccount('stock.manage');
+  const prisma = requireDatabase();
+  const kind = z.enum(['WITHDRAW', 'DEPOSIT']).safeParse(field(formData, 'kind'));
+  const quantity = quantitySchema.safeParse(field(formData, 'quantity'));
+  if (!kind.success) return { error: 'Choisis retrait ou dépôt.' };
+  if (!quantity.success) return { error: 'Quantité invalide.' };
+  const at = field(formData, 'at') ? fromParisInput(field(formData, 'at')) : new Date();
+  if (!at) return { error: 'Date invalide.' };
+  const [warehouse, item, member] = await Promise.all([
+    prisma.warehouse.findUnique({ where: { id: field(formData, 'warehouseId') } }),
+    prisma.item.findUnique({ where: { id: field(formData, 'itemId') } }),
+    prisma.member.findUnique({ where: { id: field(formData, 'memberId') } }),
+  ]);
+  if (!warehouse || !item || !member) return { error: 'Choisis l’entrepôt, l’objet et le membre.' };
+  await prisma.movement.create({
+    data: {
+      warehouseId: warehouse.id,
+      itemId: item.id,
+      memberId: member.id,
+      actorName: member.rpName,
+      kind: kind.data,
+      quantity: quantity.data,
+      at,
+    },
+  });
+  return done();
+}
+
+/** Inventaire : on saisit le nombre réellement présent, l'écart devient une correction. */
+export async function setInventory(_state: FormState, formData: FormData): Promise<FormState> {
+  const account = await requireAccount('stock.manage');
+  const prisma = requireDatabase();
+  const real = z.coerce.number().int().min(0).max(1_000_000).safeParse(field(formData, 'count'));
+  if (!real.success || field(formData, 'count') === '') return { error: 'Quantité invalide.' };
+  const [warehouse, item] = await Promise.all([
+    prisma.warehouse.findUnique({ where: { id: field(formData, 'warehouseId') } }),
+    prisma.item.findUnique({ where: { id: field(formData, 'itemId') } }),
+  ]);
+  if (!warehouse || !item) return { error: 'Choisis l’entrepôt et l’objet.' };
+  const current = (await stockByWarehouse(prisma)).get(warehouse.id)?.get(item.id) ?? 0;
+  const delta = real.data - current;
+  if (delta === 0) return { ok: true };
+  await prisma.movement.create({
+    data: {
+      warehouseId: warehouse.id,
+      itemId: item.id,
+      actorName: account.username,
+      kind: 'ADJUST',
+      quantity: delta,
+      at: new Date(),
+    },
+  });
+  return done();
+}
+
+export async function deleteMovement(formData: FormData) {
+  await requireAccount('stock.manage');
+  await requireDatabase().movement.delete({ where: { id: idSchema.parse(field(formData, 'id')) } });
+  revalidatePath('/gestion', 'layout');
+}

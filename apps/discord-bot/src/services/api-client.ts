@@ -3,12 +3,15 @@ import type {
   DiscordRolesSyncResponse,
   HealthResponse,
   ReadinessResponse,
+  RegistreMovement,
+  RegistreMovementResponse,
 } from '@carter-family/contracts';
 import {
   apiErrorResponseSchema,
   discordRolesSyncResponseSchema,
   healthResponseSchema,
   readinessResponseSchema,
+  registreMovementResponseSchema,
 } from '@carter-family/contracts';
 
 export type ApiClientErrorCode =
@@ -44,6 +47,11 @@ export interface ApiClient {
   getReadiness(signal?: AbortSignal): Promise<ReadinessResponse>;
   /** Remplace la liste des rôles du serveur connue du site (ADR 0006). */
   putDiscordRoles(roles: DiscordRole[], signal?: AbortSignal): Promise<DiscordRolesSyncResponse>;
+  /** Transmet une ligne de registre d'entrepôt (ADR 0007). */
+  postRegistreMovement(
+    movement: RegistreMovement,
+    signal?: AbortSignal,
+  ): Promise<RegistreMovementResponse>;
 }
 
 /** Transport technique : aucune politique de retry implicite. */
@@ -72,7 +80,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       signal,
       method = 'GET',
       body,
-    }: { signal?: AbortSignal | undefined; method?: 'GET' | 'PUT'; body?: unknown },
+    }: { signal?: AbortSignal | undefined; method?: 'GET' | 'PUT' | 'POST'; body?: unknown },
   ): Promise<unknown> {
     if (signal?.aborted) throw new ApiClientError('REQUEST_ABORTED');
     const headers: Record<string, string> = { accept: 'application/json' };
@@ -122,6 +130,13 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     async putDiscordRoles(roles, signal) {
       const result = discordRolesSyncResponseSchema.safeParse(
         await request('/api/bot/roles', { signal, method: 'PUT', body: { roles } }),
+      );
+      if (!result.success) throw new ApiClientError('INVALID_RESPONSE');
+      return result.data;
+    },
+    async postRegistreMovement(movement, signal) {
+      const result = registreMovementResponseSchema.safeParse(
+        await request('/api/bot/movements', { signal, method: 'POST', body: movement }),
       );
       if (!result.success) throw new ApiClientError('INVALID_RESPONSE');
       return result.data;

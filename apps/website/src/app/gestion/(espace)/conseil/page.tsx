@@ -9,6 +9,7 @@ import {
   savePermissions,
   updateAccountGrade,
 } from '@/app/gestion/actions';
+import { linkAccountMember } from '@/app/gestion/member-actions';
 import {
   AccountCreateForm,
   GradeCreateForm,
@@ -42,7 +43,7 @@ export default async function AccessCouncilPage() {
   if (!manageAccounts && !managePermissions) redirect('/gestion?refus=1');
 
   const prisma = requireDatabase();
-  const [accounts, grades, roles] = await Promise.all([
+  const [accounts, grades, roles, members] = await Promise.all([
     manageAccounts
       ? prisma.account.findMany({
           orderBy: [{ isOwner: 'desc' }, { username: 'asc' }],
@@ -52,6 +53,7 @@ export default async function AccessCouncilPage() {
             isOwner: true,
             mustChangePassword: true,
             gradeId: true,
+            memberId: true,
           },
         })
       : Promise.resolve([]),
@@ -64,6 +66,9 @@ export default async function AccessCouncilPage() {
           orderBy: { position: 'desc' },
           include: { grade: { select: { id: true } } },
         })
+      : Promise.resolve([]),
+    manageAccounts
+      ? prisma.member.findMany({ orderBy: { rpName: 'asc' }, select: { id: true, rpName: true } })
       : Promise.resolve([]),
   ]);
   const manualGrades = grades.filter((g) => !g.discordRoleId);
@@ -135,6 +140,25 @@ export default async function AccessCouncilPage() {
                         </button>
                       </form>
                     )}
+                    <form action={linkAccountMember} className="flex gap-2">
+                      <input type="hidden" name="id" value={a.id} />
+                      <select
+                        name="memberId"
+                        defaultValue={a.memberId ?? ''}
+                        aria-label={`Personnage de ${a.username}`}
+                        className={`${inputClass} h-10 w-44`}
+                      >
+                        <option value="">— Personnage —</option>
+                        {members.map((m) => (
+                          <option key={m.id} value={m.id}>
+                            {m.rpName}
+                          </option>
+                        ))}
+                      </select>
+                      <button type="submit" className={applyButton}>
+                        Relier
+                      </button>
+                    </form>
                     {(!a.isOwner || viewer.isOwner) && <ResetPasswordForm accountId={a.id} />}
                     {!a.isOwner && a.id !== viewer.id && (
                       <form action={deleteAccount}>
@@ -207,28 +231,32 @@ export default async function AccessCouncilPage() {
             ) : (
               <form action={savePermissions} className="flex flex-col gap-5">
                 <div className="-mx-2 overflow-x-auto px-2">
-                  <table className="w-full min-w-[600px] border-separate border-spacing-0 text-sm">
+                  {/* Une ligne par droit, une colonne par grade : lisible même avec 15 droits. */}
+                  <table
+                    style={{ minWidth: 240 + grades.length * 96 }}
+                    className="w-full border-separate border-spacing-0 text-sm"
+                  >
                     <thead>
                       <tr className="text-xs text-ivoire/45">
-                        <th className="pb-3 pr-4 text-left font-normal">Grade</th>
-                        {PERMISSIONS.map((p) => (
-                          <th key={p.key} className="px-2 pb-3 text-center font-normal">
-                            {p.label}
+                        <th className="pb-3 pr-4 text-left font-normal">Droit</th>
+                        {grades.map((g) => (
+                          <th key={g.id} className="px-2 pb-3 text-center font-normal">
+                            <span className="inline-flex items-center gap-1.5 text-ivoire/80">
+                              {g.discordRole && <RoleDot color={g.discordRole.color} />}
+                              {g.name}
+                            </span>
                           </th>
                         ))}
                       </tr>
                     </thead>
                     <tbody>
-                      {grades.map((g) => (
-                        <tr key={g.id} className="[&>*]:border-t [&>*]:border-ivoire/[0.06]">
-                          <th scope="row" className="py-3 pr-4 text-left font-normal text-ivoire">
-                            <span className="flex items-center gap-2.5">
-                              {g.discordRole && <RoleDot color={g.discordRole.color} />}
-                              {g.name}
-                            </span>
+                      {PERMISSIONS.map((p) => (
+                        <tr key={p.key} className="[&>*]:border-t [&>*]:border-ivoire/[0.06]">
+                          <th scope="row" className="py-2 pr-4 text-left font-normal text-ivoire">
+                            {p.label}
                           </th>
-                          {PERMISSIONS.map((p) => (
-                            <td key={p.key} className="px-2 py-1 text-center">
+                          {grades.map((g) => (
+                            <td key={g.id} className="px-2 py-0.5 text-center">
                               {/* Zone cliquable de 40 px autour de la case */}
                               <label className="mx-auto grid size-10 cursor-pointer place-items-center rounded-[10px] transition-[background-color] duration-150 hover:bg-ivoire/[0.04]">
                                 <input

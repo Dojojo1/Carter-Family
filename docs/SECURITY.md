@@ -30,3 +30,7 @@ Aucun rôle métier n'existe encore. Principes obligatoires :
 ## Webhooks
 
 Aucun pour l'instant. Si besoin : signature vérifiée avant traitement, protection anti-rejeu, idempotence.
+
+- Routes du bot (`/api/bot/*`) : credential de service obligatoire, corps de 64 Kio au plus, contrat validé.
+- Photos de profil : 2 Mo au plus, format reconnu à ses octets (PNG, JPEG, WebP), servies avec `nosniff`
+  et seulement aux comptes connectés.

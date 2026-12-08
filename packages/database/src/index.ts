@@ -2,7 +2,19 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from './generated/prisma/client.js';
 
 export type { Account, Grade, Member } from './generated/prisma/client.js';
-export { MemberStatus, Prisma } from './generated/prisma/client.js';
+export {
+  ActivityKind,
+  EventScope,
+  ItemCategory,
+  ItemRule,
+  LedgerKind,
+  MemberStatus,
+  MoneyKind,
+  MovementKind,
+  MovementSource,
+  Prisma,
+  ReviewStatus,
+} from './generated/prisma/client.js';
 
 export interface DatabaseConnection {
   prisma: PrismaClient;

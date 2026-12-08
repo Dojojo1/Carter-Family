@@ -1,6 +1,15 @@
 import { Client, GatewayIntentBits } from 'discord.js';
 
-/** `Guilds` suffit pour lire les rôles du serveur ; aucun intent privilégié. */
+/**
+ * `Guilds` pour les rôles ; `GuildMessages` et `MessageContent` (privilégié, à activer sur le
+ * portail Discord) pour lire les embeds des salons registre.
+ */
 export function createDiscordClient() {
-  return new Client({ intents: [GatewayIntentBits.Guilds] });
+  return new Client({
+    intents: [
+      GatewayIntentBits.Guilds,
+      GatewayIntentBits.GuildMessages,
+      GatewayIntentBits.MessageContent,
+    ],
+  });
 }

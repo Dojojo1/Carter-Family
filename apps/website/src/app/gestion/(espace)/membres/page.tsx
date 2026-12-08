@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { deleteMember } from '@/app/gestion/actions';
 import { Section } from '@/components/gestion/Panel';
 import { PageHero } from '@/components/gestion/PageHero';
+import { Avatar } from '@/components/gestion/PersonalSpace';
 import { managementBanners } from '@/config/assets';
 import { MemberForm } from '@/components/gestion/forms';
 import { dangerButtonClass, STATUS_DOT, STATUS_LABELS } from '@/components/gestion/styles';
@@ -13,10 +15,14 @@ export const metadata: Metadata = { title: 'Membres' };
 export default async function MembersPage() {
   const account = await requireAccount('members.view');
   const editable = can(account, 'members.edit');
+  const viewAll = can(account, 'personal.viewAll');
   const prisma = requireDatabase();
   const [members, grades] = await Promise.all([
     prisma.member.findMany({
-      include: { grade: { select: { name: true, rank: true } } },
+      include: {
+        grade: { select: { name: true, rank: true } },
+        _count: { select: { warnings: true } },
+      },
       orderBy: [{ status: 'asc' }, { rpName: 'asc' }],
     }),
     prisma.grade.findMany({ orderBy: { rank: 'asc' }, select: { id: true, name: true } }),
@@ -51,14 +57,27 @@ export default async function MembersPage() {
                 className="rounded-[10px] transition-[background-color] duration-150 hover:bg-ivoire/[0.025]"
               >
                 <div className="flex items-center gap-4 p-3">
-                  <span
-                    aria-hidden
-                    className="grid size-10 shrink-0 place-items-center rounded-full bg-ivoire/[0.05] font-display text-lg uppercase text-or"
-                  >
-                    {m.rpName.charAt(0)}
-                  </span>
+                  <Avatar name={m.rpName} avatarId={m.avatarId} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[0.95rem] text-ivoire">{m.rpName}</p>
+                    <p className="truncate text-[0.95rem] text-ivoire">
+                      {viewAll || m.id === account.memberId ? (
+                        <Link
+                          href={
+                            m.id === account.memberId ? '/gestion/moi' : `/gestion/membres/${m.id}`
+                          }
+                          className="underline decoration-or/30 underline-offset-4 transition-[text-decoration-color] duration-150 hover:decoration-or"
+                        >
+                          {m.rpName}
+                        </Link>
+                      ) : (
+                        m.rpName
+                      )}
+                      {m._count.warnings > 0 && (
+                        <span className="ml-2 text-xs text-red-300/85">
+                          {m._count.warnings} avert.
+                        </span>
+                      )}
+                    </p>
                     <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ivoire/50">
                       <span className="text-or/90">{m.grade?.name ?? 'Sans grade'}</span>
                       <span className="flex items-center gap-1.5">

@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { sniffImage } from '../src/server/images';
 import { generatePassword, hashPassword, verifyPassword } from '../src/server/password';
+import { launderingRate, summarize } from '../src/server/accounting';
 import { orderGrades } from '../src/server/discord-roles';
 import { can } from '../src/server/permissions';
 import { createSessionToken, readSessionToken } from '../src/server/session-token';
+import { computeBalances, stockLevel } from '../src/server/stock';
 
 const SECRET = 'unit-test-secret-'.padEnd(40, 'x');
 
@@ -58,5 +61,63 @@ describe('grade order', () => {
         { id: 'lead', rank: 9, rolePosition: 8 },
       ]),
     ).toEqual(['lead', 'soldat', 'manual-a', 'manual-b']);
+  });
+});
+
+describe('accounting', () => {
+  it('counts income, expenses and laundering cost', () => {
+    const totals = summarize([
+      { kind: 'INCOME', money: 'DIRTY', amount: 10_000, cleanAmount: null },
+      { kind: 'EXPENSE', money: 'CLEAN', amount: 1_000, cleanAmount: null },
+      { kind: 'LAUNDERING', money: 'DIRTY', amount: 4_000, cleanAmount: 2_920 },
+    ]);
+    expect(totals).toEqual({
+      income: 10_000,
+      expense: 2_080,
+      profit: 7_920,
+      clean: 1_920,
+      dirty: 6_000,
+    });
+    expect(launderingRate(4_000, 2_920)).toBe(73);
+  });
+});
+
+describe('balances', () => {
+  it('counts what is still in hand: taken + produced − returned − declared', () => {
+    const [row] = computeBalances(
+      [
+        { memberId: 'm', itemId: 'coke', kind: 'WITHDRAW', quantity: 50 },
+        { memberId: 'm', itemId: 'coke', kind: 'DEPOSIT', quantity: 10 },
+        { memberId: null, itemId: 'coke', kind: 'WITHDRAW', quantity: 99 },
+      ],
+      [
+        { memberId: 'm', itemId: 'coke', quantity: 35, produced: false },
+        { memberId: 'm', itemId: 'coke', quantity: 5, produced: true },
+      ],
+    );
+    expect(row).toMatchObject({
+      withdrawn: 50,
+      produced: 5,
+      deposited: 10,
+      declared: 35,
+      unexplained: 10,
+    });
+  });
+
+  it('reads stock levels from thresholds', () => {
+    expect(stockLevel(5, { urgentBelow: 10, okUpTo: 100 })).toBe('urgent');
+    expect(stockLevel(50, { urgentBelow: 10, okUpTo: 100 })).toBe('ok');
+    expect(stockLevel(150, { urgentBelow: 10, okUpTo: 100 })).toBe('high');
+    expect(stockLevel(150, { urgentBelow: null, okUpTo: null })).toBeNull();
+  });
+});
+
+describe('uploaded images', () => {
+  it('recognises formats by their bytes only', () => {
+    expect(sniffImage(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d]))).toBe('image/png');
+    expect(sniffImage(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))).toBe('image/jpeg');
+    const webp = new TextEncoder().encode('RIFF\0\0\0\0WEBPVP8 ');
+    expect(sniffImage(webp)).toBe('image/webp');
+    expect(sniffImage(new TextEncoder().encode('<svg onload=alert(1)>'))).toBeNull();
   });
 });

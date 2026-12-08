@@ -1,5 +1,34 @@
 # Historique
 
+## 2026-12-08 — Les onglets de la gestion
+
+Suite du plan ([ADR 0007](decisions/0007-stock-activities-accounting.md)). Menu : Tableau de bord, Mon espace,
+Membres, Stock, Activités, Justifications, Comptabilité, Classement, Agenda, Le conseil des Accès, Réglages.
+
+- **Stock** : objets (catégorie, règle, seuils, prix), entrepôts liés à leur salon registre, stock calculé
+  à partir des mouvements, alertes, derniers mouvements, ajout à la main et inventaire.
+  Le bot lit les embeds des registres et les envoie par `POST /api/bot/movements`, une seule fois par message.
+  Un objet inconnu est créé dans « Divers ».
+- **Activités** : vente PNJ, transac (vente ou achat), labo, récolte, action, braquage. Une déclaration porte
+  ses participants, ses objets sortis ou produits et son gain ; les retraits des 2 dernières heures se
+  rattachent en un clic. Le gain crée l'écriture comptable.
+- **Justifications** : en main = retiré + produit − reposé − sorti déclaré. Les écarts au-delà de la
+  tolérance peuvent être validés (soldés) ou mis en attente d'explication. Rapprochement de la semaine.
+- **Comptabilité** : entrées, sorties, bénéfice de la semaine comparé à la précédente, caisse propre et sale,
+  blanchiments (taux calculé), historique sur 8 semaines, écritures.
+- **Classement** : scores de la semaine (labos, récolte, drogue vendue, actions, braquages, gains), quotas par
+  grade. Les avertissements automatiques sont posés à la clôture du dimanche minuit (heure de Paris).
+- **Mon espace** et espace perso d'un membre : photo de profil (stockée en base), quotas, objets en main,
+  explications demandées, avertissements (ajout et retrait). Compte relié à son personnage dans le conseil.
+- **Agenda** : événements perso ou famille, rappel, répétition chaque semaine.
+- **Réglages** : tolérance des écarts et identifiants Discord.
+- 11 nouveaux droits par grade ; la grille des droits affiche une ligne par droit.
+- Composant `TreeNav` ajouté dans `components/ui` (pas encore utilisé).
+
+Contrôles : 4 builds, typecheck, lint, format, 50 tests, 3 E2E, structure et schéma Prisma réussis.
+Parcours essayé dans un navigateur avec des données d'essai, supprimées ensuite : retraits envoyés par la
+route du bot (doublon ignoré, salon inconnu ignoré), vente déclarée, écart, blanchiment, agenda.
+
 ## 2026-12-08 — Grades tirés des rôles Discord
 
 Plan produit écrit ([PLAN.md](PLAN.md)) et première étape faite ([ADR 0006](decisions/0006-grades-from-discord-roles.md)).

@@ -1,9 +1,20 @@
-/** Parties de l'espace de gestion, cochables par grade dans « Autorisations ». */
+/** Parties de l'espace de gestion, cochables par grade dans « Le conseil des Accès ». */
 export const PERMISSIONS = [
-  { key: 'members.view', label: 'Membres — voir' },
-  { key: 'members.edit', label: 'Membres — modifier' },
-  { key: 'accounts.manage', label: 'Comptes — gérer' },
-  { key: 'permissions.manage', label: 'Autorisations — gérer' },
+  { key: 'members.view', label: 'Voir les membres' },
+  { key: 'members.edit', label: 'Modifier les membres' },
+  { key: 'stock.view', label: 'Voir le stock' },
+  { key: 'stock.manage', label: 'Gérer objets et entrepôts' },
+  { key: 'activities.declare', label: 'Déclarer une activité' },
+  { key: 'transactions.declare', label: 'Déclarer une transac' },
+  { key: 'justifications.manage', label: 'Traiter les écarts' },
+  { key: 'accounting.view', label: 'Voir la comptabilité' },
+  { key: 'accounting.manage', label: 'Écrire en comptabilité' },
+  { key: 'personal.viewAll', label: 'Voir les espaces perso' },
+  { key: 'warnings.manage', label: 'Gérer les avertissements' },
+  { key: 'agenda.family', label: 'Créer un événement famille' },
+  { key: 'settings.manage', label: 'Gérer les réglages' },
+  { key: 'accounts.manage', label: 'Gérer les comptes' },
+  { key: 'permissions.manage', label: 'Gérer grades et droits' },
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number]['key'];

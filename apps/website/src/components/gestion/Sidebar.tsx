@@ -68,7 +68,7 @@ export function GestionShell({ links, username, role, logout, children }: Props)
         <Link
           href="/gestion"
           onClick={() => setOpen(false)}
-          className="relative flex shrink-0 flex-col items-center px-8 pb-8 pt-10 text-center"
+          className="relative flex shrink-0 flex-col items-center px-8 pb-6 pt-8 text-center"
         >
           <Image
             src={brandArt.logo}
@@ -76,7 +76,7 @@ export function GestionShell({ links, username, role, logout, children }: Props)
             width={640}
             height={455}
             priority
-            className="h-auto w-[236px] select-none drop-shadow-[0_6px_18px_rgba(0,0,0,0.65)]"
+            className="h-auto w-[212px] select-none drop-shadow-[0_6px_18px_rgba(0,0,0,0.65)]"
           />
         </Link>
 
@@ -95,7 +95,7 @@ export function GestionShell({ links, username, role, logout, children }: Props)
                     onClick={() => setOpen(false)}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'group relative isolate flex h-[50px] items-center gap-4 pl-7 pr-3 font-display text-[1.15rem] font-medium transition-[color] duration-150',
+                      'group relative isolate flex h-[44px] items-center gap-4 pl-7 pr-3 font-display text-[1.1rem] font-medium transition-[color] duration-150',
                       active ? 'text-[#f4ead6]' : 'text-ivoire/80 hover:text-ivoire',
                     )}
                   >
@@ -254,16 +254,16 @@ function SidebarFrame() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
       <div className="absolute inset-0 bg-[radial-gradient(140%_55%_at_50%_0%,#1c150e_0%,#0d0a07_48%,#070605_100%)]" />
-      {/* Nature morte calée en bas, toujours sous le menu (même sur un écran bas),
-          fondue depuis le haut ; voile en pied pour garder le lien lisible */}
-      <div className="absolute inset-x-0 bottom-0 top-[470px] overflow-hidden">
+      {/* Nature morte calée en bas, sur une hauteur fixe pour rester sous le menu même quand il
+          s'allonge, fondue depuis le haut ; voile en pied pour garder le lien lisible */}
+      <div className="absolute inset-x-0 bottom-0 h-[250px] overflow-hidden">
         <Image
           src={brandArt.sidebar}
           alt=""
           fill
           priority
           sizes="300px"
-          className="object-cover object-bottom [mask-image:linear-gradient(180deg,transparent_0%,black_32%)]"
+          className="object-cover object-bottom [mask-image:linear-gradient(180deg,transparent_0%,black_55%)]"
         />
         <div className="absolute inset-x-0 bottom-0 h-36 bg-[linear-gradient(0deg,#070605_15%,rgba(7,6,5,0.75)_55%,rgba(7,6,5,0))]" />
       </div>
