@@ -82,6 +82,33 @@ export const cover = {
   hero: refocus(gallery.g11, '50% 45%'),
 };
 
+/* ───────── Bannières de la gestion ─────────
+ * Les images se succèdent en fondu en haut de chaque page de la gestion.
+ * Chaque page commence par une image différente (voir PageHero).
+ */
+export const managementBanners: Photo[] = [
+  own(
+    url('/images/gestion/bureau.webp'),
+    'Bureau de la famille, blason Carter Family au mur',
+    '50% 10%',
+  ),
+  own(
+    url('/images/gestion/conseil.webp'),
+    'Salle du conseil, blason Carter Family au mur',
+    '50% 8%',
+  ),
+  own(
+    url('/images/gestion/hall.webp'),
+    "Hall d'entrée, blason Carter Family au-dessus de l'accueil",
+    '50% 22%',
+  ),
+  own(
+    url('/images/gestion/coffre.webp'),
+    'Bureau du coffre, blason Carter Family au mur',
+    '50% 10%',
+  ),
+];
+
 /* ───────── Traversée d'entrée ─────────
  * Photographies traversées après le clic sur « Entrer », dans l'ordre de passage :
  * 10 emplacements au plus (7 sur mobile). Alternance de plans larges et rapprochés.

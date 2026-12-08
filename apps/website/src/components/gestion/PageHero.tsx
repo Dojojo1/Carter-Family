@@ -1,62 +1,43 @@
-import Image from 'next/image';
 import type { ReactNode } from 'react';
-import type { Photo } from '@/config/types';
-import { cn } from '@/utils/cn';
+import { managementBanners } from '@/config/assets';
+import { BannerSlides } from './BannerSlides';
 import { Ornament } from './Crest';
 
 /**
- * En-tête de page : la photo s'étend derrière le haut de la page, sur toute la largeur du contenu,
- * et se fond dans le noir (dégradés, grain, zoom très lent coupé si « réduire les animations »).
+ * Bannière de page : les photos de la famille se succèdent en fondu dans un cadre arrondi,
+ * le titre posé en bas à gauche sur un dégradé. Chaque page commence par une image différente.
  */
 export function PageHero({
-  photo,
   title,
   children,
   badge,
-  tall = false,
+  start = 0,
 }: {
-  photo: Photo;
-  /** Accueil : photo plus haute, le titre descend dans l'image. */
-  tall?: boolean;
   title: ReactNode;
   children?: ReactNode;
   badge?: ReactNode;
+  /** Image de départ dans `managementBanners`. */
+  start?: number;
 }) {
+  const photos = [...managementBanners.slice(start), ...managementBanners.slice(0, start)];
   return (
-    <>
-      <div
-        aria-hidden
-        className={cn(
-          'pointer-events-none absolute inset-x-0 top-0 -z-10 overflow-hidden',
-          tall ? 'h-[420px] md:h-[560px]' : 'h-[340px] md:h-[400px]',
-        )}
-      >
-        <Image
-          src={photo.src}
-          alt=""
-          fill
-          priority
-          sizes="(min-width: 1024px) calc(100vw - 280px), 100vw"
-          className="gestion-kenburns object-cover brightness-[0.95] saturate-[0.9]"
-          style={{ objectPosition: photo.focus }}
-        />
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(8,8,8,0.92)_0%,rgba(8,8,8,0.55)_32%,rgba(8,8,8,0)_68%),linear-gradient(0deg,#080808_0%,rgba(8,8,8,0.35)_40%,rgba(8,8,8,0.05)_75%)]" />
+    <header className="relative isolate flex min-h-[300px] flex-col justify-end overflow-hidden rounded-2xl p-6 shadow-[0_24px_48px_-24px_rgba(0,0,0,0.9)] sm:p-8 md:min-h-[380px] md:p-10">
+      <div aria-hidden className="absolute inset-0 -z-10">
+        <BannerSlides photos={photos} />
+        <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(8,8,8,0.95)_0%,rgba(8,8,8,0.55)_38%,rgba(8,8,8,0)_72%),linear-gradient(90deg,rgba(8,8,8,0.55)_0%,rgba(8,8,8,0)_55%)]" />
         <div className="grain-layer absolute -inset-[10%] opacity-[0.06] mix-blend-overlay" />
+        <div className="absolute inset-0 rounded-2xl shadow-[inset_0_0_0_1px_rgba(184,154,86,0.22)]" />
       </div>
-      <header
-        className={cn('flex flex-col gap-2 pb-6 md:pb-8', tall ? 'pt-20 md:pt-44' : 'pt-2 md:pt-8')}
-      >
-        <h1 className="flex flex-wrap items-center gap-x-3 text-balance font-display text-[2.6rem] leading-tight md:text-[3.5rem]">
-          {title}
-          {badge}
-        </h1>
-        {children && (
-          <p className="max-w-xl text-pretty font-display text-xl text-ivoire/75 md:text-2xl">
-            {children}
-          </p>
-        )}
-        <Ornament className="mt-2 w-32 text-or/60" />
-      </header>
-    </>
+      <h1 className="flex flex-wrap items-center gap-x-3 text-balance font-display text-[2.4rem] leading-tight md:text-[3.25rem]">
+        {title}
+        {badge}
+      </h1>
+      {children && (
+        <p className="mt-1 max-w-2xl text-pretty font-display text-xl text-ivoire/80 md:text-2xl">
+          {children}
+        </p>
+      )}
+      <Ornament className="mt-4 w-32 text-or/70" />
+    </header>
   );
 }

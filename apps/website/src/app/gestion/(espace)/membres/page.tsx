@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { deleteMember } from '@/app/gestion/actions';
 import { Section } from '@/components/gestion/Panel';
 import { PageHero } from '@/components/gestion/PageHero';
-import { gallery } from '@/config/assets';
 import { MemberForm } from '@/components/gestion/forms';
 import { dangerButtonClass, STATUS_DOT, STATUS_LABELS } from '@/components/gestion/styles';
 import { can } from '@/server/permissions';
@@ -26,7 +25,7 @@ export default async function MembersPage() {
 
   return (
     <>
-      <PageHero photo={gallery.g01} title="Membres">
+      <PageHero start={1} title="Membres">
         Les personnages de la famille, leur grade et leur statut.
       </PageHero>
 

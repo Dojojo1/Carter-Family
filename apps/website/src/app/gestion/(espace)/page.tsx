@@ -4,7 +4,6 @@ import { Icon } from '@/components/gestion/Icon';
 import { PageHero } from '@/components/gestion/PageHero';
 import { Section, surfaceClass } from '@/components/gestion/Panel';
 import { STATUS_DOT, STATUS_LABELS } from '@/components/gestion/styles';
-import { cover } from '@/config/assets';
 import { loadDashboard } from '@/server/dashboard';
 import { requireAccount } from '@/server/session';
 import { cn } from '@/utils/cn';
@@ -21,8 +20,6 @@ export default async function DashboardPage({
   return (
     <>
       <PageHero
-        photo={cover.hero}
-        tall
         title={
           <>
             <span className="font-normal text-ivoire/85">Bienvenue,</span>{' '}

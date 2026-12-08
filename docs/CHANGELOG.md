@@ -1,5 +1,13 @@
 # Historique
 
+## 2026-12-08 — Bannières en fondu dans la gestion
+
+Quatre visuels de la famille (bureau, salle du conseil, hall, coffre) dans `public/images/gestion/`,
+en WebP (moins de 200 Ko chacun). En-tête de chaque page remplacé par une bannière encadrée : les images
+se succèdent en fondu (7 s, transition 1,8 s, image fixe si « réduire les animations »), titre posé en bas
+à gauche ; chaque page commence par une image différente. Le contenu suit directement la bannière.
+Contrôles : 4 builds, typecheck, lint, format, 31 tests, 3 E2E et structure réussis.
+
 ## 2026-12-08 — Gestion : direction « cabinet de la famille »
 
 Barre latérale à cadre orné : blason au monogramme « CF », « Carter Family » en petites capitales,
