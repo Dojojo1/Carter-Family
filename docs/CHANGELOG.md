@@ -1,5 +1,13 @@
 # Historique
 
+## 2026-12-08 — Gestion plus fidèle à la maquette
+
+Photo d'en-tête plus lumineuse, titres et textes plus grands, couronne pleine pour le propriétaire ;
+cartes avec un fin liseré visible ; chiffres en serif dans de grandes tuiles brun doré ; vert avec ▲
+réservé aux vraies hausses ; séparateurs dans l'activité récente ; élément actif de la barre latérale
+en brun chaud plein ; blason et libellés agrandis.
+Contrôles : 4 builds, typecheck, lint, format, 31 tests, 3 E2E et structure réussis.
+
 ## 2026-12-08 — Tableau de bord de la gestion
 
 Nouvelle mise en page inspirée de la maquette fournie : blason et « Gestion de la famille » dans la barre
