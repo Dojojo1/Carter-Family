@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-12-08 — Données d'exemple
+
+`pnpm gestion:demo` ajoute en local 5 membres fictifs, 17 objets du catalogue et un « Entrepôt démo »
+avec un stock de départ et 5 retraits récents. Relancer la commande ne crée pas de doublon.
+`pnpm gestion:demo --retirer` enlève exactement ces données.
+Contrôles : typecheck, lint, format.
+
 ## 2026-12-08 — Formulaires qui gardent la saisie
 
 Après une erreur, les formulaires de la gestion ne se vident plus (React les vidait après chaque envoi) ;

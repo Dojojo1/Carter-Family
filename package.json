@@ -23,6 +23,7 @@
     "db:validate": "pnpm --filter @carter-family/database db:validate",
     "audit:dependencies": "pnpm audit --prod",
     "gestion:owner": "pnpm --filter @carter-family/database build && tsx --env-file-if-exists=apps/website/.env apps/website/src/server/create-owner.ts",
+    "gestion:demo": "pnpm --filter @carter-family/database build && tsx --env-file-if-exists=apps/website/.env apps/website/src/server/demo-data.ts",
     "db:local": "pnpm --filter @carter-family/database db:local",
     "db:migrate": "pnpm --filter @carter-family/database db:migrate"
   },
