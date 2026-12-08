@@ -16,3 +16,6 @@ test-results/
 packages/database/src/generated/
 .DS_Store
 Thumbs.db
+
+# Fichiers de travail locaux du skill impeccable (maquettes, cache)
+.impeccable/

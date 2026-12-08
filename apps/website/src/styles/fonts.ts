@@ -5,3 +5,8 @@
 import '@fontsource-variable/cormorant-garamond/wght.css';
 import '@fontsource-variable/cormorant-garamond/wght-italic.css';
 import '@fontsource-variable/hanken-grotesk/wght.css';
+// Espace de gestion : titres Bodoni, texte Inter Tight.
+import '@fontsource-variable/bodoni-moda/standard.css';
+import '@fontsource-variable/bodoni-moda/standard-italic.css';
+import '@fontsource-variable/inter-tight/wght.css';
+import '@fontsource-variable/inter-tight/wght-italic.css';

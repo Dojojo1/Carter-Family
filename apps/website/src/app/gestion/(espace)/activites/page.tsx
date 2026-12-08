@@ -5,7 +5,6 @@ import { Badge, Empty, Stat, StatGrid } from '@/components/gestion/bits';
 import { PageHero } from '@/components/gestion/PageHero';
 import { Section } from '@/components/gestion/Panel';
 import { dangerButtonClass } from '@/components/gestion/styles';
-import { managementBanners } from '@/config/assets';
 import { ACTIVITY_LABELS, count, dollars } from '@/config/management-labels';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
@@ -67,7 +66,7 @@ export default async function ActivitiesPage() {
 
   return (
     <>
-      <PageHero photos={[managementBanners.hall]} title="Activités">
+      <PageHero title="Activités">
         Ventes, transacs, labos, récoltes, actions et braquages : déclarés ici, une seule fois, pour
         tout le groupe.
       </PageHero>
@@ -118,47 +117,38 @@ export default async function ActivitiesPage() {
             ) : (
               <ul className="flex flex-col gap-2">
                 {activities.map((a) => (
-                  <li
-                    key={a.id}
-                    className="rounded-[14px] bg-noir/40 p-4 shadow-[inset_0_0_0_1px_rgba(231,224,210,0.05)]"
-                  >
+                  <li key={a.id} className=" bg-ground/40 p-4 border border-line">
                     <div className="flex flex-wrap items-center gap-3">
                       <Badge tone="gold">{ACTIVITY_LABELS[a.kind]}</Badge>
-                      {a.label && <span className="text-ivoire">{a.label}</span>}
-                      <span className="text-xs tabular-nums text-ivoire/45">
-                        {formatDateTime(a.at)}
-                      </span>
+                      {a.label && <span className="text-ink">{a.label}</span>}
+                      <span className="text-xs tabular-nums text-mute">{formatDateTime(a.at)}</span>
                       {a.amount > 0 && (
-                        <span className="ml-auto font-display text-xl tabular-nums text-or">
+                        <span className="ml-auto font-didone text-xl tabular-nums text-accent">
                           {dollars(a.amount)}
                         </span>
                       )}
                     </div>
                     {a.participants.length > 0 && (
-                      <p className="mt-2 text-sm text-ivoire/65">
+                      <p className="mt-2 text-sm text-mute">
                         {a.participants.map((p) => p.member.rpName).join(', ')}
                       </p>
                     )}
                     {a.lines.length > 0 && (
-                      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ivoire/55">
+                      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-mute">
                         {a.lines.map((l) => (
                           <li key={l.id}>
-                            <span
-                              className={l.produced ? 'text-emerald-300/80' : 'text-red-300/80'}
-                            >
+                            <span className={l.produced ? 'text-ok' : 'text-danger'}>
                               {l.produced ? '+' : '−'}
                               {count(l.quantity)}
                             </span>{' '}
                             {l.item.name}
-                            {l.member && (
-                              <span className="text-ivoire/40"> ({l.member.rpName})</span>
-                            )}
+                            {l.member && <span className="text-mute"> ({l.member.rpName})</span>}
                           </li>
                         ))}
                       </ul>
                     )}
-                    {a.note && <p className="mt-2 text-sm italic text-ivoire/45">{a.note}</p>}
-                    <div className="mt-2 flex items-center gap-3 text-xs text-ivoire/35">
+                    {a.note && <p className="mt-2 text-sm italic text-mute">{a.note}</p>}
+                    <div className="mt-2 flex items-center gap-3 text-xs text-mute">
                       <span>Déclaré par {a.createdBy?.username ?? 'compte supprimé'}</span>
                       {(a.createdById === account.id || canModerate) && (
                         <form action={deleteActivity} className="ml-auto">

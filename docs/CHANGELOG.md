@@ -1,5 +1,16 @@
 # Historique
 
+## 2026-12-08 — Gestion en style « noir »
+
+Refonte complète du look de la gestion ([ADR 0008](decisions/0008-management-noir-style.md)) : noir et ivoire,
+Bodoni Moda et Inter Tight, filets fins, aucun arrondi, rouge seulement pour les écarts. Onglets horizontaux
+sous un en-tête (couronne, « CARTER famiglia ») avec le nombre d'écarts sur Justifications. Accueil recomposé :
+semaine, marchandise, écarts à justifier, classement, caisse sur huit semaines, agenda. Stock découpé en
+sous-vues (stock, mouvements, saisie, entrepôts, catalogue). Champs soulignés, boutons secondaires en liens.
+Fonctions et permissions inchangées. Archivo et Big Shoulders Stencil retirées.
+Contrôles : build, typecheck, lint, format, 50 tests, 3 e2e, db:validate, check:structure ;
+vérifié à l'écran en 1440 px et 390 px.
+
 ## 2026-12-08 — Activités sur deux colonnes
 
 Page Activités : dernières déclarations à gauche, formulaire à droite (au-dessus sur mobile). Le formulaire

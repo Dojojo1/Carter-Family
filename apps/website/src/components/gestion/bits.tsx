@@ -16,31 +16,31 @@ export function Stat({
   tone?: 'good' | 'bad' | undefined;
 }) {
   return (
-    <div className="rounded-xl bg-noir/40 p-4 shadow-[inset_0_0_0_1px_rgba(231,224,210,0.06)]">
-      <p className="font-display text-[1.05rem] text-ivoire/70">{label}</p>
+    <div className="min-w-0 border-line py-6 pr-4 even:border-l even:pl-5 [&:nth-child(n+3)]:border-t lg:border-l lg:pl-7 lg:first:border-l-0 lg:first:pl-0 lg:[&:nth-child(n+3)]:border-t-0">
+      <p className="truncate text-[0.7rem] uppercase tracking-[0.2em] text-mute">{label}</p>
       <p
         className={cn(
-          'mt-1 font-display text-3xl tabular-nums [font-variant-numeric:lining-nums_tabular-nums]',
-          tone === 'good' ? 'text-emerald-300' : tone === 'bad' ? 'text-red-300' : 'text-ivoire',
+          'mt-3 whitespace-nowrap font-didone text-[2.1rem] leading-none sm:text-[2.6rem] tracking-[-0.02em] lg:text-[3.2rem]',
+          tone === 'good' ? 'text-ok' : tone === 'bad' ? 'text-danger' : 'text-ink',
         )}
       >
         {value}
       </p>
-      {note && <p className="mt-1 text-xs text-ivoire/45">{note}</p>}
+      {note && <p className="mt-3 text-sm text-mute">{note}</p>}
     </div>
   );
 }
 
 export function StatGrid({ children }: { children: ReactNode }) {
-  return <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{children}</div>;
+  return <div className="grid grid-cols-2 border-y border-line lg:grid-cols-4">{children}</div>;
 }
 
 const BADGE = {
-  urgent: 'bg-red-400/12 text-red-300',
-  ok: 'bg-emerald-400/10 text-emerald-300',
-  high: 'bg-amber-300/10 text-amber-200',
-  neutral: 'bg-ivoire/[0.06] text-ivoire/60',
-  gold: 'bg-or/12 text-or',
+  urgent: 'text-danger',
+  ok: 'text-ok',
+  high: 'text-warn',
+  neutral: 'text-mute',
+  gold: 'text-ink',
 } as const;
 
 export function Badge({
@@ -51,7 +51,12 @@ export function Badge({
   children: ReactNode;
 }) {
   return (
-    <span className={cn('inline-flex h-6 items-center rounded-full px-2.5 text-xs', BADGE[tone])}>
+    <span
+      className={cn(
+        'inline-flex items-center whitespace-nowrap text-[0.68rem] uppercase tracking-[0.18em]',
+        BADGE[tone],
+      )}
+    >
       {children}
     </span>
   );
@@ -59,13 +64,15 @@ export function Badge({
 
 export function Empty({ children }: { children: ReactNode }) {
   return (
-    <p className="max-w-[62ch] text-pretty text-sm leading-relaxed text-ivoire/50">{children}</p>
+    <p className="max-w-[62ch] text-pretty py-2 text-[0.95rem] italic leading-relaxed text-mute">
+      {children}
+    </p>
   );
 }
 
 export function Help({ children }: { children: ReactNode }) {
   return (
-    <p className="mb-4 max-w-[68ch] text-pretty text-sm leading-relaxed text-ivoire/55">
+    <p className="mb-6 max-w-[68ch] text-pretty text-[0.95rem] leading-relaxed text-mute">
       {children}
     </p>
   );
@@ -139,12 +146,12 @@ export function Table({
     <div className="-mx-2 overflow-x-auto px-2">
       <table
         style={{ minWidth }}
-        className="w-full border-separate border-spacing-0 text-sm [&_td]:border-t [&_td]:border-ivoire/[0.06] [&_td]:py-2.5 [&_td]:pr-4 [&_th[scope=row]]:border-t [&_th[scope=row]]:border-ivoire/[0.06] [&_th[scope=row]]:py-2.5 [&_th[scope=row]]:pr-4"
+        className="w-full border-separate border-spacing-0 text-[0.95rem] tabular-nums [&_td]:border-b [&_td]:border-line [&_td]:py-4 [&_td]:pr-5 [&_th[scope=row]]:border-b [&_th[scope=row]]:border-line [&_th[scope=row]]:py-4 [&_th[scope=row]]:pr-5 [&_th[scope=row]]:font-normal [&_tbody_tr]:transition-[background-color] [&_tbody_tr]:duration-150 [&_tbody_tr:hover]:bg-raised"
       >
         <thead>
-          <tr className="text-left text-xs text-ivoire/45">
+          <tr className="text-left text-[0.68rem] uppercase tracking-[0.18em] text-mute">
             {head.map((h, i) => (
-              <th key={i} className="pb-3 pr-4 font-normal">
+              <th key={i} className="border-b border-line pb-3 pr-5 font-normal">
                 {h}
               </th>
             ))}
@@ -159,11 +166,54 @@ export function Table({
 /** Bloc repliable natif pour les formulaires de modification (pas de JavaScript). */
 export function Disclosure({ summary, children }: { summary: ReactNode; children: ReactNode }) {
   return (
-    <details className="group rounded-[10px] [&[open]]:bg-noir/30">
-      <summary className="flex h-10 cursor-pointer list-none items-center gap-2 rounded-[10px] px-3 text-xs text-or transition-[background-color] duration-150 hover:bg-or/10 [&::-webkit-details-marker]:hidden">
+    <details className="group">
+      <summary className="flex h-10 cursor-pointer list-none items-center gap-2 text-[0.7rem] uppercase tracking-[0.18em] text-mute underline decoration-line underline-offset-[6px] transition-[color,text-decoration-color] duration-150 hover:text-ink hover:decoration-ink [&::-webkit-details-marker]:hidden">
         {summary}
       </summary>
-      <div className="p-3 pt-1">{children}</div>
+      <div className="border-l border-line py-4 pl-5">{children}</div>
     </details>
+  );
+}
+
+/**
+ * Sous-onglets d'une page (liens `?vue=`), pour ne pas tout empiler sur un seul écran.
+ * Le premier élément est la vue par défaut.
+ */
+export function SubNav({
+  base,
+  current,
+  items,
+}: {
+  base: string;
+  current: string;
+  items: { key: string; label: string; count?: number }[];
+}) {
+  return (
+    <nav aria-label="Sections de la page" className="-mt-4 border-b border-line">
+      <ul className="-mb-px flex gap-8 overflow-x-auto [scrollbar-width:none]">
+        {items.map((item, i) => {
+          const active = item.key === current;
+          return (
+            <li key={item.key} className="shrink-0">
+              <a
+                href={i === 0 ? base : `${base}?vue=${item.key}`}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'flex h-12 items-center gap-2 border-b font-didone text-[1.25rem] transition-[color,border-color] duration-200',
+                  active ? 'border-ink text-ink' : 'border-transparent text-mute hover:text-ink',
+                )}
+              >
+                {item.label}
+                {item.count !== undefined && (
+                  <span className="font-gestion text-[0.72rem] tabular-nums text-mute">
+                    {item.count}
+                  </span>
+                )}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }

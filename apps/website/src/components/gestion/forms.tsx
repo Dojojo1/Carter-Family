@@ -86,25 +86,25 @@ export function Submit({
 function Feedback({ state, success }: { state: FormState; success?: string }) {
   if (state?.error)
     return (
-      <p role="alert" className="rounded-[10px] bg-red-400/10 px-3.5 py-2.5 text-sm text-red-200">
+      <p role="alert" className="text-sm text-danger">
         {state.error}
       </p>
     );
   if (state?.password)
     return (
-      <div role="status" className="rounded-[10px] bg-or/10 p-4 text-sm text-ivoire">
-        <p className="text-ivoire/70">Mot de passe provisoire — affiché une seule fois :</p>
-        <code className="mt-2 block select-all font-mono text-lg tracking-wider text-or">
+      <div role="status" className="border border-line p-5 text-sm text-ink">
+        <p className="text-mute">Mot de passe provisoire — affiché une seule fois :</p>
+        <code className="mt-2 block select-all font-mono text-lg tracking-wider text-accent">
           {state.password}
         </code>
-        <p className="mt-2 text-xs text-ivoire/50">
+        <p className="mt-2 text-xs text-mute">
           Transmets-le en privé ; il devra être changé à la première connexion.
         </p>
       </div>
     );
   if (state?.ok && success)
     return (
-      <p role="status" className="text-sm text-emerald-300/90">
+      <p role="status" className="text-sm text-ok">
         {success}
       </p>
     );

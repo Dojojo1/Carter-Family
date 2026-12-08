@@ -6,7 +6,6 @@ import { Submit } from '@/components/gestion/forms';
 import { PageHero } from '@/components/gestion/PageHero';
 import { Section } from '@/components/gestion/Panel';
 import { inputClass } from '@/components/gestion/styles';
-import { managementBanners } from '@/config/assets';
 import { count, dollars } from '@/config/management-labels';
 import { can } from '@/server/permissions';
 import { missedQuotas, QUOTAS, scores } from '@/server/quotas';
@@ -50,7 +49,7 @@ export default async function RankingPage({
 
   return (
     <>
-      <PageHero photos={[managementBanners.hall]} title="Classement">
+      <PageHero title="Classement">
         Qui a fait quoi cette semaine, et où chacun en est de ses quotas. Remise à zéro le dimanche
         à minuit.
       </PageHero>
@@ -67,8 +66,8 @@ export default async function RankingPage({
             className={cn(
               'flex h-10 items-center rounded-full px-4 text-sm transition-[background-color,color] duration-150',
               tab.active
-                ? 'bg-[#3a1016]/80 text-ivoire shadow-[inset_0_0_0_1px_rgba(184,154,86,0.45)]'
-                : 'text-ivoire/60 hover:text-ivoire',
+                ? 'bg-accent/15 text-ink border border-accent/40'
+                : 'text-mute hover:text-ink',
             )}
           >
             {tab.label}
@@ -88,10 +87,10 @@ export default async function RankingPage({
               const missed = new Set(missedQuotas(score, member.grade).map((q) => q.key));
               return (
                 <tr key={member.id}>
-                  <td className="w-10 tabular-nums text-ivoire/40">{i + 1}</td>
+                  <td className="w-10 tabular-nums text-mute">{i + 1}</td>
                   <th scope="row" className="text-left font-normal">
-                    <span className="text-ivoire">{member.rpName}</span>
-                    <span className="block text-xs text-ivoire/40">
+                    <span className="text-ink">{member.rpName}</span>
+                    <span className="block text-xs text-mute">
                       {member.grade?.name ?? 'Sans grade'}
                     </span>
                   </th>
@@ -100,18 +99,16 @@ export default async function RankingPage({
                     return (
                       <td key={q.key} className="tabular-nums">
                         <span
-                          className={
-                            missed.has(q.key) ? 'text-red-300' : target ? 'text-emerald-300/90' : ''
-                          }
+                          className={missed.has(q.key) ? 'text-danger' : target ? 'text-ok' : ''}
                         >
                           {count(score[q.key])}
                         </span>
-                        {target > 0 && <span className="text-ivoire/35"> / {count(target)}</span>}
+                        {target > 0 && <span className="text-mute"> / {count(target)}</span>}
                       </td>
                     );
                   })}
                   <td className="tabular-nums">{count(score.heists)}</td>
-                  <td className="tabular-nums text-or">{dollars(score.gains)}</td>
+                  <td className="tabular-nums text-accent">{dollars(score.gains)}</td>
                 </tr>
               );
             })}
@@ -132,7 +129,7 @@ export default async function RankingPage({
               <Table head={['Grade', ...QUOTAS.map((q) => q.label)]}>
                 {grades.map((g) => (
                   <tr key={g.id}>
-                    <th scope="row" className="text-left font-normal text-ivoire">
+                    <th scope="row" className="text-left font-normal text-ink">
                       {g.name}
                     </th>
                     {QUOTAS.map((q) => (

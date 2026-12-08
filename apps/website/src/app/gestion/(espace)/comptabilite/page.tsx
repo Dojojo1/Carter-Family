@@ -5,7 +5,6 @@ import { Badge, Empty, Field, Select, Stat, StatGrid, Table } from '@/components
 import { PageHero } from '@/components/gestion/PageHero';
 import { Section } from '@/components/gestion/Panel';
 import { dangerButtonClass, inputClass } from '@/components/gestion/styles';
-import { managementBanners } from '@/config/assets';
 import { dollars, LEDGER_LABELS, MONEY_LABELS } from '@/config/management-labels';
 import { launderingRate, summarize } from '@/server/accounting';
 import { can } from '@/server/permissions';
@@ -62,7 +61,7 @@ export default async function AccountingPage() {
 
   return (
     <>
-      <PageHero photos={[managementBanners.bureau]} title="Comptabilité">
+      <PageHero title="Comptabilité">
         Ce qui rentre, ce qui sort et le bénéfice de la semaine, calculés à partir des activités
         déclarées et des écritures ajoutées ici.
       </PageHero>
@@ -102,18 +101,14 @@ export default async function AccountingPage() {
               key={h.start.toISOString()}
               className="flex h-full flex-1 flex-col items-center justify-end gap-2"
             >
-              <span className="text-[0.7rem] tabular-nums text-ivoire/55">
+              <span className="text-[0.7rem] tabular-nums text-mute">
                 {h.profit ? dollars(h.profit) : ''}
               </span>
               <div
-                className={
-                  h.profit >= 0
-                    ? 'w-full max-w-14 rounded-t-md bg-[linear-gradient(180deg,#d8c08a,#8a7142)]'
-                    : 'w-full max-w-14 rounded-t-md bg-[linear-gradient(180deg,#a3434f,#6b1f2a)]'
-                }
+                className={h.profit >= 0 ? 'w-full max-w-14 bg-ok' : 'w-full max-w-14 bg-c-drugs'}
                 style={{ height: `${Math.max(2, (Math.abs(h.profit) / peak) * 75)}%` }}
               />
-              <span className="text-[0.7rem] text-ivoire/40">{formatDay(h.start)}</span>
+              <span className="text-[0.7rem] text-mute">{formatDay(h.start)}</span>
             </div>
           ))}
         </div>
@@ -211,7 +206,7 @@ export default async function AccountingPage() {
           <Table head={['Quand', 'Où', 'Sale donné', 'Propre reçu', 'Taux']} minWidth={560}>
             {launderings.map((e) => (
               <tr key={e.id}>
-                <td className="tabular-nums text-ivoire/55">{formatDateTime(e.at)}</td>
+                <td className="tabular-nums text-mute">{formatDateTime(e.at)}</td>
                 <td>{e.label}</td>
                 <td className="tabular-nums">{dollars(e.amount)}</td>
                 <td className="tabular-nums">{dollars(e.cleanAmount ?? 0)}</td>
@@ -233,9 +228,7 @@ export default async function AccountingPage() {
           <Table head={['Quand', 'Type', 'Libellé', 'Montant', 'Argent', '']} minWidth={680}>
             {recent.map((e) => (
               <tr key={e.id}>
-                <td className="whitespace-nowrap tabular-nums text-ivoire/55">
-                  {formatDateTime(e.at)}
-                </td>
+                <td className="whitespace-nowrap tabular-nums text-mute">{formatDateTime(e.at)}</td>
                 <td>
                   <Badge
                     tone={e.kind === 'INCOME' ? 'ok' : e.kind === 'EXPENSE' ? 'urgent' : 'gold'}
@@ -245,7 +238,7 @@ export default async function AccountingPage() {
                 </td>
                 <td>
                   {e.label}
-                  <span className="block text-xs text-ivoire/35">
+                  <span className="block text-xs text-mute">
                     {e.activityId
                       ? 'Depuis une activité'
                       : `Par ${e.createdBy?.username ?? 'compte supprimé'}`}
@@ -255,7 +248,7 @@ export default async function AccountingPage() {
                   {e.kind === 'EXPENSE' ? '−' : e.kind === 'INCOME' ? '+' : ''}
                   {dollars(e.amount)}
                 </td>
-                <td className="text-ivoire/60">
+                <td className="text-mute">
                   {e.kind === 'LAUNDERING' ? 'Sale → propre' : MONEY_LABELS[e.money]}
                 </td>
                 <td className="w-0">

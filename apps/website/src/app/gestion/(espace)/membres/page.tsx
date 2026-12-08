@@ -4,7 +4,6 @@ import { deleteMember } from '@/app/gestion/actions';
 import { Section } from '@/components/gestion/Panel';
 import { PageHero } from '@/components/gestion/PageHero';
 import { Avatar } from '@/components/gestion/PersonalSpace';
-import { managementBanners } from '@/config/assets';
 import { MemberForm } from '@/components/gestion/forms';
 import { dangerButtonClass, STATUS_DOT, STATUS_LABELS } from '@/components/gestion/styles';
 import { can } from '@/server/permissions';
@@ -32,9 +31,7 @@ export default async function MembersPage() {
 
   return (
     <>
-      <PageHero photos={[managementBanners.conseil]} title="Membres">
-        Les personnages de la famille, leur grade et leur statut.
-      </PageHero>
+      <PageHero title="Membres">Les personnages de la famille, leur grade et leur statut.</PageHero>
 
       {editable && (
         <Section title="Ajouter un membre">
@@ -44,28 +41,28 @@ export default async function MembersPage() {
 
       <Section
         title="Liste"
-        action={<span className="text-xs tabular-nums text-ivoire/40">{members.length}</span>}
+        action={<span className="text-xs tabular-nums text-mute">{members.length}</span>}
         flush
       >
         {members.length === 0 ? (
-          <p className="px-3.5 pb-4 text-sm text-ivoire/50">Aucun membre pour l’instant.</p>
+          <p className="px-3.5 pb-4 text-sm text-mute">Aucun membre pour l’instant.</p>
         ) : (
           <ul className="flex flex-col gap-1">
             {members.map((m) => (
               <li
                 key={m.id}
-                className="rounded-[10px] transition-[background-color] duration-150 hover:bg-ivoire/[0.025]"
+                className="transition-[background-color] duration-150 hover:bg-line/50"
               >
                 <div className="flex items-center gap-4 p-3">
                   <Avatar name={m.rpName} avatarId={m.avatarId} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[0.95rem] text-ivoire">
+                    <p className="truncate text-[0.95rem] text-ink">
                       {viewAll || m.id === account.memberId ? (
                         <Link
                           href={
                             m.id === account.memberId ? '/gestion/moi' : `/gestion/membres/${m.id}`
                           }
-                          className="underline decoration-or/30 underline-offset-4 transition-[text-decoration-color] duration-150 hover:decoration-or"
+                          className="underline decoration-accent/30 underline-offset-4 transition-[text-decoration-color] duration-150 hover:decoration-accent"
                         >
                           {m.rpName}
                         </Link>
@@ -73,13 +70,11 @@ export default async function MembersPage() {
                         m.rpName
                       )}
                       {m._count.warnings > 0 && (
-                        <span className="ml-2 text-xs text-red-300/85">
-                          {m._count.warnings} avert.
-                        </span>
+                        <span className="ml-2 text-xs text-danger">{m._count.warnings} avert.</span>
                       )}
                     </p>
-                    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ivoire/50">
-                      <span className="text-or/90">{m.grade?.name ?? 'Sans grade'}</span>
+                    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-mute">
+                      <span className="text-accent/90">{m.grade?.name ?? 'Sans grade'}</span>
                       <span className="flex items-center gap-1.5">
                         <span
                           aria-hidden
@@ -102,13 +97,11 @@ export default async function MembersPage() {
                   )}
                 </div>
                 {m.note && (
-                  <p className="px-3 pb-3 pl-[4.25rem] text-pretty text-sm text-ivoire/60">
-                    {m.note}
-                  </p>
+                  <p className="px-3 pb-3 pl-[4.25rem] text-pretty text-sm text-mute">{m.note}</p>
                 )}
                 {editable && (
                   <details className="group px-3 pb-3 pl-[4.25rem]">
-                    <summary className="w-fit cursor-pointer list-none text-xs text-ivoire/40 transition-[color] duration-150 hover:text-ivoire">
+                    <summary className="w-fit cursor-pointer list-none text-xs text-mute transition-[color] duration-150 hover:text-ink">
                       <span className="group-open:hidden">Modifier</span>
                       <span className="hidden group-open:inline">Fermer</span>
                     </summary>

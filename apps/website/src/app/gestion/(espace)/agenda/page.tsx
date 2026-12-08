@@ -5,7 +5,6 @@ import { Badge, Empty, Field, Help, Select } from '@/components/gestion/bits';
 import { PageHero } from '@/components/gestion/PageHero';
 import { Section } from '@/components/gestion/Panel';
 import { dangerButtonClass, inputClass, textareaClass } from '@/components/gestion/styles';
-import { managementBanners } from '@/config/assets';
 import { nextOccurrence, REMINDER_CHOICES } from '@/server/agenda';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
@@ -31,13 +30,13 @@ export default async function AgendaPage() {
 
   return (
     <>
-      <PageHero photos={[managementBanners.hall]} title="Agenda">
+      <PageHero title="Agenda">
         Rendez-vous perso ou de famille, avec un rappel avant l’heure.
       </PageHero>
 
       <Section
         title="À venir"
-        action={<span className="text-xs tabular-nums text-ivoire/40">{upcoming.length}</span>}
+        action={<span className="text-xs tabular-nums text-mute">{upcoming.length}</span>}
       >
         {upcoming.length === 0 ? (
           <Empty>Rien de prévu.</Empty>
@@ -46,13 +45,13 @@ export default async function AgendaPage() {
             {upcoming.map((e) => (
               <li
                 key={e.id}
-                className="flex flex-wrap items-start gap-4 rounded-[14px] bg-noir/40 p-4 shadow-[inset_0_0_0_1px_rgba(231,224,210,0.05)]"
+                className="flex flex-wrap items-start gap-4 bg-ground/40 p-4 border border-line"
               >
-                <div className="w-28 shrink-0 font-display text-lg tabular-nums text-or">
+                <div className="w-28 shrink-0 font-didone text-lg tabular-nums text-accent">
                   {formatDateTime(e.next)}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="flex flex-wrap items-center gap-2 text-ivoire">
+                  <p className="flex flex-wrap items-center gap-2 text-ink">
                     {e.title}
                     <Badge tone={e.scope === 'FAMILY' ? 'gold' : 'neutral'}>
                       {e.scope === 'FAMILY' ? 'Famille' : 'Perso'}
@@ -60,9 +59,9 @@ export default async function AgendaPage() {
                     {e.repeatWeekly && <Badge>Chaque semaine</Badge>}
                   </p>
                   {e.description && (
-                    <p className="mt-1 text-pretty text-sm text-ivoire/60">{e.description}</p>
+                    <p className="mt-1 text-pretty text-sm text-mute">{e.description}</p>
                   )}
-                  <p className="mt-1 text-xs text-ivoire/40">
+                  <p className="mt-1 text-xs text-mute">
                     {reminderLabel(e.remindMinutes)} · par {e.owner.username}
                   </p>
                 </div>
@@ -122,8 +121,8 @@ export default async function AgendaPage() {
                 options={REMINDER_CHOICES.map((c) => ({ value: String(c.value), label: c.label }))}
               />
             </Field>
-            <label className="flex h-11 cursor-pointer items-center gap-3 self-end text-sm text-ivoire/75">
-              <input name="repeatWeekly" type="checkbox" className="size-[18px] accent-[#b89a56]" />
+            <label className="flex h-11 cursor-pointer items-center gap-3 self-end text-sm text-ink">
+              <input name="repeatWeekly" type="checkbox" className="size-[18px] accent-accent" />
               Répéter chaque semaine
             </label>
             <Field label="Description" className="sm:col-span-2 lg:col-span-4">

@@ -1,18 +1,23 @@
 /** Styles et libellés partagés par les pages serveur et les formulaires client. */
 export const inputClass =
-  'h-11 w-full rounded-[10px] bg-noir/70 px-3.5 text-sm text-ivoire shadow-[inset_0_0_0_1px_rgba(231,224,210,0.1)] outline-none transition-[box-shadow] duration-150 placeholder:text-ivoire/30 focus:shadow-[inset_0_0_0_1px_rgba(184,154,86,0.7)]';
-export const textareaClass = inputClass.replace('h-11', 'min-h-20 py-2.5');
-export const labelClass = 'flex flex-col gap-2 text-xs tracking-[0.08em] text-ivoire/55';
+  'h-11 w-full border-0 border-b border-line bg-transparent px-0 font-gestion text-[1rem] normal-case tracking-normal text-ink outline-none transition-[border-color] duration-200 placeholder:text-mute/70 hover:border-mute focus:border-ink focus-visible:outline-none disabled:opacity-50 [&>option]:bg-ground';
+export const textareaClass = inputClass.replace('h-11', 'min-h-24 py-2.5');
+export const labelClass =
+  'flex flex-col gap-1 text-[0.7rem] font-normal uppercase tracking-[0.18em] text-mute';
 
 const button =
-  'inline-flex h-11 items-center justify-center gap-2 rounded-[10px] px-5 text-sm transition-[background-color,color,scale,opacity] duration-150 active:scale-[0.96] disabled:pointer-events-none disabled:opacity-50';
-export const primaryButtonClass = `${button} bg-or font-medium text-noir hover:bg-[#c9ab68]`;
-export const ghostButtonClass = `${button} text-ivoire/70 shadow-[inset_0_0_0_1px_rgba(231,224,210,0.12)] hover:bg-ivoire/[0.04] hover:text-ivoire`;
-export const dangerButtonClass = `${button} h-10 px-3 text-red-300/70 hover:bg-red-400/10 hover:text-red-300`;
+  'inline-flex h-12 items-center justify-center gap-2 px-7 text-[0.76rem] font-normal uppercase tracking-[0.2em] transition-[background-color,color,border-color,opacity,scale] duration-200 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50';
+export const primaryButtonClass = `${button} bg-ink text-ground hover:bg-white`;
+export const ghostButtonClass = `${button} border border-line text-ink hover:border-ink`;
+export const dangerButtonClass =
+  'inline-flex h-10 items-center gap-2 text-[0.72rem] uppercase tracking-[0.18em] text-mute transition-[color] duration-150 hover:text-danger';
+/** Lien d'action souligné (« Tout voir », « Valider »…). */
+export const linkClass =
+  'text-[0.72rem] uppercase tracking-[0.18em] text-ink underline decoration-line underline-offset-[6px] transition-[text-decoration-color] duration-200 hover:decoration-ink';
 
 export const STATUS_LABELS = { ACTIVE: 'Actif', ABSENT: 'Absent', LEFT: 'Parti' } as const;
 export const STATUS_DOT = {
-  ACTIVE: 'bg-emerald-400',
-  ABSENT: 'bg-amber-300',
-  LEFT: 'bg-ivoire/30',
+  ACTIVE: 'bg-ok',
+  ABSENT: 'bg-warn',
+  LEFT: 'bg-mute/50',
 } as const;

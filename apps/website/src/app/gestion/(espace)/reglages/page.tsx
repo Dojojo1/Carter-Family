@@ -6,7 +6,6 @@ import { Field, Help } from '@/components/gestion/bits';
 import { PageHero } from '@/components/gestion/PageHero';
 import { Section } from '@/components/gestion/Panel';
 import { inputClass } from '@/components/gestion/styles';
-import { managementBanners } from '@/config/assets';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { readSettings, SETTINGS, type SettingKey } from '@/server/settings';
 
@@ -37,13 +36,13 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <PageHero photos={[managementBanners.bureau]} title="Réglages">
+      <PageHero title="Réglages">
         Tout ce qui se règle sans toucher au code. Les entrepôts et leurs salons se règlent dans{' '}
-        <Link href="/gestion/stock" className="text-or underline-offset-4 hover:underline">
+        <Link href="/gestion/stock" className="text-accent underline-offset-4 hover:underline">
           Stock
         </Link>
         , les grades dans{' '}
-        <Link href="/gestion/conseil" className="text-or underline-offset-4 hover:underline">
+        <Link href="/gestion/conseil" className="text-accent underline-offset-4 hover:underline">
           Le conseil des Accès
         </Link>
         .

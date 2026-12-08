@@ -10,7 +10,7 @@ export default async function PasswordPage() {
   return (
     <AuthPanel title="Mot de passe">
       {account.mustChangePassword && (
-        <p className="mb-6 text-sm text-ivoire/60">
+        <p className="mb-6 text-sm text-mute">
           Choisis ton propre mot de passe avant de continuer (10 caractères minimum).
         </p>
       )}

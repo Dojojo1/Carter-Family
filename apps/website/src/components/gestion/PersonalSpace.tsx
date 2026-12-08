@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import { addWarning, removeWarning, uploadAvatar } from '@/app/gestion/member-actions';
-import { managementBanners } from '@/config/assets';
 import { count, dollars } from '@/config/management-labels';
 import { can } from '@/server/permissions';
 import { missedQuotas, QUOTAS, scores } from '@/server/quotas';
@@ -40,7 +39,7 @@ export function Avatar({
     <span
       aria-hidden
       style={{ width: size, height: size, fontSize: size * 0.42 }}
-      className="grid shrink-0 place-items-center rounded-full bg-ivoire/[0.05] font-display uppercase text-or"
+      className="grid shrink-0 place-items-center rounded-full bg-line/50 font-didone uppercase text-accent"
     >
       {name.charAt(0)}
     </span>
@@ -91,7 +90,7 @@ export async function PersonalSpace({
 
   return (
     <>
-      <PageHero photos={[managementBanners.conseil]} title={own ? 'Mon espace' : member.rpName}>
+      <PageHero title={own ? 'Mon espace' : member.rpName}>
         {own ? `${member.rpName} · ` : ''}
         {member.grade?.name ?? 'Sans grade'} · {STATUS_LABELS[member.status]} · arrivé le{' '}
         {formatDay(member.joinedAt)}
@@ -115,7 +114,7 @@ export async function PersonalSpace({
                   type="file"
                   accept="image/png,image/jpeg,image/webp"
                   required
-                  className="text-sm text-ivoire/70 file:mr-4 file:h-10 file:rounded-[10px] file:border-0 file:bg-ivoire/[0.06] file:px-4 file:text-ivoire"
+                  className="text-sm text-mute file:mr-4 file:h-10 file:border-0 file:bg-line/50 file:px-4 file:text-ink"
                 />
               </Field>
             </ActionForm>
@@ -140,9 +139,9 @@ export async function PersonalSpace({
       {missed.length === 0 &&
         member.grade &&
         QUOTAS.some((q) => (member.grade?.[q.field] ?? 0) > 0) && (
-          <p className="text-sm text-emerald-300/90">Quotas de la semaine atteints.</p>
+          <p className="text-sm text-ok">Quotas de la semaine atteints.</p>
         )}
-      <p className="-mt-2 text-sm text-ivoire/50">
+      <p className="-mt-2 text-sm text-mute">
         Gains de la semaine : {dollars(score.gains)} · braquages : {score.heists}
       </p>
 
@@ -157,7 +156,7 @@ export async function PersonalSpace({
           <Table head={['Objet', 'En main', '']} minWidth={420}>
             {inHand.map((g) => (
               <tr key={g.itemId}>
-                <th scope="row" className="text-left font-normal text-ivoire">
+                <th scope="row" className="text-left font-normal text-ink">
                   {itemName.get(g.itemId)}
                 </th>
                 <td className="tabular-nums">{count(g.open)}</td>
@@ -171,7 +170,7 @@ export async function PersonalSpace({
           </Table>
         )}
         {asked.length > 0 && own && (
-          <p className="mt-4 text-sm text-amber-200/90">
+          <p className="mt-4 text-sm text-accent/90">
             Un chef attend une explication pour {asked.length} objet{asked.length > 1 ? 's' : ''}.
           </p>
         )}
@@ -194,11 +193,11 @@ export async function PersonalSpace({
             {member.warnings.map((w) => (
               <li
                 key={w.id}
-                className="flex flex-wrap items-center gap-3 rounded-[14px] bg-noir/40 p-3 shadow-[inset_0_0_0_1px_rgba(231,224,210,0.05)]"
+                className="flex flex-wrap items-center gap-3 bg-ground/40 p-3 border border-line"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm text-ivoire">{w.reason}</p>
-                  <p className="text-xs text-ivoire/40">
+                  <p className="text-sm text-ink">{w.reason}</p>
+                  <p className="text-xs text-mute">
                     {formatDateTime(w.createdAt)} ·{' '}
                     {w.automatic
                       ? 'automatique'

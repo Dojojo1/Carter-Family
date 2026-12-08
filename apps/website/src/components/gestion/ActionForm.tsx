@@ -35,23 +35,20 @@ export function ActionForm({
     if (state?.ok && reset) form.current?.reset();
   }, [state, reset]);
   return (
-    <form ref={form} onSubmit={onSubmit} className={cn('flex flex-col gap-4', className)}>
-      {title && <h3 className="font-display text-xl text-ivoire/90">{title}</h3>}
+    <form ref={form} onSubmit={onSubmit} className={cn('flex flex-col gap-6', className)}>
+      {title && <h3 className="font-didone text-xl text-ink">{title}</h3>}
       {children}
       <div className="flex flex-wrap items-center gap-4">
         <Submit variant={variant} pending={pending}>
           {submit}
         </Submit>
         {state?.error && (
-          <p
-            role="alert"
-            className="rounded-[10px] bg-red-400/10 px-3.5 py-2.5 text-sm text-red-200"
-          >
+          <p role="alert" className="text-sm text-danger">
             {state.error}
           </p>
         )}
         {state?.ok && !state.error && (
-          <p role="status" className="text-sm text-emerald-300/90">
+          <p role="status" className="text-sm text-ok">
             {success}
           </p>
         )}

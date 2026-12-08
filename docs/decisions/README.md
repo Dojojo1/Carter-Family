@@ -9,3 +9,4 @@ Une fiche courte par choix structurant : contexte, décision, conséquences. Nom
 - [0005 — Comptes de gestion par identifiant et mot de passe](0005-management-accounts.md)
 - [0006 — Grades tirés des rôles du serveur Discord](0006-grades-from-discord-roles.md)
 - [0007 — Stock, activités, comptabilité, espace perso et agenda](0007-stock-activities-accounting.md)
+- [0008 — Style « noir » pour l'espace de gestion](0008-management-noir-style.md)

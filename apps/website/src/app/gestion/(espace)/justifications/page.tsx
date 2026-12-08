@@ -4,7 +4,6 @@ import { Badge, Empty, Help, Stat, StatGrid, Table } from '@/components/gestion/
 import { PageHero } from '@/components/gestion/PageHero';
 import { Section } from '@/components/gestion/Panel';
 import { inputClass } from '@/components/gestion/styles';
-import { managementBanners } from '@/config/assets';
 import { count, RULE_LABELS } from '@/config/management-labels';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { readTolerance } from '@/server/settings';
@@ -14,7 +13,7 @@ import { formatDateTime, formatDay, weekRange } from '@/server/week';
 export const metadata: Metadata = { title: 'Justifications' };
 
 const actionButton =
-  'h-9 rounded-[10px] px-3 text-xs transition-[background-color,scale] duration-150 active:scale-[0.96]';
+  'inline-flex h-10 items-center px-2 text-[0.72rem] uppercase tracking-[0.18em] underline decoration-line underline-offset-[6px] transition-[text-decoration-color,color] duration-200 hover:decoration-current';
 
 export default async function JustificationsPage() {
   await requireAccount('justifications.manage');
@@ -54,7 +53,7 @@ export default async function JustificationsPage() {
 
   return (
     <>
-      <PageHero photos={[managementBanners.bureau]} title="Justifications">
+      <PageHero title="Justifications">
         Ce qui est sorti des entrepôts et n’est ni revenu ni expliqué par une déclaration.
       </PageHero>
 
@@ -93,23 +92,21 @@ export default async function JustificationsPage() {
               const it = item.get(g.itemId);
               return (
                 <tr key={`${g.memberId}:${g.itemId}`}>
-                  <th scope="row" className="text-left font-normal text-ivoire">
+                  <th scope="row" className="text-left font-normal text-ink">
                     {memberName.get(g.memberId) ?? '—'}
                   </th>
                   <td>
                     {it?.name}
-                    {it && (
-                      <span className="block text-xs text-ivoire/40">{RULE_LABELS[it.rule]}</span>
-                    )}
+                    {it && <span className="block text-xs text-mute">{RULE_LABELS[it.rule]}</span>}
                   </td>
                   <td className="tabular-nums">{count(g.withdrawn)}</td>
                   <td className="tabular-nums">{count(g.produced)}</td>
                   <td className="tabular-nums">{count(g.deposited)}</td>
                   <td className="tabular-nums">{count(g.declared)}</td>
-                  <td className="font-medium tabular-nums text-red-300">
+                  <td className="font-medium tabular-nums text-danger">
                     {count(g.open)}
                     {g.askedAt && (
-                      <span className="block text-xs font-normal text-amber-200/80">
+                      <span className="block text-xs font-normal text-accent/80">
                         Demandé le {formatDateTime(g.askedAt)}
                       </span>
                     )}
@@ -129,7 +126,7 @@ export default async function JustificationsPage() {
                         type="submit"
                         name="status"
                         value="VALIDATED"
-                        className={`${actionButton} bg-emerald-400/10 text-emerald-300 hover:bg-emerald-400/20`}
+                        className={`${actionButton} text-ok`}
                       >
                         Valider
                       </button>
@@ -138,7 +135,7 @@ export default async function JustificationsPage() {
                           type="submit"
                           name="status"
                           value="EXPLAIN"
-                          className={`${actionButton} text-amber-200 hover:bg-amber-300/10`}
+                          className={`${actionButton} text-ink`}
                         >
                           Demander
                         </button>
@@ -161,18 +158,14 @@ export default async function JustificationsPage() {
               const missing = t.out + t.produced - t.back - t.declared;
               return (
                 <tr key={itemId}>
-                  <th scope="row" className="text-left font-normal text-ivoire">
+                  <th scope="row" className="text-left font-normal text-ink">
                     {item.get(itemId)?.name}
                   </th>
                   <td className="tabular-nums">{count(t.out)}</td>
                   <td className="tabular-nums">{count(t.produced)}</td>
                   <td className="tabular-nums">{count(t.back)}</td>
                   <td className="tabular-nums">{count(t.declared)}</td>
-                  <td
-                    className={
-                      missing > 0 ? 'tabular-nums text-red-300' : 'tabular-nums text-emerald-300/80'
-                    }
-                  >
+                  <td className={missing > 0 ? 'tabular-nums text-danger' : 'tabular-nums text-ok'}>
                     {count(missing)}
                   </td>
                 </tr>

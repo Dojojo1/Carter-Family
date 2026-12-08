@@ -26,6 +26,7 @@ Espace de gestion : connexion par compte, grades et autorisations cochables, lis
 Plan produit validé ([PLAN.md](PLAN.md)). Faits : grades tirés des rôles Discord
 ([ADR 0006](decisions/0006-grades-from-discord-roles.md)) ; onglets Stock, Activités, Justifications,
 Comptabilité, Classement, Mon espace, Agenda et Réglages ([ADR 0007](decisions/0007-stock-activities-accounting.md)).
+Gestion redessinée en style « noir » ([ADR 0008](decisions/0008-management-noir-style.md)).
 Bot prêt (rôles, registres d'entrepôt) mais jamais connecté à un vrai serveur Discord. Dépôt sur GitHub (`Dojojo1/Carter-Family`) ; site déployé par l'utilisateur sur Coolify.
 
 ## Dernières vérifications (2026-12-08)
@@ -40,6 +41,8 @@ Bot prêt (rôles, registres d'entrepôt) mais jamais connecté à un vrai serve
 - Pas encore fait : envoi des rappels d'agenda, du récap perso et du bilan du dimanche par le bot ; ping
   dans le salon perso lors d'un avertissement ; photos du site vitrine modifiables ; connexion Discord
   (OAuth) et création automatique des membres.
+- Anciennes images de la gestion (`public/images/gestion`, `managementBanners`, `brandArt`) plus utilisées :
+  à supprimer si l'utilisateur le confirme. Seule la page Stock a des sous-vues pour l'instant.
 - Stock de départ : tant qu'aucun inventaire n'est saisi, le stock peut être négatif.
 - Bot jamais connecté à Discord : il faudra créer l'application et le bot sur le portail Discord, puis
   renseigner `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID` et la même `API_SERVICE_CREDENTIAL` des deux côtés.
