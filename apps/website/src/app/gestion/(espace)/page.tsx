@@ -23,10 +23,11 @@ export default async function DashboardPage({
         photo={cover.hero}
         title={
           <>
-            <span className="text-ivoire/80">Bonjour,</span> {account.username}
+            <span className="text-ivoire/85">Bonjour,</span>{' '}
+            <span className="text-ivoire">{account.username}</span>
           </>
         }
-        badge={account.isOwner ? <Icon name="crown" className="size-7 text-or" /> : null}
+        badge={account.isOwner ? <Icon name="crown" filled className="size-8 text-or" /> : null}
       >
         Voici la situation actuelle de la famille.
       </PageHero>
@@ -46,18 +47,23 @@ export default async function DashboardPage({
               href={card.href}
               className={cn(
                 surfaceClass,
-                'flex items-start gap-4 p-5 backdrop-blur-md transition-[background-color,scale] duration-150 hover:bg-anthracite active:scale-[0.98]',
+                'flex items-center gap-5 p-5 backdrop-blur-md transition-[background-color,scale] duration-150 hover:bg-anthracite active:scale-[0.98]',
               )}
             >
-              <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-or/[0.12] text-or">
-                <Icon name={card.icon} className="size-[22px]" />
+              <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-[#241f16] text-or shadow-[inset_0_0_0_1px_rgba(184,154,86,0.12)]">
+                <Icon name={card.icon} className="size-7" />
               </span>
               <span className="flex min-w-0 flex-col">
-                <span className="text-sm text-ivoire/70">{card.label}</span>
-                <span className="mt-1 text-3xl font-light tabular-nums text-ivoire">
+                <span className="text-[0.95rem] text-ivoire/75">{card.label}</span>
+                <span className="mt-0.5 font-display text-4xl leading-none text-ivoire [font-variant-numeric:lining-nums_tabular-nums]">
                   {card.value}
                 </span>
-                <span className="mt-1.5 text-xs text-emerald-300/80">{card.note}</span>
+                <span
+                  className={cn('mt-2 text-sm', card.trend ? 'text-emerald-400' : 'text-ivoire/45')}
+                >
+                  {card.trend && <span aria-hidden>▲ </span>}
+                  {card.note}
+                </span>
               </span>
             </Link>
           ))}
@@ -83,21 +89,21 @@ export default async function DashboardPage({
               Rien pour l’instant. Les ajouts de membres et de comptes apparaîtront ici.
             </p>
           ) : (
-            <ul className="-mx-2 flex flex-col">
+            <ul className="-mx-2 flex flex-col divide-y divide-ivoire/[0.07]">
               {recent.map((item, i) => (
                 <li key={i}>
                   <Link
                     href={item.href}
-                    className="flex items-center gap-4 rounded-[10px] px-2 py-3 transition-[background-color] duration-150 hover:bg-ivoire/[0.03]"
+                    className="flex items-center gap-4 rounded-[10px] px-2 py-3.5 transition-[background-color] duration-150 hover:bg-ivoire/[0.03]"
                   >
-                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-ivoire/[0.05] text-or">
-                      <Icon name={item.icon} />
+                    <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#241f16] text-or">
+                      <Icon name={item.icon} className="size-5" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[0.95rem] text-ivoire">{item.title}</span>
+                      <span className="block text-base text-ivoire">{item.title}</span>
                       <span className="block truncate text-sm text-ivoire/55">{item.text}</span>
                     </span>
-                    <span className="shrink-0 text-xs text-ivoire/40">{item.ago}</span>
+                    <span className="shrink-0 text-sm text-ivoire/45">{item.ago}</span>
                   </Link>
                 </li>
               ))}
@@ -190,7 +196,9 @@ function Donut({
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">
         <div>
-          <p className="text-3xl font-light tabular-nums">{total}</p>
+          <p className="font-display text-4xl [font-variant-numeric:lining-nums_tabular-nums]">
+            {total}
+          </p>
           <p className="text-xs text-ivoire/50">membres</p>
         </div>
       </div>

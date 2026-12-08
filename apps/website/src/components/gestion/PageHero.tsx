@@ -30,19 +30,19 @@ export function PageHero({
           fill
           priority
           sizes="(min-width: 1024px) calc(100vw - 280px), 100vw"
-          className="gestion-kenburns object-cover brightness-[0.7] saturate-[0.85]"
+          className="gestion-kenburns object-cover brightness-[0.95] saturate-[0.9]"
           style={{ objectPosition: photo.focus }}
         />
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,#080808_0%,rgba(8,8,8,0.75)_30%,rgba(8,8,8,0.1)_70%),linear-gradient(0deg,#080808_0%,rgba(8,8,8,0.4)_45%,rgba(8,8,8,0.3)_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(8,8,8,0.92)_0%,rgba(8,8,8,0.55)_32%,rgba(8,8,8,0)_68%),linear-gradient(0deg,#080808_0%,rgba(8,8,8,0.35)_40%,rgba(8,8,8,0.05)_75%)]" />
         <div className="grain-layer absolute -inset-[10%] opacity-[0.06] mix-blend-overlay" />
       </div>
       <header className={cn('flex flex-col gap-2 pb-6 pt-2 md:pb-10 md:pt-8')}>
-        <h1 className="flex flex-wrap items-center gap-x-3 text-balance font-display text-4xl leading-tight md:text-5xl">
+        <h1 className="flex flex-wrap items-center gap-x-3 text-balance font-display text-[2.6rem] leading-tight md:text-[3.5rem]">
           {title}
           {badge}
         </h1>
         {children && (
-          <p className="max-w-xl text-pretty text-base text-ivoire/65 md:text-lg">{children}</p>
+          <p className="max-w-xl text-pretty text-lg text-ivoire/75 md:text-xl">{children}</p>
         )}
       </header>
     </>

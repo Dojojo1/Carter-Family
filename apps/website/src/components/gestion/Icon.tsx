@@ -20,11 +20,20 @@ const PATHS = {
 export type IconName = keyof typeof PATHS;
 
 /** Icônes au trait 1,5 px (texte en graisse normale), couleur héritée. */
-export function Icon({ name, className = 'size-[18px]' }: { name: IconName; className?: string }) {
+export function Icon({
+  name,
+  className = 'size-[18px]',
+  filled = false,
+}: {
+  name: IconName;
+  className?: string;
+  /** Variante pleine : réservée à la mise en avant (ex. couronne du propriétaire). */
+  filled?: boolean;
+}) {
   return (
     <svg
       viewBox="0 0 24 24"
-      fill="none"
+      fill={filled ? 'currentColor' : 'none'}
       stroke="currentColor"
       strokeWidth={1.5}
       strokeLinecap="round"

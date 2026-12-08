@@ -43,7 +43,15 @@ export async function loadDashboard(account: CurrentAccount) {
   ]);
 
   // ───── Chiffres ─────
-  const cards: { href: string; icon: IconName; label: string; value: number; note: string }[] = [];
+  const cards: {
+    href: string;
+    icon: IconName;
+    label: string;
+    value: number;
+    note: string;
+    /** Hausse réelle : affichée en vert avec ▲, le reste reste neutre. */
+    trend?: boolean;
+  }[] = [];
   if (members) {
     const newThisWeek = members.filter((m) => now - m.createdAt.getTime() < WEEK).length;
     cards.push({
@@ -52,6 +60,7 @@ export async function loadDashboard(account: CurrentAccount) {
       label: 'Membres actifs',
       value: members.filter((m) => m.status === 'ACTIVE').length,
       note: newThisWeek ? `+${newThisWeek} cette semaine` : `${members.length} au total`,
+      trend: newThisWeek > 0,
     });
     cards.push({
       href: '/gestion/membres',

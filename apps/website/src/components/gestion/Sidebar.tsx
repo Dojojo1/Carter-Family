@@ -66,13 +66,11 @@ export function GestionShell({ links, username, role, logout, children }: Props)
           onClick={() => setOpen(false)}
           className="flex shrink-0 flex-col items-center px-6 pb-8 pt-9 text-center"
         >
-          <Crest className="size-[72px] text-or" />
-          <span className="mt-3 font-display text-[1.9rem] leading-none text-ivoire">
+          <Crest className="size-[88px] text-or" />
+          <span className="mt-3 font-display text-[2.15rem] leading-none text-ivoire">
             Carter Family
           </span>
-          <span className="mt-1.5 font-display text-base italic text-or/75">
-            Gestion de la famille
-          </span>
+          <span className="mt-2 font-display text-lg text-or/70">Gestion de la famille</span>
         </Link>
 
         {/* Zone défilante : la navigation ne pousse jamais le bas de la barre hors de l'écran */}
@@ -90,19 +88,19 @@ export function GestionShell({ links, username, role, logout, children }: Props)
                     onClick={() => setOpen(false)}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'group flex h-12 items-center gap-4 rounded-xl px-4 text-[0.95rem] transition-[background-color,color] duration-150',
+                      'group flex h-[3.25rem] items-center gap-4 rounded-xl px-4 text-[1.05rem] transition-[background-color,color] duration-150',
                       active
-                        ? 'bg-[linear-gradient(90deg,rgba(184,154,86,0.28),rgba(184,154,86,0.12))] text-ivoire shadow-[inset_0_0_0_1px_rgba(184,154,86,0.18)]'
+                        ? 'bg-[linear-gradient(90deg,#3d3120,#2a2318)] text-ivoire'
                         : 'text-ivoire/65 hover:bg-ivoire/[0.04] hover:text-ivoire',
                     )}
                   >
                     <span
                       className={cn(
                         'transition-[color] duration-150',
-                        active ? 'text-or' : 'text-ivoire/45 group-hover:text-ivoire/80',
+                        active ? 'text-ivoire' : 'text-ivoire/50 group-hover:text-ivoire/80',
                       )}
                     >
-                      <Icon name={link.icon} className="size-5" />
+                      <Icon name={link.icon} className="size-[22px]" />
                     </span>
                     {link.label}
                   </Link>
