@@ -1,5 +1,10 @@
 # Historique
 
+## 2026-12-08 — Documentation allégée
+
+22 documents regroupés en 5 (ARCHITECTURE, SECURITY, DEPLOYMENT, STATUS, CHANGELOG) + décisions.
+AGENTS.md réduit ; inventaire des skills remplacé par une liste courte. Suivi APEX conservé.
+
 ## 2026-12-08 — Simplification
 
 management fusionné dans website (`/gestion`), packages ui/utils supprimés, validation fusionné

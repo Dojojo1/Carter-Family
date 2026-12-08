@@ -5,21 +5,12 @@ Monorepo d'un site (vitrine + espace de gestion), d'une API et d'un bot Discord 
 **Statut : phase 02 terminée — fondations techniques exécutables, sans fonctionnalité métier
 ni direction artistique.** La phase 03 attend une instruction explicite.
 
-## Points d'entrée
+## Documentation
 
-- [Consignes agents](AGENTS.md)
-- [État et reprise](docs/project/PROJECT-STATUS.md)
-- [Architecture et responsabilités](docs/architecture/ARCHITECTURE.md)
-- [Arborescence réelle et classement](docs/architecture/FILE-STRUCTURE.md)
-- [Flux de données](docs/architecture/DATA-FLOW.md)
-- [Versions et compatibilité](docs/development/VERSIONS.md)
-- [Conventions](docs/development/CONVENTIONS.md), [workflow](docs/development/WORKFLOW.md), [tests](docs/development/TESTING.md)
-- [Skills disponibles](docs/development/SKILLS.md)
-- [API](docs/integrations/API.md), [bot](docs/integrations/DISCORD-BOT.md), [webhooks](docs/integrations/WEBHOOKS.md)
-- [Sécurité](docs/security/SECURITY.md), [permissions](docs/security/PERMISSIONS.md)
-- [Design en attente](docs/design/DESIGN.md), [décisions](docs/decisions/README.md)
-- [Déploiement](docs/deployment/DEPLOYMENT.md)
-- [Produit](docs/project/PRODUCT.md), [roadmap](docs/project/ROADMAP.md), [historique](docs/project/CHANGELOG.md)
+- [Consignes (humains et IA)](AGENTS.md)
+- [État du projet](docs/STATUS.md) et [historique](docs/CHANGELOG.md)
+- [Architecture](docs/ARCHITECTURE.md), [sécurité](docs/SECURITY.md), [déploiement](docs/DEPLOYMENT.md)
+- [Décisions](docs/decisions/README.md)
 
 ## Prérequis
 
