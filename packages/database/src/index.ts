@@ -1,5 +1,4 @@
 import { Pool } from 'pg';
-import { createLogger } from '@carter-family/logger';
 
 export interface DatabaseConnection {
   checkReadiness(): Promise<void>;
@@ -32,9 +31,8 @@ export function createDatabase(connectionString: string): DatabaseConnection {
   });
 
   // pg émet les erreurs idle : journaliser sans exposer la charge utile sensible.
-  const logger = createLogger('info').child({ service: 'database' });
   pool.on('error', () => {
-    logger.warn({ code: 'DATABASE_IDLE_CONNECTION_FAILED' }, 'Idle database connection failed.');
+    console.warn('[database] DATABASE_IDLE_CONNECTION_FAILED');
   });
 
   return {

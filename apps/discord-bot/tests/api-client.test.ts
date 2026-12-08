@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { ApiClientError, createApiClient } from '../src/index.js';
+import { ApiClientError, createApiClient } from '../src/services/api-client.js';
 
-const healthy = { status: 'ok', service: 'api' };
+const healthy = { status: 'ok', service: 'website' };
 
 function fakeFetch(body: unknown, status = 200): typeof fetch {
   return vi.fn(async () => new Response(JSON.stringify(body), { status }));
@@ -11,15 +11,15 @@ function fakeFetch(body: unknown, status = 200): typeof fetch {
 describe('technical API client', () => {
   it('validates health and calls only the health URL', async () => {
     const fetch = fakeFetch(healthy);
-    const client = createApiClient({ baseUrl: 'http://localhost:4000', fetch });
+    const client = createApiClient({ baseUrl: 'http://localhost:3000', fetch });
     await expect(client.getHealth()).resolves.toEqual(healthy);
     expect(fetch).toHaveBeenCalledOnce();
-    expect(String(vi.mocked(fetch).mock.calls[0]?.[0])).toBe('http://localhost:4000/health');
+    expect(String(vi.mocked(fetch).mock.calls[0]?.[0])).toBe('http://localhost:3000/api/health');
   });
 
   it('rejects an invalid successful response', async () => {
     const client = createApiClient({
-      baseUrl: 'http://localhost:4000',
+      baseUrl: 'http://localhost:3000',
       fetch: fakeFetch({ ok: true }),
     });
     await expect(client.getHealth()).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
@@ -30,7 +30,7 @@ describe('technical API client', () => {
       { error: { code: 'FAILED', message: 'token=private', requestId: 'id' } },
       500,
     );
-    const client = createApiClient({ baseUrl: 'http://localhost:4000', fetch });
+    const client = createApiClient({ baseUrl: 'http://localhost:3000', fetch });
     await expect(client.getHealth()).rejects.toMatchObject({
       code: 'REQUEST_FAILED',
       status: 500,
@@ -48,7 +48,7 @@ describe('technical API client', () => {
           });
         }),
     );
-    const client = createApiClient({ baseUrl: 'http://localhost:4000', timeoutMs: 5, fetch });
+    const client = createApiClient({ baseUrl: 'http://localhost:3000', timeoutMs: 5, fetch });
     await expect(client.getHealth()).rejects.toMatchObject({ code: 'REQUEST_TIMEOUT' });
   });
 
@@ -58,7 +58,7 @@ describe('technical API client', () => {
     const fetch: typeof globalThis.fetch = vi.fn(async () => {
       throw new Error('secret-url');
     });
-    const client = createApiClient({ baseUrl: 'http://localhost:4000', fetch });
+    const client = createApiClient({ baseUrl: 'http://localhost:3000', fetch });
     await expect(client.getHealth(controller.signal)).rejects.toMatchObject({
       code: 'REQUEST_ABORTED',
     });
@@ -66,8 +66,8 @@ describe('technical API client', () => {
   });
 
   it('rejects embedded credentials and non-origin URLs', () => {
-    expect(() => createApiClient({ baseUrl: 'http://secret:token@localhost:4000' })).toThrow();
-    expect(() => createApiClient({ baseUrl: 'http://localhost:4000/api/v1' })).toThrow();
+    expect(() => createApiClient({ baseUrl: 'http://secret:token@localhost:3000' })).toThrow();
+    expect(() => createApiClient({ baseUrl: 'http://localhost:3000/api/v1' })).toThrow();
     expect(() => createApiClient({ baseUrl: 'ftp://localhost' })).toThrow();
     expect(() => createApiClient({ baseUrl: 'http://localhost', timeoutMs: 0 })).toThrow();
   });

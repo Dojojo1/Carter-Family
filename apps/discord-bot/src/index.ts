@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { loadEnvFile } from 'node:process';
 
-import { createLogger } from '@carter-family/logger';
+import { createLogger } from './utils/logger.js';
 
 import { readBotEnvironment } from './config/environment.js';
 import { createDiscordClient } from './integrations/discord-client.js';

@@ -5,7 +5,7 @@ Dernière mise à jour : 2026-12-08.
 ## Objectif
 
 Plateforme de la famille Carter (GTA RP) : site vitrine, espace de gestion réservé aux membres
-(connexion Discord), API centrale et bot Discord (messages, rôles, synchronisation avec le site).
+(connexion Discord), API intégrée au site et bot Discord (messages, rôles, synchronisation avec le site).
 
 ## Où on en est
 
@@ -19,16 +19,19 @@ Plateforme de la famille Carter (GTA RP) : site vitrine, espace de gestion rése
 
 Phase 03 commencée : site vitrine importé depuis `carter-family-showcase` (page `/`, photos dans
 `apps/website/public/images/carter`). Contenus marqués « à renseigner » à compléter.
+Intro brouillée (vieille télé), traversée photo, titre décodé, menu discret et fondu des chapitres en place.
+API fusionnée dans le site et packages réduits ([ADR 0004](decisions/0004-api-in-website.md)).
+Dépôt sur GitHub (`Dojojo1/Carter-Family`) ; site déployé par l'utilisateur sur Coolify.
 
 ## Dernières vérifications (2026-12-08)
 
-`pnpm build` 8/8, `typecheck`, `lint` (+ frontières), `format:check`, `test` (40), `test:e2e` (3, Chromium),
-`db:validate`, `check:structure` et `pnpm audit --prod` : tous réussis. Bot vérifié hors ligne.
+`pnpm build` 4/4, `typecheck`, `lint` (+ frontières), `format:check`, `test` (26), `test:e2e` (3, Chromium),
+`db:validate` et `check:structure` : tous réussis. Rendu visuel vérifié dans le navigateur par l'utilisateur.
 
 ## Limites connues
 
-- Docker absent du poste : images jamais construites.
-- Dépôt Git local (branche `main`), pas encore de remote GitHub.
+- Docker absent du poste : image construite seulement par Coolify, jamais en local.
+- HTTPS non valide sur l'adresse `sslip.io` : un vrai nom de domaine est nécessaire.
 - `next start` avertit à cause de `output: standalone` (fonctionne ; les images utilisent `server.js`).
 - Plugins d'`eslint-config-next` déclarés pour ESLint ≤ 9 (fonctionnent avec ESLint 10).
 - `@types/node` 25 pour le bot en attendant une mise à jour de discord.js ([ADR 0001](decisions/0001-typescript-library-checks.md)).

@@ -82,12 +82,12 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
 
   return {
     async getHealth(signal) {
-      const result = healthResponseSchema.safeParse(await get('/health', signal));
+      const result = healthResponseSchema.safeParse(await get('/api/health', signal));
       if (!result.success) throw new ApiClientError('INVALID_RESPONSE');
       return result.data;
     },
     async getReadiness(signal) {
-      const result = readinessResponseSchema.safeParse(await get('/ready', signal));
+      const result = readinessResponseSchema.safeParse(await get('/api/ready', signal));
       if (!result.success) throw new ApiClientError('INVALID_RESPONSE');
       return result.data;
     },

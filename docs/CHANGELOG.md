@@ -1,5 +1,19 @@
 # Historique
 
+## 2026-12-08 — API intégrée au site
+
+`apps/api` supprimée : `/api/health` et `/api/ready` servis par le site, code serveur dans
+`apps/website/src/server` (seul accès à la base). `auth` déplacé dans le site, `logger` et `api-client`
+dans le bot, qui appelle désormais le site (port 3000). Docker, Compose, Playwright et docs alignés (ADR 0004).
+Contrôles : 4 builds, typecheck, lint, format, 26 tests, 3 E2E, Prisma et structure réussis.
+
+## 2026-12-08 — Finitions visuelles
+
+Intro : collage flouté avec brouillage de vieille télé (canvas), « sursaut » du signal au clic sur
+« Entrer », fondu vers la traversée photo (allongée à 6,5 s, brouillée elle aussi). Titre « CARTER family »
+décodé lettre à lettre, plus lentement. Menu plein écran remplacé par des liens discrets à droite,
+un bouton « Gestion » et un petit menu déroulant sur mobile. « Notre histoire » : fondu de 1,8 s entre photos.
+
 ## 2026-12-08 — Import du site vitrine
 
 Site vitrine de `carter-family-showcase` intégré à `apps/website` (composants, contenus, photos WebP,

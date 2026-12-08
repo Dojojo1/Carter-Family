@@ -8,6 +8,7 @@ const config = [
   ...nextTypescript,
   {
     files: ['**/*.{ts,tsx}'],
+    ignores: ['src/server/**'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -15,15 +16,10 @@ const config = [
           patterns: [
             {
               group: ['@carter-family/database', '@carter-family/database/*'],
-              message: 'Les applications web passent par API ; aucun accès direct à la base.',
+              message: 'La base ne s’utilise que depuis src/server.',
             },
             {
-              group: [
-                '@carter-family/api',
-                '@carter-family/api/*',
-                '@carter-family/discord-bot',
-                '@carter-family/discord-bot/*',
-              ],
+              group: ['@carter-family/discord-bot', '@carter-family/discord-bot/*'],
               message: 'Les applications sont indépendantes.',
             },
           ],

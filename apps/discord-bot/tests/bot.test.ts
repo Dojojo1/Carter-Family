@@ -8,7 +8,7 @@ import { createBotApiClient } from '../src/services/api.js';
 describe('offline bot foundation', () => {
   it('starts configuration without Discord credentials', () => {
     const environment = readBotEnvironment({});
-    expect(environment.API_BASE_URL).toBe('http://127.0.0.1:4000');
+    expect(environment.API_BASE_URL).toBe('http://127.0.0.1:3000');
     expect(environment.API_TIMEOUT_MS).toBe(3000);
   });
 

@@ -16,15 +16,10 @@ export default [
                 '@prisma/client',
                 '@prisma/client/*',
               ],
-              message: 'Le bot communique exclusivement avec API via api-client.',
+              message: 'Le bot passe par l’API du site (src/services/api-client.ts).',
             },
             {
-              group: [
-                '@carter-family/api',
-                '@carter-family/api/*',
-                '@carter-family/website',
-                '@carter-family/website/*',
-              ],
+              group: ['@carter-family/website', '@carter-family/website/*'],
               message: 'Ne pas importer une application.',
             },
           ],

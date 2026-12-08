@@ -1,9 +1,8 @@
 # Carter Family
 
-Monorepo d'un site (vitrine + espace de gestion), d'une API et d'un bot Discord indépendants.
+Monorepo d'un site (vitrine, espace de gestion et API) et d'un bot Discord indépendant.
 
-**Statut : phase 02 terminée — fondations techniques exécutables, sans fonctionnalité métier
-ni direction artistique.** La phase 03 attend une instruction explicite.
+**Statut : phase 03 en cours** — site vitrine en place, espace de gestion et bot à construire.
 
 ## Documentation
 
@@ -25,10 +24,10 @@ Les scripts d'installation autorisés sont listés dans `allowBuilds` de `pnpm-w
 | `pnpm build`                                         | Compilation des 8 workspaces compilables                 |
 | `pnpm typecheck` / `pnpm lint` / `pnpm format:check` | Types, lint + frontières, formatage                      |
 | `pnpm test`                                          | Tests Vitest                                             |
-| `pnpm test:e2e`                                      | E2E Playwright (Chromium ; démarre API et website)       |
+| `pnpm test:e2e`                                      | E2E Playwright (Chromium ; démarre le site)              |
 | `pnpm db:validate`                                   | Validation du schéma Prisma (sans modèle)                |
 | `pnpm check:structure`                               | Contrôle d'arborescence, JSON, liens, lockfile et `.env` |
-| `pnpm dev:website` / `dev:api` / `dev:bot`           | Développement local (ports 3000, 4000 ; bot hors ligne)  |
+| `pnpm dev:website` / `dev:bot`                       | Développement local (port 3000 ; bot hors ligne)         |
 
 Sans identifiants, l'OAuth Discord (`/api/auth`) répond 503 et le bot ne se connecte jamais.
-Aucune base distante n'est utilisée ; `/ready` signale `database: disabled` sans `DATABASE_URL`.
+Aucune base distante n'est utilisée ; `/api/ready` signale `database: disabled` sans `DATABASE_URL`.

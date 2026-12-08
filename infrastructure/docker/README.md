@@ -1,9 +1,9 @@
 # Docker local — préparation phase 02
 
-Le contexte de build est la racine du monorepo. Le [Dockerfile](Dockerfile) propose quatre cibles
-indépendantes : website, api et discord-bot. Les applications tournent sous l'utilisateur
-non privilégié node. Les deux applications Next utilisent la sortie standalone, avec chemins monorepo.
-Les services Node utilisent pnpm deploy pour ne conserver que les dépendances de production et leurs packages.
+Le contexte de build est la racine du monorepo. Le [Dockerfile](Dockerfile) propose deux cibles
+indépendantes : website (site, gestion et API) et discord-bot. Les applications tournent sous l'utilisateur
+non privilégié node. Le site utilise la sortie standalone, avec chemins monorepo.
+Le bot utilise pnpm deploy pour ne conserver que les dépendances de production et leurs packages.
 
 Aucun Dockerfile ne reçoit de secret en argument de build. Le fichier [.dockerignore](../../.dockerignore)
 exclut les secrets locaux et les sorties de développement. Les valeurs d'authentification sont fournies
@@ -27,19 +27,18 @@ Commandes de validation et de lancement disponibles lorsque Docker est installé
 
 ```sh
 docker compose --env-file infrastructure/docker/.env -f infrastructure/docker/compose.yaml config --quiet
-docker compose --env-file infrastructure/docker/.env -f infrastructure/docker/compose.yaml --profile api --profile web build
-docker compose --env-file infrastructure/docker/.env -f infrastructure/docker/compose.yaml --profile api --profile web up -d
+docker compose --env-file infrastructure/docker/.env -f infrastructure/docker/compose.yaml --profile web build
+docker compose --env-file infrastructure/docker/.env -f infrastructure/docker/compose.yaml --profile web up -d
 ```
 
-Les profils sont explicites : api, web, bot ; database est dans l'overlay optionnel. Il n'y a pas de depends_on entre applications :
-elles sont exécutables et redémarrables séparément. Activer api et web ensemble pour les probes serveur
-des pages techniques. Le profil bot démarre uniquement le processus hors ligne, sans token Discord.
+Les profils sont explicites : web, bot ; database est dans l'overlay optionnel. Il n'y a pas de depends_on entre applications :
+elles sont exécutables et redémarrables séparément. Le profil bot démarre uniquement le processus hors ligne, sans token Discord.
 
 PostgreSQL n'a aucun port publié. Ajouter explicitement le fichier compose.database.yaml et le profil database,
-puis fournir API_DATABASE_URL avec l'hôte postgres pour tester une base locale dans le réseau Compose :
+puis fournir DATABASE_URL avec l'hôte postgres pour tester une base locale dans le réseau Compose :
 
 ```sh
-docker compose --env-file infrastructure/docker/.env -f infrastructure/docker/compose.yaml -f infrastructure/docker/compose.database.yaml --profile database --profile api up -d
+docker compose --env-file infrastructure/docker/.env -f infrastructure/docker/compose.yaml -f infrastructure/docker/compose.database.yaml --profile database --profile web up -d
 ```
 
 Sans URL, API démarre avec la

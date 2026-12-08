@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { motion } from 'motion/react';
 import type { SectionMeta, StoryContent } from '@/config/types';
 import { Picture } from '@/components/ui/Picture';
-import { EASE, Reveal, RevealPhoto, SectionHeader } from '@/components/ui/motion';
+import { Reveal, RevealPhoto, SectionHeader } from '@/components/ui/motion';
 
 export function Story({ section, content }: { section: SectionMeta; content: StoryContent }) {
   const [active, setActive] = useState(0);

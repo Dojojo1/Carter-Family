@@ -1,6 +1,6 @@
 import 'server-only';
 import NextAuth from 'next-auth';
-import { createDiscordAuthOptions } from '@carter-family/auth/server';
+import { createDiscordAuthOptions } from '@/server/auth';
 import type { NextRequest } from 'next/server';
 
 export const runtime = 'nodejs';

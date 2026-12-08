@@ -15,8 +15,8 @@ dépense, déploiement, infrastructure existante, relâchement d'une vérificati
 L'architecture et ses règles sont dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), la sécurité dans
 [docs/SECURITY.md](docs/SECURITY.md). Les plus importantes :
 
-- Une app web (`apps/website`, gestion sous `/gestion`), une API seule propriétaire des permissions et de la base,
-  un bot qui passe par l'API.
+- Une app web (`apps/website` : vitrine, gestion sous `/gestion`, API sous `/api`) ; seul son code serveur
+  (`src/server`) décide des permissions et touche la base. Un bot qui passe par l'API du site.
 - Aucun secret dans le code, les logs ou la doc. Valider toutes les entrées aux frontières.
 - Pas de faux code ni de package spéculatif. Chercher l'existant avant d'ajouter.
 - Un choix structurant = une fiche courte dans [docs/decisions](docs/decisions/README.md) avant de l'appliquer.

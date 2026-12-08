@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 const environmentSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  API_BASE_URL: z.url().default('http://127.0.0.1:4000'),
+  API_BASE_URL: z.url().default('http://127.0.0.1:3000'),
   API_TIMEOUT_MS: z.coerce.number().int().min(1).max(30_000).default(3_000),
 });
 

@@ -1,4 +1,4 @@
-import { createApiClient } from '@carter-family/api-client';
+import { createApiClient } from './api-client.js';
 
 import type { BotEnvironment } from '../config/environment.js';
 

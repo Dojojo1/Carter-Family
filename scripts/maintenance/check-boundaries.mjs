@@ -32,7 +32,7 @@ for (const [name, workspace] of workspaces) {
     }
     if (dependency === '@carter-family/database' || dependency.startsWith('@prisma/')) {
       assert.ok(
-        ['@carter-family/api', '@carter-family/database'].includes(name),
+        ['@carter-family/website', '@carter-family/database'].includes(name),
         'Accès database interdit : ' + name,
       );
     }
@@ -105,8 +105,11 @@ for (const file of sources) {
         }
       }
       if (specifier === '@carter-family/database' || specifier.startsWith('@prisma/')) {
+        const serverSide =
+          owner.manifest.name === '@carter-family/website' &&
+          file.startsWith(path.join(owner.directory, 'src', 'server') + path.sep);
         assert.ok(
-          ['@carter-family/api', '@carter-family/database'].includes(owner.manifest.name),
+          serverSide || owner.manifest.name === '@carter-family/database',
           'Import database interdit : ' + file,
         );
       }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createLogger } from '../src/index.js';
+import { createLogger } from '../src/utils/logger.js';
 
 describe('journalisation sécurisée', () => {
   it('ne sérialise ni le token, ni les erreurs arbitraires, ni les paramètres URL', () => {

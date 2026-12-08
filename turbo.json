@@ -18,7 +18,6 @@
         "PORT",
         "API_BASE_URL",
         "DATABASE_URL",
-        "CORS_ALLOWED_ORIGINS",
         "LOG_LEVEL",
         "BOT_SERVICE_CREDENTIAL",
         "API_SERVICE_CREDENTIAL",

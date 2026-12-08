@@ -10,18 +10,12 @@ export default defineConfig({
   use: { browserName: 'chromium', trace: 'retain-on-failure' },
   webServer: [
     {
-      command: 'pnpm --filter @carter-family/api start',
-      url: 'http://127.0.0.1:4000/health',
-      reuseExistingServer: false,
-      env: { HOST: '127.0.0.1', PORT: '4000', DATABASE_URL: '' },
-    },
-    {
       command: 'pnpm --filter @carter-family/website start',
       url: 'http://127.0.0.1:3000',
       reuseExistingServer: false,
       timeout: 120000,
       env: {
-        API_BASE_URL: 'http://127.0.0.1:4000',
+        DATABASE_URL: '',
         NEXTAUTH_SECRET: '',
         DISCORD_CLIENT_ID: '',
         DISCORD_CLIENT_SECRET: '',

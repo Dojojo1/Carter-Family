@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createDiscordAuthOptions } from '../src/server.js';
-import { verifyServiceToken } from '../src/service.js';
+import { createDiscordAuthOptions } from '../src/server/auth';
+import { verifyServiceToken } from '../src/server/service-token';
 
 describe('auth fail-closed foundations', () => {
   it('disables Discord OAuth without credentials', () => {
