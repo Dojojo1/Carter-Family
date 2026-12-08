@@ -25,7 +25,7 @@ export function BannerSlides({ photos, interval = 7000 }: { photos: Photo[]; int
           fill
           priority={i === 0}
           loading={i === 0 ? undefined : 'eager'}
-          sizes="(min-width: 1024px) calc(100vw - 280px), 100vw"
+          sizes="(min-width: 1024px) calc(100vw - 300px), 100vw"
           className={cn(
             'object-cover transition-opacity duration-[1800ms] ease-in-out',
             i === active ? 'gestion-kenburns opacity-100' : 'opacity-0',

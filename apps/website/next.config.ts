@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   outputFileTracingRoot: path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'),
   poweredByHeader: false,
+  // Badge de développement à droite : à gauche, il chevauchait le bas de la barre latérale de la gestion.
+  devIndicators: { position: 'bottom-right' },
 };
 
 export default nextConfig;

@@ -112,8 +112,11 @@ export const managementBanners = {
   ),
 } satisfies Record<string, Photo>;
 
-/** Fond de la barre latérale : marbre, cadre doré et blason aux lions (découpé en 9 parties). */
-export const sidebarArt = url('/images/gestion/barre-laterale.webp');
+/** Barre latérale : cadre doré sur marbre (découpé en 9 parties) et blason aux lions, détouré à part. */
+export const sidebarArt = {
+  frame: url('/images/gestion/cadre.webp'),
+  crest: url('/images/gestion/blason.webp'),
+};
 
 /* ───────── Traversée d'entrée ─────────
  * Photographies traversées après le clic sur « Entrer », dans l'ordre de passage :

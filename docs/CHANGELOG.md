@@ -1,5 +1,16 @@
 # Historique
 
+## 2026-12-08 — Barre latérale refaite d'après la maquette
+
+Le visuel fourni est désormais découpé en deux : le cadre doré sur marbre (9 parties, coins intacts,
+blason retiré) et le blason aux lions, affiché à sa vraie taille (214 px) et fondu dans le marbre.
+Barre élargie à 300 px ; « Carter Family » en petites capitales or métallique, « Système de gestion »
+espacé, filets ornementaux ; marbre voilé derrière le menu pour la lecture ; entrée active bordeaux en
+pointe de flèche avec liseré or rosé (même forme au survol). En-tête recalibré : titre plus mesuré,
+placé sous le blason de la photo ; contenu jusqu'à 1 320 px. Badge de développement Next déplacé à
+droite (`devIndicators`), il chevauchait la barre.
+Contrôles : 4 builds, typecheck, lint, format, 31 tests, 3 E2E et structure réussis.
+
 ## 2026-12-08 — Barre latérale en marbre et photos fondues
 
 Barre latérale sur le visuel fourni (marbre, cadre doré, blason aux lions), découpé en 9 parties avec

@@ -69,7 +69,10 @@ export default async function DashboardPage({
                   {card.value}
                 </span>
                 <span
-                  className={cn('mt-2 text-sm', card.trend ? 'text-emerald-400' : 'text-ivoire/45')}
+                  className={cn(
+                    'mt-2 whitespace-nowrap text-sm',
+                    card.trend ? 'text-emerald-400' : 'text-ivoire/45',
+                  )}
                 >
                   {card.trend && <span aria-hidden>▲ </span>}
                   {card.note}

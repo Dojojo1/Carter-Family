@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/utils/cn';
@@ -49,26 +50,32 @@ export function GestionShell({ links, username, role, logout, children }: Props)
       <aside
         id="gestion-sidebar"
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col bg-[#050505] transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 flex w-[300px] flex-col bg-[#030303] transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] lg:translate-x-0',
           open ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        {/* Marbre, cadre doré et blason : image découpée en 9 parties. Le blason et les coins gardent
-            leurs proportions, seul le marbre s'étire avec la hauteur de l'écran. */}
+        {/* Cadre doré sur marbre, découpé en 9 parties : les coins gardent leurs proportions,
+            le marbre suit la hauteur de l'écran. */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0"
           style={{
             borderStyle: 'solid',
             borderWidth: 0,
-            borderImage: `url(${sidebarArt}) 340 110 180 fill / 132px 43px 70px / 0 stretch`,
+            borderImage: `url(${sidebarArt.frame}) 130 110 150 fill / 54px 46px 62px / 0 stretch`,
           }}
         />
+        {/* Voile sur le marbre derrière le menu : les veines restent visibles sans gêner la lecture */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-[22px] bottom-[64px] top-[300px] bg-[linear-gradient(180deg,rgba(3,3,3,0)_0%,rgba(3,3,3,0.55)_12%,rgba(3,3,3,0.55)_80%,rgba(3,3,3,0)_100%)]"
+        />
+
         <button
           type="button"
           onClick={() => setOpen(false)}
           aria-label="Fermer le menu"
-          className="absolute right-3 top-3 grid size-10 place-items-center rounded-[10px] text-ivoire/60 transition-[color,scale] duration-150 hover:text-ivoire active:scale-[0.96] lg:hidden"
+          className="absolute right-6 top-6 z-10 grid size-10 place-items-center rounded-[10px] text-ivoire/60 transition-[color,scale] duration-150 hover:text-ivoire active:scale-[0.96] lg:hidden"
         >
           <Icon name="close" />
         </button>
@@ -76,24 +83,32 @@ export function GestionShell({ links, username, role, logout, children }: Props)
         <Link
           href="/gestion"
           onClick={() => setOpen(false)}
-          aria-label="Carter Family, tableau de bord"
-          className="relative flex shrink-0 flex-col items-center px-6 pb-6 pt-[128px] text-center"
+          className="relative flex shrink-0 flex-col items-center px-8 pb-5 pt-9 text-center"
         >
-          <span className="font-display text-[2.1rem] leading-none tracking-[0.03em] text-[#e6c98f] [font-variant-caps:small-caps] [text-shadow:0_1px_10px_rgba(0,0,0,0.8)]">
+          {/* Blason découpé dans le visuel : le fond noir se fond dans le marbre (éclaircir) */}
+          <Image
+            src={sidebarArt.crest}
+            priority
+            alt=""
+            width={516}
+            height={310}
+            className="w-[214px] mix-blend-lighten [mask-image:radial-gradient(closest-side,black_78%,transparent)]"
+          />
+          <span className="mt-3 bg-[linear-gradient(180deg,#f3e2b3_0%,#d4ae62_55%,#a7803f_100%)] bg-clip-text font-display text-[1.95rem] font-medium leading-none tracking-[0.05em] text-transparent [font-variant-caps:small-caps]">
             Carter Family
           </span>
-          <span className="mt-2.5 text-[0.7rem] uppercase tracking-[0.32em] text-ivoire/55">
+          <span className="mt-2.5 text-[0.66rem] font-medium uppercase tracking-[0.38em] text-[#cbb68c]/70">
             Système de gestion
           </span>
-          <Ornament className="mt-4 w-36 text-or/70" />
+          <Ornament className="mt-4 w-40 text-[#b8914f]" />
         </Link>
 
         {/* Zone défilante : la navigation ne pousse jamais le bas de la barre hors de l'écran */}
         <nav
           aria-label="Gestion"
-          className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-4"
+          className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain py-2 pl-[22px] pr-[26px]"
         >
-          <ul className="flex flex-col gap-1.5">
+          <ul className="flex flex-col gap-1">
             {links.map((link) => {
               const active = isActive(pathname, link.href);
               return (
@@ -103,19 +118,33 @@ export function GestionShell({ links, username, role, logout, children }: Props)
                     onClick={() => setOpen(false)}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'group flex h-[3.25rem] items-center gap-4 rounded-[10px] px-4 font-display text-[1.2rem] transition-[background-color,color] duration-150',
-                      active
-                        ? 'bg-[linear-gradient(90deg,#5e1c25,#33121a_70%,#24100f)] text-ivoire shadow-[inset_0_0_0_1px_rgba(196,96,96,0.28),0_8px_20px_-10px_rgba(94,28,37,0.9)]'
-                        : 'text-ivoire/75 hover:bg-ivoire/[0.04] hover:text-ivoire',
+                      'group relative isolate flex h-[50px] items-center gap-4 pl-7 pr-3 font-display text-[1.15rem] font-medium transition-[color] duration-150',
+                      active ? 'text-[#f4ead6]' : 'text-ivoire/80 hover:text-ivoire',
                     )}
                   >
+                    {/* Entrée active : bordeaux en pointe de flèche, liseré or rosé */}
+                    <span
+                      aria-hidden
+                      className={cn(
+                        'absolute inset-0 -z-10 transition-opacity duration-150 [clip-path:polygon(14px_0,100%_0,100%_100%,14px_100%,0_50%)]',
+                        active
+                          ? 'bg-[linear-gradient(90deg,#c58f67,#8a4a3e_60%,#5c2a26)] opacity-100'
+                          : 'bg-ivoire/[0.06] opacity-0 group-hover:opacity-100',
+                      )}
+                    />
+                    {active && (
+                      <span
+                        aria-hidden
+                        className="absolute inset-px -z-10 bg-[linear-gradient(90deg,#7a1f2b_0%,#5a1620_55%,#3a1016_100%)] [clip-path:polygon(13.5px_0,100%_0,100%_100%,13.5px_100%,0_50%)]"
+                      />
+                    )}
                     <span
                       className={cn(
                         'transition-[color] duration-150',
-                        active ? 'text-or' : 'text-or/70 group-hover:text-or',
+                        active ? 'text-[#f0d9a8]' : 'text-[#c9a764] group-hover:text-[#e2c58a]',
                       )}
                     >
-                      <Icon name={link.icon} className="size-[22px]" />
+                      <Icon name={link.icon} className="size-[21px]" />
                     </span>
                     {link.label}
                   </Link>
@@ -125,19 +154,20 @@ export function GestionShell({ links, username, role, logout, children }: Props)
           </ul>
         </nav>
 
-        <div className="relative flex shrink-0 flex-col items-center px-6 pb-[60px] pt-2">
+        <div className="relative flex shrink-0 flex-col items-center gap-2 px-8 pb-[70px] pt-3">
+          <Ornament className="w-32 text-[#b8914f]/70" />
           <Link
             href="/"
-            className="flex h-11 w-full items-center gap-3 rounded-[10px] px-4 text-sm text-ivoire/50 transition-[background-color,color] duration-150 hover:bg-ivoire/[0.04] hover:text-ivoire"
+            className="flex h-10 items-center gap-2.5 rounded-[10px] px-3 font-display text-[0.95rem] text-ivoire/55 transition-[color] duration-150 hover:text-ivoire"
           >
-            <Icon name="external" />
+            <Icon name="external" className="size-4" />
             Voir le site vitrine
           </Link>
         </div>
       </aside>
 
       {/* Colonne de contenu : la photo d'en-tête de chaque page s'y étend sur toute la largeur */}
-      <div className="relative isolate min-h-dvh lg:pl-[280px]">
+      <div className="relative isolate min-h-dvh lg:pl-[300px]">
         <div className="relative z-20 flex h-16 items-center justify-between gap-4 px-4 sm:px-6 md:h-20 lg:justify-end lg:px-10">
           <button
             type="button"
@@ -151,7 +181,7 @@ export function GestionShell({ links, username, role, logout, children }: Props)
           </button>
           <AccountMenu username={username} role={role} logout={logout} />
         </div>
-        <main className="gestion-enter mx-auto flex max-w-6xl flex-col gap-6 px-4 pb-12 sm:px-6 lg:px-10">
+        <main className="gestion-enter mx-auto flex max-w-[1320px] flex-col gap-6 px-4 pb-12 sm:px-6 lg:px-10">
           {children}
         </main>
       </div>
