@@ -55,6 +55,7 @@ export default async function DashboardPage({
                 src={card.photo.src}
                 alt=""
                 fill
+                loading="eager"
                 sizes="(min-width: 1280px) 15vw, 45vw"
                 className="-z-10 object-cover opacity-35 transition-[opacity] duration-300 [mask-image:linear-gradient(90deg,transparent_45%,black_95%)] group-hover:opacity-55"
                 style={{ objectPosition: card.photo.focus }}
