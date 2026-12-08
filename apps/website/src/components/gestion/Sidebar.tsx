@@ -1,11 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/utils/cn';
-import { sidebarArt } from '@/config/assets';
+import { Crest } from './Crest';
 import { Ornament } from './Ornament';
 import { Icon, type IconName } from './Icon';
 
@@ -54,22 +53,7 @@ export function GestionShell({ links, username, role, logout, children }: Props)
           open ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        {/* Cadre doré sur marbre, découpé en 9 parties : les coins gardent leurs proportions,
-            le marbre suit la hauteur de l'écran. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{
-            borderStyle: 'solid',
-            borderWidth: 0,
-            borderImage: `url(${sidebarArt.frame}) 130 110 150 fill / 54px 46px 62px / 0 stretch`,
-          }}
-        />
-        {/* Voile sur le marbre derrière le menu : les veines restent visibles sans gêner la lecture */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-[22px] bottom-[64px] top-[300px] bg-[linear-gradient(180deg,rgba(3,3,3,0)_0%,rgba(3,3,3,0.55)_12%,rgba(3,3,3,0.55)_80%,rgba(3,3,3,0)_100%)]"
-        />
+        <SidebarFrame />
 
         <button
           type="button"
@@ -83,18 +67,10 @@ export function GestionShell({ links, username, role, logout, children }: Props)
         <Link
           href="/gestion"
           onClick={() => setOpen(false)}
-          className="relative flex shrink-0 flex-col items-center px-8 pb-5 pt-9 text-center"
+          className="relative flex shrink-0 flex-col items-center px-8 pb-5 pt-10 text-center"
         >
-          {/* Blason découpé dans le visuel : le fond noir se fond dans le marbre (éclaircir) */}
-          <Image
-            src={sidebarArt.crest}
-            priority
-            alt=""
-            width={516}
-            height={310}
-            className="w-[214px] mix-blend-lighten [mask-image:radial-gradient(closest-side,black_78%,transparent)]"
-          />
-          <span className="mt-3 bg-[linear-gradient(180deg,#f3e2b3_0%,#d4ae62_55%,#a7803f_100%)] bg-clip-text font-display text-[1.95rem] font-medium leading-none tracking-[0.05em] text-transparent [font-variant-caps:small-caps]">
+          <Crest className="size-[118px] drop-shadow-[0_4px_14px_rgba(0,0,0,0.6)]" />
+          <span className="mt-2 bg-[linear-gradient(180deg,#f3e2b3_0%,#d4ae62_55%,#a7803f_100%)] bg-clip-text font-display text-[1.95rem] font-medium leading-none tracking-[0.05em] text-transparent [font-variant-caps:small-caps]">
             Carter Family
           </span>
           <span className="mt-2.5 text-[0.66rem] font-medium uppercase tracking-[0.38em] text-[#cbb68c]/70">
@@ -154,7 +130,7 @@ export function GestionShell({ links, username, role, logout, children }: Props)
           </ul>
         </nav>
 
-        <div className="relative flex shrink-0 flex-col items-center gap-2 px-8 pb-[70px] pt-3">
+        <div className="relative flex shrink-0 flex-col items-center gap-2 px-8 pb-12 pt-3">
           <Ornament className="w-32 text-[#b8914f]/70" />
           <Link
             href="/"
@@ -268,6 +244,61 @@ function AccountMenu({ username, role, logout }: Omit<Props, 'links' | 'children
           </button>
         </form>
       </div>
+    </div>
+  );
+}
+
+/** Coin orné du cadre (haut gauche ; les autres coins par symétrie). */
+function FrameCorner({ className }: { className: string }) {
+  return (
+    <svg
+      viewBox="0 0 56 56"
+      aria-hidden
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      className={cn('absolute size-14 text-[#b8914f]', className)}
+    >
+      {/* Double filet arrondi dans l'angle */}
+      <path d="M6 56V20C6 12.3 12.3 6 20 6h36" strokeWidth="1" />
+      <path d="M12 56V24c0-6.6 5.4-12 12-12h32" strokeWidth="0.7" opacity="0.45" />
+      {/* Volutes */}
+      <path d="M19 33c0-7.7 6.3-14 14-14" strokeWidth="0.9" />
+      <path d="M33 19c4.2 0 6.4 3.2 4.6 5.8-1.6 2.2-5.2 1.6-5-1" strokeWidth="0.9" />
+      <path d="M19 33c0 4.2 3.2 6.4 5.8 4.6 2.2-1.6 1.6-5.2-1-5" strokeWidth="0.9" />
+      <path d="M24.5 24.5 27 27" strokeWidth="0.9" />
+      {/* Fleuron d'angle */}
+      <path d="M6 1 9 6 6 11 3 6z" fill="currentColor" stroke="none" />
+      <path d="M1 6 6 3l5 3-5 3z" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+/** Fond velouté et double filet doré de la barre latérale, coins ornés et losange en bas. */
+function SidebarFrame() {
+  const line = 'absolute bg-[#b8914f]';
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0">
+      <div className="absolute inset-0 bg-[radial-gradient(140%_55%_at_50%_0%,#1c150e_0%,#0d0a07_48%,#070605_100%)]" />
+      <div className="grain-layer absolute inset-0 opacity-[0.05] mix-blend-overlay" />
+      {/* Filet extérieur */}
+      <div className={cn(line, 'left-[60px] right-[60px] top-[10px] h-px')} />
+      <div className={cn(line, 'bottom-[10px] left-[60px] right-[60px] h-px')} />
+      <div className={cn(line, 'bottom-[60px] left-[10px] top-[60px] w-px')} />
+      <div className={cn(line, 'bottom-[60px] right-[10px] top-[60px] w-px')} />
+      {/* Filet intérieur, plus discret */}
+      <div className={cn(line, 'left-[60px] right-[60px] top-4 h-px opacity-45')} />
+      <div className={cn(line, 'bottom-4 left-[60px] right-[60px] h-px opacity-45')} />
+      <div className={cn(line, 'bottom-[60px] left-4 top-[60px] w-px opacity-45')} />
+      <div className={cn(line, 'bottom-[60px] right-4 top-[60px] w-px opacity-45')} />
+      <FrameCorner className="left-1 top-1" />
+      <FrameCorner className="right-1 top-1 -scale-x-100" />
+      <FrameCorner className="bottom-1 left-1 -scale-y-100" />
+      <FrameCorner className="bottom-1 right-1 -scale-100" />
+      {/* Losanges au milieu des côtés et du bas */}
+      <div className="absolute left-[6px] top-1/2 size-[9px] -translate-y-1/2 rotate-45 border border-[#b8914f] bg-[#070605]" />
+      <div className="absolute right-[6px] top-1/2 size-[9px] -translate-y-1/2 rotate-45 border border-[#b8914f] bg-[#070605]" />
+      <div className="absolute bottom-[5px] left-1/2 size-[11px] -translate-x-1/2 rotate-45 border border-[#b8914f] bg-[#070605]" />
     </div>
   );
 }

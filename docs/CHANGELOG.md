@@ -1,5 +1,13 @@
 # Historique
 
+## 2026-12-08 — Barre latérale dessinée, sans image
+
+Visuel marbre et lions retiré (découpe et logo jugés mauvais). La barre est désormais entièrement
+dessinée : fond noir velouté à peine réchauffé en haut, double filet doré avec coins à volutes et
+losanges, blason vectoriel fidèle au logo des photos (couronne, lauriers ouverts, monogramme CF) en or
+métallique (`Crest.tsx`). Images `cadre.webp` et `blason.webp` supprimées.
+Contrôles : 4 builds, typecheck, lint, format, 31 tests, 3 E2E et structure réussis.
+
 ## 2026-12-08 — Barre latérale refaite d'après la maquette
 
 Le visuel fourni est désormais découpé en deux : le cadre doré sur marbre (9 parties, coins intacts,
