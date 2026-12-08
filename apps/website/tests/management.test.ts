@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { generatePassword, hashPassword, verifyPassword } from '../src/server/password';
+import { orderGrades } from '../src/server/discord-roles';
 import { can } from '../src/server/permissions';
 import { createSessionToken, readSessionToken } from '../src/server/session-token';
 
@@ -44,5 +45,18 @@ describe('permissions', () => {
     expect(can(soldier, 'members.view')).toBe(true);
     expect(can(soldier, 'members.edit')).toBe(false);
     expect(can({ isOwner: false, grade: null }, 'members.view')).toBe(false);
+  });
+});
+
+describe('grade order', () => {
+  it('puts Discord grades first by role position, then manual grades in their order', () => {
+    expect(
+      orderGrades([
+        { id: 'manual-b', rank: 5, rolePosition: null },
+        { id: 'soldat', rank: 0, rolePosition: 2 },
+        { id: 'manual-a', rank: 1, rolePosition: null },
+        { id: 'lead', rank: 9, rolePosition: 8 },
+      ]),
+    ).toEqual(['lead', 'soldat', 'manual-a', 'manual-b']);
   });
 });

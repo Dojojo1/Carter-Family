@@ -35,3 +35,28 @@ export const idempotencyKeySchema = z
   .min(16)
   .max(128)
   .regex(/^[A-Za-z0-9._:-]+$/);
+
+// Rôles du serveur Discord envoyés par le bot (ADR 0006). Discord en autorise 250 au plus.
+export const discordSnowflakeSchema = z.string().regex(/^\d{17,20}$/);
+
+export const discordRoleSchema = z.object({
+  id: discordSnowflakeSchema,
+  name: z.string().trim().min(1).max(100),
+  color: z.number().int().min(0).max(0xffffff),
+  position: z.number().int().min(0).max(1000),
+});
+export type DiscordRole = z.infer<typeof discordRoleSchema>;
+
+export const discordRolesSyncRequestSchema = z.object({
+  roles: z
+    .array(discordRoleSchema)
+    .max(250)
+    .refine((roles) => new Set(roles.map((role) => role.id)).size === roles.length),
+});
+export type DiscordRolesSyncRequest = z.infer<typeof discordRolesSyncRequestSchema>;
+
+export const discordRolesSyncResponseSchema = z.object({
+  status: z.literal('ok'),
+  roles: z.number().int().min(0),
+});
+export type DiscordRolesSyncResponse = z.infer<typeof discordRolesSyncResponseSchema>;

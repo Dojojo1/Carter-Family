@@ -22,16 +22,24 @@ Phase 03 commencée : site vitrine importé depuis `carter-family-showcase` (pag
 Intro brouillée (vieille télé), traversée photo, titre décodé, menu discret et fondu des chapitres en place.
 API fusionnée dans le site et packages réduits ([ADR 0004](decisions/0004-api-in-website.md)).
 Espace de gestion : connexion par compte, grades et autorisations cochables, liste des membres
-([ADR 0005](decisions/0005-management-accounts.md)). Dépôt sur GitHub (`Dojojo1/Carter-Family`) ; site déployé par l'utilisateur sur Coolify.
+([ADR 0005](decisions/0005-management-accounts.md)).
+Plan produit validé ([PLAN.md](PLAN.md)) ; étape en cours : grades tirés des rôles Discord, le bot
+envoyant les rôles au site ([ADR 0006](decisions/0006-grades-from-discord-roles.md)). Code prêt,
+jamais connecté à un vrai serveur Discord. Dépôt sur GitHub (`Dojojo1/Carter-Family`) ; site déployé par l'utilisateur sur Coolify.
 
 ## Dernières vérifications (2026-12-08)
 
-`pnpm build` 4/4, `typecheck`, `lint` (+ frontières), `format:check`, `test` (31), `test:e2e` (3, Chromium),
-`db:validate` et `check:structure` : tous réussis. Parcours de la gestion testé dans un navigateur
+`pnpm build` 4/4, `typecheck`, `lint` (+ frontières), `format:check`, `test` (38), `test:e2e` (3, Chromium),
+`db:validate` et `check:structure` : tous réussis. Synchronisation des rôles essayée en local avec
+`pnpm bot:roles-demo`. Parcours de la gestion testé dans un navigateur
 (connexion, refus, changement de mot de passe, membres, comptes, autorisations, déconnexion).
 
 ## Limites connues
 
+- Bot jamais connecté à Discord : il faudra créer l'application et le bot sur le portail Discord, puis
+  renseigner `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID` et la même `API_SERVICE_CREDENTIAL` des deux côtés.
+- Base locale dans `template1` : `prisma migrate dev` échoue (copie temporaire qui hérite des tables) ;
+  migrations écrites avec `prisma migrate diff` puis appliquées par `prisma migrate deploy`.
 - Docker absent du poste : image construite seulement par Coolify, jamais en local.
 - Gestion pas encore en ligne : il faudra une base PostgreSQL sur Coolify, `SESSION_SECRET`
   et `prisma migrate deploy`. Image Docker avec Prisma jamais construite localement.

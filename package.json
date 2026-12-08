@@ -19,6 +19,7 @@
     "format:check": "prettier --check .",
     "dev:website": "pnpm exec turbo run build --filter=@carter-family/website^... && pnpm --filter @carter-family/website dev",
     "dev:bot": "pnpm exec turbo run build --filter=@carter-family/discord-bot^... && pnpm --filter @carter-family/discord-bot dev",
+    "bot:roles-demo": "pnpm exec turbo run build --filter=@carter-family/discord-bot^... && pnpm --filter @carter-family/discord-bot exec tsx src/demo-roles.ts",
     "db:validate": "pnpm --filter @carter-family/database db:validate",
     "audit:dependencies": "pnpm audit --prod",
     "gestion:owner": "pnpm --filter @carter-family/database build && tsx --env-file-if-exists=apps/website/.env apps/website/src/server/create-owner.ts",

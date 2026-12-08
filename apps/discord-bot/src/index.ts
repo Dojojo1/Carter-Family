@@ -5,7 +5,10 @@ import { createLogger } from './utils/logger.js';
 
 import { readBotEnvironment } from './config/environment.js';
 import { createDiscordClient } from './integrations/discord-client.js';
+import { registerRoleEvents } from './events/roles.js';
 import { createBotApiClient } from './services/api.js';
+import { ApiClientError } from './services/api-client.js';
+import { createRoleSync } from './services/role-sync.js';
 
 if (existsSync('.env')) loadEnvFile('.env');
 
@@ -27,11 +30,41 @@ try {
     logger.info({ status: health.status }, 'API technical probe completed.');
   }
 
-  logger.info({ mode: 'offline' }, 'Discord bot initialized without connection.');
+  const { DISCORD_BOT_TOKEN: token, DISCORD_GUILD_ID: guildId } = environment;
+  let roleSync: ReturnType<typeof createRoleSync> | undefined;
+  if (token && guildId) {
+    // Rôles du serveur → grades du site (ADR 0006). Le bot ne parle qu'à l'API, jamais à la base.
+    roleSync = createRoleSync({
+      api,
+      guildId,
+      readRoles: async () => {
+        const guild = await client.guilds.fetch(guildId);
+        const roles = await guild.roles.fetch();
+        return roles.map((role) => ({
+          id: role.id,
+          name: role.name,
+          color: role.colors.primaryColor,
+          position: role.position,
+          managed: role.managed,
+        }));
+      },
+      onSynced: (count) => logger.info({ roles: count }, 'Discord roles sent to the website.'),
+      onError: (error) =>
+        logger.warn(
+          { code: error instanceof ApiClientError ? error.code : 'ROLE_SYNC_FAILED' },
+          'Discord roles could not be sent to the website.',
+        ),
+    });
+    registerRoleEvents(client, guildId, roleSync);
+    await client.login(token);
+    logger.info({ mode: 'online' }, 'Discord bot connected.');
+  } else {
+    logger.info({ mode: 'offline' }, 'Discord bot initialized without connection.');
+  }
 
-  // Le processus Docker/Node reste disponible, sans connexion ni tâche métier.
+  // Le processus Docker/Node reste disponible.
   const heartbeat = setInterval(() => {
-    logger.debug({ mode: 'offline' }, 'Discord bot remains offline.');
+    logger.debug('Discord bot heartbeat.');
   }, 60_000);
 
   let stopping = false;
@@ -39,7 +72,8 @@ try {
     if (stopping) return;
     stopping = true;
     clearInterval(heartbeat);
-    client.destroy();
+    roleSync?.stop();
+    void client.destroy();
     logger.info('Discord bot stopped.');
   };
   process.once('SIGINT', shutdown);

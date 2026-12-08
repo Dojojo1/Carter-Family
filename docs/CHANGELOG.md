@@ -1,5 +1,22 @@
 # Historique
 
+## 2026-12-08 — Grades tirés des rôles Discord
+
+Plan produit écrit ([PLAN.md](PLAN.md)) et première étape faite ([ADR 0006](decisions/0006-grades-from-discord-roles.md)).
+
+- Le bot lit tous les rôles du serveur (intent `Guilds` seul), à la connexion et à chaque changement de
+  rôle (rafales regroupées), et les envoie au site par `PUT /api/bot/roles`. Cette route est protégée
+  par le credential de service et le contrat partagé. Sans token, le bot reste hors ligne.
+- « Le conseil des Accès » : section « Grades du serveur Discord ». On y coche les rôles qui sont des
+  grades. Ces grades suivent le nom et l'ordre Discord ; leurs droits se cochent dans « Droits par grade ».
+  Les grades créés à la main restent possibles, placés après.
+- Base : table `DiscordRole`, champ `Grade.discordRoleId` (migration `discord_roles`).
+- `pnpm bot:roles-demo` envoie des rôles d'exemple au site local pour essayer sans Discord.
+
+Contrôles : 4 builds, typecheck, lint, format, 38 tests, 3 E2E, structure et schéma Prisma réussis.
+Route essayée en local : refus 401 sans clé ou avec une mauvaise clé. La démo a été envoyée deux fois,
+puis la page a été vérifiée dans un navigateur.
+
 ## 2026-12-08 — Le conseil des Accès
 
 Pages « Comptes » et « Grades et droits » réunies en une seule, « Le conseil des Accès »

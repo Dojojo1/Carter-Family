@@ -1,12 +1,22 @@
-import type { HealthResponse, ReadinessResponse } from '@carter-family/contracts';
+import type {
+  DiscordRole,
+  DiscordRolesSyncResponse,
+  HealthResponse,
+  ReadinessResponse,
+} from '@carter-family/contracts';
 import {
   apiErrorResponseSchema,
+  discordRolesSyncResponseSchema,
   healthResponseSchema,
   readinessResponseSchema,
 } from '@carter-family/contracts';
 
 export type ApiClientErrorCode =
-  'INVALID_RESPONSE' | 'REQUEST_FAILED' | 'REQUEST_TIMEOUT' | 'REQUEST_ABORTED';
+  | 'INVALID_RESPONSE'
+  | 'REQUEST_FAILED'
+  | 'REQUEST_TIMEOUT'
+  | 'REQUEST_ABORTED'
+  | 'MISSING_CREDENTIAL';
 
 export class ApiClientError extends Error {
   readonly code: ApiClientErrorCode;
@@ -25,14 +35,18 @@ export interface ApiClientOptions {
   baseUrl: string;
   timeoutMs?: number;
   fetch?: typeof globalThis.fetch;
+  /** Clé partagée avec le site, exigée par les routes réservées au bot. */
+  serviceCredential?: string | undefined;
 }
 
 export interface ApiClient {
   getHealth(signal?: AbortSignal): Promise<HealthResponse>;
   getReadiness(signal?: AbortSignal): Promise<ReadinessResponse>;
+  /** Remplace la liste des rôles du serveur connue du site (ADR 0006). */
+  putDiscordRoles(roles: DiscordRole[], signal?: AbortSignal): Promise<DiscordRolesSyncResponse>;
 }
 
-/** Transport technique : aucune mutation ni politique de retry implicite. */
+/** Transport technique : aucune politique de retry implicite. */
 export function createApiClient(options: ApiClientOptions): ApiClient {
   let baseUrl: URL;
   try {
@@ -52,26 +66,40 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
   }
   const fetchRequest = options.fetch ?? globalThis.fetch;
 
-  async function get(path: string, signal?: AbortSignal): Promise<unknown> {
+  async function request(
+    path: string,
+    {
+      signal,
+      method = 'GET',
+      body,
+    }: { signal?: AbortSignal | undefined; method?: 'GET' | 'PUT'; body?: unknown },
+  ): Promise<unknown> {
     if (signal?.aborted) throw new ApiClientError('REQUEST_ABORTED');
+    const headers: Record<string, string> = { accept: 'application/json' };
+    if (body !== undefined) {
+      if (!options.serviceCredential) throw new ApiClientError('MISSING_CREDENTIAL');
+      headers['content-type'] = 'application/json';
+      headers.authorization = `Bearer ${options.serviceCredential}`;
+    }
     const timeout = AbortSignal.timeout(timeoutMs);
     const combinedSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
     try {
       const response = await fetchRequest(new URL(path, baseUrl), {
-        method: 'GET',
-        headers: { accept: 'application/json' },
+        method,
+        headers,
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
         signal: combinedSignal,
         redirect: 'error',
       });
-      const body: unknown = await response.json().catch(() => undefined);
+      const payload: unknown = await response.json().catch(() => undefined);
       if (!response.ok) {
         // Vérifier le contrat sans laisser un message serveur arbitraire traverser la frontière.
-        if (!apiErrorResponseSchema.safeParse(body).success) {
+        if (!apiErrorResponseSchema.safeParse(payload).success) {
           throw new ApiClientError('INVALID_RESPONSE', response.status);
         }
         throw new ApiClientError('REQUEST_FAILED', response.status);
       }
-      return body;
+      return payload;
     } catch (error) {
       if (error instanceof ApiClientError) throw error;
       if (signal?.aborted) throw new ApiClientError('REQUEST_ABORTED');
@@ -82,12 +110,19 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
 
   return {
     async getHealth(signal) {
-      const result = healthResponseSchema.safeParse(await get('/api/health', signal));
+      const result = healthResponseSchema.safeParse(await request('/api/health', { signal }));
       if (!result.success) throw new ApiClientError('INVALID_RESPONSE');
       return result.data;
     },
     async getReadiness(signal) {
-      const result = readinessResponseSchema.safeParse(await get('/api/ready', signal));
+      const result = readinessResponseSchema.safeParse(await request('/api/ready', { signal }));
+      if (!result.success) throw new ApiClientError('INVALID_RESPONSE');
+      return result.data;
+    },
+    async putDiscordRoles(roles, signal) {
+      const result = discordRolesSyncResponseSchema.safeParse(
+        await request('/api/bot/roles', { signal, method: 'PUT', body: { roles } }),
+      );
       if (!result.success) throw new ApiClientError('INVALID_RESPONSE');
       return result.data;
     },

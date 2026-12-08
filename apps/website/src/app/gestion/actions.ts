@@ -1,9 +1,11 @@
 'use server';
 
+import { discordSnowflakeSchema } from '@carter-family/contracts';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { isUniqueViolation, MemberStatus } from '@/server/database-helpers';
+import { chooseGradeRoles } from '@/server/discord-roles';
 import { clearLoginFailures, isLoginBlocked, recordLoginFailure } from '@/server/login-throttle';
 import { generatePassword, hashPassword, verifyPassword } from '@/server/password';
 import { isPermission } from '@/server/permissions';
@@ -201,6 +203,16 @@ export async function savePermissions(formData: FormData) {
   revalidatePath('/gestion', 'layout');
 }
 
+/** Les rôles Discord cochés deviennent des grades ; les décochés cessent de l'être. */
+export async function saveGradeRoles(formData: FormData) {
+  await requireAccount('permissions.manage');
+  const roleIds = formData
+    .getAll('role')
+    .filter((v): v is string => discordSnowflakeSchema.safeParse(v).success);
+  await chooseGradeRoles(requireDatabase(), roleIds);
+  revalidatePath('/gestion', 'layout');
+}
+
 const gradeName = text(40).min(1, 'Nom du grade obligatoire.');
 
 export async function createGrade(_state: FormState, formData: FormData): Promise<FormState> {
@@ -225,8 +237,12 @@ export async function renameGrade(formData: FormData) {
   await requireAccount('permissions.manage');
   const name = gradeName.safeParse(field(formData, 'name'));
   if (!name.success) return;
+  // Un grade lié à Discord garde le nom de son rôle.
   await requireDatabase()
-    .grade.update({ where: { id: id.parse(field(formData, 'id')) }, data: { name: name.data } })
+    .grade.updateMany({
+      where: { id: id.parse(field(formData, 'id')), discordRoleId: null },
+      data: { name: name.data },
+    })
     .catch(() => undefined);
   revalidatePath('/gestion', 'layout');
 }
@@ -234,7 +250,11 @@ export async function renameGrade(formData: FormData) {
 export async function moveGrade(formData: FormData) {
   await requireAccount('permissions.manage');
   const prisma = requireDatabase();
-  const grades = await prisma.grade.findMany({ orderBy: { rank: 'asc' } });
+  // Seuls les grades créés à la main se déplacent ; les autres suivent l'ordre des rôles Discord.
+  const grades = await prisma.grade.findMany({
+    where: { discordRoleId: null },
+    orderBy: { rank: 'asc' },
+  });
   const index = grades.findIndex((g) => g.id === field(formData, 'id'));
   const swap = index + (field(formData, 'direction') === 'up' ? -1 : 1);
   const a = grades[index];

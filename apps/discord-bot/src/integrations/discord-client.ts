@@ -1,7 +1,6 @@
-import { Client } from 'discord.js';
+import { Client, GatewayIntentBits } from 'discord.js';
 
-/** Aucun login ni enregistrement de commande dans cette phase. */
+/** `Guilds` suffit pour lire les rôles du serveur ; aucun intent privilégié. */
 export function createDiscordClient() {
-  // Aucun intent privilégié ne sera ajouté sans besoin fonctionnel validé.
-  return new Client({ intents: [] });
+  return new Client({ intents: [GatewayIntentBits.Guilds] });
 }

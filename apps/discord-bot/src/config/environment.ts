@@ -1,10 +1,21 @@
+import { discordSnowflakeSchema } from '@carter-family/contracts';
 import { z } from 'zod';
 
-const environmentSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  API_BASE_URL: z.url().default('http://127.0.0.1:3000'),
-  API_TIMEOUT_MS: z.coerce.number().int().min(1).max(30_000).default(3_000),
-});
+// Une variable vide dans .env vaut « absente ».
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
+
+const environmentSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    API_BASE_URL: z.url().default('http://127.0.0.1:3000'),
+    API_TIMEOUT_MS: z.coerce.number().int().min(1).max(30_000).default(3_000),
+    DISCORD_BOT_TOKEN: optional(z.string().min(20)),
+    DISCORD_GUILD_ID: optional(discordSnowflakeSchema),
+    API_SERVICE_CREDENTIAL: optional(z.string().min(32)),
+  })
+  // Avec un token, le bot se connecte : il lui faut alors le serveur et la clé du site.
+  .refine((env) => !env.DISCORD_BOT_TOKEN || (env.DISCORD_GUILD_ID && env.API_SERVICE_CREDENTIAL));
 
 export function readBotEnvironment(environment: NodeJS.ProcessEnv = process.env) {
   const result = environmentSchema.safeParse(environment);

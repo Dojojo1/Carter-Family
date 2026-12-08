@@ -8,16 +8,32 @@ datasource db {
   provider = "postgresql"
 }
 
-/// Grade RP (ex. Parrain, Soldat) : porte les autorisations cochées dans la gestion.
+/// Grade RP (ex. Lead, Soldat) : porte les autorisations cochées dans la gestion.
 model Grade {
-  id          String    @id @default(cuid())
-  name        String    @unique
+  id            String       @id @default(cuid())
+  name          String       @unique
   /// Ordre d'affichage : 0 = grade le plus haut.
-  rank        Int
-  permissions String[]
-  accounts    Account[]
-  members     Member[]
-  createdAt   DateTime  @default(now())
+  rank          Int
+  permissions   String[]
+  /// Rôle Discord dont le grade suit le nom et la position ; absent pour un grade créé à la main.
+  discordRoleId String?      @unique
+  discordRole   DiscordRole? @relation(fields: [discordRoleId], references: [id], onDelete: SetNull)
+  accounts      Account[]
+  members       Member[]
+  createdAt     DateTime     @default(now())
+}
+
+/// Copie des rôles du serveur Discord, envoyée par le bot via l'API (ADR 0006).
+model DiscordRole {
+  /// Identifiant Discord du rôle.
+  id        String   @id
+  name      String
+  /// Couleur RVB du rôle (0 = sans couleur).
+  color     Int
+  /// Position dans Discord : plus elle est haute, plus le rôle est haut.
+  position  Int
+  grade     Grade?
+  updatedAt DateTime @updatedAt
 }
 
 /// Compte de connexion à l'espace de gestion (identifiant + mot de passe).

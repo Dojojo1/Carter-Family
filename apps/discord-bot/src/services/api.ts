@@ -7,5 +7,6 @@ export function createBotApiClient(environment: BotEnvironment) {
   return createApiClient({
     baseUrl: environment.API_BASE_URL,
     timeoutMs: environment.API_TIMEOUT_MS,
+    serviceCredential: environment.API_SERVICE_CREDENTIAL,
   });
 }

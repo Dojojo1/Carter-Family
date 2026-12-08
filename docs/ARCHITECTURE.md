@@ -9,10 +9,10 @@ flowchart LR
   D --> DB[(PostgreSQL)]
 ```
 
-| Application        | Rôle                                                                                              | Interdit                        |
-| ------------------ | ------------------------------------------------------------------------------------------------- | ------------------------------- |
-| `apps/website`     | Next.js, port 3000 : vitrine `/`, gestion `/gestion`, API `/api/*` (santé, OAuth Discord, métier) | Accès base hors de `src/server` |
-| `apps/discord-bot` | Processus Discord.js indépendant (hors ligne pour l'instant), appelle l'API du site               | Accès base, Prisma              |
+| Application        | Rôle                                                                                                  | Interdit                        |
+| ------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------- |
+| `apps/website`     | Next.js, port 3000 : vitrine `/`, gestion `/gestion`, API `/api/*` (santé, OAuth Discord, métier)     | Accès base hors de `src/server` |
+| `apps/discord-bot` | Processus Discord.js indépendant (hors ligne sans token), envoie les rôles du serveur à l'API du site | Accès base, Prisma              |
 
 | Package                              | Rôle                                                                        |
 | ------------------------------------ | --------------------------------------------------------------------------- |
