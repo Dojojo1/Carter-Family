@@ -17,5 +17,8 @@
   "devDependencies": {
     "@carter-family/config-eslint": "workspace:*",
     "@carter-family/config-typescript": "workspace:*"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
   }
 }

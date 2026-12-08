@@ -2,7 +2,7 @@ import shared from '@carter-family/config-eslint';
 import nextVitals from 'eslint-config-next/core-web-vitals';
 import nextTypescript from 'eslint-config-next/typescript';
 
-const webFiles = ['apps/website/**/*.{ts,tsx}', 'apps/management/**/*.{ts,tsx}'];
+const webFiles = ['apps/website/**/*.{ts,tsx}'];
 const scopedNext = [...nextVitals, ...nextTypescript].map((config) => ({
   ...config,
   files: webFiles,
@@ -12,7 +12,7 @@ export default [
   ...shared,
   ...scopedNext,
   {
-    settings: { next: { rootDir: ['apps/website/', 'apps/management/'] } },
+    settings: { next: { rootDir: ['apps/website/'] } },
   },
   {
     files: webFiles,

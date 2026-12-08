@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Build context: repository root. Build targets: website, management, api, discord-bot.
+# Build context: repository root. Build targets: website, api, discord-bot.
 FROM node:26.13.1-slim AS dependencies
 WORKDIR /workspace
 ENV NEXT_TELEMETRY_DISABLED=1
@@ -20,20 +20,6 @@ COPY --from=website-build --chown=node:node /workspace/apps/website/public ./app
 USER node
 EXPOSE 3000
 CMD ["node", "apps/website/server.js"]
-
-FROM dependencies AS management-build
-RUN pnpm exec turbo run build --filter=@carter-family/management...
-RUN mkdir -p apps/management/public
-
-FROM node:26.13.1-slim AS management
-WORKDIR /app
-ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3001
-COPY --from=management-build --chown=node:node /workspace/apps/management/.next/standalone ./
-COPY --from=management-build --chown=node:node /workspace/apps/management/.next/static ./apps/management/.next/static
-COPY --from=management-build --chown=node:node /workspace/apps/management/public ./apps/management/public
-USER node
-EXPOSE 3001
-CMD ["node", "apps/management/server.js"]
 
 FROM dependencies AS api-build
 RUN pnpm exec turbo run build --filter=@carter-family/api...

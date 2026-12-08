@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
-import { healthResponseSchema, readinessResponseSchema } from '@carter-family/validation';
+import { healthResponseSchema, readinessResponseSchema } from '@carter-family/contracts';
 
 export interface DatabaseReadiness {
   checkReadiness(): Promise<void>;

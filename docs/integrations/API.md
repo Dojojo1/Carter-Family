@@ -9,7 +9,7 @@ Préfixe cible /api/v1 ; stratégie de retrait d'une version à définir avant p
 Séparer contrôleurs, services, validation et données quand la complexité le justifie.
 
 La validation de toutes les entrées est effectuée à la frontière API.
-Les DTO publics et les schémas sont partagés via contracts/validation, pas via les modèles Prisma.
+Les DTO publics et les schémas sont partagés via contracts, pas via les modèles Prisma.
 Prévoir un format d'erreur commun : code stable, message public, identifiant de corrélation
 et détails de validation non sensibles. Le contrat exact reste à approuver ; aucun faux type créé.
 

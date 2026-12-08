@@ -8,32 +8,31 @@ Cette commande native ne crée que des dossiers, sans source ou dépendance.
 
 ## Règles de classement
 
-| Catégorie                              | Destination                                                              |
-| -------------------------------------- | ------------------------------------------------------------------------ |
-| Routes/layouts et conventions Next     | apps/website/src/app ou apps/management/src/app                          |
-| Composants locaux                      | src/components/ui, layout ou shared de l'application                     |
-| Domaine fonctionnel web                | src/features/feature-name ; sous-dossiers seulement si utilisés          |
-| Hooks, services et helpers locaux      | src/hooks, services, lib, config, types, styles, utils                   |
-| Composants utilisés par les deux sites | packages/ui/src                                                          |
-| Contrats publics et schémas communs    | packages/contracts/src et packages/validation/src                        |
-| Authentification                       | packages/auth/src ; entrées client/serveur distinctes à définir          |
-| Transport vers API                     | packages/api-client/src                                                  |
-| Journalisation / utilitaires communs   | packages/logger/src / packages/utils/src                                 |
-| Données et migrations                  | packages/database/prisma ; connexion future dans src                     |
-| Domaines backend                       | apps/api/src/modules ; contrôleurs/services/données au besoin            |
-| Entrées HTTP / middleware              | apps/api/src/routes et middleware, selon framework validé                |
-| Intégrations API externes              | apps/api/src/integrations ; Discord dans discord                         |
-| Commandes / événements Discord         | apps/discord-bot/src/commands et events                                  |
-| Interactions Discord                   | interactions/buttons, modals, select-menus                               |
-| Composition du bot                     | futur src/index.ts léger ; aucun fichier vide initial                    |
-| Tâches planifiées                      | jobs dans l'application responsable                                      |
-| Tests unitaires                        | proches des sources, ou tests local à l'application                      |
-| Tests transversaux / navigateur        | tests/integration / tests/e2e à la racine                                |
-| Sources graphiques                     | assets/branding, originals ou references ; ne pas modifier les originaux |
-| Fichiers publiquement servis           | public/images, icons, fonts de l'application uniquement                  |
-| Scripts                                | scripts/development, maintenance ou deployment                           |
-| Infrastructure future                  | infrastructure/docker et coolify                                         |
-| Intermédiaires                         | .tmp/screenshots, debug, exports, generated ; ignorés par Git            |
+| Catégorie                           | Destination                                                              |
+| ----------------------------------- | ------------------------------------------------------------------------ |
+| Routes/layouts et conventions Next  | apps/website/src/app (gestion sous app/gestion)                          |
+| Composants locaux                   | src/components/ui, layout ou shared de l'application                     |
+| Domaine fonctionnel web             | src/features/feature-name ; sous-dossiers seulement si utilisés          |
+| Hooks, services et helpers locaux   | src/hooks, services, lib, config, types, styles, utils                   |
+| Contrats publics et schémas communs | packages/contracts/src                                                   |
+| Authentification                    | packages/auth/src ; entrées client/serveur distinctes à définir          |
+| Transport vers API                  | packages/api-client/src                                                  |
+| Journalisation                      | packages/logger/src                                                      |
+| Données et migrations               | packages/database/prisma ; connexion future dans src                     |
+| Domaines backend                    | apps/api/src/modules ; contrôleurs/services/données au besoin            |
+| Entrées HTTP / middleware           | apps/api/src/routes et middleware, selon framework validé                |
+| Intégrations API externes           | apps/api/src/integrations ; Discord dans discord                         |
+| Commandes / événements Discord      | apps/discord-bot/src/commands et events                                  |
+| Interactions Discord                | interactions/buttons, modals, select-menus                               |
+| Composition du bot                  | futur src/index.ts léger ; aucun fichier vide initial                    |
+| Tâches planifiées                   | jobs dans l'application responsable                                      |
+| Tests unitaires                     | proches des sources, ou tests local à l'application                      |
+| Tests transversaux / navigateur     | tests/integration / tests/e2e à la racine                                |
+| Sources graphiques                  | assets/branding, originals ou references ; ne pas modifier les originaux |
+| Fichiers publiquement servis        | public/images, icons, fonts de l'application uniquement                  |
+| Scripts                             | scripts/development, maintenance ou deployment                           |
+| Infrastructure future               | infrastructure/docker et coolify                                         |
+| Intermédiaires                      | .tmp/screenshots, debug, exports, generated ; ignorés par Git            |
 
 Ne pas créer de sous-dossiers de features spéculatifs. Le dossier app n'est pas le lieu des services métier.
 Les conventions natives du framework sont prioritaires.
@@ -73,23 +72,6 @@ carter-family/
   apps/discord-bot/src/types/
   apps/discord-bot/src/utils/
   apps/discord-bot/tests/
-  apps/management/
-  apps/management/public/fonts/
-  apps/management/public/icons/
-  apps/management/public/images/
-  apps/management/src/app/
-  apps/management/src/components/layout/
-  apps/management/src/components/shared/
-  apps/management/src/components/ui/
-  apps/management/src/config/
-  apps/management/src/features/
-  apps/management/src/hooks/
-  apps/management/src/lib/
-  apps/management/src/services/
-  apps/management/src/styles/
-  apps/management/src/types/
-  apps/management/src/utils/
-  apps/management/tests/
   apps/website/
   apps/website/public/fonts/
   apps/website/public/icons/
@@ -136,12 +118,6 @@ carter-family/
   packages/database/src/
   packages/logger/
   packages/logger/src/
-  packages/ui/
-  packages/ui/src/
-  packages/utils/
-  packages/utils/src/
-  packages/validation/
-  packages/validation/src/
   scripts/deployment/
   scripts/development/
   scripts/maintenance/

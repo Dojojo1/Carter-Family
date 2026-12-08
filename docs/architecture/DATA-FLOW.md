@@ -2,8 +2,7 @@
 
 ```mermaid
 flowchart LR
-  W[Site public] --> C[api-client / contrats / validation]
-  M[Gestion privée] --> C
+  W[Site : vitrine et /gestion] --> C[api-client / contrats]
   B[Bot Discord] --> C
   C --> A[API /api/v1]
   A --> P[Permissions et services métier]
@@ -11,11 +10,10 @@ flowchart LR
   D --> DB[(PostgreSQL)]
   A -. Réponses autorisées .-> C
   C -. Données filtrées .-> W
-  C -. Données filtrées .-> M
   C -. Données filtrées .-> B
 ```
 
-Schéma cible uniquement : aucun transport, serveur, contrat ou connexion n'est implémenté.
+Transport, contrats techniques et API sont implémentés ; aucun flux métier ni connexion Discord.
 Discord communiquera avec le bot ; les événements du bot seront transmis à l'API selon ses permissions.
 Aucun flux direct bot/base ou navigateur/base n'est permis.
 

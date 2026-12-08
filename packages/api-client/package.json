@@ -15,8 +15,7 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@carter-family/contracts": "workspace:*",
-    "@carter-family/validation": "workspace:*"
+    "@carter-family/contracts": "workspace:*"
   },
   "devDependencies": {
     "@carter-family/config-typescript": "workspace:*",

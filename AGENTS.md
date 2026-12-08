@@ -37,7 +37,7 @@ pas autorité pour créer une direction artistique hors périmètre. La demande 
 
 ## Architecture obligatoire
 
-- website et management : applications Next.js App Router indépendantes.
+- website : unique application Next.js App Router (vitrine `/`, gestion `/gestion`) — ADR 0003.
 - API : seule propriétaire des opérations métier, permissions et accès à PostgreSQL.
 - Bot : processus indépendant ; communication via le futur package api-client, jamais directement avec la base.
 - Aucun package partagé ne dépend d'une application. Aucune application n'importe une autre application.

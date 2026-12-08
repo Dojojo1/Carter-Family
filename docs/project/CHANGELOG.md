@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-12-08 — Simplification
+
+management fusionné dans website (`/gestion`), packages ui/utils supprimés, validation fusionné
+dans contracts (ADR 0003). Correction Compose : `API_BASE_URL` au lieu de `API_INTERNAL_URL`.
+Contrôles : 8 builds, typecheck, lint, format, 40 tests, 2 E2E, Prisma et structure réussis.
+
 ## 2026-12-08 — Git et authentification
 
 Dépôt Git initialisé. Auth.js v5 encore en bêta : maintien de next-auth 4.24.15 (ADR 0002).

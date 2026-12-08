@@ -3,7 +3,7 @@ import {
   apiErrorResponseSchema,
   healthResponseSchema,
   readinessResponseSchema,
-} from '@carter-family/validation';
+} from '@carter-family/contracts';
 
 export type ApiClientErrorCode =
   'INVALID_RESPONSE' | 'REQUEST_FAILED' | 'REQUEST_TIMEOUT' | 'REQUEST_ABORTED';

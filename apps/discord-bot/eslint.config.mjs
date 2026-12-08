@@ -24,8 +24,6 @@ export default [
                 '@carter-family/api/*',
                 '@carter-family/website',
                 '@carter-family/website/*',
-                '@carter-family/management',
-                '@carter-family/management/*',
               ],
               message: 'Ne pas importer une application.',
             },

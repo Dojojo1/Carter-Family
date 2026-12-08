@@ -20,13 +20,6 @@ export default defineConfig({
       url: 'http://127.0.0.1:3000',
       reuseExistingServer: false,
       timeout: 120000,
-      env: { API_BASE_URL: 'http://127.0.0.1:4000' },
-    },
-    {
-      command: 'pnpm --filter @carter-family/management start',
-      url: 'http://127.0.0.1:3001',
-      reuseExistingServer: false,
-      timeout: 120000,
       env: {
         API_BASE_URL: 'http://127.0.0.1:4000',
         NEXTAUTH_SECRET: '',

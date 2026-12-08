@@ -23,8 +23,6 @@ const config = [
                 '@carter-family/api/*',
                 '@carter-family/discord-bot',
                 '@carter-family/discord-bot/*',
-                '@carter-family/management',
-                '@carter-family/management/*',
               ],
               message: 'Les applications sont indépendantes.',
             },

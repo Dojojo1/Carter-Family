@@ -2,7 +2,7 @@
 
 Aucun conteneur fonctionnel, image Docker, service PostgreSQL ou déploiement Coolify créé.
 
-Unités de déploiement séparées : website, management, API, bot, PostgreSQL.
+Unités de déploiement séparées : website (vitrine + gestion), API, bot, PostgreSQL.
 Un redémarrage du bot ne doit pas redémarrer les applications web.
 Les Dockerfiles iront dans infrastructure/docker et les procédures Coolify dans infrastructure/coolify.
 Le contexte de build futur devra être la racine du monorepo afin d'inclure les packages partagés

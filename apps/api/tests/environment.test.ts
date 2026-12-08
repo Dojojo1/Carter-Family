@@ -7,7 +7,7 @@ describe('configuration API', () => {
     expect(config.PORT).toBe(4000);
     expect(config.HOST).toBe('127.0.0.1');
     expect(config.DATABASE_URL).toBeUndefined();
-    expect(config.CORS_ALLOWED_ORIGINS).toEqual(['http://localhost:3000', 'http://localhost:3001']);
+    expect(config.CORS_ALLOWED_ORIGINS).toEqual(['http://localhost:3000']);
   });
 
   it.each([

@@ -12,7 +12,7 @@ de lockfile/node_modules dans cette étape. Il ne valide ni le typage ni les con
 - Vitest : tests unitaires proches du code, intégration dans tests/integration.
 - Tests React : décider et approuver l'environnement DOM et la bibliothèque d'interaction avant installation.
 - Playwright : parcours .spec.ts dans tests/e2e, aucun navigateur installé à cette étape.
-- Le serveur cible devra être démarré explicitement ; management pourra avoir une configuration/projet distinct.
+- Le serveur cible devra être démarré explicitement.
 - Aucun accès à une vraie base, Discord ou service tiers dans les tests sans autorisation et environnement dédié.
 - TypeScript : ajouter les scripts typecheck et des configurations tests adaptées dès que des sources existent.
 - ESLint : ajouter les scripts lint aux workspaces contenant du code ; aucun succès vide à considérer comme preuve.

@@ -4,12 +4,12 @@ Dernière intervention : 2026-12-08 — clôture de la phase 02 (fondations tech
 
 ## Fait
 
-- Monorepo pnpm 12.26.0 / Turbo : quatre applications, dix packages ; installation `--frozen-lockfile` reproductible.
-- website (3000) et management (3001) : Next.js App Router, Tailwind, pages techniques uniquement.
+- Monorepo pnpm 12.26.0 / Turbo : trois applications (website, api, discord-bot), sept packages ; installation `--frozen-lockfile` reproductible.
+- website (3000) : Next.js App Router, Tailwind ; pages techniques `/` et `/gestion` uniquement (ADR 0003).
 - API Fastify (4000) : `/health`, `/ready`, `/api/v1/openapi.json`, configuration Zod, CORS restrictif, erreurs normalisées.
 - Bot Discord : démarre et reste actif hors ligne, sans `login`.
-- Packages contracts, validation, logger, api-client, auth (entrées `server` et `service`), database (pool pg paresseux).
-- OAuth Discord (NextAuth 4) désactivé sans identifiants (503), configuration partielle refusée.
+- Packages contracts (schémas Zod + types), logger, api-client, auth (entrées `server` et `service`), database (pool pg paresseux).
+- OAuth Discord (NextAuth 4, ADR 0002) désactivé sans identifiants (503), configuration partielle refusée.
 - Schéma Prisma sans modèle, validé.
 - Dockerfiles, Compose et procédure Coolify préparés (non exécutés).
 
@@ -34,12 +34,12 @@ Dernière intervention : 2026-12-08 — clôture de la phase 02 (fondations tech
 | Contrôle                         | Résultat                                                                 |
 | -------------------------------- | ------------------------------------------------------------------------ |
 | `pnpm install --frozen-lockfile` | OK, lockfile à jour                                                      |
-| `pnpm build`                     | 10/10 tâches                                                             |
+| `pnpm build`                     | 8/8 tâches                                                               |
 | `pnpm typecheck`                 | 16/16 tâches + outils                                                    |
-| `pnpm lint`                      | 0 erreur, 0 avertissement ; frontières : 14 workspaces, graphe acyclique |
+| `pnpm lint`                      | 0 erreur, 0 avertissement ; frontières : 10 workspaces, graphe acyclique |
 | `pnpm format:check`              | OK                                                                       |
 | `pnpm test`                      | 8 fichiers, 40 tests                                                     |
-| `pnpm test:e2e`                  | 2/2 (Chromium) avec API, website, management                             |
+| `pnpm test:e2e`                  | 2/2 (Chromium) avec API et website                                       |
 | `pnpm db:validate`               | Schéma valide, aucun avertissement de version Node                       |
 | `pnpm check:structure`           | OK                                                                       |
 | `pnpm audit --prod`              | Aucune vulnérabilité connue                                              |
@@ -52,7 +52,7 @@ Aucun service du projet ne reste lancé après les vérifications.
 - Docker absent du PATH : aucune image construite ni Compose exécuté.
 - `next start` signale un avertissement avec `output: standalone` (fonctionne ; les images utilisent `server.js`).
 - Avertissement de peers : plugins de `eslint-config-next` déclarent ESLint ≤ 9 ; lint fonctionnel en ESLint 10.
-- Pas de dépôt Git dans le projet.
+- Dépôt Git local initialisé (branche main), pas encore de remote GitHub.
 
 ## Reprise
 

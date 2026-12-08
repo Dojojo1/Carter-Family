@@ -1,7 +1,7 @@
 # Docker local — préparation phase 02
 
 Le contexte de build est la racine du monorepo. Le [Dockerfile](Dockerfile) propose quatre cibles
-indépendantes : website, management, api et discord-bot. Les applications tournent sous l'utilisateur
+indépendantes : website, api et discord-bot. Les applications tournent sous l'utilisateur
 non privilégié node. Les deux applications Next utilisent la sortie standalone, avec chemins monorepo.
 Les services Node utilisent pnpm deploy pour ne conserver que les dépendances de production et leurs packages.
 
