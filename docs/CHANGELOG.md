@@ -1,5 +1,14 @@
 # Historique
 
+## 2026-12-08 — Le conseil des Accès
+
+Pages « Comptes » et « Grades et droits » réunies en une seule, « Le conseil des Accès »
+(`/gestion/conseil`) : comptes en haut, droits par grade et hiérarchie en dessous ; chaque partie reste
+réservée au droit correspondant (gérer les comptes, gérer les autorisations). Menu réduit à trois
+entrées : Tableau de bord, Membres, Le conseil des Accès. Les anciennes adresses redirigent vers la
+nouvelle page.
+Contrôles : 4 builds, typecheck, lint, format, 31 tests, 3 E2E et structure réussis.
+
 ## 2026-12-08 — Nature morte dans la barre latérale
 
 Visuel fourni (whisky, cigare, couronne, lettre au sceau CF) en fond de la barre latérale, calé en bas :

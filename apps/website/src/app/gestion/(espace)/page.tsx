@@ -36,7 +36,7 @@ export default async function DashboardPage({
       {refus && (
         <p role="alert" className="rounded-2xl bg-red-400/10 px-5 py-4 text-sm text-red-200">
           Ton grade n’a pas accès à cette partie. Un responsable peut cocher l’autorisation dans «
-          Grades et droits ».
+          Le conseil des Accès ».
         </p>
       )}
 

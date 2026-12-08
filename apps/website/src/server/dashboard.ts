@@ -77,7 +77,7 @@ export async function loadDashboard(account: CurrentAccount) {
   }
   if (accounts)
     cards.push({
-      href: '/gestion/comptes',
+      href: '/gestion/conseil',
       icon: 'key',
       label: 'Comptes',
       value: accounts.length,
@@ -86,7 +86,7 @@ export async function loadDashboard(account: CurrentAccount) {
     });
   if (can(account, 'permissions.manage'))
     cards.push({
-      href: '/gestion/autorisations',
+      href: '/gestion/conseil',
       icon: 'shield',
       label: 'Grades',
       value: grades,
@@ -119,7 +119,7 @@ export async function loadDashboard(account: CurrentAccount) {
       icon: 'key',
       title: 'Nouveau compte',
       text: `Accès créé pour ${a.username}.`,
-      href: '/gestion/comptes',
+      href: '/gestion/conseil',
     });
   activity.sort((a, b) => b.at.getTime() - a.at.getTime());
   const recent = activity.slice(0, 5);

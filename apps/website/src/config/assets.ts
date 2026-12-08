@@ -98,13 +98,13 @@ export const managementBanners = {
     'Salle du conseil, blason Carter Family au mur',
     '50% 8%',
   ),
-  /** Comptes : le hall d'entrée, là où l'on donne l'accès. */
+  /** Le hall d'entrée (carte « Comptes » du tableau de bord). */
   hall: own(
     url('/images/gestion/hall.webp'),
     "Hall d'entrée, blason Carter Family au-dessus de l'accueil",
     '50% 22%',
   ),
-  /** Grades et droits : le coffre. */
+  /** Le conseil des Accès : le coffre. */
   coffre: own(
     url('/images/gestion/coffre.webp'),
     'Bureau du coffre, blason Carter Family au mur',

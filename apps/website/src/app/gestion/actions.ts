@@ -139,7 +139,7 @@ export async function createAccount(_state: FormState, formData: FormData): Prom
     if (isUniqueViolation(error)) return { error: 'Cet identifiant existe déjà.' };
     throw error;
   }
-  revalidatePath('/gestion/comptes');
+  revalidatePath('/gestion/conseil');
   return { password };
 }
 
@@ -168,7 +168,7 @@ export async function updateAccountGrade(formData: FormData) {
     where: { id: id.parse(field(formData, 'id')) },
     data: { gradeId: field(formData, 'gradeId') || null },
   });
-  revalidatePath('/gestion/comptes');
+  revalidatePath('/gestion/conseil');
 }
 
 export async function deleteAccount(formData: FormData) {
@@ -177,7 +177,7 @@ export async function deleteAccount(formData: FormData) {
   // Jamais soi-même ni le propriétaire : personne ne peut se retrouver bloqué dehors.
   if (accountId === viewer.id) return;
   await requireDatabase().account.deleteMany({ where: { id: accountId, isOwner: false } });
-  revalidatePath('/gestion/comptes');
+  revalidatePath('/gestion/conseil');
 }
 
 // ───────── Grades et autorisations ─────────
@@ -217,7 +217,7 @@ export async function createGrade(_state: FormState, formData: FormData): Promis
     if (isUniqueViolation(error)) return { error: 'Ce grade existe déjà.' };
     throw error;
   }
-  revalidatePath('/gestion/autorisations');
+  revalidatePath('/gestion/conseil');
   return { ok: true };
 }
 

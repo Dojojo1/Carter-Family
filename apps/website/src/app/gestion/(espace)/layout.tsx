@@ -15,10 +15,8 @@ export default async function ManagementLayout({ children }: { children: ReactNo
   const links: NavLink[] = [{ href: '/gestion', label: 'Tableau de bord', icon: 'home' }];
   if (can(account, 'members.view'))
     links.push({ href: '/gestion/membres', label: 'Membres', icon: 'users' });
-  if (can(account, 'accounts.manage'))
-    links.push({ href: '/gestion/comptes', label: 'Comptes', icon: 'key' });
-  if (can(account, 'permissions.manage'))
-    links.push({ href: '/gestion/autorisations', label: 'Grades et droits', icon: 'shield' });
+  if (can(account, 'accounts.manage') || can(account, 'permissions.manage'))
+    links.push({ href: '/gestion/conseil', label: 'Le conseil des Accès', icon: 'shield' });
 
   return (
     <GestionShell
