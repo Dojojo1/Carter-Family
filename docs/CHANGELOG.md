@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-12-08 — Formulaires qui gardent la saisie
+
+Après une erreur, les formulaires de la gestion ne se vident plus (React les vidait après chaque envoi) ;
+ils se vident seulement après un succès. Message plus clair quand une ligne d'objet n'a pas d'objet choisi.
+Contrôles : typecheck, lint, format, 50 tests ; vérifié dans un navigateur (erreur affichée, saisie gardée).
+
 ## 2026-12-08 — Les onglets de la gestion
 
 Suite du plan ([ADR 0007](decisions/0007-stock-activities-accounting.md)). Menu : Tableau de bord, Mon espace,

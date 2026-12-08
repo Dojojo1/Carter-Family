@@ -30,8 +30,12 @@ function readLines(formData: FormData) {
   const produced = fields(formData, 'lineProduced');
   const lines = [];
   for (let i = 0; i < Math.min(items.length, MAX_LINES); i++) {
+    const filled = Boolean(items[i] || quantities[i] || members[i]);
+    if (!filled) continue;
     const quantity = Number(quantities[i]);
-    if (!items[i] || !Number.isInteger(quantity) || quantity < 1 || quantity > 1_000_000) continue;
+    if (!items[i]) return { error: 'Choisis l’objet sur chaque ligne remplie.' };
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 1_000_000)
+      return { error: 'Indique une quantité (nombre entier) sur chaque ligne d’objet.' };
     lines.push({
       itemId: items[i] ?? '',
       memberId: members[i] || null,
@@ -39,7 +43,7 @@ function readLines(formData: FormData) {
       produced: produced[i] === '1',
     });
   }
-  return lines;
+  return { lines };
 }
 
 export async function declareActivity(_state: FormState, formData: FormData): Promise<FormState> {
@@ -66,7 +70,9 @@ export async function declareActivity(_state: FormState, formData: FormData): Pr
 
   const prisma = requireDatabase();
   const participantIds = [...new Set(fields(formData, 'participants'))].slice(0, 50);
-  const lines = readLines(formData);
+  const read = readLines(formData);
+  if ('error' in read) return { error: read.error };
+  const { lines } = read;
   // Toutes les références doivent exister : jamais d'identifiant venu du navigateur sans contrôle.
   const [members, items] = await Promise.all([
     prisma.member.findMany({

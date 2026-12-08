@@ -1,6 +1,13 @@
 'use client';
 
-import { useActionState, useEffect, useRef, type ReactNode } from 'react';
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+  type FormEvent,
+  type ReactNode,
+} from 'react';
 import { useFormStatus } from 'react-dom';
 import {
   changePassword,
@@ -22,16 +29,37 @@ import {
   textareaClass,
 } from './styles';
 
+/**
+ * Envoi d'un formulaire sans le vider : React vide sinon tous les champs après chaque envoi,
+ * même quand le serveur renvoie une erreur. Le formulaire n'est vidé qu'après un succès.
+ */
+export function useKeptForm(action: (state: FormState, formData: FormData) => Promise<FormState>) {
+  const [state, run, pending] = useActionState<FormState, FormData>(action, undefined);
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(
+      event.currentTarget,
+      (event.nativeEvent as SubmitEvent).submitter,
+    );
+    startTransition(() => run(formData));
+  };
+  return [state, onSubmit, pending] as const;
+}
+
 export function Submit({
   children,
   variant = 'primary',
   className,
+  pending: forced,
 }: {
   children: ReactNode;
   variant?: 'primary' | 'ghost';
   className?: string;
+  /** État d'envoi fourni par `useKeptForm` (sinon lu dans le formulaire parent). */
+  pending?: boolean;
 }) {
-  const { pending } = useFormStatus();
+  const status = useFormStatus();
+  const pending = forced ?? status.pending;
   return (
     <button
       type="submit"
@@ -115,9 +143,9 @@ export function LoginForm() {
 }
 
 export function PasswordForm() {
-  const [state, action] = useActionState(changePassword, undefined);
+  const [state, onSubmit, pending] = useKeptForm(changePassword);
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form onSubmit={onSubmit} className="flex flex-col gap-4">
       <label className={labelClass}>
         Nouveau mot de passe
         <input
@@ -141,7 +169,9 @@ export function PasswordForm() {
         />
       </label>
       <Feedback state={state} />
-      <Submit className="mt-2 w-full">Enregistrer</Submit>
+      <Submit pending={pending} className="mt-2 w-full">
+        Enregistrer
+      </Submit>
     </form>
   );
 }
@@ -177,13 +207,13 @@ function GradeSelect({
 }
 
 export function MemberForm({ grades, member }: { grades: GradeOption[]; member?: MemberValues }) {
-  const [state, action] = useActionState(member ? updateMember : createMember, undefined);
+  const [state, onSubmit, pending] = useKeptForm(member ? updateMember : createMember);
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (state?.ok && !member) form.current?.reset();
   }, [state, member]);
   return (
-    <form ref={form} action={action} className="grid gap-4 sm:grid-cols-2">
+    <form ref={form} onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
       {member && <input type="hidden" name="id" value={member.id} />}
       <label className={labelClass}>
         Nom RP
@@ -230,7 +260,7 @@ export function MemberForm({ grades, member }: { grades: GradeOption[]; member?:
         />
       </label>
       <div className="flex flex-wrap items-center gap-4 pt-1 sm:col-span-2">
-        <Submit>{member ? 'Enregistrer' : 'Ajouter le membre'}</Submit>
+        <Submit pending={pending}>{member ? 'Enregistrer' : 'Ajouter le membre'}</Submit>
         <Feedback state={state} success={member ? 'Enregistré.' : 'Membre ajouté.'} />
       </div>
     </form>
@@ -238,9 +268,9 @@ export function MemberForm({ grades, member }: { grades: GradeOption[]; member?:
 }
 
 export function AccountCreateForm({ grades }: { grades: GradeOption[] }) {
-  const [state, action] = useActionState(createAccount, undefined);
+  const [state, onSubmit, pending] = useKeptForm(createAccount);
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form onSubmit={onSubmit} className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <label className={labelClass}>
           Identifiant
@@ -253,7 +283,7 @@ export function AccountCreateForm({ grades }: { grades: GradeOption[] }) {
       </div>
       <Feedback state={state} />
       <div>
-        <Submit>Créer le compte</Submit>
+        <Submit pending={pending}>Créer le compte</Submit>
       </div>
     </form>
   );
@@ -273,18 +303,20 @@ export function ResetPasswordForm({ accountId }: { accountId: string }) {
 }
 
 export function GradeCreateForm() {
-  const [state, action] = useActionState(createGrade, undefined);
+  const [state, onSubmit, pending] = useKeptForm(createGrade);
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (state?.ok) form.current?.reset();
   }, [state]);
   return (
-    <form ref={form} action={action} className="flex flex-wrap items-end gap-3">
+    <form ref={form} onSubmit={onSubmit} className="flex flex-wrap items-end gap-3">
       <label className={cn(labelClass, 'min-w-0 flex-1 sm:max-w-xs')}>
         Nouveau grade
         <input name="name" required maxLength={40} className={inputClass} />
       </label>
-      <Submit variant="ghost">Ajouter</Submit>
+      <Submit pending={pending} variant="ghost">
+        Ajouter
+      </Submit>
       <Feedback state={state} />
     </form>
   );

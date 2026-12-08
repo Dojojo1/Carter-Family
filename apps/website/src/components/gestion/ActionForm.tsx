@@ -1,9 +1,9 @@
 'use client';
 
-import { useActionState, useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import type { FormState } from '@/app/gestion/actions';
 import { cn } from '@/utils/cn';
-import { Submit } from './forms';
+import { Submit, useKeptForm } from './forms';
 
 /**
  * Formulaire générique : envoie l'action serveur, affiche l'erreur ou le succès,
@@ -29,17 +29,19 @@ export function ActionForm({
   variant?: 'primary' | 'ghost';
   className?: string;
 }) {
-  const [state, run] = useActionState(action, undefined);
+  const [state, onSubmit, pending] = useKeptForm(action);
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (state?.ok && reset) form.current?.reset();
   }, [state, reset]);
   return (
-    <form ref={form} action={run} className={cn('flex flex-col gap-4', className)}>
+    <form ref={form} onSubmit={onSubmit} className={cn('flex flex-col gap-4', className)}>
       {title && <h3 className="font-display text-xl text-ivoire/90">{title}</h3>}
       {children}
       <div className="flex flex-wrap items-center gap-4">
-        <Submit variant={variant}>{submit}</Submit>
+        <Submit variant={variant} pending={pending}>
+          {submit}
+        </Submit>
         {state?.error && (
           <p
             role="alert"

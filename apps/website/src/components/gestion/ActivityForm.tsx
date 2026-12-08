@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useState } from 'react';
 import type { FormState } from '@/app/gestion/actions';
 import { declareActivity } from '@/app/gestion/activity-actions';
 import {
@@ -10,7 +10,7 @@ import {
   count,
 } from '@/config/management-labels';
 import { cn } from '@/utils/cn';
-import { Submit } from './forms';
+import { Submit, useKeptForm } from './forms';
 import { inputClass, labelClass, textareaClass } from './styles';
 
 type Kind = keyof typeof ACTIVITY_LABELS;
@@ -56,17 +56,19 @@ export function ActivityForm({
   const [lines, setLines] = useState<Line[]>([emptyLine()]);
   const [used, setUsed] = useState<string[]>([]);
   const [formKey, setFormKey] = useState(0);
-  const [state, action] = useActionState(async (previous: FormState, formData: FormData) => {
-    const result = await declareActivity(previous, formData);
-    if (result?.ok) {
-      // Déclaration enregistrée : formulaire remis à zéro.
-      setParticipants([]);
-      setLines([emptyLine(PRODUCES[kind])]);
-      setUsed([]);
-      setFormKey((k) => k + 1);
-    }
-    return result;
-  }, undefined);
+  const [state, onSubmit, pending] = useKeptForm(
+    async (previous: FormState, formData: FormData) => {
+      const result = await declareActivity(previous, formData);
+      if (result?.ok) {
+        // Déclaration enregistrée : formulaire remis à zéro.
+        setParticipants([]);
+        setLines([emptyLine(PRODUCES[kind])]);
+        setUsed([]);
+        setFormKey((k) => k + 1);
+      }
+      return result;
+    },
+  );
 
   const update = (key: number, patch: Partial<Line>) =>
     setLines((all) => all.map((l) => (l.key === key ? { ...l, ...patch } : l)));
@@ -94,7 +96,7 @@ export function ActivityForm({
     return <p className="text-sm text-ivoire/50">Ton grade ne peut déclarer aucune activité.</p>;
 
   return (
-    <form key={formKey} action={action} className="flex flex-col gap-6">
+    <form key={formKey} onSubmit={onSubmit} className="flex flex-col gap-6">
       <fieldset className="flex flex-col gap-3">
         <legend className={cn(labelClass, 'mb-2')}>Type d’activité</legend>
         <div className="flex flex-wrap gap-2">
@@ -306,7 +308,7 @@ export function ActivityForm({
       </label>
 
       <div className="flex flex-wrap items-center gap-4">
-        <Submit>Déclarer</Submit>
+        <Submit pending={pending}>Déclarer</Submit>
         {state?.error && (
           <p
             role="alert"
