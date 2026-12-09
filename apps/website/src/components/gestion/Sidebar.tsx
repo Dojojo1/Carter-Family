@@ -64,8 +64,8 @@ export function Wordmark({ size = 'md' }: { size?: 'md' | 'lg' }) {
 }
 
 /**
- * Coque de la gestion : une barre avec le nom et le compte, puis la rangée d'onglets
- * (soulignés quand ils sont actifs, défilants sur téléphone), puis la page.
+ * Coque de la gestion. Ordinateur : barre latérale fixe (nom, onglets, compte en bas).
+ * Téléphone : barre du haut avec le nom et le compte, puis la rangée d'onglets défilante.
  */
 export function GestionShell({ links, username, role, logout, children }: Props) {
   const pathname = usePathname();
@@ -79,36 +79,39 @@ export function GestionShell({ links, username, role, logout, children }: Props)
   }, [pathname]);
 
   return (
-    <div className="gestion-root min-h-dvh antialiased">
-      <header className="border-b border-line">
-        <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-14">
-          <Link href="/gestion" aria-label="Carter Famiglia, accueil de la gestion">
-            <Wordmark />
-          </Link>
-          <AccountMenu username={username} role={role} logout={logout} />
-        </div>
-        <nav aria-label="Gestion" className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-14">
-          <ul
-            ref={strip}
-            className="-mb-px flex gap-7 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
+    <div className="gestion-root min-h-dvh antialiased lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line lg:flex">
+        <Link
+          href="/gestion"
+          aria-label="Carter Famiglia, accueil de la gestion"
+          className="block px-8 pb-10 pt-9 text-ink"
+        >
+          <Crown className="h-5 w-7" />
+          <span className="mt-4 block font-didone text-[1.5rem] leading-none tracking-[0.4em]">
+            CARTER
+          </span>
+          <span className="mt-1 block font-didone text-[1.05rem] italic text-mute">famiglia</span>
+        </Link>
+        <nav aria-label="Gestion" className="min-h-0 flex-1 overflow-y-auto pb-6">
+          <ul>
             {links.map((link) => {
               const active = isActive(pathname, link.href);
               return (
-                <li key={link.href} className="shrink-0">
+                <li key={link.href}>
                   <Link
                     href={link.href}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'relative flex h-12 items-center gap-1.5 border-b text-[0.74rem] uppercase tracking-[0.16em] transition-[color,border-color] duration-200',
+                      'flex h-11 items-center gap-3.5 border-l px-8 text-[0.74rem] uppercase tracking-[0.16em] transition-[color,border-color] duration-200',
                       active
                         ? 'border-ink text-ink'
                         : 'border-transparent text-mute hover:text-ink',
                     )}
                   >
-                    {link.label}
+                    <Icon name={link.icon} className="size-4 shrink-0" />
+                    <span className="truncate">{link.label}</span>
                     {link.count ? (
-                      <span className="-mt-2 text-[0.68rem] font-semibold text-danger">
+                      <span className="ml-auto font-didone text-[1rem] tracking-normal text-danger">
                         {link.count}
                         <span className="sr-only"> à traiter</span>
                       </span>
@@ -119,15 +122,66 @@ export function GestionShell({ links, username, role, logout, children }: Props)
             })}
           </ul>
         </nav>
-      </header>
-      <main className="gestion-enter mx-auto flex max-w-[1440px] flex-col gap-14 px-5 pb-24 pt-10 sm:px-8 lg:px-14 lg:pt-14">
-        {children}
-      </main>
+        <div className="border-t border-line px-8 py-5">
+          <AccountMenu username={username} role={role} logout={logout} up />
+        </div>
+      </aside>
+
+      <div className="min-w-0">
+        <header className="border-b border-line lg:hidden">
+          <div className="flex h-[72px] items-center justify-between gap-4 px-5 sm:px-8">
+            <Link href="/gestion" aria-label="Carter Famiglia, accueil de la gestion">
+              <Wordmark />
+            </Link>
+            <AccountMenu username={username} role={role} logout={logout} />
+          </div>
+          <nav aria-label="Gestion" className="px-5 sm:px-8">
+            <ul
+              ref={strip}
+              className="-mb-px flex gap-7 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {links.map((link) => {
+                const active = isActive(pathname, link.href);
+                return (
+                  <li key={link.href} className="shrink-0">
+                    <Link
+                      href={link.href}
+                      aria-current={active ? 'page' : undefined}
+                      className={cn(
+                        'relative flex h-12 items-center gap-1.5 border-b text-[0.74rem] uppercase tracking-[0.16em] transition-[color,border-color] duration-200',
+                        active
+                          ? 'border-ink text-ink'
+                          : 'border-transparent text-mute hover:text-ink',
+                      )}
+                    >
+                      {link.label}
+                      {link.count ? (
+                        <span className="-mt-2 text-[0.68rem] font-semibold text-danger">
+                          {link.count}
+                          <span className="sr-only"> à traiter</span>
+                        </span>
+                      ) : null}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        </header>
+        <main className="gestion-enter mx-auto flex max-w-[1320px] flex-col gap-14 px-5 pb-24 pt-10 sm:px-8 lg:px-12 lg:pt-14">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }
 
-function AccountMenu({ username, role, logout }: Omit<Props, 'links' | 'children'>) {
+function AccountMenu({
+  username,
+  role,
+  logout,
+  up = false,
+}: Omit<Props, 'links' | 'children'> & { up?: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -151,30 +205,40 @@ function AccountMenu({ username, role, logout }: Omit<Props, 'links' | 'children
     'flex h-11 w-full items-center gap-3 px-4 text-[0.78rem] uppercase tracking-[0.12em] text-mute transition-[background-color,color] duration-150 hover:bg-raised hover:text-ink';
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className={cn('relative', up && 'w-full')}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={`Compte de ${username}`}
-        className="flex items-center gap-3 py-2 text-[0.85rem] transition-[opacity] duration-150 hover:opacity-80"
+        className={cn(
+          'flex items-center gap-3 py-2 text-[0.85rem] transition-[opacity] duration-150 hover:opacity-80',
+          up && 'w-full',
+        )}
       >
-        <span className="grid size-9 place-items-center rounded-full border border-line font-didone text-base uppercase">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full border border-line font-didone text-base uppercase">
           {username.slice(0, 1)}
         </span>
-        <span className="hidden whitespace-nowrap sm:block">
+        <span
+          className={cn('hidden min-w-0 text-left sm:block', up ? 'truncate' : 'whitespace-nowrap')}
+        >
           {username} <span className="text-mute">· {role}</span>
         </span>
         <Icon
           name="chevron"
-          className={cn('size-4 text-mute transition-transform duration-200', open && 'rotate-180')}
+          className={cn(
+            'size-4 shrink-0 text-mute transition-transform duration-200',
+            up && 'ml-auto',
+            open !== up && 'rotate-180',
+          )}
         />
       </button>
       <div
         role="menu"
         className={cn(
-          'absolute right-0 top-full z-40 mt-2 w-60 origin-top-right border border-line bg-ground py-2 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.8)] transition-[opacity,translate] duration-150 ease-out',
+          'absolute z-40 w-60 border border-line bg-ground py-2 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.8)] transition-[opacity,translate] duration-150 ease-out',
+          up ? 'bottom-full left-0 mb-2' : 'right-0 top-full mt-2',
           open ? 'opacity-100' : 'pointer-events-none -translate-y-1 opacity-0',
         )}
       >

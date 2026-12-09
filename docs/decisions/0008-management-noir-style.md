@@ -13,8 +13,8 @@ L'utilisateur trouvait la gestion fade et mal organisée. Un simple changement d
   pour ce qui cloche. Aucun arrondi, aucune ombre ni lueur ; filets de 1 px ; photos en noir et blanc.
 - Polices auto-hébergées via Fontsource : Bodoni Moda (titres, grands chiffres) et Inter Tight (texte).
   Elles remplacent Archivo et Big Shoulders Stencil, retirées des dépendances.
-- Navigation par onglets horizontaux sous un en-tête (mot-symbole dessiné en SVG, pas l'image du logo)
-  au lieu d'un rail latéral. Les longues pages se découpent en sous-vues `?vue=` (Stock pour commencer).
+- Navigation : barre latérale fixe sur ordinateur (mot-symbole dessiné en SVG, pas l'image du logo ;
+  compte en bas), onglets horizontaux défilants sous un en-tête sur téléphone. Les longues pages se découpent en sous-vues `?vue=` (Stock pour commencer).
 - Accueil recomposé : semaine, marchandise, écarts à justifier, classement, caisse sur huit semaines,
   agenda (`src/server/dashboard.ts`).
 - Fonctions, routes et permissions inchangées. Le site vitrine garde son propre style.

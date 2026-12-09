@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-12-08 — Barre latérale de la gestion
+
+À la demande, la navigation de la gestion repasse en barre latérale sur ordinateur (style noir : couronne,
+CARTER famiglia, onglets avec icônes fines, compte en bas). Sur téléphone, les onglets restent en haut.
+Les mises en page à plusieurs colonnes s'ouvrent à partir de 1280 px pour laisser la place à la barre.
+Contrôles : build, typecheck, lint, format, 50 tests, 3 e2e ; vérifié en 1440, 1280, 1024 et 390 px.
+
 ## 2026-12-08 — Gestion en style « noir »
 
 Refonte complète du look de la gestion ([ADR 0008](decisions/0008-management-noir-style.md)) : noir et ivoire,

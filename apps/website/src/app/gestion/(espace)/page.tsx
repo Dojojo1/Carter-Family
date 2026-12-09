@@ -90,7 +90,7 @@ export default async function DashboardPage({
           </>
         }
         aside={
-          <figure className="hidden w-[440px] lg:block xl:w-[520px]">
+          <figure className="hidden w-[440px] xl:block 2xl:w-[520px]">
             <Image
               src={`${BASE}/images/carter/g03.webp`}
               alt="La famille réunie"
@@ -154,7 +154,7 @@ export default async function DashboardPage({
         />
       </StatGrid>
 
-      <div className="grid gap-14 lg:grid-cols-[1.2fr_1fr_1fr]">
+      <div className="grid gap-14 xl:grid-cols-[1.2fr_1fr_1fr]">
         {d.can.stock && (
           <Section
             title="Marchandise"
@@ -280,7 +280,7 @@ export default async function DashboardPage({
         </Section>
       </div>
 
-      <div className="grid gap-14 lg:grid-cols-[2fr_1fr]">
+      <div className="grid gap-14 xl:grid-cols-[2fr_1fr]">
         {d.money && (
           <Section
             title="La caisse, huit semaines"
@@ -347,7 +347,7 @@ export default async function DashboardPage({
               Ajouter
             </Link>
           }
-          className={d.money ? undefined : 'lg:col-span-2'}
+          className={d.money ? undefined : 'xl:col-span-2'}
         >
           {d.agenda.length === 0 ? (
             <Empty>Aucun rendez-vous à venir.</Empty>

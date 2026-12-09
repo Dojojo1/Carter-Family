@@ -84,8 +84,8 @@ export default async function ActivitiesPage() {
 
       {/* Deux colonnes : la liste à gauche, le formulaire à droite
           (au-dessus de la liste sur mobile). */}
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_420px] xl:grid-cols-[minmax(0,1fr)_460px]">
-        <div className="lg:order-2">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_420px] 2xl:grid-cols-[minmax(0,1fr)_460px]">
+        <div className="xl:order-2">
           <Section title="Déclarer">
             <ActivityForm
               kinds={kinds}
@@ -110,7 +110,7 @@ export default async function ActivitiesPage() {
             />
           </Section>
         </div>
-        <div className="min-w-0 lg:order-1">
+        <div className="min-w-0 xl:order-1">
           <Section title="Dernières déclarations">
             {activities.length === 0 ? (
               <Empty>Aucune activité déclarée pour l’instant.</Empty>
