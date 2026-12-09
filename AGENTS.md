@@ -26,7 +26,13 @@ L'architecture et ses règles sont dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE
 À utiliser quand leur domaine correspond (lire leurs instructions natives avant) :
 **apex** (planifier et exécuter une tâche complexe), **thermo-nuclear-code-quality-review** (revue de qualité),
 **impeccable** et **make-interfaces-feel-better** (UX, accessibilité, finitions),
-**design-taste-frontend** (conception frontend, seulement quand une direction artistique est demandée).
+**design-taste-frontend** (conception frontend, seulement quand une direction artistique est demandée),
+**ui-ux-pro-max** (styles, palettes, règles UX),
+**gsap-react**, **gsap-core**, **gsap-timeline**, **gsap-scrolltrigger**, **gsap-plugins**, **gsap-utils**,
+**gsap-performance** (animations GSAP ; gsap-frameworks seulement hors React), **dataviz** (graphiques),
+**security-review** (avant une mise en ligne ou un changement d'authentification, de permissions ou d'API),
+**code-review** (bugs d'un changement) et **simplify** (simplifier le code qui vient d'être écrit).
+apex et thermo-nuclear-code-quality-review ne se lancent que sur demande explicite (`/apex`, `/thermo-nuclear-code-quality-review`).
 
 ## Avant de conclure
 
