@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-12-09 — GSAP et SplitText
+
+Ajout de `gsap` 3.15.1 et `@gsap/react` 2.1.2 ([ADR 0009](decisions/0009-gsap.md)) et du composant SplitText de
+React Bits en TypeScript (`src/components/ui/SplitText.tsx`), copié sans initialiser shadcn. Pas encore utilisé
+dans une page.
+
 ## 2026-12-08 — Barre latérale de la gestion
 
 À la demande, la navigation de la gestion repasse en barre latérale sur ordinateur (style noir : couronne,

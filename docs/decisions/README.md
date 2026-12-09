@@ -10,3 +10,4 @@ Une fiche courte par choix structurant : contexte, décision, conséquences. Nom
 - [0006 — Grades tirés des rôles du serveur Discord](0006-grades-from-discord-roles.md)
 - [0007 — Stock, activités, comptabilité, espace perso et agenda](0007-stock-activities-accounting.md)
 - [0008 — Style « noir » pour l'espace de gestion](0008-management-noir-style.md)
+- [0009 — GSAP pour les animations de texte](0009-gsap.md)
