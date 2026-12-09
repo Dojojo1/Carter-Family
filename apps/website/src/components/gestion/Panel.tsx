@@ -26,11 +26,13 @@ export const surfaceClass = 'border border-line';
  * `flush` est gardé pour compatibilité : les lignes vont toujours d'un bord à l'autre.
  */
 export function Section({
+  id,
   title,
   action,
   children,
   className,
 }: {
+  id?: string;
   title: ReactNode;
   action?: ReactNode;
   children: ReactNode;
@@ -38,7 +40,7 @@ export function Section({
   className?: string | undefined;
 }) {
   return (
-    <section className={cn('min-w-0', className)}>
+    <section id={id} className={cn('min-w-0 scroll-mt-28', className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-ink pb-4">
         <h2 className="font-didone text-[2rem] leading-tight tracking-[-0.01em]">{title}</h2>
         {action && (

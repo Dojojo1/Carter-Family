@@ -8,13 +8,11 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Badge de développement à droite : à gauche, il chevauchait le bas de la barre latérale de la gestion.
   devIndicators: { position: 'bottom-right' },
-  // Anciennes pages de la gestion, réunies dans « Le conseil des Accès ».
+  // Ancienne page de la gestion, réunie dans « Le conseil des Accès ».
   async redirects() {
-    return ['/gestion/comptes', '/gestion/autorisations'].map((source) => ({
-      source,
-      destination: '/gestion/conseil',
-      permanent: false,
-    }));
+    return [
+      { source: '/gestion/autorisations', destination: '/gestion/conseil', permanent: false },
+    ];
   },
 };
 

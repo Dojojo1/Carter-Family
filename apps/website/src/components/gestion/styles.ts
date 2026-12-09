@@ -21,3 +21,7 @@ export const STATUS_DOT = {
   ABSENT: 'bg-warn',
   LEFT: 'bg-mute/50',
 } as const;
+
+/** Colonnes d'une ligne d'arme, partagées avec l'en-tête du tableau. */
+export const weaponColumns =
+  'grid grid-cols-[8.5rem_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)_6.5rem] items-center gap-x-4';

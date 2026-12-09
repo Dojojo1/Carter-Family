@@ -1,74 +1,62 @@
 import type { Metadata } from 'next';
-import { redirect } from 'next/navigation';
 import {
-  deleteAccount,
   deleteGrade,
   moveGrade,
   renameGrade,
   saveGradeRoles,
   savePermissions,
-  updateAccountGrade,
 } from '@/app/gestion/actions';
-import { linkAccountMember } from '@/app/gestion/member-actions';
-import {
-  AccountCreateForm,
-  GradeCreateForm,
-  ResetPasswordForm,
-  Submit,
-} from '@/components/gestion/forms';
+import { GradeCreateForm, Submit } from '@/components/gestion/forms';
 import { PageHero } from '@/components/gestion/PageHero';
 import { Section } from '@/components/gestion/Panel';
 import { dangerButtonClass, inputClass } from '@/components/gestion/styles';
-import { can, PERMISSIONS } from '@/server/permissions';
+import { PERMISSIONS, type Permission } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
 
 export const metadata: Metadata = { title: 'Le conseil des Accès' };
 
 const smallButton =
   'grid size-10 place-items-center text-mute transition-[background-color,color,scale] duration-150 hover:text-ink active:scale-[0.96] disabled:pointer-events-none disabled:opacity-20';
-
 const applyButton =
   'inline-flex h-10 items-center px-2 text-[0.72rem] uppercase tracking-[0.18em] text-ink underline decoration-line underline-offset-[6px] transition-[text-decoration-color] duration-200 hover:decoration-ink';
+const headCell =
+  'border-b border-line bg-ground px-3 py-3.5 align-bottom text-[0.66rem] font-normal uppercase tracking-[0.18em]';
+
+/** Les droits rangés par thème, dans l'ordre où on les cherche. */
+const PERMISSION_GROUPS: { title: string; keys: Permission[] }[] = [
+  {
+    title: 'Membres',
+    keys: ['members.view', 'members.edit', 'personal.viewAll', 'warnings.manage'],
+  },
+  {
+    title: 'Stock et actions',
+    keys: ['stock.view', 'stock.manage', 'activities.declare', 'transactions.declare'],
+  },
+  { title: 'Argent', keys: ['accounting.view', 'accounting.manage'] },
+  { title: 'Agenda', keys: ['agenda.family'] },
+  { title: 'Administration', keys: ['accounts.manage', 'permissions.manage', 'settings.manage'] },
+];
+const LABEL = new Map(PERMISSIONS.map((p) => [p.key, p.label]));
 
 /**
- * Le conseil des Accès : les comptes (qui entre dans la gestion), puis les grades — tirés des rôles
- * Discord ou ajoutés à la main — et leurs droits (ce que chacun peut y faire).
- * Chaque partie n'apparaît qu'au compte qui a le droit correspondant.
+ * Le conseil des Accès : quels rôles Discord sont des grades, ce que chaque grade a le droit de
+ * faire, et l'ordre des grades. Les comptes ont leur propre onglet.
  */
 export default async function AccessCouncilPage() {
-  const viewer = await requireAccount();
-  const manageAccounts = can(viewer, 'accounts.manage');
-  const managePermissions = can(viewer, 'permissions.manage');
-  if (!manageAccounts && !managePermissions) redirect('/gestion?refus=1');
-
+  await requireAccount('permissions.manage');
   const prisma = requireDatabase();
-  const [accounts, grades, roles, members] = await Promise.all([
-    manageAccounts
-      ? prisma.account.findMany({
-          orderBy: [{ isOwner: 'desc' }, { username: 'asc' }],
-          select: {
-            id: true,
-            username: true,
-            isOwner: true,
-            mustChangePassword: true,
-            gradeId: true,
-            memberId: true,
-          },
-        })
-      : Promise.resolve([]),
+  const [grades, roles] = await Promise.all([
     prisma.grade.findMany({
       orderBy: { rank: 'asc' },
-      include: { discordRole: { select: { color: true } } },
+      include: {
+        discordRole: { select: { color: true } },
+        _count: { select: { accounts: true } },
+      },
     }),
-    managePermissions
-      ? prisma.discordRole.findMany({
-          orderBy: { position: 'desc' },
-          include: { grade: { select: { id: true } } },
-        })
-      : Promise.resolve([]),
-    manageAccounts
-      ? prisma.member.findMany({ orderBy: { rpName: 'asc' }, select: { id: true, rpName: true } })
-      : Promise.resolve([]),
+    prisma.discordRole.findMany({
+      orderBy: { position: 'desc' },
+      include: { grade: { select: { id: true } } },
+    }),
   ]);
   const manualGrades = grades.filter((g) => !g.discordRoleId);
   const gradeRoleCount = roles.filter((r) => r.grade).length;
@@ -76,223 +64,196 @@ export default async function AccessCouncilPage() {
   return (
     <>
       <PageHero title="Le conseil des Accès">
-        Qui entre dans la gestion, et ce que chaque grade a le droit d’y faire. Le propriétaire
+        Quels rôles sont des grades, et ce que chaque grade a le droit de faire. Le propriétaire
         garde toujours tous les droits.
       </PageHero>
 
-      {manageAccounts && (
-        <>
-          <Section title="Créer un compte">
-            <AccountCreateForm grades={grades} />
-          </Section>
-
-          <Section
-            title="Comptes"
-            action={<span className="text-xs tabular-nums text-mute">{accounts.length}</span>}
-            flush
+      {/* Menu déroulant : les rôles du serveur à retenir comme grades. */}
+      <details className="group border border-line">
+        <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-5 text-[0.98rem] transition-[background-color] duration-150 hover:bg-raised [&::-webkit-details-marker]:hidden">
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden
+            className="size-4 shrink-0 fill-none stroke-current stroke-2 text-mute transition-[rotate] duration-200 group-open:rotate-90"
           >
-            <ul className="flex flex-col gap-1">
-              {accounts.map((a) => (
-                <li
-                  key={a.id}
-                  className="flex flex-wrap items-center gap-4 p-3 transition-[background-color] duration-150 hover:bg-line/50"
-                >
-                  <span
-                    aria-hidden
-                    className="grid size-10 shrink-0 place-items-center rounded-full bg-line/50 font-didone text-lg uppercase text-accent"
-                  >
-                    {a.username.charAt(0)}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[0.95rem]">
-                      {a.username}
-                      {a.id === viewer.id && <span className="text-mute"> · toi</span>}
-                    </p>
-                    <p className="text-xs text-mute">
-                      {a.isOwner ? (
-                        <span className="text-accent/90">Propriétaire · tous les droits</span>
-                      ) : (
-                        'Compte'
-                      )}
-                      {a.mustChangePassword && ' · mot de passe provisoire'}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-start gap-2">
-                    {!a.isOwner && (
-                      <form action={updateAccountGrade} className="flex gap-2">
-                        <input type="hidden" name="id" value={a.id} />
-                        <select
-                          name="gradeId"
-                          defaultValue={a.gradeId ?? ''}
-                          aria-label={`Grade de ${a.username}`}
-                          className={`${inputClass} h-10 w-40`}
-                        >
-                          <option value="">— Aucun —</option>
-                          {grades.map((g) => (
-                            <option key={g.id} value={g.id}>
-                              {g.name}
-                            </option>
-                          ))}
-                        </select>
-                        <button type="submit" className={applyButton}>
-                          Appliquer
-                        </button>
-                      </form>
-                    )}
-                    <form action={linkAccountMember} className="flex gap-2">
-                      <input type="hidden" name="id" value={a.id} />
-                      <select
-                        name="memberId"
-                        defaultValue={a.memberId ?? ''}
-                        aria-label={`Personnage de ${a.username}`}
-                        className={`${inputClass} h-10 w-44`}
-                      >
-                        <option value="">— Personnage —</option>
-                        {members.map((m) => (
-                          <option key={m.id} value={m.id}>
-                            {m.rpName}
-                          </option>
-                        ))}
-                      </select>
-                      <button type="submit" className={applyButton}>
-                        Relier
-                      </button>
-                    </form>
-                    {(!a.isOwner || viewer.isOwner) && <ResetPasswordForm accountId={a.id} />}
-                    {!a.isOwner && a.id !== viewer.id && (
-                      <form action={deleteAccount}>
-                        <input type="hidden" name="id" value={a.id} />
-                        <button type="submit" className={dangerButtonClass}>
-                          Supprimer
-                        </button>
-                      </form>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </Section>
-        </>
-      )}
-
-      {managePermissions && (
-        <>
-          <Section
-            title="Grades du serveur Discord"
-            action={
-              roles.length > 0 && (
-                <span className="text-xs tabular-nums text-mute">
-                  {gradeRoleCount} / {roles.length} rôles
-                </span>
-              )
-            }
-          >
-            {roles.length === 0 ? (
+            <path d="M9 6l6 6-6 6" />
+          </svg>
+          <span>
+            Rôles de la famille — <b className="font-medium tabular-nums">{gradeRoleCount}</b>
+            <span className="text-mute"> retenus sur {roles.length}</span>
+          </span>
+        </summary>
+        <div className="border-t border-line p-5">
+          {roles.length === 0 ? (
+            <p className="max-w-[62ch] text-pretty text-sm leading-relaxed text-mute">
+              Aucun rôle reçu pour l’instant. Dès que le bot sera connecté au serveur, tous les
+              rôles Discord apparaîtront ici : il suffira de cocher ceux qui sont des grades.
+            </p>
+          ) : (
+            <form action={saveGradeRoles} className="flex flex-col gap-5">
               <p className="max-w-[62ch] text-pretty text-sm leading-relaxed text-mute">
-                Aucun rôle reçu pour l’instant. Dès que le bot sera connecté au serveur, tous les
-                rôles Discord apparaîtront ici : il suffira de cocher ceux qui sont des grades.
+                Coche les rôles qui sont des grades de la famille. Leur nom et leur ordre suivent
+                Discord.
               </p>
-            ) : (
-              <form action={saveGradeRoles} className="flex flex-col gap-5">
-                <p className="max-w-[62ch] text-pretty text-sm leading-relaxed text-mute">
-                  Coche les rôles qui sont des grades de la famille. Leur nom et leur ordre suivent
-                  Discord ; leurs droits se règlent juste en dessous.
-                </p>
-                <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                  {roles.map((role) => (
-                    <li key={role.id}>
-                      <label className="flex h-12 cursor-pointer items-center gap-3 bg-ground/40 px-3.5 border border-line transition-[background-color,border-color] duration-150 hover:bg-line/50 has-[:checked]:bg-accent/15 has-[:checked]:border-accent">
-                        <input
-                          type="checkbox"
-                          name="role"
-                          value={role.id}
-                          defaultChecked={Boolean(role.grade)}
-                          className="size-[18px] shrink-0 cursor-pointer accent-accent"
-                        />
-                        <RoleDot color={role.color} />
-                        <span className="min-w-0 truncate text-[0.95rem]">{role.name}</span>
-                      </label>
-                    </li>
-                  ))}
-                </ul>
-                <div>
-                  <Submit>Enregistrer les grades</Submit>
-                </div>
-              </form>
-            )}
-          </Section>
+              <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                {roles.map((role) => (
+                  <li key={role.id}>
+                    <label className="flex h-12 cursor-pointer items-center gap-3 border border-line bg-ground/40 px-3.5 transition-[background-color,border-color] duration-150 hover:bg-line/50 has-[:checked]:border-ink">
+                      <input
+                        type="checkbox"
+                        name="role"
+                        value={role.id}
+                        defaultChecked={Boolean(role.grade)}
+                        className="size-[18px] shrink-0 cursor-pointer accent-ink"
+                      />
+                      <RoleDot color={role.color} />
+                      <span className="min-w-0 truncate text-[0.95rem]">{role.name}</span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+              <div>
+                <Submit>Enregistrer les rôles</Submit>
+              </div>
+            </form>
+          )}
+        </div>
+      </details>
 
-          <Section title="Droits par grade">
-            {grades.length === 0 ? (
-              <p className="text-sm text-mute">
-                Coche d’abord des rôles Discord ci-dessus, ou ajoute un grade à la main plus bas.
-              </p>
-            ) : (
-              <form action={savePermissions} className="flex flex-col gap-5">
-                <div className="-mx-2 overflow-x-auto px-2">
-                  {/* Une ligne par droit, une colonne par grade : lisible même avec 15 droits. */}
-                  <table
-                    style={{ minWidth: 240 + grades.length * 96 }}
-                    className="w-full border-separate border-spacing-0 text-sm"
-                  >
-                    <thead>
-                      <tr className="text-xs text-mute">
-                        <th className="pb-3 pr-4 text-left font-normal">Droit</th>
-                        {grades.map((g) => (
-                          <th key={g.id} className="px-2 pb-3 text-center font-normal">
-                            <span className="inline-flex items-center gap-1.5 text-ink">
-                              {g.discordRole && <RoleDot color={g.discordRole.color} />}
-                              {g.name}
-                            </span>
-                          </th>
-                        ))}
+      <Section title="Les droits" action="Une colonne par grade">
+        {grades.length === 0 ? (
+          <p className="text-sm text-mute">
+            Retiens d’abord des rôles de la famille ci-dessus, ou ajoute un grade à la main plus
+            bas.
+          </p>
+        ) : (
+          <form action={savePermissions} className="flex flex-col gap-5">
+            {/* Cadre à défilement : les grades restent en haut, les droits à gauche. */}
+            <div className="overflow-hidden border border-line">
+              <div className="max-h-[min(70vh,720px)] w-full overflow-auto overscroll-contain [scrollbar-color:var(--color-line)_transparent]">
+                <table
+                  style={{ minWidth: 240 + (grades.length + 1) * 130 }}
+                  className="w-full table-fixed border-separate border-spacing-0 text-sm"
+                >
+                  <thead>
+                    <tr>
+                      <th
+                        className={`${headCell} sticky top-0 left-0 z-30 w-40 text-left text-mute sm:w-60`}
+                      >
+                        Droit
+                      </th>
+                      <th className={`${headCell} sticky top-0 z-20 text-center text-mute`}>
+                        Propriétaire
+                      </th>
+                      {grades.map((g) => (
+                        <th key={g.id} className={`${headCell} sticky top-0 z-20 text-center`}>
+                          <span className="inline-flex items-center gap-2 text-ink">
+                            {g.discordRole && <RoleDot color={g.discordRole.color} />}
+                            {g.name}
+                          </span>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  {PERMISSION_GROUPS.map((group) => (
+                    <tbody key={group.title}>
+                      <tr>
+                        <th
+                          scope="rowgroup"
+                          className="sticky left-0 z-10 border-b border-line bg-raised px-4 py-2.5 text-left font-didone text-[1.1rem] font-normal"
+                        >
+                          {group.title}
+                        </th>
+                        <td
+                          colSpan={grades.length + 1}
+                          className="border-b border-line bg-raised"
+                        />
                       </tr>
-                    </thead>
-                    <tbody>
-                      {PERMISSIONS.map((p) => (
-                        <tr key={p.key} className="[&>*]:border-t [&>*]:border-line">
-                          <th scope="row" className="py-2 pr-4 text-left font-normal text-ink">
-                            {p.label}
+                      {group.keys.map((key) => (
+                        <tr key={key} className="group/row">
+                          <th
+                            scope="row"
+                            className="sticky left-0 z-10 border-b border-line bg-ground px-4 py-1.5 text-left font-normal text-ink group-hover/row:bg-raised"
+                          >
+                            {LABEL.get(key)}
                           </th>
+                          <td className="border-b border-line text-center text-mute group-hover/row:bg-raised">
+                            <span aria-label="Toujours" className="text-[1rem]">
+                              ✓
+                            </span>
+                          </td>
                           {grades.map((g) => (
-                            <td key={g.id} className="px-2 py-0.5 text-center">
-                              {/* Zone cliquable de 40 px autour de la case */}
-                              <label className="mx-auto grid size-10 cursor-pointer place-items-center transition-[background-color] duration-150 hover:bg-line/50">
+                            <td
+                              key={g.id}
+                              className="border-b border-line px-2 py-1.5 text-center group-hover/row:bg-raised"
+                            >
+                              <label className="relative mx-auto grid size-10 cursor-pointer place-items-center">
                                 <input
                                   type="checkbox"
                                   name={`perm:${g.id}`}
-                                  value={p.key}
-                                  defaultChecked={g.permissions.includes(p.key)}
-                                  aria-label={`${g.name} : ${p.label}`}
-                                  className="size-[18px] cursor-pointer accent-accent"
+                                  value={key}
+                                  defaultChecked={g.permissions.includes(key)}
+                                  aria-label={`${g.name} : ${LABEL.get(key)}`}
+                                  className="peer sr-only"
                                 />
+                                <span className="grid size-7 place-items-center border border-line text-transparent transition-[background-color,border-color,color] duration-150 hover:border-mute peer-checked:border-ink peer-checked:bg-ink peer-checked:text-ground peer-focus-visible:outline peer-focus-visible:outline-1 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink">
+                                  <svg
+                                    viewBox="0 0 24 24"
+                                    aria-hidden
+                                    className="size-4 fill-none stroke-current stroke-[2.5] [stroke-linecap:round] [stroke-linejoin:round]"
+                                  >
+                                    <path d="M5 12.5l4.5 4.5L19 7.5" />
+                                  </svg>
+                                </span>
                               </label>
                             </td>
                           ))}
                         </tr>
                       ))}
                     </tbody>
-                  </table>
-                </div>
-                <div>
-                  <Submit>Enregistrer les autorisations</Submit>
-                </div>
-              </form>
-            )}
-          </Section>
+                  ))}
+                </table>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Submit>Enregistrer les droits</Submit>
+              <p className="flex items-center gap-2 text-sm text-mute">
+                <span className="inline-block size-4 border border-line" /> pas d’accès
+                <span className="ml-3 inline-block size-4 bg-ink" /> accès
+              </p>
+            </div>
+          </form>
+        )}
+      </Section>
 
-          <Section title="Grades ajoutés à la main">
-            <p className="mb-4 max-w-[62ch] text-pretty text-sm leading-relaxed text-mute">
-              Pour un grade qui n’existe pas sur Discord. Ils se placent après ceux de Discord.
-            </p>
-            {manualGrades.length > 0 && (
-              <ul className="mb-6 flex flex-col gap-2">
-                {manualGrades.map((g, i) => (
-                  <li
-                    key={g.id}
-                    className="flex flex-wrap items-center gap-2 bg-ground/40 p-2 border border-line"
-                  >
-                    <form action={renameGrade} className="flex min-w-0 flex-1 gap-2">
+      <Section
+        title="Les grades"
+        action={<span className="tabular-nums">{grades.length} grades</span>}
+      >
+        <p className="-mt-1 mb-5 max-w-[62ch] text-pretty text-sm leading-relaxed text-mute">
+          Du plus haut au plus bas. Ceux de Discord suivent le serveur ; ceux ajoutés à la main se
+          renomment et se déplacent ici.
+        </p>
+        {grades.length > 0 && (
+          <ol className="mb-8">
+            {grades.map((g, rank) => {
+              const manual = manualGrades.indexOf(g);
+              return (
+                <li
+                  key={g.id}
+                  className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line py-3"
+                >
+                  <span className="w-6 font-didone text-[1.2rem] tabular-nums text-mute">
+                    {rank + 1}
+                  </span>
+                  {manual === -1 ? (
+                    <span className="flex min-w-0 flex-1 items-center gap-2.5">
+                      <RoleDot color={g.discordRole?.color ?? 0} />
+                      <span className="truncate text-[0.98rem]">{g.name}</span>
+                      <span className="text-xs text-mute">rôle Discord</span>
+                    </span>
+                  ) : (
+                    <form action={renameGrade} className="flex min-w-0 flex-1 items-center gap-2">
                       <input type="hidden" name="id" value={g.id} />
                       <input
                         name="name"
@@ -305,6 +266,11 @@ export default async function AccessCouncilPage() {
                         Renommer
                       </button>
                     </form>
+                  )}
+                  <span className="text-xs tabular-nums text-mute">
+                    {g._count.accounts} compte{g._count.accounts > 1 ? 's' : ''}
+                  </span>
+                  {manual !== -1 && (
                     <div className="flex items-center gap-1">
                       {(['up', 'down'] as const).map((direction) => (
                         <form key={direction} action={moveGrade}>
@@ -312,7 +278,9 @@ export default async function AccessCouncilPage() {
                           <input type="hidden" name="direction" value={direction} />
                           <button
                             type="submit"
-                            disabled={direction === 'up' ? i === 0 : i === manualGrades.length - 1}
+                            disabled={
+                              direction === 'up' ? manual === 0 : manual === manualGrades.length - 1
+                            }
                             aria-label={`${direction === 'up' ? 'Monter' : 'Descendre'} ${g.name}`}
                             className={smallButton}
                           >
@@ -327,14 +295,20 @@ export default async function AccessCouncilPage() {
                         </button>
                       </form>
                     </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <GradeCreateForm />
-          </Section>
-        </>
-      )}
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        )}
+        <div className="max-w-xl border border-line p-5 sm:p-6">
+          <h3 className="mb-1 font-didone text-[1.4rem]">Ajouter un grade</h3>
+          <p className="mb-4 text-sm text-mute">
+            Pour un grade qui n’existe pas sur Discord. Il se place après ceux de Discord.
+          </p>
+          <GradeCreateForm />
+        </div>
+      </Section>
     </>
   );
 }

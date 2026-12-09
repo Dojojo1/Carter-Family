@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { ActivityKind, MoneyKind } from '@/server/database-helpers';
 import type { FormState } from '@/app/gestion/actions';
-import { ACTIVITY_LABELS } from '@/config/management-labels';
+import { ACTIVITY_LABELS, HEIST_MAX_PEOPLE } from '@/config/management-labels';
 import { amountSchema, field, fields, firstIssue, idSchema, text } from '@/server/form-data';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
@@ -64,15 +64,23 @@ export async function declareActivity(_state: FormState, formData: FormData): Pr
       : can(account, 'activities.declare');
   if (!allowed) return { error: 'Ton grade ne peut pas déclarer ce type d’activité.' };
 
-  const at = fromParisInput(field(formData, 'at'));
+  // Sans date fournie, l'action date de maintenant.
+  const atInput = field(formData, 'at');
+  const at = atInput ? fromParisInput(atInput) : new Date();
   if (!at) return { error: 'Date invalide.' };
   if (at.getTime() > Date.now() + 3600 * 1000) return { error: 'La date est dans le futur.' };
 
   const prisma = requireDatabase();
-  const participantIds = [...new Set(fields(formData, 'participants'))].slice(0, 50);
+  // Le membre qui note fait partie de l'action ; les objets sans membre sont les siens.
+  const participantIds = [
+    ...new Set([
+      ...(account.memberId ? [account.memberId] : []),
+      ...fields(formData, 'participants'),
+    ]),
+  ].slice(0, 50);
   const read = readLines(formData);
   if ('error' in read) return { error: read.error };
-  const { lines } = read;
+  const lines = read.lines.map((l) => ({ ...l, memberId: l.memberId ?? account.memberId ?? null }));
   // Toutes les références doivent exister : jamais d'identifiant venu du navigateur sans contrôle.
   const [members, items] = await Promise.all([
     prisma.member.findMany({
@@ -90,6 +98,8 @@ export async function declareActivity(_state: FormState, formData: FormData): Pr
     return { error: 'Un membre ou un objet n’existe plus. Recharge la page.' };
   if (lines.some((l) => l.memberId && !memberIds.has(l.memberId)))
     return { error: 'Un membre n’existe plus. Recharge la page.' };
+  if (activity.kind === 'HEIST' && participantIds.length > HEIST_MAX_PEOPLE)
+    return { error: `Un braquage se fait à ${HEIST_MAX_PEOPLE} au plus.` };
   if (participantIds.length === 0 && lines.length === 0)
     return { error: 'Ajoute au moins un participant ou un objet.' };
 
@@ -98,7 +108,7 @@ export async function declareActivity(_state: FormState, formData: FormData): Pr
     .filter(Boolean)
     .join(' · ');
 
-  await prisma.activity.create({
+  const created = await prisma.activity.create({
     data: {
       kind: activity.kind,
       at,
@@ -107,7 +117,7 @@ export async function declareActivity(_state: FormState, formData: FormData): Pr
       amount: activity.amount,
       createdById: account.id,
       participants: { create: participantIds.map((memberId) => ({ memberId })) },
-      // Un achat fait rentrer les objets : ils ne justifient aucune sortie.
+      // Un achat fait rentrer les objets.
       lines: { create: lines.map((l) => ({ ...l, produced: l.produced || purchase })) },
       ...(activity.amount > 0 && {
         ledger: {
@@ -122,12 +132,13 @@ export async function declareActivity(_state: FormState, formData: FormData): Pr
         },
       }),
     },
+    select: { id: true },
   });
   revalidatePath('/gestion', 'layout');
-  return { ok: true };
+  return { ok: true, id: created.id };
 }
 
-/** Supprimer une déclaration : son auteur, ou un compte qui traite les écarts. */
+/** Supprimer une déclaration : son auteur, ou un grade qui écrit en comptabilité. */
 export async function deleteActivity(formData: FormData) {
   const account = await requireAccount();
   const prisma = requireDatabase();
@@ -136,7 +147,7 @@ export async function deleteActivity(formData: FormData) {
     select: { id: true, createdById: true },
   });
   if (!activity) return;
-  if (activity.createdById !== account.id && !can(account, 'justifications.manage')) return;
+  if (activity.createdById !== account.id && !can(account, 'accounting.manage')) return;
   await prisma.activity.delete({ where: { id: activity.id } });
   revalidatePath('/gestion', 'layout');
 }

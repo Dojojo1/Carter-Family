@@ -57,7 +57,6 @@ model Account {
   activities         Activity[]
   ledgerEntries      LedgerEntry[]
   warningsGiven      Warning[]
-  reviews            JustificationReview[]
   events             Event[]
   createdAt          DateTime              @default(now())
 }
@@ -77,6 +76,10 @@ model Member {
   status         MemberStatus          @default(ACTIVE)
   joinedAt       DateTime              @db.Date
   note           String                @default("")
+  /// Numéro de téléphone en jeu.
+  phone          String                @default("")
+  /// Identifiant du personnage sur le serveur.
+  gameId         String                @default("")
   avatarId       String?               @unique
   avatar         Image?                @relation(fields: [avatarId], references: [id], onDelete: SetNull)
   account        Account?
@@ -84,7 +87,8 @@ model Member {
   participations ActivityParticipant[]
   activityLines  ActivityLine[]
   warnings       Warning[]
-  reviews        JustificationReview[]
+  weaponsHeld    Weapon[]              @relation("WeaponHolder")
+  weaponsOwned   Weapon[]              @relation("WeaponOwner")
   createdAt      DateTime              @default(now())
   updatedAt      DateTime              @updatedAt
 }
@@ -102,24 +106,20 @@ enum ItemCategory {
   DRUGS
   RAW_MATERIALS
   MELEE_WEAPONS
-  FIREARMS
+  PISTOLS
+  RIFLES
+  HEAVY_WEAPONS
   AMMO
   HEIST_GEAR
+  LAB
+  MONEY
   MISC
-}
-
-/// À justifier : chaque sortie doit s'expliquer. Consommable : pas suivi. À rendre : doit revenir.
-enum ItemRule {
-  JUSTIFY
-  CONSUMABLE
-  RETURN
 }
 
 model Item {
   id            String                @id @default(cuid())
   name          String                @unique
   category      ItemCategory          @default(MISC)
-  rule          ItemRule              @default(JUSTIFY)
   /// Stock total sous ce seuil : urgent.
   urgentBelow   Int?
   /// Stock total au-dessus : trop.
@@ -128,7 +128,7 @@ model Item {
   unitPrice     Int                   @default(0)
   movements     Movement[]
   activityLines ActivityLine[]
-  reviews       JustificationReview[]
+  weapons       Weapon[]
   createdAt     DateTime              @default(now())
 }
 
@@ -138,7 +138,30 @@ model Warehouse {
   /// Salon « registre » de l'entrepôt.
   discordChannelId String?    @unique
   movements        Movement[]
+  weapons          Weapon[]
   createdAt        DateTime   @default(now())
+}
+
+/// Une arme suivie par son numéro de série (ADR 0011) : dans un coffre, ou sortie par un membre.
+model Weapon {
+  id          String     @id @default(cuid())
+  itemId      String
+  item        Item       @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  /// Numéro de série du registre ; vide tant qu'il n'est pas connu.
+  serial      String?    @unique
+  /// Coffre où elle est rangée ; vide quand elle est sortie.
+  warehouseId String?
+  warehouse   Warehouse? @relation(fields: [warehouseId], references: [id], onDelete: SetNull)
+  /// Membre qui l'a sortie.
+  holderId    String?
+  holder      Member?    @relation("WeaponHolder", fields: [holderId], references: [id], onDelete: SetNull)
+  ownerId     String?
+  owner       Member?    @relation("WeaponOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  note        String     @default("")
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([itemId])
 }
 
 enum MovementKind {
@@ -272,30 +295,6 @@ model WeekClose {
   closedAt  DateTime @default(now())
 }
 
-enum ReviewStatus {
-  VALIDATED
-  EXPLAIN
-}
-
-/// Décision d'un chef sur l'écart d'un membre pour un objet : validé (la quantité est soldée)
-/// ou explication demandée.
-model JustificationReview {
-  id           String       @id @default(cuid())
-  memberId     String
-  member       Member       @relation(fields: [memberId], references: [id], onDelete: Cascade)
-  itemId       String
-  item         Item         @relation(fields: [itemId], references: [id], onDelete: Cascade)
-  status       ReviewStatus
-  /// Quantité soldée par une validation.
-  quantity     Int          @default(0)
-  note         String       @default("")
-  reviewedById String?
-  reviewedBy   Account?     @relation(fields: [reviewedById], references: [id], onDelete: SetNull)
-  createdAt    DateTime     @default(now())
-
-  @@index([memberId, itemId])
-}
-
 enum EventScope {
   PERSONAL
   FAMILY
@@ -317,7 +316,7 @@ model Event {
   @@index([startsAt])
 }
 
-/// Réglages simples (tolérance, identifiants Discord…).
+/// Réglages simples (identifiants Discord…).
 model Setting {
   key   String @id
   value String

@@ -5,10 +5,9 @@ import { can } from '@/server/permissions';
 import { missedQuotas, QUOTAS, scores } from '@/server/quotas';
 import type { CurrentAccount } from '@/server/session';
 import { requireDatabase } from '@/server/session';
-import { openGaps } from '@/server/stock';
 import { formatDateTime, formatDay, weekRange } from '@/server/week';
 import { ActionForm } from './ActionForm';
-import { Badge, Empty, Field, Help, Stat, StatGrid, Table } from './bits';
+import { Badge, Empty, Field, Stat, StatGrid } from './bits';
 import { PageHero } from './PageHero';
 import { Section } from './Panel';
 import { dangerButtonClass, STATUS_LABELS, textareaClass } from './styles';
@@ -56,7 +55,7 @@ export async function PersonalSpace({
 }) {
   const prisma = requireDatabase();
   const week = weekRange();
-  const [member, weekScores, gaps, items] = await Promise.all([
+  const [member, weekScores] = await Promise.all([
     prisma.member.findUnique({
       where: { id: memberId },
       include: {
@@ -68,8 +67,6 @@ export async function PersonalSpace({
       },
     }),
     scores(prisma, week),
-    openGaps(prisma, { memberId }),
-    prisma.item.findMany({ select: { id: true, name: true } }),
   ]);
   if (!member) return <Empty>Ce membre n’existe plus.</Empty>;
 
@@ -83,9 +80,6 @@ export async function PersonalSpace({
     gains: 0,
   };
   const missed = missedQuotas(score, member.grade);
-  const itemName = new Map(items.map((i) => [i.id, i.name]));
-  const inHand = gaps.filter((g) => g.open > 0).sort((a, b) => b.open - a.open);
-  const asked = inHand.filter((g) => g.askedAt);
   const manageWarnings = can(viewer, 'warnings.manage');
 
   return (
@@ -144,37 +138,6 @@ export async function PersonalSpace({
       <p className="-mt-2 text-sm text-mute">
         Gains de la semaine : {dollars(score.gains)} · braquages : {score.heists}
       </p>
-
-      <Section title="Ce qu’il a en main">
-        <Help>
-          Ce qui a été retiré (ou produit) et n’est ni revenu ni déclaré dans une activité. Pour
-          l’expliquer : déclare la vente, la transac ou l’utilisation dans « Activités ».
-        </Help>
-        {inHand.length === 0 ? (
-          <Empty>Rien en main : tout est revenu ou expliqué.</Empty>
-        ) : (
-          <Table head={['Objet', 'En main', '']} minWidth={420}>
-            {inHand.map((g) => (
-              <tr key={g.itemId}>
-                <th scope="row" className="text-left font-normal text-ink">
-                  {itemName.get(g.itemId)}
-                </th>
-                <td className="tabular-nums">{count(g.open)}</td>
-                <td>
-                  {g.askedAt && (
-                    <Badge tone="high">Explication demandée le {formatDateTime(g.askedAt)}</Badge>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </Table>
-        )}
-        {asked.length > 0 && own && (
-          <p className="mt-4 text-sm text-accent/90">
-            Un chef attend une explication pour {asked.length} objet{asked.length > 1 ? 's' : ''}.
-          </p>
-        )}
-      </Section>
 
       <Section
         title="Avertissements"

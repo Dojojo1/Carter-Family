@@ -52,17 +52,3 @@ export async function removeWarning(formData: FormData) {
   await requireDatabase().warning.delete({ where: { id: idSchema.parse(field(formData, 'id')) } });
   revalidatePath('/gestion', 'layout');
 }
-
-/** Relie un compte de connexion à son personnage (ouvre son espace perso). */
-export async function linkAccountMember(formData: FormData) {
-  await requireAccount('accounts.manage');
-  const accountId = idSchema.parse(field(formData, 'id'));
-  const memberId = field(formData, 'memberId') || null;
-  const prisma = requireDatabase();
-  await prisma.$transaction(async (tx) => {
-    // Un personnage n'a qu'un compte : on le détache d'un éventuel autre compte.
-    if (memberId) await tx.account.updateMany({ where: { memberId }, data: { memberId: null } });
-    await tx.account.update({ where: { id: accountId }, data: { memberId } });
-  });
-  revalidatePath('/gestion', 'layout');
-}

@@ -16,17 +16,17 @@ export function Stat({
   tone?: 'good' | 'bad' | undefined;
 }) {
   return (
-    <div className="min-w-0 border-line py-6 pr-4 even:border-l even:pl-5 [&:nth-child(n+3)]:border-t lg:border-l lg:pl-7 lg:first:border-l-0 lg:first:pl-0 lg:[&:nth-child(n+3)]:border-t-0">
-      <p className="truncate text-[0.7rem] uppercase tracking-[0.2em] text-mute">{label}</p>
+    <div className="min-w-0 border-line py-3 pr-4 even:border-l even:pl-5 [&:nth-child(n+3)]:border-t lg:border-l lg:pl-6 lg:first:border-l-0 lg:first:pl-0 lg:[&:nth-child(n+3)]:border-t-0">
+      <p className="truncate text-[0.64rem] uppercase tracking-[0.2em] text-mute">{label}</p>
       <p
         className={cn(
-          'mt-3 whitespace-nowrap font-didone text-[2.1rem] leading-none sm:text-[2.6rem] tracking-[-0.02em] lg:text-[3.2rem]',
+          'mt-1.5 whitespace-nowrap font-didone text-[1.3rem] leading-none tracking-[-0.02em] lg:text-[1.5rem]',
           tone === 'good' ? 'text-ok' : tone === 'bad' ? 'text-danger' : 'text-ink',
         )}
       >
         {value}
       </p>
-      {note && <p className="mt-3 text-sm text-mute">{note}</p>}
+      {note && <p className="mt-1 truncate text-[0.76rem] text-mute">{note}</p>}
     </div>
   );
 }
@@ -183,10 +183,14 @@ export function SubNav({
   base,
   current,
   items,
+  hash = '',
 }: {
   base: string;
+  /** Ancre ajoutée aux liens (`#liste`), pour rester sur la liste quand elle est bas de page. */
+  hash?: string;
   current: string;
-  items: { key: string; label: string; count?: number }[];
+  /** `alert` : le nombre s'affiche en rouge (il signale un problème). */
+  items: { key: string; label: string; count?: number | undefined; alert?: boolean }[];
 }) {
   return (
     <nav aria-label="Sections de la page" className="-mt-4 border-b border-line">
@@ -196,7 +200,7 @@ export function SubNav({
           return (
             <li key={item.key} className="shrink-0">
               <a
-                href={i === 0 ? base : `${base}?vue=${item.key}`}
+                href={`${i === 0 ? base : `${base}?vue=${item.key}`}${hash}`}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'flex h-12 items-center gap-2 border-b font-didone text-[1.25rem] transition-[color,border-color] duration-200',
@@ -205,7 +209,14 @@ export function SubNav({
               >
                 {item.label}
                 {item.count !== undefined && (
-                  <span className="font-gestion text-[0.72rem] tabular-nums text-mute">
+                  <span
+                    className={cn(
+                      'font-gestion text-[0.72rem] tabular-nums',
+                      item.alert
+                        ? 'grid h-[18px] min-w-[18px] place-items-center bg-danger px-1 text-ground'
+                        : 'text-mute',
+                    )}
+                  >
                     {item.count}
                   </span>
                 )}

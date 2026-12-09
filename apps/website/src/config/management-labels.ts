@@ -1,28 +1,32 @@
 /** Libellés français des valeurs enregistrées en base (partagés serveur et client). */
 export const CATEGORY_LABELS = {
-  DRUGS: 'Drogues',
-  RAW_MATERIALS: 'Matières premières',
-  MELEE_WEAPONS: 'Armes blanches',
-  FIREARMS: 'Armes à feu',
+  DRUGS: 'Drogue',
+  RAW_MATERIALS: 'Récolte',
+  LAB: 'Labo',
   AMMO: 'Munitions',
-  HEIST_GEAR: 'Matériel de braquage',
+  HEIST_GEAR: 'Utilitaire',
+  MONEY: 'Argent',
+  PISTOLS: 'Pistolets',
+  RIFLES: 'Fusils automatiques',
+  HEAVY_WEAPONS: 'Armes lourdes',
+  MELEE_WEAPONS: 'Armes blanches',
   MISC: 'Divers',
 } as const;
 
-export const RULE_LABELS = {
-  JUSTIFY: 'À justifier',
-  CONSUMABLE: 'Consommable',
-  RETURN: 'À rendre',
-} as const;
+export type ItemCategoryKey = keyof typeof CATEGORY_LABELS;
 
-export const RULE_HELP = {
-  JUSTIFY: 'Chaque sortie doit s’expliquer (vente, transac, utilisation).',
-  CONSUMABLE: 'Pas suivi : on en prend sans avoir à justifier.',
-  RETURN: 'Doit revenir à l’entrepôt (arme, matériel).',
-} as const;
+/** Catégories suivies arme par arme dans l'onglet Armes (ADR 0011), pas dans le stock. */
+export const WEAPON_CATEGORIES: readonly ItemCategoryKey[] = [
+  'PISTOLS',
+  'RIFLES',
+  'HEAVY_WEAPONS',
+  'MELEE_WEAPONS',
+];
+export const isWeaponCategory = (category: string) =>
+  (WEAPON_CATEGORIES as readonly string[]).includes(category);
 
 export const ACTIVITY_LABELS = {
-  NPC_SALE: 'Vente PNJ',
+  NPC_SALE: 'Vente de drogue',
   TRANSACTION: 'Transac',
   LAB: 'Labo',
   HARVEST: 'Récolte',
@@ -30,16 +34,11 @@ export const ACTIVITY_LABELS = {
   HEIST: 'Braquage',
 } as const;
 
-export const ACTIVITY_HELP = {
-  NPC_SALE: 'Drogue vendue aux PNJ : objets vendus et argent gagné.',
-  TRANSACTION: 'Vente ou achat en gros : chacun indique ce qu’il a sorti.',
-  LAB: 'Session de labo : matières utilisées et ce qui a été produit.',
-  HARVEST: 'Récolte : quantités ramassées (comptent comme points de récolte).',
-  ACTION: 'ATM, Go Fast, supérette, cambriolage…',
-  HEIST: 'Braquage : participants, matériel utilisé, butin.',
-} as const;
-
-export const ACTION_SUGGESTIONS = ['ATM', 'Go Fast', 'Supérette', 'Cambriolage'];
+/** Les actions de la famille, dans l'ordre où elles sont proposées. */
+export const ACTION_SUGGESTIONS = ['ATM', 'Go Fast', 'Cambu', 'Supérette'];
+/** Les braquages, et le nombre de participants au plus (celui qui note compris). */
+export const HEIST_SUGGESTIONS = ['Armurerie', 'Fleeca', 'Bijouterie'];
+export const HEIST_MAX_PEOPLE = 4;
 
 export const MOVEMENT_LABELS = {
   WITHDRAW: 'a retiré',

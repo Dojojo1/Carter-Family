@@ -15,8 +15,6 @@ export async function saveSettings(_state: FormState, formData: FormData): Promi
     (typeof SETTINGS)[SettingKey],
   ][]) {
     const value = field(formData, key).trim();
-    if (setting.kind === 'int' && !/^\d{1,7}$/.test(value || '0'))
-      return { error: `${setting.label} : nombre entier attendu.` };
     if (setting.kind === 'snowflake' && value && !discordSnowflakeSchema.safeParse(value).success)
       return { error: `${setting.label} : identifiant Discord invalide (17 à 20 chiffres).` };
     values.push([key, value || setting.default]);

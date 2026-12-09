@@ -1,5 +1,145 @@
 # Historique
 
+## 2026-12-09 — Nouvel ordre du menu
+
+Menu de la gestion : Accueil, (Mon espace), Mes actions, Braquages, La semaine, Agenda, Stock, Armes,
+Comptabilité, Membres, Comptes, Conseil, Réglages.
+
+## 2026-12-09 — Check-up : fin des répétitions
+
+- Le Classement est fondu dans La semaine, qui gagne le rang, le choix « Cette semaine / Semaine passée »,
+  les quotas en vert ou rouge (« 2 / 5 ») et le réglage des quotas par grade. L'onglet Classement disparaît.
+- Accueil : plus de « Bénéfice » ni d'« Argent sale » (déjà en Comptabilité), plus de « Dernières actions »
+  (déjà dans Mes actions) ; Marchandise, Classement (lien vers La semaine) et Agenda tiennent sur une ligne.
+- Stock : l'onglet Entrepôts rejoint « Par coffre », dans un menu déroulant « Gérer les coffres ».
+- Comptabilité : « Blanchiments récents » répétait les écritures ; le propre reçu et le taux s'affichent
+  désormais sur la ligne du blanchiment, dans Écritures.
+- Armes : le nombre d'armes n'est plus répété sur l'onglet, et un modèle tout au coffre affiche « 14 au
+  coffre » au lieu de « 14 · 14 au coffre ».
+
+## 2026-12-09 — Mes actions : une liste, deux onglets
+
+Les colonnes « Ma semaine » et « La famille » répétaient les mêmes lignes. Elles deviennent une seule liste
+à deux onglets : « Ma semaine » et « Le reste de la famille », qui ne reprend plus mes propres actions.
+Changer d'onglet ramène directement sur la liste.
+
+## 2026-12-09 — Mes actions : chiffres en haut, plus petits
+
+Dans « Mes actions », les chiffres de la semaine (rapporté, actions) passent au-dessus des tuiles. Les
+bandeaux de chiffres de toute la gestion sont encore réduits.
+
+## 2026-12-09 — Stock : vue « Alertes »
+
+Le bandeau de chiffres du Stock (alertes urgentes, retraits et dépôts de la semaine, valeur du stock) est
+retiré. Une vue « Alertes » liste les objets passés sous leur seuil urgent (reste, seuil, où) ; quand il y en
+a, leur nombre s'affiche en rouge sur l'onglet.
+
+## 2026-12-09 — Membres : « Ajouter un membre » repliable
+
+Le formulaire d'ajout de l'onglet Membres est rangé dans un menu déroulant fermé par défaut, comme les rôles
+du Conseil : la liste des membres arrive tout de suite.
+
+## 2026-12-09 — Onglet « Braquages »
+
+Les braquages ont leur onglet : on y note un braquage (même parcours qu'avant : lieu, gain, participants,
+quatre au plus) et on y voit le récapitulatif de la semaine (nombre et gains par lieu, puis chaque braquage).
+La tuile Braquage quitte « Mes actions » et le récapitulatif quitte l'accueil, où l'agenda prend toute la
+largeur.
+
+## 2026-12-09 — Droit « Noter une transac » renommé
+
+Dans le Conseil, les droits « Déclarer une activité » et « Déclarer une transac » s'appellent « Noter ses
+actions (labo, vente…) » et « Noter une transac ». Décocher « Noter une transac » pour un grade retire la tuile
+Transac de « Mes actions », et le serveur refuse ses transacs.
+
+## 2026-12-09 — Accueil : braquages de la famille, chiffres plus discrets
+
+Le graphique « La caisse, huit semaines » quitte l'accueil ; à sa place, le récapitulatif des braquages de la
+famille (nombre et gains par lieu, puis chaque braquage), qui quitte l'onglet La semaine. Les bandeaux de
+chiffres (accueil, stock, armes, comptabilité…) sont plus petits et moins hauts.
+
+## 2026-12-09 — Actions et braquages au choix, récap des braquages
+
+« Mes actions » : une Action se choisit entre ATM, Go Fast, Cambu et Supérette, un Braquage entre Armurerie,
+Fleeca et Bijouterie (au lieu d'une liste d'objets). Un braquage compte quatre participants au plus, celui qui
+note compris (contrôlé aussi côté serveur). « Vente PNJ » s'appelle « Vente de drogue ». L'onglet La semaine
+ajoute un récapitulatif des braquages : nombre et gains par lieu, puis chaque braquage avec ses participants
+et son gain.
+
+## 2026-12-09 — Labo : seulement les branches
+
+« Mes actions » ne propose plus que les objets de la catégorie Labo (les branches) pour un labo, au lieu des
+drogues et des matières de récolte.
+
+## 2026-12-09 — Armes rangées par type et par modèle
+
+« Armes à feu » est remplacée par Pistolets, Fusils automatiques et Armes lourdes (le type se choisit dans le
+catalogue). L'onglet Armes a trois vues : « Armes », « Récapitulatif » et « Ajouter ». Dans « Armes », les chiffres (armes, au coffre, sorties, sans numéro) tiennent sur une ligne à côté des
+onglets ; un
+onglet par type affiche son tableau ; les armes y sont regroupées sous leur modèle, une ligne par arme avec
+toutes ses informations (numéro, où, sortie par, propriétaire, note), modifiables sur place (« Enregistrer »
+apparaît dès qu'un champ change). Modèles classés : mitraillettes en Fusils automatiques, fusils à pompe et
+canon scié en Armes lourdes.
+
+## 2026-12-09 — Stock général et stock par coffre
+
+L'onglet Stock a deux vues : « Stock général » (total de chaque objet tous coffres confondus, et dans quels
+coffres il se trouve) et « Par coffre » (on choisit un coffre et on voit ce qu'il contient, avec le total en
+regard).
+
+## 2026-12-09 — Onglet « La semaine »
+
+« La semaine de chacun » quitte l'accueil pour son propre onglet, juste après « Mes actions », en tableau :
+une ligne par membre (grade, quota), une colonne par action (ATM, Go Fast, Supérette, Cambriolage, « Autres »
+si une action porte un autre nom), puis Labo, Récolte, Vente de drogue, Braquage et Gains, et une ligne Total
+pour toute la famille.
+
+## 2026-12-09 — Gestion sans connexion en local
+
+`GESTION_SANS_CONNEXION=1` dans `apps/website/.env` ouvre la gestion directement avec le compte
+propriétaire, sans page de connexion. Sans effet en production.
+
+## 2026-12-09 — Fin des justifications
+
+Plus aucune justification nulle part ([ADR 0010](decisions/0010-self-declared-actions.md)) : le champ
+« Règle » des objets (suivi, consommable, à rendre), le compteur « En circulation » du Stock et la section
+« Ce qu'il a en main » de l'espace perso disparaissent. La migration `drop_justifications` supprime la
+colonne, la table des revues d'écarts et le réglage de tolérance. Les armes restent suivies une à une :
+au coffre ou sorties.
+
+## 2026-12-09 — Onglet Armes, catégories et fiches membres
+
+Nouvel onglet « Armes » ([ADR 0011](decisions/0011-weapons-by-serial.md)) : chaque arme (à feu ou blanche)
+a son modèle, son numéro de série, son coffre ou la personne qui l'a sortie, et un propriétaire. Un
+récapitulatif compte, par modèle, les armes au coffre, sorties et au total. Les registres mettent à jour
+l'arme d'après le numéro entre parenthèses (« Poing américain (HRR9HSYBTY) »). Le Stock n'affiche plus
+les armes et range son catalogue par catégorie. Catégories renommées et ajoutées : Drogue, Récolte, Labo,
+Munitions, Utilitaire, Argent, Armes à feu, Armes blanches. Fiche membre : téléphone et identifiant en jeu.
+« Mes actions » ne propose que les objets du type choisi (drogue pour une vente ou une transac, récolte
+pour une récolte…). Base locale remplie avec les objets, grades, membres et armes donnés par l'utilisateur.
+
+## 2026-12-09 — Onglet Comptes et conseil réorganisé
+
+Nouvel onglet « Comptes » (droit « Gérer les comptes ») : une ligne par compte avec personnage et grade
+réglés ensemble, un seul « Enregistrer », mot de passe et suppression sur la même ligne, création en bas.
+L'ancienne redirection de `/gestion/comptes` vers le conseil est retirée. Le conseil des Accès (droit
+« Gérer grades et droits ») garde : un menu déroulant « Rôles de la famille — n retenus sur N », les droits
+dans un cadre à défilement (noms des grades figés en haut, droits figés à gauche, rangés par thème, colonne
+Propriétaire toujours cochée) et la liste des grades avec l'ajout d'un grade.
+Données d'exemple retirées de la base locale (membres, objets, entrepôt, rôles Discord de démonstration).
+
+## 2026-12-09 — Mes actions, fin des justifications
+
+Chacun note ses propres actions ([ADR 0010](decisions/0010-self-declared-actions.md)) : l'onglet Activités
+devient « Mes actions » : les six types d'action sont posés en tuiles sur la page ; en toucher une ouvre
+les écrans suivants (quoi, objets avec quantités à
+taper ou à ± , montant au pavé, avec qui, vérification), puis « C'est noté » et « Annuler » quelques secondes.
+Le compte qui note est ajouté d'office. Retirés : onglet Justifications, bloc « À justifier » de l'accueil
+(remplacé par « Dernières actions »), tolérance des réglages et droit `justifications.manage`. Base inchangée.
+Accueil : nouvelle section « La semaine de chacun » (chaque membre, ce qu'il a rapporté, labos, récolte,
+drogue vendue, actions, braquages, quota fait ou en retard). Les maquettes locales (`.impeccable`) sont
+exclues du lint.
+
 ## 2026-12-09 — GSAP et SplitText
 
 Ajout de `gsap` 3.15.1 et `@gsap/react` 2.1.2 ([ADR 0009](decisions/0009-gsap.md)) et du composant SplitText de

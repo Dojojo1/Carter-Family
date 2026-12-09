@@ -185,6 +185,8 @@ export type MemberValues = {
   status: 'ACTIVE' | 'ABSENT' | 'LEFT';
   joinedAt: string;
   note: string;
+  phone: string;
+  gameId: string;
 };
 
 function GradeSelect({
@@ -249,6 +251,20 @@ export function MemberForm({ grades, member }: { grades: GradeOption[]; member?:
           className={inputClass}
         />
       </label>
+      <label className={labelClass}>
+        Téléphone
+        <input
+          name="phone"
+          maxLength={20}
+          inputMode="tel"
+          defaultValue={member?.phone}
+          className={inputClass}
+        />
+      </label>
+      <label className={labelClass}>
+        Identifiant en jeu
+        <input name="gameId" maxLength={20} defaultValue={member?.gameId} className={inputClass} />
+      </label>
       <label className={cn(labelClass, 'sm:col-span-2')}>
         Note
         <textarea
@@ -294,7 +310,11 @@ export function ResetPasswordForm({ accountId }: { accountId: string }) {
   return (
     <form action={action} className="flex flex-col gap-2">
       <input type="hidden" name="id" value={accountId} />
-      <Submit variant="ghost" className="h-10 px-3.5 text-xs">
+      {/* Bouton discret, au même niveau que « Enregistrer » et « Supprimer ». */}
+      <Submit
+        variant="ghost"
+        className="h-10 border-0 px-2 text-[0.72rem] tracking-[0.18em] underline decoration-line underline-offset-[6px] hover:decoration-ink"
+      >
         Nouveau mot de passe
       </Submit>
       <Feedback state={state} />

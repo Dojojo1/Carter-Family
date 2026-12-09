@@ -12,7 +12,7 @@ import { isPermission } from '@/server/permissions';
 import { closeSession, openSession, requireAccount, requireDatabase } from '@/server/session';
 
 export type FormState =
-  { error?: string; password?: string; ok?: boolean; username?: string } | undefined;
+  { error?: string; password?: string; ok?: boolean; username?: string; id?: string } | undefined;
 
 const username = z
   .string()
@@ -85,6 +85,8 @@ const memberSchema = z.object({
   status: z.enum(MemberStatus),
   joinedAt: z.iso.date('Date d’arrivée invalide.'),
   note: text(1000),
+  phone: text(20).regex(/^[0-9 +-]*$/, 'Téléphone : chiffres, espaces et tirets seulement.'),
+  gameId: text(20).regex(/^[A-Za-z0-9-]*$/, 'Identifiant en jeu : lettres et chiffres seulement.'),
 });
 
 function readMember(formData: FormData) {
@@ -94,6 +96,8 @@ function readMember(formData: FormData) {
     status: field(formData, 'status'),
     joinedAt: field(formData, 'joinedAt'),
     note: field(formData, 'note'),
+    phone: field(formData, 'phone'),
+    gameId: field(formData, 'gameId'),
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Formulaire invalide.' };
   const { joinedAt, ...rest } = parsed.data;
@@ -141,7 +145,7 @@ export async function createAccount(_state: FormState, formData: FormData): Prom
     if (isUniqueViolation(error)) return { error: 'Cet identifiant existe déjà.' };
     throw error;
   }
-  revalidatePath('/gestion/conseil');
+  revalidatePath('/gestion/comptes');
   return { password };
 }
 
@@ -164,13 +168,31 @@ export async function resetAccountPassword(
   return { password };
 }
 
-export async function updateAccountGrade(formData: FormData) {
+/** Un compte en une fois : son personnage et son grade (le propriétaire garde le sien). */
+export async function updateAccount(formData: FormData) {
   await requireAccount('accounts.manage');
-  await requireDatabase().account.update({
-    where: { id: id.parse(field(formData, 'id')) },
-    data: { gradeId: field(formData, 'gradeId') || null },
+  const accountId = id.parse(field(formData, 'id'));
+  const memberId = field(formData, 'memberId') || null;
+  const gradeId = field(formData, 'gradeId') || null;
+  const prisma = requireDatabase();
+  await prisma.$transaction(async (tx) => {
+    const account = await tx.account.findUnique({
+      where: { id: accountId },
+      select: { isOwner: true },
+    });
+    if (!account) return;
+    // Un personnage n'a qu'un compte : on le détache d'un éventuel autre compte.
+    if (memberId)
+      await tx.account.updateMany({
+        where: { memberId, id: { not: accountId } },
+        data: { memberId: null },
+      });
+    await tx.account.update({
+      where: { id: accountId },
+      data: { memberId, ...(!account.isOwner && { gradeId }) },
+    });
   });
-  revalidatePath('/gestion/conseil');
+  revalidatePath('/gestion', 'layout');
 }
 
 export async function deleteAccount(formData: FormData) {
@@ -179,7 +201,7 @@ export async function deleteAccount(formData: FormData) {
   // Jamais soi-même ni le propriétaire : personne ne peut se retrouver bloqué dehors.
   if (accountId === viewer.id) return;
   await requireDatabase().account.deleteMany({ where: { id: accountId, isOwner: false } });
-  revalidatePath('/gestion/conseil');
+  revalidatePath('/gestion/comptes');
 }
 
 // ───────── Grades et autorisations ─────────

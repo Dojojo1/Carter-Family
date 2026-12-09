@@ -50,6 +50,17 @@ async function findOrCreateItem(prisma: Prisma, name: string) {
   }
 }
 
+/**
+ * Sépare le numéro de série d'un nom lu dans un registre :
+ * « Poing américain (HRR9HSYBTY) » → nom « Poing américain », série « HRR9HSYBTY ».
+ */
+export function splitSerial(itemName: string): { name: string; serial: string | null } {
+  const match = /^(.*\S)\s*\(([A-Za-z0-9-]{4,24})\)$/.exec(itemName.trim());
+  return match?.[1] && match[2]
+    ? { name: match[1], serial: match[2].toUpperCase() }
+    : { name: itemName.trim(), serial: null };
+}
+
 /** Enregistre une ligne de registre envoyée par le bot ; une seule fois par message Discord. */
 export async function recordRegistreMovement(
   prisma: Prisma,
@@ -65,8 +76,9 @@ export async function recordRegistreMovement(
     select: { id: true },
   });
   if (known) return 'duplicate';
+  const { name, serial } = splitSerial(movement.itemName);
   const [itemId, memberId] = await Promise.all([
-    findOrCreateItem(prisma, movement.itemName),
+    findOrCreateItem(prisma, name),
     findMemberByName(prisma, movement.actorName),
   ]);
   try {
@@ -87,6 +99,18 @@ export async function recordRegistreMovement(
     if (isUniqueViolation(error)) return 'duplicate';
     throw error;
   }
+  // Arme avec numéro de série : sortie au nom du membre, ou rangée dans ce coffre (ADR 0011).
+  if (serial) {
+    const place =
+      movement.kind === 'WITHDRAW'
+        ? { warehouseId: null, holderId: memberId }
+        : { warehouseId: warehouse.id, holderId: null };
+    await prisma.weapon.upsert({
+      where: { serial },
+      create: { itemId, serial, ...place },
+      update: place,
+    });
+  }
   return 'recorded';
 }
 
@@ -103,112 +127,4 @@ export async function stockByWarehouse(prisma: Prisma) {
     stock.set(g.warehouseId, byItem);
   }
   return stock;
-}
-
-export type BalanceRow = {
-  memberId: string;
-  itemId: string;
-  withdrawn: number;
-  /** Produit ou récolté par le membre (déclaré dans une activité). */
-  produced: number;
-  deposited: number;
-  /** Sorti de ses mains d'après les déclarations (vendu, utilisé, donné). */
-  declared: number;
-  /** Retiré + produit − reposé − sorti déclaré : ce qu'il devrait avoir en main. */
-  unexplained: number;
-};
-
-/** Combine retraits, productions, dépôts et sorties déclarées en un solde par membre et objet. */
-export function computeBalances(
-  movements: { memberId: string | null; itemId: string; kind: string; quantity: number }[],
-  lines: { memberId: string | null; itemId: string; quantity: number; produced: boolean }[],
-): BalanceRow[] {
-  const rows = new Map<string, BalanceRow>();
-  const row = (memberId: string, itemId: string) => {
-    const key = `${memberId}:${itemId}`;
-    let r = rows.get(key);
-    if (!r) {
-      r = {
-        memberId,
-        itemId,
-        withdrawn: 0,
-        produced: 0,
-        deposited: 0,
-        declared: 0,
-        unexplained: 0,
-      };
-      rows.set(key, r);
-    }
-    return r;
-  };
-  for (const m of movements) {
-    if (!m.memberId) continue;
-    if (m.kind === 'WITHDRAW') row(m.memberId, m.itemId).withdrawn += m.quantity;
-    if (m.kind === 'DEPOSIT') row(m.memberId, m.itemId).deposited += m.quantity;
-  }
-  for (const l of lines) {
-    if (!l.memberId) continue;
-    if (l.produced) row(l.memberId, l.itemId).produced += l.quantity;
-    else row(l.memberId, l.itemId).declared += l.quantity;
-  }
-  for (const r of rows.values())
-    r.unexplained = r.withdrawn + r.produced - r.deposited - r.declared;
-  return [...rows.values()];
-}
-
-/** Soldes sur une période (ou depuis toujours), objets consommables exclus. */
-export async function balances(
-  prisma: Prisma,
-  { from, to, memberId }: { from?: Date; to?: Date; memberId?: string } = {},
-) {
-  const at = from || to ? { ...(from && { gte: from }), ...(to && { lt: to }) } : undefined;
-  const tracked = { rule: { not: 'CONSUMABLE' as const } };
-  const [movements, lines] = await Promise.all([
-    prisma.movement.findMany({
-      where: {
-        kind: { in: ['WITHDRAW', 'DEPOSIT'] },
-        memberId: memberId ?? { not: null },
-        item: tracked,
-        ...(at && { at }),
-      },
-      select: { memberId: true, itemId: true, kind: true, quantity: true },
-    }),
-    prisma.activityLine.findMany({
-      where: {
-        memberId: memberId ?? { not: null },
-        item: tracked,
-        ...(at && { activity: { at } }),
-      },
-      select: { memberId: true, itemId: true, quantity: true, produced: true },
-    }),
-  ]);
-  return computeBalances(movements, lines);
-}
-
-/**
- * Écarts ouverts : solde depuis toujours moins ce qu'un chef a déjà validé.
- * Au-delà de la tolérance, l'écart est à traiter.
- */
-export async function openGaps(prisma: Prisma, { memberId }: { memberId?: string } = {}) {
-  const [rows, reviews] = await Promise.all([
-    balances(prisma, memberId ? { memberId } : {}),
-    prisma.justificationReview.findMany({
-      where: memberId ? { memberId } : {},
-      orderBy: { createdAt: 'asc' },
-      select: { memberId: true, itemId: true, status: true, quantity: true, createdAt: true },
-    }),
-  ]);
-  const settled = new Map<string, number>();
-  const asked = new Map<string, Date>();
-  for (const r of reviews) {
-    const key = `${r.memberId}:${r.itemId}`;
-    if (r.status === 'VALIDATED') {
-      settled.set(key, (settled.get(key) ?? 0) + r.quantity);
-      asked.delete(key);
-    } else asked.set(key, r.createdAt);
-  }
-  return rows.map((r) => {
-    const key = `${r.memberId}:${r.itemId}`;
-    return { ...r, open: r.unexplained - (settled.get(key) ?? 0), askedAt: asked.get(key) ?? null };
-  });
 }

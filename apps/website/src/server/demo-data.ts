@@ -12,7 +12,6 @@ const ITEMS = [
   {
     name: 'Pochon de coke',
     category: 'DRUGS',
-    rule: 'JUSTIFY',
     urgentBelow: 100,
     okUpTo: 800,
     unitPrice: 150,
@@ -20,7 +19,6 @@ const ITEMS = [
   {
     name: 'Pochon de meth',
     category: 'DRUGS',
-    rule: 'JUSTIFY',
     urgentBelow: 100,
     okUpTo: 800,
     unitPrice: 180,
@@ -28,7 +26,6 @@ const ITEMS = [
   {
     name: 'Lean',
     category: 'DRUGS',
-    rule: 'JUSTIFY',
     urgentBelow: 50,
     okUpTo: 500,
     unitPrice: 120,
@@ -36,7 +33,6 @@ const ITEMS = [
   {
     name: 'Pavot',
     category: 'RAW_MATERIALS',
-    rule: 'CONSUMABLE',
     urgentBelow: 1200,
     okUpTo: 2400,
     unitPrice: 5,
@@ -44,7 +40,6 @@ const ITEMS = [
   {
     name: 'Acide',
     category: 'RAW_MATERIALS',
-    rule: 'CONSUMABLE',
     urgentBelow: 2000,
     okUpTo: 6000,
     unitPrice: 4,
@@ -52,7 +47,6 @@ const ITEMS = [
   {
     name: 'Graine',
     category: 'RAW_MATERIALS',
-    rule: 'CONSUMABLE',
     urgentBelow: 100,
     okUpTo: 1000,
     unitPrice: 10,
@@ -60,7 +54,6 @@ const ITEMS = [
   {
     name: 'Pot',
     category: 'RAW_MATERIALS',
-    rule: 'CONSUMABLE',
     urgentBelow: 20,
     okUpTo: 200,
     unitPrice: 15,
@@ -68,7 +61,6 @@ const ITEMS = [
   {
     name: 'Couteau',
     category: 'MELEE_WEAPONS',
-    rule: 'RETURN',
     urgentBelow: null,
     okUpTo: null,
     unitPrice: 300,
@@ -76,23 +68,20 @@ const ITEMS = [
   {
     name: 'Batte de baseball',
     category: 'MELEE_WEAPONS',
-    rule: 'RETURN',
     urgentBelow: null,
     okUpTo: null,
     unitPrice: 200,
   },
   {
     name: 'Pistolet',
-    category: 'FIREARMS',
-    rule: 'RETURN',
+    category: 'PISTOLS',
     urgentBelow: 3,
     okUpTo: 20,
     unitPrice: 5000,
   },
   {
     name: 'SMG',
-    category: 'FIREARMS',
-    rule: 'RETURN',
+    category: 'PISTOLS',
     urgentBelow: 2,
     okUpTo: 10,
     unitPrice: 15000,
@@ -100,7 +89,6 @@ const ITEMS = [
   {
     name: 'Munition pistolet',
     category: 'AMMO',
-    rule: 'JUSTIFY',
     urgentBelow: 100,
     okUpTo: 1000,
     unitPrice: 20,
@@ -108,7 +96,6 @@ const ITEMS = [
   {
     name: 'Munition SMG',
     category: 'AMMO',
-    rule: 'JUSTIFY',
     urgentBelow: 100,
     okUpTo: 1000,
     unitPrice: 30,
@@ -116,7 +103,6 @@ const ITEMS = [
   {
     name: 'Perceuse',
     category: 'HEIST_GEAR',
-    rule: 'RETURN',
     urgentBelow: 1,
     okUpTo: 5,
     unitPrice: 2500,
@@ -124,7 +110,6 @@ const ITEMS = [
   {
     name: 'Thermite',
     category: 'HEIST_GEAR',
-    rule: 'JUSTIFY',
     urgentBelow: 2,
     okUpTo: 10,
     unitPrice: 4000,
@@ -132,7 +117,6 @@ const ITEMS = [
   {
     name: 'Kit de réparation',
     category: 'MISC',
-    rule: 'CONSUMABLE',
     urgentBelow: 5,
     okUpTo: 50,
     unitPrice: 500,
@@ -140,7 +124,6 @@ const ITEMS = [
   {
     name: 'Bidon d’essence',
     category: 'MISC',
-    rule: 'CONSUMABLE',
     urgentBelow: 5,
     okUpTo: 50,
     unitPrice: 100,

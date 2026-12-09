@@ -17,7 +17,6 @@ const DEFAULT_GRADES = [
       'stock.view',
       'activities.declare',
       'transactions.declare',
-      'justifications.manage',
       'accounting.view',
     ],
   },

@@ -24,15 +24,23 @@ API fusionnée dans le site et packages réduits ([ADR 0004](decisions/0004-api-
 Espace de gestion : connexion par compte, grades et autorisations cochables, liste des membres
 ([ADR 0005](decisions/0005-management-accounts.md)).
 Plan produit validé ([PLAN.md](PLAN.md)). Faits : grades tirés des rôles Discord
-([ADR 0006](decisions/0006-grades-from-discord-roles.md)) ; onglets Stock, Activités, Justifications,
-Comptabilité, Classement, Mon espace, Agenda et Réglages ([ADR 0007](decisions/0007-stock-activities-accounting.md)).
+([ADR 0006](decisions/0006-grades-from-discord-roles.md)) ; onglets Stock, Armes, Mes actions, Braquages, La semaine, Comptes,
+Comptabilité, Mon espace, Agenda et Réglages ([ADR 0007](decisions/0007-stock-activities-accounting.md)).
 Gestion redessinée en style « noir » ([ADR 0008](decisions/0008-management-noir-style.md)).
+Justifications retirées entièrement (plus de règle par objet ni de calcul d'écart) : chacun note ses actions
+en cinq écrans simples ([ADR 0010](decisions/0010-self-declared-actions.md)).
+Armes suivies une à une par numéro de série, catégories Labo et Argent, téléphone et identifiant en jeu des
+membres ([ADR 0011](decisions/0011-weapons-by-serial.md)).
+Onglet Braquages : noter un braquage et récap de la semaine. Le Classement est fondu dans La semaine (rang,
+semaine passée, quotas par grade) ; l'accueil ne répète plus la comptabilité ni la liste des actions.
+En local, `GESTION_SANS_CONNEXION=1` ouvre la gestion sans connexion (jamais en production).
 Bot prêt (rôles, registres d'entrepôt) mais jamais connecté à un vrai serveur Discord. Dépôt sur GitHub (`Dojojo1/Carter-Family`) ; site déployé par l'utilisateur sur Coolify.
 
-## Dernières vérifications (2026-12-08)
+## Dernières vérifications (2026-12-09)
 
-`pnpm build` 4/4, `typecheck`, `lint` (+ frontières), `format:check`, `test` (50), `test:e2e` (3, Chromium),
-`db:validate` et `check:structure` : tous réussis. Synchronisation des rôles essayée en local avec
+`pnpm build` 4/4, `typecheck`, `lint` (+ frontières), `format:check`, `test` (50), `db:validate` et
+`check:structure` : tous réussis (52 tests). `test:e2e` non relancé.
+Parcours « Mes actions » testé dans un navigateur en 1440 et 390 px (noter, confirmer, annuler). Synchronisation des rôles essayée en local avec
 `pnpm bot:roles-demo`. Parcours de la gestion testé dans un navigateur
 (connexion, refus, changement de mot de passe, membres, comptes, autorisations, déconnexion).
 

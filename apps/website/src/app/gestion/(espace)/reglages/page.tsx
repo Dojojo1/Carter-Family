@@ -13,11 +13,6 @@ export const metadata: Metadata = { title: 'Réglages' };
 
 const GROUPS: { title: string; help: string; keys: SettingKey[] }[] = [
   {
-    title: 'Justifications',
-    help: 'Nombre d’objets non expliqués toléré avant qu’un écart apparaisse dans Justifications.',
-    keys: ['tolerance'],
-  },
-  {
     title: 'Discord',
     help: 'Identifiants copiés depuis Discord (mode développeur : clic droit, « Copier l’identifiant »). Ils serviront quand le bot sera connecté.',
     keys: [

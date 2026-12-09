@@ -10,6 +10,7 @@ export default [
       '**/node_modules/**',
       '**/generated/**',
       '**/.tmp/**',
+      '**/.impeccable/**',
       '**/.turbo/**',
       '**/next-env.d.ts',
     ],

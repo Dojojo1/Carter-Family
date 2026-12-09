@@ -5,7 +5,7 @@ import { launderingRate, summarize } from '../src/server/accounting';
 import { orderGrades } from '../src/server/discord-roles';
 import { can } from '../src/server/permissions';
 import { createSessionToken, readSessionToken } from '../src/server/session-token';
-import { computeBalances, stockLevel } from '../src/server/stock';
+import { splitSerial, stockLevel } from '../src/server/stock';
 
 const SECRET = 'unit-test-secret-'.padEnd(40, 'x');
 
@@ -82,28 +82,7 @@ describe('accounting', () => {
   });
 });
 
-describe('balances', () => {
-  it('counts what is still in hand: taken + produced − returned − declared', () => {
-    const [row] = computeBalances(
-      [
-        { memberId: 'm', itemId: 'coke', kind: 'WITHDRAW', quantity: 50 },
-        { memberId: 'm', itemId: 'coke', kind: 'DEPOSIT', quantity: 10 },
-        { memberId: null, itemId: 'coke', kind: 'WITHDRAW', quantity: 99 },
-      ],
-      [
-        { memberId: 'm', itemId: 'coke', quantity: 35, produced: false },
-        { memberId: 'm', itemId: 'coke', quantity: 5, produced: true },
-      ],
-    );
-    expect(row).toMatchObject({
-      withdrawn: 50,
-      produced: 5,
-      deposited: 10,
-      declared: 35,
-      unexplained: 10,
-    });
-  });
-
+describe('stock', () => {
   it('reads stock levels from thresholds', () => {
     expect(stockLevel(5, { urgentBelow: 10, okUpTo: 100 })).toBe('urgent');
     expect(stockLevel(50, { urgentBelow: 10, okUpTo: 100 })).toBe('ok');
@@ -119,5 +98,23 @@ describe('uploaded images', () => {
     const webp = new TextEncoder().encode('RIFF\0\0\0\0WEBPVP8 ');
     expect(sniffImage(webp)).toBe('image/webp');
     expect(sniffImage(new TextEncoder().encode('<svg onload=alert(1)>'))).toBeNull();
+  });
+});
+
+describe('register serial numbers', () => {
+  it('splits the serial from the item name', () => {
+    expect(splitSerial('Poing américain (HRR9HSYBTY)')).toEqual({
+      name: 'Poing américain',
+      serial: 'HRR9HSYBTY',
+    });
+    expect(splitSerial('M9A3 (ab12cd34)')).toEqual({ name: 'M9A3', serial: 'AB12CD34' });
+  });
+
+  it('keeps names without a serial untouched', () => {
+    expect(splitSerial('Kit de réparation')).toEqual({ name: 'Kit de réparation', serial: null });
+    expect(splitSerial('Pistolet (de combat)')).toEqual({
+      name: 'Pistolet (de combat)',
+      serial: null,
+    });
   });
 });

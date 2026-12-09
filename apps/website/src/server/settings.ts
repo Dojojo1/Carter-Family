@@ -4,7 +4,6 @@ type Prisma = DatabaseConnection['prisma'];
 
 /** Réglages modifiables dans l'onglet Réglages, avec leur valeur par défaut. */
 export const SETTINGS = {
-  tolerance: { label: 'Tolérance des écarts (objets)', default: '0', kind: 'int' },
   familyRoleId: {
     label: 'Rôle Discord à mentionner (événements famille)',
     default: '',
@@ -29,10 +28,4 @@ export async function readSettings(prisma: Prisma): Promise<Record<SettingKey, s
   ) as Record<SettingKey, string>;
   for (const row of stored) if (row.key in SETTINGS) values[row.key as SettingKey] = row.value;
   return values;
-}
-
-export async function readTolerance(prisma: Prisma): Promise<number> {
-  const row = await prisma.setting.findUnique({ where: { key: 'tolerance' } });
-  const value = Number(row?.value ?? 0);
-  return Number.isInteger(value) && value >= 0 ? value : 0;
 }

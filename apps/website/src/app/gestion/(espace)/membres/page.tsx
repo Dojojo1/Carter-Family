@@ -34,9 +34,22 @@ export default async function MembersPage() {
       <PageHero title="Membres">Les personnages de la famille, leur grade et leur statut.</PageHero>
 
       {editable && (
-        <Section title="Ajouter un membre">
-          <MemberForm grades={grades} />
-        </Section>
+        // Menu déroulant fermé par défaut : la liste passe en premier.
+        <details className="group border border-line">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-5 text-[0.98rem] transition-[background-color] duration-150 hover:bg-raised [&::-webkit-details-marker]:hidden">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden
+              className="size-4 shrink-0 fill-none stroke-current stroke-2 text-mute transition-[rotate] duration-200 group-open:rotate-90"
+            >
+              <path d="M9 6l6 6-6 6" />
+            </svg>
+            Ajouter un membre
+          </summary>
+          <div className="border-t border-line p-5">
+            <MemberForm grades={grades} />
+          </div>
+        </details>
       )}
 
       <Section
@@ -82,6 +95,8 @@ export default async function MembersPage() {
                         />
                         {STATUS_LABELS[m.status]}
                       </span>
+                      {m.phone && <span className="tabular-nums">Tél. {m.phone}</span>}
+                      {m.gameId && <span className="tabular-nums">ID {m.gameId}</span>}
                       <span className="tabular-nums">
                         depuis le {m.joinedAt.toLocaleDateString('fr-FR', { timeZone: 'UTC' })}
                       </span>
@@ -115,6 +130,8 @@ export default async function MembersPage() {
                           status: m.status,
                           joinedAt: m.joinedAt.toISOString().slice(0, 10),
                           note: m.note,
+                          phone: m.phone,
+                          gameId: m.gameId,
                         }}
                       />
                     </div>

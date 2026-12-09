@@ -3,7 +3,7 @@
 import { discordSnowflakeSchema } from '@carter-family/contracts';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { ItemCategory, ItemRule } from '@/server/database-helpers';
+import { ItemCategory } from '@/server/database-helpers';
 import type { FormState } from '@/app/gestion/actions';
 import { isUniqueViolation } from '@/server/database-helpers';
 import { field, firstIssue, idSchema, optionalInt, quantitySchema, text } from '@/server/form-data';
@@ -21,7 +21,6 @@ const done = (): FormState => {
 const itemSchema = z.object({
   name: text(80).min(1, 'Nom de l’objet obligatoire.'),
   category: z.enum(ItemCategory),
-  rule: z.enum(ItemRule),
   unitPrice: z.coerce.number().int().min(0, 'Prix invalide.').max(1_000_000_000),
 });
 
@@ -29,7 +28,6 @@ function readItem(formData: FormData) {
   const parsed = itemSchema.safeParse({
     name: field(formData, 'name'),
     category: field(formData, 'category'),
-    rule: field(formData, 'rule'),
     unitPrice: field(formData, 'unitPrice') || '0',
   });
   if (!parsed.success) return { error: firstIssue(parsed.error) };

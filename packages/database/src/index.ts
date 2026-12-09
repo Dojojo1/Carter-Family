@@ -6,14 +6,12 @@ export {
   ActivityKind,
   EventScope,
   ItemCategory,
-  ItemRule,
   LedgerKind,
   MemberStatus,
   MoneyKind,
   MovementKind,
   MovementSource,
   Prisma,
-  ReviewStatus,
 } from './generated/prisma/client.js';
 
 export interface DatabaseConnection {

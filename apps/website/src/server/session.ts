@@ -34,21 +34,35 @@ export async function closeSession() {
   (await cookies()).delete(COOKIE);
 }
 
+const ACCOUNT_FIELDS = {
+  id: true,
+  username: true,
+  isOwner: true,
+  mustChangePassword: true,
+  memberId: true,
+  grade: { select: { name: true, permissions: true } },
+} as const;
+
+/**
+ * En local seulement (`GESTION_SANS_CONNEXION=1` et hors production) : sans session, on entre
+ * directement avec le premier compte propriétaire. Ignoré par `next start` et en production.
+ */
+const skipLogin = () =>
+  process.env.NODE_ENV !== 'production' && process.env.GESTION_SANS_CONNEXION === '1';
+
 /** Compte connecté, relu en base à chaque requête : un changement de droits s'applique aussitôt. */
 export async function currentAccount() {
   const accountId = readSessionToken((await cookies()).get(COOKIE)?.value, secret());
-  if (!accountId) return null;
-  return requireDatabase().account.findUnique({
-    where: { id: accountId },
-    select: {
-      id: true,
-      username: true,
-      isOwner: true,
-      mustChangePassword: true,
-      memberId: true,
-      grade: { select: { name: true, permissions: true } },
-    },
-  });
+  if (!accountId) {
+    if (!skipLogin()) return null;
+    const owner = await requireDatabase().account.findFirst({
+      where: { isOwner: true },
+      orderBy: { createdAt: 'asc' },
+      select: ACCOUNT_FIELDS,
+    });
+    return owner && { ...owner, mustChangePassword: false };
+  }
+  return requireDatabase().account.findUnique({ where: { id: accountId }, select: ACCOUNT_FIELDS });
 }
 
 export type CurrentAccount = NonNullable<Awaited<ReturnType<typeof currentAccount>>>;

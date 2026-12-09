@@ -17,8 +17,6 @@ import {
   Help,
   options,
   Select,
-  Stat,
-  StatGrid,
   SubNav,
   Table,
 } from '@/components/gestion/bits';
@@ -27,17 +25,17 @@ import { Section } from '@/components/gestion/Panel';
 import { dangerButtonClass, inputClass } from '@/components/gestion/styles';
 import {
   CATEGORY_LABELS,
+  isWeaponCategory,
+  type ItemCategoryKey,
   count,
-  dollars,
   LEVEL_LABELS,
   MOVEMENT_LABELS,
-  RULE_HELP,
-  RULE_LABELS,
 } from '@/config/management-labels';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
-import { balances, stockByWarehouse, stockLevel } from '@/server/stock';
-import { formatDateTime, toParisInput, weekRange } from '@/server/week';
+import { stockByWarehouse, stockLevel } from '@/server/stock';
+import { formatDateTime, toParisInput } from '@/server/week';
+import { cn } from '@/utils/cn';
 
 export const metadata: Metadata = { title: 'Stock' };
 
@@ -45,7 +43,6 @@ type ItemValues = {
   id?: string;
   name?: string;
   category?: string;
-  rule?: string;
   urgentBelow?: number | null;
   okUpTo?: number | null;
   unitPrice?: number;
@@ -70,9 +67,6 @@ function ItemFields({ item }: { item?: ItemValues }) {
           options={options(CATEGORY_LABELS)}
           defaultValue={item?.category ?? 'MISC'}
         />
-      </Field>
-      <Field label="Règle">
-        <Select name="rule" options={options(RULE_LABELS)} defaultValue={item?.rule ?? 'JUSTIFY'} />
       </Field>
       <Field label="Urgent sous (total)">
         <input
@@ -105,21 +99,23 @@ function ItemFields({ item }: { item?: ItemValues }) {
   );
 }
 
-const VIEWS = ['stock', 'mouvements', 'saisie', 'entrepots', 'catalogue'] as const;
+const VIEWS = ['stock', 'alertes', 'coffres', 'mouvements', 'saisie', 'catalogue'] as const;
 
 export default async function StockPage({
   searchParams,
 }: {
-  searchParams: Promise<{ vue?: string }>;
+  searchParams: Promise<{ vue?: string; coffre?: string }>;
 }) {
   const account = await requireAccount('stock.view');
   const manage = can(account, 'stock.manage');
-  const asked = (await searchParams).vue;
-  const view = VIEWS.find((v) => v === asked && (manage || v === 'mouvements')) ?? 'stock';
+  const { vue: asked, coffre } = await searchParams;
+  const view =
+    VIEWS.find(
+      (v) => v === asked && (manage || v === 'alertes' || v === 'coffres' || v === 'mouvements'),
+    ) ?? 'stock';
   const prisma = requireDatabase();
-  const week = weekRange();
 
-  const [items, warehouses, members, stock, recent, weekMoves, inHands] = await Promise.all([
+  const [allItems, warehouses, members, stock, recent] = await Promise.all([
     prisma.item.findMany({ orderBy: [{ category: 'asc' }, { name: 'asc' }] }),
     prisma.warehouse.findMany({ orderBy: { name: 'asc' } }),
     prisma.member.findMany({
@@ -136,28 +132,26 @@ export default async function StockPage({
         warehouse: { select: { name: true } },
       },
     }),
-    prisma.movement.groupBy({
-      by: ['kind'],
-      where: { at: { gte: week.start, lt: week.end }, kind: { in: ['WITHDRAW', 'DEPOSIT'] } },
-      _sum: { quantity: true },
-    }),
-    balances(prisma),
   ]);
 
+  // Les armes ont leur onglet : le stock ne compte que le reste.
+  const items = allItems.filter((i) => !isWeaponCategory(i.category));
   const totals = new Map<string, number>();
   for (const byItem of stock.values())
     for (const [itemId, qty] of byItem) totals.set(itemId, (totals.get(itemId) ?? 0) + qty);
   const urgent = items.filter((i) => stockLevel(totals.get(i.id) ?? 0, i) === 'urgent');
-  const circulating = inHands.reduce((sum, r) => sum + Math.max(0, r.unexplained), 0);
-  const stockValue = items.reduce(
-    (sum, i) => sum + Math.max(0, totals.get(i.id) ?? 0) * i.unitPrice,
-    0,
-  );
-  const weekOut = weekMoves.find((g) => g.kind === 'WITHDRAW')?._sum.quantity ?? 0;
-  const weekIn = weekMoves.find((g) => g.kind === 'DEPOSIT')?._sum.quantity ?? 0;
   const shownItems = items.filter(
     (i) => totals.has(i.id) || i.urgentBelow !== null || i.okUpTo !== null,
   );
+  // Vue par coffre : le coffre choisi, sinon le premier qui contient quelque chose.
+  const objectsIn = (id: string) => items.filter((i) => (stock.get(id)?.get(i.id) ?? 0) !== 0);
+  const safe =
+    warehouses.find((w) => w.id === coffre) ??
+    warehouses.find((w) => objectsIn(w.id).length > 0) ??
+    warehouses[0];
+  const inSafe = safe
+    ? objectsIn(safe.id).map((item) => ({ item, quantity: stock.get(safe.id)?.get(item.id) ?? 0 }))
+    : [];
   const itemOptions = items.map((i) => ({ value: i.id, label: i.name }));
   const warehouseOptions = warehouses.map((w) => ({ value: w.id, label: w.name }));
 
@@ -171,13 +165,14 @@ export default async function StockPage({
         base="/gestion/stock"
         current={view}
         items={[
-          { key: 'stock', label: 'Stock' },
+          { key: 'stock', label: 'Stock général' },
+          { key: 'alertes', label: 'Alertes', count: urgent.length || undefined, alert: true },
+          { key: 'coffres', label: 'Par coffre', count: warehouses.length },
           { key: 'mouvements', label: 'Mouvements' },
           ...(manage
             ? [
                 { key: 'saisie', label: 'Saisie à la main' },
-                { key: 'entrepots', label: 'Entrepôts', count: warehouses.length },
-                { key: 'catalogue', label: 'Catalogue', count: items.length },
+                { key: 'catalogue', label: 'Catalogue', count: allItems.length },
               ]
             : []),
         ]}
@@ -185,43 +180,14 @@ export default async function StockPage({
 
       {view === 'stock' && (
         <>
-          <StatGrid>
-            <Stat
-              label="Alertes urgentes"
-              value={urgent.length}
-              tone={urgent.length ? 'bad' : undefined}
-              note={
-                urgent
-                  .slice(0, 3)
-                  .map((i) => i.name)
-                  .join(', ') || 'Rien à signaler'
-              }
-            />
-            <Stat
-              label="En circulation"
-              value={count(circulating)}
-              note="Pris et pas encore expliqués"
-            />
-            <Stat
-              label="Cette semaine"
-              value={`−${count(weekOut)} / +${count(weekIn)}`}
-              note="Retirés / déposés"
-            />
-            <Stat
-              label="Valeur du stock"
-              value={dollars(stockValue)}
-              note="Selon les prix moyens"
-            />
-          </StatGrid>
-
-          <Section title="Stock par entrepôt">
+          <Section title="Stock général">
             {shownItems.length === 0 ? (
               <Empty>
                 Aucun stock pour l’instant. Dès que le bot lira les salons registre de tes
                 entrepôts, chaque retrait et dépôt viendra remplir ce tableau.
               </Empty>
             ) : (
-              <Table head={['Objet', ...warehouses.map((w) => w.name), 'Total', 'Niveau']}>
+              <Table head={['Objet', 'Total', 'Où', 'Niveau']}>
                 {shownItems.map((item) => {
                   const total = totals.get(item.id) ?? 0;
                   const level = stockLevel(total, item);
@@ -233,12 +199,13 @@ export default async function StockPage({
                           {CATEGORY_LABELS[item.category]}
                         </span>
                       </th>
-                      {warehouses.map((w) => (
-                        <td key={w.id} className="tabular-nums text-ink">
-                          {count(stock.get(w.id)?.get(item.id) ?? 0)}
-                        </td>
-                      ))}
-                      <td className="font-medium tabular-nums">{count(total)}</td>
+                      <td className="font-didone text-[1.35rem] tabular-nums">{count(total)}</td>
+                      <td className="text-[0.85rem] text-mute">
+                        {warehouses
+                          .filter((w) => (stock.get(w.id)?.get(item.id) ?? 0) > 0)
+                          .map((w) => w.name)
+                          .join(' · ') || '—'}
+                      </td>
                       <td>{level && <Badge tone={level}>{LEVEL_LABELS[level]}</Badge>}</td>
                     </tr>
                   );
@@ -246,6 +213,194 @@ export default async function StockPage({
               </Table>
             )}
           </Section>
+        </>
+      )}
+
+      {view === 'alertes' && (
+        <Section title="Alertes">
+          {urgent.length === 0 ? (
+            <Empty>
+              Aucune alerte. Un objet arrive ici quand son stock passe sous son seuil urgent, réglé
+              dans le Catalogue.
+            </Empty>
+          ) : (
+            <Table head={['Objet', 'Reste', 'Seuil urgent', 'Où']}>
+              {urgent.map((item) => (
+                <tr key={item.id}>
+                  <th scope="row" className="text-left font-normal">
+                    <span className="text-ink">{item.name}</span>
+                    <span className="block text-xs text-mute">
+                      {CATEGORY_LABELS[item.category]}
+                    </span>
+                  </th>
+                  <td className="font-didone text-[1.35rem] tabular-nums text-danger">
+                    {count(totals.get(item.id) ?? 0)}
+                  </td>
+                  <td className="tabular-nums text-mute">
+                    {item.urgentBelow === null ? '—' : `sous ${count(item.urgentBelow)}`}
+                  </td>
+                  <td className="text-[0.85rem] text-mute">
+                    {warehouses
+                      .filter((w) => (stock.get(w.id)?.get(item.id) ?? 0) > 0)
+                      .map((w) => w.name)
+                      .join(' · ') || '—'}
+                  </td>
+                </tr>
+              ))}
+            </Table>
+          )}
+        </Section>
+      )}
+
+      {view === 'coffres' && (
+        <>
+          {warehouses.length === 0 ? (
+            <Empty>
+              Aucun coffre pour l’instant.
+              {manage && ' Ajoute-les dans « Gérer les coffres », plus bas.'}
+            </Empty>
+          ) : (
+            <nav aria-label="Choisir un coffre" className="-mt-4 flex flex-wrap gap-2">
+              {warehouses.map((w) => (
+                <a
+                  key={w.id}
+                  href={`/gestion/stock?vue=coffres&coffre=${w.id}`}
+                  aria-current={w.id === safe?.id ? 'page' : undefined}
+                  className={cn(
+                    'flex h-11 items-center gap-3 border px-4 text-sm transition-[color,border-color,background-color] duration-200',
+                    w.id === safe?.id
+                      ? 'border-ink bg-ink text-ground'
+                      : 'border-line text-mute hover:border-ink/60 hover:text-ink',
+                  )}
+                >
+                  {w.name}
+                  <span className="text-[0.72rem] tabular-nums opacity-70">
+                    {objectsIn(w.id).length}
+                  </span>
+                </a>
+              ))}
+            </nav>
+          )}
+          {safe && (
+            <Section
+              title={safe.name}
+              action={
+                <span className="text-[0.82rem] tabular-nums text-mute">
+                  {inSafe.length} objet{inSafe.length > 1 ? 's' : ''}
+                </span>
+              }
+            >
+              {inSafe.length === 0 ? (
+                <Empty>Ce coffre est vide.</Empty>
+              ) : (
+                <Table head={['Objet', 'Dans ce coffre', 'Sur le total']} minWidth={480}>
+                  {inSafe.map(({ item, quantity }) => (
+                    <tr key={item.id}>
+                      <th scope="row" className="text-left font-normal">
+                        <span className="text-ink">{item.name}</span>
+                        <span className="block text-xs text-mute">
+                          {CATEGORY_LABELS[item.category]}
+                        </span>
+                      </th>
+                      <td className="font-didone text-[1.35rem] tabular-nums">{count(quantity)}</td>
+                      <td className="tabular-nums text-mute">{count(totals.get(item.id) ?? 0)}</td>
+                    </tr>
+                  ))}
+                </Table>
+              )}
+            </Section>
+          )}
+          {manage && (
+            <details className="group mt-10 border border-line">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-5 text-[0.98rem] transition-[background-color] duration-150 hover:bg-raised [&::-webkit-details-marker]:hidden">
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden
+                  className="size-4 shrink-0 fill-none stroke-current stroke-2 text-mute transition-[rotate] duration-200 group-open:rotate-90"
+                >
+                  <path d="M9 6l6 6-6 6" />
+                </svg>
+                Gérer les coffres
+                <span className="text-[0.82rem] tabular-nums text-mute">{warehouses.length}</span>
+              </summary>
+              <div className="border-t border-line p-5">
+                <Help>
+                  Chaque entrepôt a son salon registre sur Discord. Pour l’identifiant : clic droit
+                  sur le salon, « Copier l’identifiant » (mode développeur de Discord activé).
+                </Help>
+                <ul className="mb-6 flex flex-col gap-2">
+                  {warehouses.map((w) => (
+                    <li key={w.id} className=" bg-ground/40 p-2 border border-line">
+                      <div className="flex flex-wrap items-center gap-3 px-2">
+                        <span className="min-w-0 flex-1 truncate text-ink">{w.name}</span>
+                        {w.discordChannelId ? (
+                          <Badge tone="ok">Salon lié</Badge>
+                        ) : (
+                          <Badge>Pas de salon</Badge>
+                        )}
+                        <form action={deleteWarehouse}>
+                          <input type="hidden" name="id" value={w.id} />
+                          <button type="submit" className={dangerButtonClass}>
+                            Supprimer
+                          </button>
+                        </form>
+                      </div>
+                      <Disclosure summary="Modifier">
+                        <ActionForm
+                          action={saveWarehouse}
+                          submit="Enregistrer"
+                          reset={false}
+                          variant="ghost"
+                        >
+                          <input type="hidden" name="id" value={w.id} />
+                          <div className="grid gap-4 sm:grid-cols-2">
+                            <Field label="Nom">
+                              <input
+                                name="name"
+                                required
+                                maxLength={60}
+                                defaultValue={w.name}
+                                className={inputClass}
+                              />
+                            </Field>
+                            <Field label="Identifiant du salon registre">
+                              <input
+                                name="discordChannelId"
+                                inputMode="numeric"
+                                defaultValue={w.discordChannelId ?? ''}
+                                className={inputClass}
+                              />
+                            </Field>
+                          </div>
+                        </ActionForm>
+                      </Disclosure>
+                    </li>
+                  ))}
+                </ul>
+                <ActionForm
+                  action={saveWarehouse}
+                  submit="Ajouter l’entrepôt"
+                  success="Entrepôt ajouté."
+                  variant="ghost"
+                >
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Field label="Nouvel entrepôt">
+                      <input
+                        name="name"
+                        required
+                        maxLength={60}
+                        placeholder="Entrepôt 1t"
+                        className={inputClass}
+                      />
+                    </Field>
+                    <Field label="Identifiant du salon registre (facultatif)">
+                      <input name="discordChannelId" inputMode="numeric" className={inputClass} />
+                    </Field>
+                  </div>
+                </ActionForm>
+              </div>
+            </details>
+          )}
         </>
       )}
 
@@ -376,128 +531,53 @@ export default async function StockPage({
         </Section>
       )}
 
-      {manage && view === 'entrepots' && (
-        <Section
-          title="Entrepôts"
-          action={<span className="text-xs tabular-nums text-mute">{warehouses.length}</span>}
-        >
-          <Help>
-            Chaque entrepôt a son salon registre sur Discord. Pour l’identifiant : clic droit sur le
-            salon, « Copier l’identifiant » (mode développeur de Discord activé).
-          </Help>
-          <ul className="mb-6 flex flex-col gap-2">
-            {warehouses.map((w) => (
-              <li key={w.id} className=" bg-ground/40 p-2 border border-line">
-                <div className="flex flex-wrap items-center gap-3 px-2">
-                  <span className="min-w-0 flex-1 truncate text-ink">{w.name}</span>
-                  {w.discordChannelId ? (
-                    <Badge tone="ok">Salon lié</Badge>
-                  ) : (
-                    <Badge>Pas de salon</Badge>
-                  )}
-                  <form action={deleteWarehouse}>
-                    <input type="hidden" name="id" value={w.id} />
-                    <button type="submit" className={dangerButtonClass}>
-                      Supprimer
-                    </button>
-                  </form>
-                </div>
-                <Disclosure summary="Modifier">
-                  <ActionForm
-                    action={saveWarehouse}
-                    submit="Enregistrer"
-                    reset={false}
-                    variant="ghost"
-                  >
-                    <input type="hidden" name="id" value={w.id} />
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <Field label="Nom">
-                        <input
-                          name="name"
-                          required
-                          maxLength={60}
-                          defaultValue={w.name}
-                          className={inputClass}
-                        />
-                      </Field>
-                      <Field label="Identifiant du salon registre">
-                        <input
-                          name="discordChannelId"
-                          inputMode="numeric"
-                          defaultValue={w.discordChannelId ?? ''}
-                          className={inputClass}
-                        />
-                      </Field>
-                    </div>
-                  </ActionForm>
-                </Disclosure>
-              </li>
-            ))}
-          </ul>
-          <ActionForm
-            action={saveWarehouse}
-            submit="Ajouter l’entrepôt"
-            success="Entrepôt ajouté."
-            variant="ghost"
-          >
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Nouvel entrepôt">
-                <input
-                  name="name"
-                  required
-                  maxLength={60}
-                  placeholder="Entrepôt 1t"
-                  className={inputClass}
-                />
-              </Field>
-              <Field label="Identifiant du salon registre (facultatif)">
-                <input name="discordChannelId" inputMode="numeric" className={inputClass} />
-              </Field>
-            </div>
-          </ActionForm>
-        </Section>
-      )}
-
       {manage && view === 'catalogue' && (
         <Section
           title="Catalogue"
-          action={<span className="text-xs tabular-nums text-mute">{items.length}</span>}
+          action={<span className="text-xs tabular-nums text-mute">{allItems.length}</span>}
         >
-          <Help>
-            {Object.entries(RULE_LABELS).map(([key, label]) => (
-              <span key={key} className="block">
-                <span className="text-ink">{label}</span> :{' '}
-                {RULE_HELP[key as keyof typeof RULE_HELP]}
-              </span>
-            ))}
-            <span className="mt-2 block">
-              Un objet inconnu lu dans un registre est ajouté tout seul dans « Divers ».
-            </span>
-          </Help>
-          <ul className="mb-6 flex flex-col gap-2">
-            {items.map((item) => (
-              <li key={item.id} className=" bg-ground/40 p-2 border border-line">
-                <div className="flex flex-wrap items-center gap-3 px-2">
-                  <span className="min-w-0 flex-1 truncate text-ink">{item.name}</span>
-                  <span className="text-xs text-mute">{CATEGORY_LABELS[item.category]}</span>
-                  <Badge tone={item.rule === 'CONSUMABLE' ? 'neutral' : 'gold'}>
-                    {RULE_LABELS[item.rule]}
-                  </Badge>
-                  <form action={deleteItem}>
-                    <input type="hidden" name="id" value={item.id} />
-                    <button type="submit" className={dangerButtonClass}>
-                      Supprimer
-                    </button>
-                  </form>
-                </div>
-                <Disclosure summary="Modifier">
-                  <ActionForm action={saveItem} submit="Enregistrer" reset={false} variant="ghost">
-                    <ItemFields item={item} />
-                  </ActionForm>
-                </Disclosure>
-              </li>
-            ))}
-          </ul>
+          <Help>Un objet inconnu lu dans un registre est ajouté tout seul dans « Divers ».</Help>
+          {/* Une liste par catégorie ; l'ajout se fait en bas en choisissant la catégorie. */}
+          {(Object.keys(CATEGORY_LABELS) as ItemCategoryKey[]).map((category) => {
+            const inCategory = allItems.filter((i) => i.category === category);
+            if (inCategory.length === 0) return null;
+            return (
+              <div key={category} className="mb-8">
+                <h3 className="mb-3 flex items-baseline justify-between border-b border-line pb-2 font-didone text-[1.3rem]">
+                  {CATEGORY_LABELS[category]}
+                  <span className="font-gestion text-xs tabular-nums text-mute">
+                    {inCategory.length}
+                    {isWeaponCategory(category) && ' · suivies dans Armes'}
+                  </span>
+                </h3>
+                <ul className="flex flex-col gap-2">
+                  {inCategory.map((item) => (
+                    <li key={item.id} className=" bg-ground/40 p-2 border border-line">
+                      <div className="flex flex-wrap items-center gap-3 px-2">
+                        <span className="min-w-0 flex-1 truncate text-ink">{item.name}</span>
+                        <form action={deleteItem}>
+                          <input type="hidden" name="id" value={item.id} />
+                          <button type="submit" className={dangerButtonClass}>
+                            Supprimer
+                          </button>
+                        </form>
+                      </div>
+                      <Disclosure summary="Modifier">
+                        <ActionForm
+                          action={saveItem}
+                          submit="Enregistrer"
+                          reset={false}
+                          variant="ghost"
+                        >
+                          <ItemFields item={item} />
+                        </ActionForm>
+                      </Disclosure>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
           <ActionForm
             action={saveItem}
             submit="Ajouter l’objet"

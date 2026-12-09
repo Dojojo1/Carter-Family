@@ -57,7 +57,6 @@ export default async function AccountingPage() {
     cursor = new Date(range.start.getTime() - 12 * 3600 * 1000);
   }
   const peak = Math.max(1, ...history.map((h) => Math.abs(h.profit)));
-  const launderings = recent.filter((e) => e.kind === 'LAUNDERING');
 
   return (
     <>
@@ -199,26 +198,6 @@ export default async function AccountingPage() {
         </Section>
       )}
 
-      <Section title="Blanchiments récents">
-        {launderings.length === 0 ? (
-          <Empty>Aucun blanchiment ces 8 dernières semaines.</Empty>
-        ) : (
-          <Table head={['Quand', 'Où', 'Sale donné', 'Propre reçu', 'Taux']} minWidth={560}>
-            {launderings.map((e) => (
-              <tr key={e.id}>
-                <td className="tabular-nums text-mute">{formatDateTime(e.at)}</td>
-                <td>{e.label}</td>
-                <td className="tabular-nums">{dollars(e.amount)}</td>
-                <td className="tabular-nums">{dollars(e.cleanAmount ?? 0)}</td>
-                <td>
-                  <Badge tone="gold">{launderingRate(e.amount, e.cleanAmount ?? 0)} %</Badge>
-                </td>
-              </tr>
-            ))}
-          </Table>
-        )}
-      </Section>
-
       <Section title="Écritures">
         {recent.length === 0 ? (
           <Empty>
@@ -239,6 +218,8 @@ export default async function AccountingPage() {
                 <td>
                   {e.label}
                   <span className="block text-xs text-mute">
+                    {e.kind === 'LAUNDERING' &&
+                      `${dollars(e.cleanAmount ?? 0)} propre reçu · taux ${launderingRate(e.amount, e.cleanAmount ?? 0)} % · `}
                     {e.activityId
                       ? 'Depuis une activité'
                       : `Par ${e.createdBy?.username ?? 'compte supprimé'}`}
