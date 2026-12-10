@@ -23,7 +23,7 @@ webhook écrit chaque retrait et dépôt. Tout se déclare sur le site, jamais d
 - **Semaine** : du lundi 00:00 au dimanche 24:00, heure de Paris. La clôture (avertissements de
   quota) se fait au premier passage sur la gestion après la fin de semaine, une seule fois.
 - **Espace perso** : un compte est relié à un membre ; photo de profil stockée en base (table `Image`,
-  servie par `/api/images/[id]`, PNG, JPEG ou WebP de 2 Mo au plus, type vérifié sur les octets).
+  servie par `/api/images/[id]`, PNG, JPEG ou WebP de 10 Mo au plus, type vérifié sur les octets).
 - **Agenda** : événements perso ou famille, rappel en minutes, répétition hebdomadaire. L'envoi des
   rappels par le bot viendra avec la connexion Discord.
 - **Réglages** : table clé-valeur (`Setting`) pour la tolérance et les identifiants Discord.

@@ -27,6 +27,9 @@ Plan produit validé ([PLAN.md](PLAN.md)). Faits : grades tirés des rôles Disc
 ([ADR 0006](decisions/0006-grades-from-discord-roles.md)) ; onglets Stock, Armes, Mes actions, Braquages, La semaine, Comptes,
 Comptabilité, Mon espace, Agenda et Réglages ([ADR 0007](decisions/0007-stock-activities-accounting.md)).
 Gestion redessinée en style « noir » ([ADR 0008](decisions/0008-management-noir-style.md)).
+DA « Nuit × Console », noir, chrome et or ([ADR 0012](decisions/0012-chrome-gold-night.md)).
+Contrats garage, catégories et photos des coffres ([ADR 0013](decisions/0013-warehouse-categories-contracts.md)).
+Coffres créés et renommés depuis les salons Discord `entrepot-…` ([ADR 0014](decisions/0014-warehouses-from-discord.md)).
 Justifications retirées entièrement (plus de règle par objet ni de calcul d'écart) : chacun note ses actions
 en cinq écrans simples ([ADR 0010](decisions/0010-self-declared-actions.md)).
 Armes suivies une à une par numéro de série, catégories Labo et Argent, téléphone et identifiant en jeu des
@@ -57,8 +60,9 @@ Parcours « Mes actions » testé dans un navigateur en 1440 et 390 px (noter, c
 - Base locale dans `template1` : `prisma migrate dev` échoue (copie temporaire qui hérite des tables) ;
   migrations écrites avec `prisma migrate diff` puis appliquées par `prisma migrate deploy`.
 - Docker absent du poste : image construite seulement par Coolify, jamais en local.
-- Gestion pas encore en ligne : il faudra une base PostgreSQL sur Coolify, `SESSION_SECRET`
-  et `prisma migrate deploy`. Image Docker avec Prisma jamais construite localement.
+- Gestion pas encore en ligne : base PostgreSQL créée sur Coolify par l'utilisateur ; restent
+  `DATABASE_URL`, `SESSION_SECRET` et le compte propriétaire. Les migrations s'appliquent au démarrage
+  du site ([ADR 0015](decisions/0015-migrations-on-start.md)), jamais essayé avec Docker. Image Docker avec Prisma jamais construite localement.
 - Base locale `prisma dev` : une seule connexion, donc arrêter le site avant `pnpm gestion:owner`.
 - HTTPS non valide sur l'adresse `sslip.io` : un vrai nom de domaine est nécessaire.
 - `next start` avertit à cause de `output: standalone` (fonctionne ; les images utilisent `server.js`).

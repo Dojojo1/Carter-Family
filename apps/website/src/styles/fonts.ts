@@ -10,3 +10,5 @@ import '@fontsource-variable/bodoni-moda/standard.css';
 import '@fontsource-variable/bodoni-moda/standard-italic.css';
 import '@fontsource-variable/inter-tight/wght.css';
 import '@fontsource-variable/inter-tight/wght-italic.css';
+// Étiquettes « console » de la gestion (ADR 0012).
+import '@fontsource-variable/jetbrains-mono/wght.css';

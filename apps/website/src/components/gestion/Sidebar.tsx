@@ -1,10 +1,14 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/utils/cn';
+import { GestionAmbience } from './GestionAmbience';
 import { Icon, type IconName } from './Icon';
+
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 
 export type NavLink = { href: string; label: string; icon: IconName; count?: number };
 
@@ -16,7 +20,7 @@ type Props = {
   children: ReactNode;
 };
 
-function isActive(pathname: string, href: string) {
+export function isActive(pathname: string, href: string) {
   return href === '/gestion' ? pathname === href : pathname.startsWith(href);
 }
 
@@ -41,11 +45,11 @@ export function Crown({ className }: { className?: string }) {
 /** Nom de la famille : couronne, « CARTER » espacé, « famiglia » en italique. */
 export function Wordmark({ size = 'md' }: { size?: 'md' | 'lg' }) {
   return (
-    <span className="flex items-center gap-3 whitespace-nowrap text-ink">
+    <span className="flex items-center gap-3 whitespace-nowrap text-or">
       <Crown className={size === 'lg' ? 'h-6 w-8' : 'h-5 w-7'} />
       <span
         className={cn(
-          'font-didone tracking-[0.42em]',
+          'g-metal font-didone tracking-[0.42em]',
           size === 'lg' ? 'text-[1.9rem]' : 'text-[1.35rem]',
         )}
       >
@@ -53,7 +57,7 @@ export function Wordmark({ size = 'md' }: { size?: 'md' | 'lg' }) {
       </span>
       <span
         className={cn(
-          '-ml-1.5 font-didone italic text-mute',
+          'g-gold -ml-1.5 font-didone italic',
           size === 'lg' ? 'text-xl' : 'text-[1.05rem]',
         )}
       >
@@ -79,21 +83,25 @@ export function GestionShell({ links, username, role, logout, children }: Props)
   }, [pathname]);
 
   return (
-    <div className="gestion-root min-h-dvh antialiased lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line lg:flex">
+    <div className="gestion-root min-h-dvh antialiased lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
+      <GestionAmbience />
+      <aside className="sticky top-0 hidden h-dvh flex-col bg-[rgba(16,15,17,0.52)] backdrop-blur-[22px] backdrop-saturate-[1.4] lg:flex">
         <Link
           href="/gestion"
           aria-label="Carter Famiglia, accueil de la gestion"
-          className="block px-8 pb-10 pt-9 text-ink"
+          className="block px-6 pb-8 pt-7"
         >
-          <Crown className="h-5 w-7" />
-          <span className="mt-4 block font-didone text-[1.5rem] leading-none tracking-[0.4em]">
-            CARTER
-          </span>
-          <span className="mt-1 block font-didone text-[1.05rem] italic text-mute">famiglia</span>
+          <Image
+            src={`${BASE}/images/gestion/logo.webp`}
+            alt=""
+            width={640}
+            height={455}
+            priority
+            className="mx-auto h-auto w-[150px] drop-shadow-[0_0_18px_rgba(216,180,106,0.25)]"
+          />
         </Link>
-        <nav aria-label="Gestion" className="min-h-0 flex-1 overflow-y-auto pb-6">
-          <ul>
+        <nav aria-label="Gestion" className="min-h-0 flex-1 overflow-y-auto px-3.5 pb-4">
+          <ul className="flex flex-col gap-0.5">
             {links.map((link) => {
               const active = isActive(pathname, link.href);
               return (
@@ -102,16 +110,17 @@ export function GestionShell({ links, username, role, logout, children }: Props)
                     href={link.href}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'flex h-11 items-center gap-3.5 border-l px-8 text-[0.74rem] uppercase tracking-[0.16em] transition-[color,border-color] duration-200',
+                      'flex h-10 items-center gap-3 rounded-[9px] px-3.5 text-[0.9rem] transition-[color,background-color,box-shadow] duration-200',
                       active
-                        ? 'border-ink text-ink'
-                        : 'border-transparent text-mute hover:text-ink',
+                        ? 'bg-white/[0.07] text-ink shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]'
+                        : 'text-[#b6b0a8] hover:bg-white/[0.04] hover:text-ink',
                     )}
                   >
-                    <Icon name={link.icon} className="size-4 shrink-0" />
+                    <Icon name={link.icon} className={cn('size-4 shrink-0', active && 'text-or')} />
                     <span className="truncate">{link.label}</span>
+                    {active && !link.count ? <span aria-hidden className="g-led ml-auto" /> : null}
                     {link.count ? (
-                      <span className="ml-auto font-didone text-[1rem] tracking-normal text-danger">
+                      <span className="ml-auto font-didone text-[1rem] text-danger">
                         {link.count}
                         <span className="sr-only"> à traiter</span>
                       </span>
@@ -122,13 +131,13 @@ export function GestionShell({ links, username, role, logout, children }: Props)
             })}
           </ul>
         </nav>
-        <div className="border-t border-line px-8 py-5">
+        <div className="mx-3.5 border-t border-white/10 px-1 py-4">
           <AccountMenu username={username} role={role} logout={logout} up />
         </div>
       </aside>
 
       <div className="min-w-0">
-        <header className="border-b border-line lg:hidden">
+        <header className="g-glass relative border-b border-line lg:hidden">
           <div className="flex h-[72px] items-center justify-between gap-4 px-5 sm:px-8">
             <Link href="/gestion" aria-label="Carter Famiglia, accueil de la gestion">
               <Wordmark />
@@ -150,7 +159,7 @@ export function GestionShell({ links, username, role, logout, children }: Props)
                       className={cn(
                         'relative flex h-12 items-center gap-1.5 border-b text-[0.74rem] uppercase tracking-[0.16em] transition-[color,border-color] duration-200',
                         active
-                          ? 'border-ink text-ink'
+                          ? 'border-or text-or'
                           : 'border-transparent text-mute hover:text-ink',
                       )}
                     >
@@ -168,7 +177,7 @@ export function GestionShell({ links, username, role, logout, children }: Props)
             </ul>
           </nav>
         </header>
-        <main className="gestion-enter mx-auto flex max-w-[1320px] flex-col gap-14 px-5 pb-24 pt-10 sm:px-8 lg:px-12 lg:pt-14">
+        <main className="gestion-enter mx-auto flex max-w-[1320px] flex-col gap-5 px-4 pb-6 pt-4 sm:px-6 lg:px-6 lg:pt-4">
           {children}
         </main>
       </div>
@@ -176,7 +185,7 @@ export function GestionShell({ links, username, role, logout, children }: Props)
   );
 }
 
-function AccountMenu({
+export function AccountMenu({
   username,
   role,
   logout,

@@ -38,6 +38,7 @@ describe('warehouse log lines', () => {
       {
         id: '900000000000000500',
         channelId: '900000000000000400',
+        channelName: '📦・entrepot-drogue-01',
         createdAt: new Date('2026-12-08T20:00:00Z'),
         embeds: [{ title, description: '**Lucia Carter** a retiré 10x Pochon de coke' }],
       },
@@ -49,6 +50,7 @@ describe('warehouse log lines', () => {
       quantity: 10,
       itemName: 'Pochon de coke',
       channelId: '900000000000000400',
+      channelName: '📦・entrepot-drogue-01',
       messageId: '900000000000000500',
       at: '2026-12-08T20:00:00.000Z',
     });

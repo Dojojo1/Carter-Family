@@ -21,7 +21,7 @@ export function Stat({
       <p
         className={cn(
           'mt-1.5 whitespace-nowrap font-didone text-[1.3rem] leading-none tracking-[-0.02em] lg:text-[1.5rem]',
-          tone === 'good' ? 'text-ok' : tone === 'bad' ? 'text-danger' : 'text-ink',
+          tone === 'good' ? 'text-ok' : tone === 'bad' ? 'g-alert text-danger' : 'g-metal',
         )}
       >
         {value}
@@ -32,7 +32,11 @@ export function Stat({
 }
 
 export function StatGrid({ children }: { children: ReactNode }) {
-  return <div className="grid grid-cols-2 border-y border-line lg:grid-cols-4">{children}</div>;
+  return (
+    <div className="g-glass g-corners g-stats relative grid grid-cols-2 rounded-[14px] px-5 py-2 sm:px-7 lg:grid-cols-4">
+      {children}
+    </div>
+  );
 }
 
 const BADGE = {
@@ -137,21 +141,44 @@ export function Table({
   head,
   children,
   minWidth = 640,
+  dense = false,
+  scrollClass,
 }: {
   head: ReactNode[];
   children: ReactNode;
   minWidth?: number;
+  /** Version resserrée (accueil). */
+  dense?: boolean;
+  /** Hauteur maximale : le tableau défile dans son cadre, en-tête figé. */
+  scrollClass?: string;
 }) {
+  const pad = dense
+    ? 'text-[0.85rem] [&_td]:py-2.5 [&_th[scope=row]]:py-2.5'
+    : 'text-[0.95rem] [&_td]:py-4 [&_th[scope=row]]:py-4';
   return (
-    <div className="-mx-2 overflow-x-auto px-2">
+    <div
+      className={cn(
+        '-mx-2 overflow-x-auto px-2',
+        scrollClass && cn('overflow-y-auto', scrollClass),
+      )}
+    >
       <table
         style={{ minWidth }}
-        className="w-full border-separate border-spacing-0 text-[0.95rem] tabular-nums [&_td]:border-b [&_td]:border-line [&_td]:py-4 [&_td]:pr-5 [&_th[scope=row]]:border-b [&_th[scope=row]]:border-line [&_th[scope=row]]:py-4 [&_th[scope=row]]:pr-5 [&_th[scope=row]]:font-normal [&_tbody_tr]:transition-[background-color] [&_tbody_tr]:duration-150 [&_tbody_tr:hover]:bg-raised"
+        className={cn(
+          'w-full border-separate border-spacing-0 tabular-nums [&_td]:border-b [&_td]:border-line [&_td]:pr-5 [&_th[scope=row]]:border-b [&_th[scope=row]]:border-line [&_th[scope=row]]:pr-5 [&_th[scope=row]]:font-normal [&_tbody_tr]:transition-[background-color] [&_tbody_tr]:duration-150 [&_tbody_tr:hover]:bg-raised',
+          pad,
+        )}
       >
         <thead>
           <tr className="text-left text-[0.68rem] uppercase tracking-[0.18em] text-mute">
             {head.map((h, i) => (
-              <th key={i} className="border-b border-line pb-3 pr-5 font-normal">
+              <th
+                key={i}
+                className={cn(
+                  'border-b border-line pb-3 pr-5 font-normal',
+                  scrollClass && 'sticky top-0 z-[1] bg-[#121113] pt-1',
+                )}
+              >
                 {h}
               </th>
             ))}

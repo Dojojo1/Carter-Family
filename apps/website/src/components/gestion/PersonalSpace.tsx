@@ -102,7 +102,7 @@ export async function PersonalSpace({
               className="min-w-0 flex-1"
             >
               <input type="hidden" name="memberId" value={member.id} />
-              <Field label="Nouvelle photo (PNG, JPEG ou WebP, 2 Mo au plus)">
+              <Field label="Nouvelle photo (PNG, JPEG ou WebP, 10 Mo au plus)">
                 <input
                   name="photo"
                   type="file"

@@ -4,8 +4,9 @@ import { Empty, Help, SubNav, Table } from '@/components/gestion/bits';
 import { Submit } from '@/components/gestion/forms';
 import { PageHero } from '@/components/gestion/PageHero';
 import { Section } from '@/components/gestion/Panel';
+import { Cell, QuotaCell } from '@/components/gestion/WeekCells';
 import { inputClass } from '@/components/gestion/styles';
-import { ACTION_SUGGESTIONS, count, dollars } from '@/config/management-labels';
+import { ACTION_SUGGESTIONS, count } from '@/config/management-labels';
 import { loadTeamWeek } from '@/server/dashboard';
 import { can } from '@/server/permissions';
 import { QUOTAS } from '@/server/quotas';
@@ -14,26 +15,6 @@ import { formatDay, previousWeek, weekRange } from '@/server/week';
 import { cn } from '@/utils/cn';
 
 export const metadata: Metadata = { title: 'La semaine' };
-
-/** Nombre grisé quand il vaut zéro, pour que ce qui a été fait ressorte. */
-function Cell({ value, money = false }: { value: number; money?: boolean }) {
-  return (
-    <td className={cn('tabular-nums', value === 0 ? 'text-mute/60' : 'text-ink')}>
-      {money ? dollars(value) : count(value)}
-    </td>
-  );
-}
-
-/** Nombre suivi d'un quota : vert s'il est atteint, rouge sinon ; normal sans quota. */
-function QuotaCell({ value, target }: { value: number; target: number }) {
-  if (target === 0) return <Cell value={value} />;
-  return (
-    <td className="whitespace-nowrap tabular-nums">
-      <span className={value >= target ? 'text-ok' : 'text-danger'}>{count(value)}</span>
-      <span className="text-mute"> / {count(target)}</span>
-    </td>
-  );
-}
 
 export default async function WeekPage({
   searchParams,

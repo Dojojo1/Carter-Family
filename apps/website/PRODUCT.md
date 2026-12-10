@@ -39,7 +39,7 @@ avec quotas par grade et avertissements automatiques.
 
 - Toutes les fonctions et permissions existantes sont conservées par toute refonte visuelle.
 - Données sensibles du jeu (argent sale, armes) : accès réservé aux comptes connectés, selon droits.
-- Images (avatars) stockées en base, PNG/JPEG/WebP ≤ 2 Mo.
+- Images (avatars) stockées en base, PNG/JPEG/WebP ≤ 10 Mo.
 - Interface en français ; code en anglais.
 - Pas encore faits : messages envoyés par le bot, photos du vitrine éditables, connexion Discord.
 

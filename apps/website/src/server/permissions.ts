@@ -11,6 +11,8 @@ export const PERMISSIONS = [
   { key: 'personal.viewAll', label: 'Voir les espaces perso' },
   { key: 'warnings.manage', label: 'Gérer les avertissements' },
   { key: 'agenda.family', label: 'Créer un événement famille' },
+  { key: 'contracts.view', label: 'Voir les contrats garage' },
+  { key: 'contracts.manage', label: 'Gérer les contrats garage' },
   { key: 'settings.manage', label: 'Gérer les réglages' },
   { key: 'accounts.manage', label: 'Gérer les comptes' },
   { key: 'permissions.manage', label: 'Gérer grades et droits' },

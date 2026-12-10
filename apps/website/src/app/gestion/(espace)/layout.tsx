@@ -1,10 +1,16 @@
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
 import { logout } from '@/app/gestion/actions';
+import { DockShell } from '@/components/gestion/DockShell';
 import { GestionShell, type NavLink } from '@/components/gestion/Sidebar';
 import { can } from '@/server/permissions';
 import { closePreviousWeek } from '@/server/quotas';
 import { requireAccount, requireDatabase } from '@/server/session';
+import { weekRange } from '@/server/week';
+
+/** Disposition choisie (ADR 0012) : la barre latérale par défaut, le dock gardé en réserve. */
+const LAYOUT_COOKIE = 'gestion-disposition';
 
 export const metadata: Metadata = {
   title: { default: 'Gestion', template: '%s — Gestion' },
@@ -30,6 +36,8 @@ export default async function ManagementLayout({ children }: { children: ReactNo
       { href: '/gestion/stock', label: 'Stock', icon: 'box' },
       { href: '/gestion/armes', label: 'Armes', icon: 'target' },
     );
+  if (can(account, 'contracts.view'))
+    links.push({ href: '/gestion/contrats', label: 'Contrats', icon: 'contract' });
   if (can(account, 'accounting.view'))
     links.push({ href: '/gestion/comptabilite', label: 'Comptabilité', icon: 'ledger' });
   if (can(account, 'members.view'))
@@ -41,13 +49,22 @@ export default async function ManagementLayout({ children }: { children: ReactNo
   if (can(account, 'settings.manage'))
     links.push({ href: '/gestion/reglages', label: 'Réglages', icon: 'gear' });
 
+  const role = account.isOwner ? 'Propriétaire' : (account.grade?.name ?? 'Sans grade');
+  if ((await cookies()).get(LAYOUT_COOKIE)?.value === 'dock')
+    return (
+      <DockShell
+        links={links}
+        username={account.username}
+        role={role}
+        logout={logout}
+        weekEnd={weekRange().end.toISOString()}
+      >
+        {children}
+      </DockShell>
+    );
+
   return (
-    <GestionShell
-      links={links}
-      username={account.username}
-      role={account.isOwner ? 'Propriétaire' : (account.grade?.name ?? 'Sans grade')}
-      logout={logout}
-    >
+    <GestionShell links={links} username={account.username} role={role} logout={logout}>
       {children}
     </GestionShell>
   );

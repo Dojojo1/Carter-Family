@@ -3,6 +3,7 @@ export const CATEGORY_LABELS = {
   DRUGS: 'Drogue',
   RAW_MATERIALS: 'Récolte',
   LAB: 'Labo',
+  FOOD: 'Nourriture',
   AMMO: 'Munitions',
   HEIST_GEAR: 'Utilitaire',
   MONEY: 'Argent',
@@ -13,7 +14,25 @@ export const CATEGORY_LABELS = {
   MISC: 'Divers',
 } as const;
 
+export const CONTRACT_STATUS_LABELS = {
+  ACTIVE: 'En cours',
+  DONE: 'Terminé',
+  CANCELLED: 'Annulé',
+} as const;
+
 export type ItemCategoryKey = keyof typeof CATEGORY_LABELS;
+
+/** Catégories proposées pour un coffre (ADR 0013), dans l'ordre d'affichage du stock. */
+export const WAREHOUSE_CATEGORIES = [
+  'DRUGS',
+  'RAW_MATERIALS',
+  'LAB',
+  'FOOD',
+  'HEIST_GEAR',
+  'AMMO',
+  'MONEY',
+  'MISC',
+] as const satisfies readonly ItemCategoryKey[];
 
 /** Catégories suivies arme par arme dans l'onglet Armes (ADR 0011), pas dans le stock. */
 export const WEAPON_CATEGORIES: readonly ItemCategoryKey[] = [

@@ -40,9 +40,17 @@ export function Section({
   className?: string | undefined;
 }) {
   return (
-    <section id={id} className={cn('min-w-0 scroll-mt-28', className)}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-ink pb-4">
-        <h2 className="font-didone text-[2rem] leading-tight tracking-[-0.01em]">{title}</h2>
+    <section
+      id={id}
+      className={cn(
+        'g-glass g-corners relative min-w-0 scroll-mt-28 rounded-[14px] px-5 py-6 sm:px-7',
+        className,
+      )}
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-white/10 pb-4">
+        <h2 className="g-metal font-didone text-[2rem] leading-tight tracking-[-0.01em]">
+          {title}
+        </h2>
         {action && (
           <div className="text-[0.72rem] uppercase tracking-[0.18em] text-mute">{action}</div>
         )}

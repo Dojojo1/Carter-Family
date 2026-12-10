@@ -1,19 +1,19 @@
 /** Styles et libellés partagés par les pages serveur et les formulaires client. */
 export const inputClass =
-  'h-11 w-full border-0 border-b border-line bg-transparent px-0 font-gestion text-[1rem] normal-case tracking-normal text-ink outline-none transition-[border-color] duration-200 placeholder:text-mute/70 hover:border-mute focus:border-ink focus-visible:outline-none disabled:opacity-50 [&>option]:bg-ground';
+  'h-11 w-full border-0 border-b border-line bg-transparent px-0 font-gestion text-[1rem] normal-case tracking-normal text-ink outline-none transition-[border-color] duration-200 placeholder:text-mute/70 hover:border-mute focus:border-or focus-visible:outline-none disabled:opacity-50 [&>option]:bg-ground';
 export const textareaClass = inputClass.replace('h-11', 'min-h-24 py-2.5');
 export const labelClass =
   'flex flex-col gap-1 text-[0.7rem] font-normal uppercase tracking-[0.18em] text-mute';
 
 const button =
-  'inline-flex h-12 items-center justify-center gap-2 px-7 text-[0.76rem] font-normal uppercase tracking-[0.2em] transition-[background-color,color,border-color,opacity,scale] duration-200 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50';
-export const primaryButtonClass = `${button} bg-ink text-ground hover:bg-white`;
-export const ghostButtonClass = `${button} border border-line text-ink hover:border-ink`;
+  'inline-flex h-12 items-center justify-center gap-2 rounded-full px-7 text-[0.76rem] font-normal uppercase tracking-[0.2em] transition-[background-color,color,border-color,opacity,scale] duration-200 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50';
+export const primaryButtonClass = `${button} g-btn-white hover:brightness-105`;
+export const ghostButtonClass = `${button} g-btn-glass`;
 export const dangerButtonClass =
   'inline-flex h-10 items-center gap-2 text-[0.72rem] uppercase tracking-[0.18em] text-mute transition-[color] duration-150 hover:text-danger';
 /** Lien d'action souligné (« Tout voir », « Valider »…). */
 export const linkClass =
-  'text-[0.72rem] uppercase tracking-[0.18em] text-ink underline decoration-line underline-offset-[6px] transition-[text-decoration-color] duration-200 hover:decoration-ink';
+  'text-[0.72rem] uppercase tracking-[0.18em] text-ink underline decoration-line underline-offset-[6px] transition-[text-decoration-color] duration-200 hover:decoration-or';
 
 export const STATUS_LABELS = { ACTIVE: 'Actif', ABSENT: 'Absent', LEFT: 'Parti' } as const;
 export const STATUS_DOT = {

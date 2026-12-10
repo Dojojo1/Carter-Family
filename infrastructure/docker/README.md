@@ -46,7 +46,7 @@ dépendance database désactivée ; /ready ne prouve alors pas une connexion à 
 
 Les ports des applications sont publiés uniquement sur 127.0.0.1. Le volume postgres-data est persistant.
 Ne pas utiliser down --volumes sans autorisation : cette commande supprimerait les données locales.
-Les migrations et seeds ne sont jamais exécutés automatiquement.
+Les migrations sont appliquées au démarrage du site quand `DATABASE_URL` est fournie (ADR 0015) ; aucun seed.
 
 ## Sources techniques
 

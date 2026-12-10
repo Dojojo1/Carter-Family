@@ -32,6 +32,8 @@ export function parseRegistreEmbed(
 export interface MessageLike {
   id: string;
   channelId: string;
+  /** Nom du salon (« entrepot-drogue-01 »), quand il en a un. */
+  channelName?: string | null;
   createdAt: Date;
   embeds: readonly EmbedLike[];
 }
@@ -42,6 +44,7 @@ export async function forwardRegistreMessage(
   api: Pick<ApiClient, 'postRegistreMovement'>,
 ) {
   const results = [];
+  const { channelName } = message;
   for (const embed of message.embeds) {
     const line = parseRegistreEmbed(embed);
     if (!line) continue;
@@ -49,6 +52,7 @@ export async function forwardRegistreMessage(
       await api.postRegistreMovement({
         ...line,
         channelId: message.channelId,
+        ...(channelName ? { channelName: channelName.slice(0, 100) } : {}),
         messageId: message.id,
         at: message.createdAt.toISOString(),
       }),

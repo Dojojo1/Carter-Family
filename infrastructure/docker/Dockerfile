@@ -11,15 +11,25 @@ FROM dependencies AS website-build
 RUN pnpm exec turbo run build --filter=@carter-family/website...
 RUN mkdir -p apps/website/public
 
+# Outil Prisma et migrations, pour mettre la base à jour au démarrage du site (ADR 0015).
+FROM dependencies AS database-tools
+RUN pnpm --filter @carter-family/database deploy /database
+
 FROM node:26.13.1-slim AS website
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
+# OpenSSL : requis par le moteur de migration de Prisma.
+RUN apt-get update \
+  && apt-get install --yes --no-install-recommends openssl ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
 COPY --from=website-build --chown=node:node /workspace/apps/website/.next/standalone ./
 COPY --from=website-build --chown=node:node /workspace/apps/website/.next/static ./apps/website/.next/static
 COPY --from=website-build --chown=node:node /workspace/apps/website/public ./apps/website/public
+COPY --from=database-tools --chown=node:node /database ./database
+COPY --chown=node:node infrastructure/docker/website-start.sh ./start.sh
 USER node
 EXPOSE 3000
-CMD ["node", "apps/website/server.js"]
+CMD ["sh", "./start.sh"]
 
 FROM dependencies AS discord-bot-build
 RUN pnpm exec turbo run build --filter=@carter-family/discord-bot...

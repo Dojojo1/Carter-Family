@@ -4,10 +4,10 @@ Une ressource par application, build pack **Dockerfile** : contexte = racine du 
 Dockerfile `/infrastructure/docker/Dockerfile`, cible (« Docker Build Stage Target ») ci-dessous.
 Sans cible, Docker construit la dernière étape (le bot) et le conteneur redémarre en boucle.
 
-| Application          | Cible         | Port | Variables et contrôle                                                                          |
-| -------------------- | ------------- | ---- | ---------------------------------------------------------------------------------------------- |
-| Site, gestion et API | `website`     | 3000 | `SESSION_SECRET`, `DATABASE_URL`, `API_SERVICE_CREDENTIAL`, plus tard OAuth ; `GET /api/ready` |
-| Bot                  | `discord-bot` | —    | `API_BASE_URL` (URL privée du site), `API_SERVICE_CREDENTIAL` ; hors ligne pour l'instant      |
+| Application          | Cible         | Port | Variables et contrôle                                                                                                                          |
+| -------------------- | ------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Site, gestion et API | `website`     | 3000 | `SESSION_SECRET`, `DATABASE_URL`, `API_SERVICE_CREDENTIAL`, `GESTION_OWNER` et `GESTION_OWNER_PASSWORD` (premier démarrage) ; `GET /api/ready` |
+| Bot                  | `discord-bot` | —    | `API_BASE_URL` (URL privée du site), `API_SERVICE_CREDENTIAL` ; hors ligne pour l'instant                                                      |
 
 Les secrets se saisissent dans Coolify à l'exécution : jamais en `ARG` Docker ni préfixés `NEXT_PUBLIC_`.
 Le token Discord, le secret OAuth et le credential interservices sont distincts.
@@ -17,5 +17,6 @@ Let's Encrypt limite les domaines `sslip.io` : le proxy sert alors un certificat
 
 PostgreSQL : ressource privée, jamais publiée ; `DATABASE_URL` uniquement dans la ressource website.
 Avant production : sauvegarde/restauration testée, rollback, rotation des secrets, limites de ressources.
-Migrations : `pnpm --filter @carter-family/database db:deploy`, tâche unique contrôlée,
-pas au démarrage de chaque conteneur.
+Migrations : appliquées toutes seules au démarrage du site quand `DATABASE_URL` est présente
+(`prisma migrate deploy`, [ADR 0015](../../docs/decisions/0015-migrations-on-start.md)) ; une
+migration qui échoue arrête le démarrage, visible dans les journaux du déploiement.

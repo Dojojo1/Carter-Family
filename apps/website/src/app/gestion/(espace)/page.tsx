@@ -1,13 +1,16 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { Empty, Stat, StatGrid } from '@/components/gestion/bits';
+import { Empty, Table } from '@/components/gestion/bits';
 import { PageHero } from '@/components/gestion/PageHero';
 import { Section } from '@/components/gestion/Panel';
-import { linkClass, primaryButtonClass } from '@/components/gestion/styles';
-import { CATEGORY_LABELS, count, dollars } from '@/config/management-labels';
-import { loadDashboard } from '@/server/dashboard';
-import { requireAccount } from '@/server/session';
+import { ghostButtonClass, linkClass, primaryButtonClass } from '@/components/gestion/styles';
+import { count } from '@/config/management-labels';
+import { loadDashboard, loadTeamWeek } from '@/server/dashboard';
+import { can } from '@/server/permissions';
+import { requireAccount, requireDatabase } from '@/server/session';
 import { formatDay } from '@/server/week';
+import { Cell, QuotaCell } from '@/components/gestion/WeekCells';
+import { WeekRing } from '@/components/gestion/WeekRing';
 import { cn } from '@/utils/cn';
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
@@ -19,8 +22,10 @@ const hour = new Intl.DateTimeFormat('fr-FR', {
   hour: '2-digit',
   minute: '2-digit',
 });
-const kilo = (value: number) =>
-  Math.abs(value) >= 1000 ? `${count(Math.round(value / 1000))} k$` : dollars(value);
+const weekday = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long' });
+const WEEK_HOURS = 7 * 24;
+/** Les deux cadres du bas défilent en eux-mêmes : la page tient dans l'écran (globals.css). */
+const HOME_SCROLL = 'g-home-scroll';
 
 export default async function DashboardPage({
   searchParams,
@@ -29,8 +34,10 @@ export default async function DashboardPage({
 }) {
   const account = await requireAccount();
   const { refus } = await searchParams;
-  const d = await loadDashboard(account);
+  const [d, team] = await Promise.all([loadDashboard(account), loadTeamWeek(requireDatabase())]);
   const late = d.quotas.set - d.quotas.held;
+  const hoursLeft = d.closesIn.days * 24 + d.closesIn.hours;
+  const today = weekday.format(new Date());
 
   return (
     <>
@@ -42,11 +49,10 @@ export default async function DashboardPage({
       )}
 
       <PageHero
+        compact
         title={
           <span>
-            Bonsoir,
-            <br />
-            <i className="text-mute">{account.username}.</i>
+            Bonsoir, <i className="text-mute">{account.username}.</i>
           </span>
         }
         action={
@@ -54,122 +60,97 @@ export default async function DashboardPage({
             <Link href="/gestion/activites" className={primaryButtonClass}>
               Noter une action
             </Link>
-            {d.can.stock && (
-              <Link href="/gestion/stock" className={linkClass}>
+            {can(account, 'stock.view') && (
+              <Link href="/gestion/stock" className={ghostButtonClass}>
                 Noter un mouvement
               </Link>
             )}
           </>
         }
         aside={
-          <figure className="hidden w-[440px] xl:block 2xl:w-[520px]">
-            <Image
-              src={`${BASE}/images/carter/g03.webp`}
-              alt="La famille réunie"
-              width={1040}
-              height={680}
-              priority
-              className="gestion-photo h-[340px] w-full object-cover"
-            />
-            <figcaption className="mt-3 text-right text-[0.68rem] uppercase tracking-[0.2em] text-mute">
-              Semaine du {formatDay(d.week.start)}
-            </figcaption>
-          </figure>
+          <div className="g-hero-aside flex items-center justify-center gap-8">
+            <WeekRing
+              small
+              label="Actions notées"
+              value={count(d.weekActions)}
+              progress={1 - hoursLeft / WEEK_HOURS}
+            >
+              <p className="text-[0.8rem] text-mute">
+                <span className="capitalize">{today}</span> ·{' '}
+                <span className="text-ink">{7 - d.closesIn.days} jours sur 7</span>
+              </p>
+              <p className="mt-2 font-console text-[0.62rem] uppercase tracking-[0.16em] text-mute">
+                {d.quotas.set
+                  ? `Quotas ${d.quotas.held} / ${d.quotas.set}${late ? ` · ${late} en retard` : ''}`
+                  : 'Aucun quota fixé'}
+              </p>
+            </WeekRing>
+            <figure className="hidden w-[280px] xl:block 2xl:w-[340px]">
+              <Image
+                src={`${BASE}/images/carter/g03.webp`}
+                alt="La famille réunie"
+                width={1040}
+                height={680}
+                priority
+                className="gestion-photo h-[190px] w-full rounded-[10px] object-cover outline outline-1 -outline-offset-1 outline-white/10"
+              />
+              <figcaption className="mt-3 text-right text-[0.68rem] uppercase tracking-[0.2em] text-mute">
+                Semaine du {formatDay(d.week.start)}
+              </figcaption>
+            </figure>
+          </div>
         }
       >
         La semaine se ferme dimanche à minuit, dans {d.closesIn.days} j {d.closesIn.hours} h.
         {d.myMissing.length > 0 && ` Ton quota (${d.myMissing.join(', ')}) n’est pas fait.`}
       </PageHero>
 
-      <StatGrid>
-        <Stat label="Actions notées" value={count(d.weekActions)} note="Cette semaine" />
-        <Stat
-          label="Quotas tenus"
-          value={d.quotas.set ? `${d.quotas.held} / ${d.quotas.set}` : '—'}
-          note={
-            d.quotas.set ? `${late} membre${late > 1 ? 's' : ''} en retard` : 'Aucun quota fixé'
-          }
-        />
-      </StatGrid>
-
-      <div className="grid gap-14 xl:grid-cols-3">
-        {d.can.stock && (
-          <Section
-            title="Marchandise"
-            action={
-              <Link href="/gestion/stock" className={linkClass}>
-                Tout le stock
-              </Link>
-            }
-          >
-            {d.goods.length === 0 ? (
-              <Empty>Rien en stock pour l’instant. Les registres Discord le rempliront.</Empty>
-            ) : (
-              <ul className="-mt-6">
-                {d.goods.map((g) => (
-                  <li
-                    key={g.id}
-                    className="flex items-baseline justify-between gap-4 border-b border-line py-4"
-                  >
-                    <span className="min-w-0">
-                      <span className="block truncate text-[1.02rem]">{g.name}</span>
-                      <span className="block text-[0.82rem] text-mute">
-                        {CATEGORY_LABELS[g.category as keyof typeof CATEGORY_LABELS]} ·{' '}
-                        {g.places > 1 ? `${g.places} entrepôts` : '1 entrepôt'}
-                      </span>
-                    </span>
-                    <span
-                      className={cn(
-                        'flex shrink-0 items-baseline gap-2 font-didone text-[1.75rem] leading-none',
-                        g.level === 'urgent' && 'text-danger',
-                      )}
-                    >
-                      {count(g.quantity)}
-                      {g.level === 'urgent' && (
-                        <span className="font-gestion text-[0.66rem] uppercase tracking-[0.18em]">
-                          urgent
-                        </span>
-                      )}
-                      {g.level === 'high' && (
-                        <span className="font-gestion text-[0.66rem] uppercase tracking-[0.18em] text-mute">
-                          trop
-                        </span>
-                      )}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Section>
-        )}
-
+      <div className="grid gap-5 xl:grid-cols-3">
         <Section
-          title="Classement"
+          title="Quotas de la semaine"
+          className="xl:col-span-2"
           action={
             <Link href="/gestion/semaine" className={linkClass}>
               Détails
             </Link>
           }
         >
-          {d.ranking.every((r) => r.gains === 0) ? (
-            <Empty>Personne n’a encore déclaré de gain cette semaine.</Empty>
+          {team.length === 0 ? (
+            <Empty>Aucun membre pour l’instant.</Empty>
           ) : (
-            <ol className="-mt-6">
-              {d.ranking.map((r, i) => (
-                <li
-                  key={r.id}
-                  className="grid grid-cols-[2.4rem_minmax(0,1fr)_auto] items-baseline border-b border-line py-4"
-                >
-                  <i
-                    className={cn('font-didone text-[1.6rem]', i === 0 ? 'text-ink' : 'text-mute')}
-                  >
+            <Table
+              dense
+              minWidth={620}
+              scrollClass={HOME_SCROLL}
+              head={['#', 'Membre', 'Actions', 'Labo', 'Récolte', 'Vente', 'Braquage', 'Gains']}
+            >
+              {team.map((m, i) => (
+                <tr key={m.id}>
+                  <td className={cn('w-8 tabular-nums', i === 0 ? 'text-ink' : 'text-mute')}>
                     {i + 1}
-                  </i>
-                  <span className="truncate text-[1.02rem]">{r.name}</span>
-                  <span className="font-didone text-[1.35rem]">{kilo(r.gains)}</span>
-                </li>
+                  </td>
+                  <th scope="row" className="text-left">
+                    <span className="block text-ink">{m.name}</span>
+                    {m.quota && (
+                      <span
+                        className={cn(
+                          'block text-[0.74rem]',
+                          m.quota === 'held' ? 'text-ok' : 'text-danger',
+                        )}
+                      >
+                        {m.quota === 'held' ? 'quota fait' : 'quota en retard'}
+                      </span>
+                    )}
+                  </th>
+                  <QuotaCell value={m.actions} target={m.targets.actions} />
+                  <QuotaCell value={m.labs} target={m.targets.labs} />
+                  <QuotaCell value={m.harvest} target={m.targets.harvest} />
+                  <QuotaCell value={m.drugSales} target={m.targets.drugSales} />
+                  <Cell value={m.heists} />
+                  <Cell value={m.gains} money />
+                </tr>
               ))}
-            </ol>
+            </Table>
           )}
         </Section>
 
@@ -184,7 +165,7 @@ export default async function DashboardPage({
           {d.agenda.length === 0 ? (
             <Empty>Aucun rendez-vous à venir.</Empty>
           ) : (
-            <ul className="-mt-6">
+            <ul className={cn('-mt-6 overflow-y-auto pr-2', HOME_SCROLL)}>
               {d.agenda.map((e) => (
                 <li
                   key={e.id}

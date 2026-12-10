@@ -43,22 +43,22 @@ model DiscordRole {
 
 /// Compte de connexion à l'espace de gestion (identifiant + mot de passe).
 model Account {
-  id                 String                @id @default(cuid())
-  username           String                @unique
+  id                 String        @id @default(cuid())
+  username           String        @unique
   passwordHash       String
   /// Le propriétaire a toujours tous les droits : impossible de se bloquer dehors.
-  isOwner            Boolean               @default(false)
-  mustChangePassword Boolean               @default(true)
+  isOwner            Boolean       @default(false)
+  mustChangePassword Boolean       @default(true)
   gradeId            String?
-  grade              Grade?                @relation(fields: [gradeId], references: [id], onDelete: SetNull)
+  grade              Grade?        @relation(fields: [gradeId], references: [id], onDelete: SetNull)
   /// Personnage du compte : ouvre son espace perso.
-  memberId           String?               @unique
-  member             Member?               @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  memberId           String?       @unique
+  member             Member?       @relation(fields: [memberId], references: [id], onDelete: SetNull)
   activities         Activity[]
   ledgerEntries      LedgerEntry[]
   warningsGiven      Warning[]
   events             Event[]
-  createdAt          DateTime              @default(now())
+  createdAt          DateTime      @default(now())
 }
 
 enum MemberStatus {
@@ -89,17 +89,20 @@ model Member {
   warnings       Warning[]
   weaponsHeld    Weapon[]              @relation("WeaponHolder")
   weaponsOwned   Weapon[]              @relation("WeaponOwner")
+  contracts      Contract[]
   createdAt      DateTime              @default(now())
   updatedAt      DateTime              @updatedAt
 }
 
 /// Image stockée en base (photo de profil…), servie par /api/images/[id].
 model Image {
-  id        String   @id @default(cuid())
+  id        String     @id @default(cuid())
   mime      String
   data      Bytes
   member    Member?
-  createdAt DateTime @default(now())
+  warehouse Warehouse?
+  contract  Contract?
+  createdAt DateTime   @default(now())
 }
 
 enum ItemCategory {
@@ -112,34 +115,41 @@ enum ItemCategory {
   AMMO
   HEIST_GEAR
   LAB
+  FOOD
   MONEY
   MISC
 }
 
 model Item {
-  id            String                @id @default(cuid())
-  name          String                @unique
-  category      ItemCategory          @default(MISC)
+  id            String         @id @default(cuid())
+  name          String         @unique
+  category      ItemCategory   @default(MISC)
   /// Stock total sous ce seuil : urgent.
   urgentBelow   Int?
   /// Stock total au-dessus : trop.
   okUpTo        Int?
   /// Prix moyen en dollars.
-  unitPrice     Int                   @default(0)
+  unitPrice     Int            @default(0)
   movements     Movement[]
   activityLines ActivityLine[]
   weapons       Weapon[]
-  createdAt     DateTime              @default(now())
+  createdAt     DateTime       @default(now())
 }
 
 model Warehouse {
-  id               String     @id @default(cuid())
-  name             String     @unique
+  id               String        @id @default(cuid())
+  name             String        @unique
   /// Salon « registre » de l'entrepôt.
-  discordChannelId String?    @unique
+  discordChannelId String?       @unique
+  /// Nom repris du salon Discord, suivi à chaque renommage ; faux dès qu'il est changé sur le site (ADR 0014).
+  nameFromDiscord  Boolean       @default(false)
+  /// Catégorie du coffre (ADR 0013) : choisie sur le site, ou devinée du nom du salon.
+  category         ItemCategory?
+  imageId          String?       @unique
+  image            Image?        @relation(fields: [imageId], references: [id], onDelete: SetNull)
   movements        Movement[]
   weapons          Weapon[]
-  createdAt        DateTime   @default(now())
+  createdAt        DateTime      @default(now())
 }
 
 /// Une arme suivie par son numéro de série (ADR 0011) : dans un coffre, ou sortie par un membre.
@@ -320,4 +330,29 @@ model Event {
 model Setting {
   key   String @id
   value String
+}
+
+enum ContractStatus {
+  ACTIVE
+  DONE
+  CANCELLED
+}
+
+/// Contrat passé par la famille avec un garage (ADR 0013).
+model Contract {
+  id        String         @id @default(cuid())
+  garage    String
+  /// Membre qui suit le contrat.
+  memberId  String?
+  member    Member?        @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  /// Montant en dollars (0 = non précisé).
+  amount    Int            @default(0)
+  startsOn  DateTime       @db.Date
+  endsOn    DateTime?      @db.Date
+  status    ContractStatus @default(ACTIVE)
+  notes     String         @default("")
+  imageId   String?        @unique
+  image     Image?         @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
 }

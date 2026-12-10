@@ -61,6 +61,27 @@ export const discordRolesSyncResponseSchema = z.object({
 });
 export type DiscordRolesSyncResponse = z.infer<typeof discordRolesSyncResponseSchema>;
 
+// Salons texte du serveur, envoyés par le bot ; le site en tire les coffres (ADR 0014).
+export const discordChannelSchema = z.object({
+  id: discordSnowflakeSchema,
+  name: z.string().trim().min(1).max(100),
+});
+export type DiscordChannel = z.infer<typeof discordChannelSchema>;
+
+export const discordChannelsSyncRequestSchema = z.object({
+  channels: z
+    .array(discordChannelSchema)
+    .max(500)
+    .refine((channels) => new Set(channels.map((channel) => channel.id)).size === channels.length),
+});
+export type DiscordChannelsSyncRequest = z.infer<typeof discordChannelsSyncRequestSchema>;
+
+export const discordChannelsSyncResponseSchema = z.object({
+  status: z.literal('ok'),
+  warehouses: z.number().int().min(0),
+});
+export type DiscordChannelsSyncResponse = z.infer<typeof discordChannelsSyncResponseSchema>;
+
 // Ligne de registre d'entrepôt lue par le bot dans un salon Discord (ADR 0007).
 export const registreMovementSchema = z.object({
   channelId: discordSnowflakeSchema,
@@ -70,6 +91,8 @@ export const registreMovementSchema = z.object({
   kind: z.enum(['WITHDRAW', 'DEPOSIT']),
   quantity: z.number().int().min(1).max(1_000_000),
   itemName: z.string().trim().min(1).max(80),
+  /** Nom du salon (« entrepot-drogue-01 ») : sert à deviner la catégorie du coffre (ADR 0013). */
+  channelName: z.string().trim().max(100).optional(),
 });
 export type RegistreMovement = z.infer<typeof registreMovementSchema>;
 

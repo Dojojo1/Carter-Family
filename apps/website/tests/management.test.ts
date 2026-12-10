@@ -5,7 +5,13 @@ import { launderingRate, summarize } from '../src/server/accounting';
 import { orderGrades } from '../src/server/discord-roles';
 import { can } from '../src/server/permissions';
 import { createSessionToken, readSessionToken } from '../src/server/session-token';
-import { splitSerial, stockLevel } from '../src/server/stock';
+import {
+  categoryFromChannel,
+  isWarehouseChannel,
+  splitSerial,
+  stockLevel,
+  warehouseNameFromChannel,
+} from '../src/server/stock';
 
 const SECRET = 'unit-test-secret-'.padEnd(40, 'x');
 
@@ -116,5 +122,34 @@ describe('register serial numbers', () => {
       name: 'Pistolet (de combat)',
       serial: null,
     });
+  });
+});
+
+describe('warehouse category from the Discord channel', () => {
+  it('reads the word after « entrepot », emojis and accents ignored', () => {
+    expect(categoryFromChannel('📦・entrepot-drogue-01')).toBe('DRUGS');
+    expect(categoryFromChannel('entrepôt-récolte-02')).toBe('RAW_MATERIALS');
+    expect(categoryFromChannel('🍔┃entrepot-nourriture-01')).toBe('FOOD');
+    expect(categoryFromChannel('entrepot-utilitaire-03')).toBe('HEIST_GEAR');
+  });
+
+  it('gives nothing for an unknown or missing name', () => {
+    expect(categoryFromChannel('registre-general')).toBeNull();
+    expect(categoryFromChannel('entrepot-garage-01')).toBeNull();
+    expect(categoryFromChannel(undefined)).toBeNull();
+  });
+});
+
+describe('warehouses from Discord channels', () => {
+  it('treats every « entrepot » channel as a warehouse', () => {
+    expect(isWarehouseChannel('📦・entrepot-drogue-01')).toBe(true);
+    expect(isWarehouseChannel('Entrepôt-labo')).toBe(true);
+    expect(isWarehouseChannel('registre-general')).toBe(false);
+  });
+
+  it('gives the warehouse a readable name', () => {
+    expect(warehouseNameFromChannel('📦・entrepot-drogue-01')).toBe('Entrepôt drogue 01');
+    expect(warehouseNameFromChannel('entrepots_recolte')).toBe('Entrepôt recolte');
+    expect(warehouseNameFromChannel('🔫')).toBe('Entrepôt');
   });
 });

@@ -1,0 +1,42 @@
+import { describe, expect, it, vi } from 'vitest';
+import { bootstrapOwner } from '../src/server/owner';
+
+function fakePrisma(owners: number) {
+  return {
+    account: { count: vi.fn(async () => owners), upsert: vi.fn(async () => ({})) },
+    grade: { count: vi.fn(async () => 1), createMany: vi.fn(async () => ({})) },
+  } as unknown as Parameters<typeof bootstrapOwner>[0];
+}
+
+describe('owner account from the server environment', () => {
+  it('does nothing without the variables', async () => {
+    expect(await bootstrapOwner(fakePrisma(0), {})).toBe('skipped');
+  });
+
+  it('refuses a bad name or a short password', async () => {
+    expect(
+      await bootstrapOwner(fakePrisma(0), {
+        GESTION_OWNER: 'a',
+        GESTION_OWNER_PASSWORD: 'x'.repeat(20),
+      }),
+    ).toBe('invalid');
+    expect(
+      await bootstrapOwner(fakePrisma(0), {
+        GESTION_OWNER: 'patron',
+        GESTION_OWNER_PASSWORD: 'court',
+      }),
+    ).toBe('invalid');
+  });
+
+  it('creates the owner once, never over an existing one', async () => {
+    const env = { GESTION_OWNER: 'Patron', GESTION_OWNER_PASSWORD: 'x'.repeat(20) };
+    const empty = fakePrisma(0);
+    expect(await bootstrapOwner(empty, env)).toBe('created');
+    expect(empty.account.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { username: 'patron' } }),
+    );
+    const taken = fakePrisma(1);
+    expect(await bootstrapOwner(taken, env)).toBe('exists');
+    expect(taken.account.upsert).not.toHaveBeenCalled();
+  });
+});

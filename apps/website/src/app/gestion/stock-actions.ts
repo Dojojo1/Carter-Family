@@ -7,6 +7,7 @@ import { ItemCategory } from '@/server/database-helpers';
 import type { FormState } from '@/app/gestion/actions';
 import { isUniqueViolation } from '@/server/database-helpers';
 import { field, firstIssue, idSchema, optionalInt, quantitySchema, text } from '@/server/form-data';
+import { readImageUpload } from '@/server/images';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { stockByWarehouse } from '@/server/stock';
 import { fromParisInput } from '@/server/week';
@@ -69,12 +70,38 @@ export async function saveWarehouse(_state: FormState, formData: FormData): Prom
   const channel = field(formData, 'discordChannelId').trim();
   if (channel && !discordSnowflakeSchema.safeParse(channel).success)
     return { error: 'Identifiant de salon invalide (17 à 20 chiffres).' };
-  const data = { name: name.data, discordChannelId: channel || null };
+  const category = z
+    .enum(ItemCategory)
+    .optional()
+    .safeParse(field(formData, 'category') || undefined);
+  if (!category.success) return { error: 'Catégorie invalide.' };
+  const photo = await readImageUpload(formData, 'photo');
+  if (photo && 'error' in photo) return photo;
+  const data = {
+    name: name.data,
+    discordChannelId: channel || null,
+    category: category.data ?? null,
+  };
   const id = field(formData, 'id');
   const prisma = requireDatabase();
   try {
-    if (id) await prisma.warehouse.update({ where: { id: idSchema.parse(id) }, data });
-    else await prisma.warehouse.create({ data });
+    await prisma.$transaction(async (tx) => {
+      // Un nom changé ici n'est plus suivi sur le salon Discord (ADR 0014).
+      const before = id
+        ? await tx.warehouse.findUnique({ where: { id: idSchema.parse(id) } })
+        : null;
+      const saved = before
+        ? await tx.warehouse.update({
+            where: { id: before.id },
+            data: { ...data, ...(before.name !== data.name ? { nameFromDiscord: false } : {}) },
+          })
+        : await tx.warehouse.create({ data });
+      if (!photo) return;
+      // Nouvelle photo : l'ancienne est supprimée avec le remplacement.
+      const image = await tx.image.create({ data: { mime: photo.mime, data: photo.bytes } });
+      await tx.warehouse.update({ where: { id: saved.id }, data: { imageId: image.id } });
+      if (saved.imageId) await tx.image.delete({ where: { id: saved.imageId } });
+    });
   } catch (error) {
     if (isUniqueViolation(error)) return { error: 'Ce nom ou ce salon est déjà utilisé.' };
     throw error;
@@ -84,10 +111,29 @@ export async function saveWarehouse(_state: FormState, formData: FormData): Prom
 
 export async function deleteWarehouse(formData: FormData) {
   await requireAccount('stock.manage');
-  await requireDatabase().warehouse.delete({
+  const prisma = requireDatabase();
+  const removed = await prisma.warehouse.delete({
     where: { id: idSchema.parse(field(formData, 'id')) },
   });
+  if (removed.imageId) await prisma.image.delete({ where: { id: removed.imageId } });
   revalidatePath('/gestion', 'layout');
+}
+
+/** Seuil d'alerte d'un objet, réglé directement depuis les alertes (vide = pas d'alerte). */
+export async function setThreshold(_state: FormState, formData: FormData): Promise<FormState> {
+  await requireAccount('stock.manage');
+  const raw = field(formData, 'urgentBelow');
+  const urgentBelow = optionalInt(raw, 1_000_000);
+  if (raw.trim() !== '' && urgentBelow === null) return { error: 'Seuil invalide.' };
+  const prisma = requireDatabase();
+  const item = await prisma.item.findUnique({
+    where: { id: idSchema.parse(field(formData, 'id')) },
+  });
+  if (!item) return { error: 'Objet introuvable.' };
+  if (urgentBelow !== null && item.okUpTo !== null && item.okUpTo < urgentBelow)
+    return { error: `Le seuil doit rester sous ${item.okUpTo} (seuil « trop »).` };
+  await prisma.item.update({ where: { id: item.id }, data: { urgentBelow } });
+  return done();
 }
 
 // ───────── Mouvements ─────────

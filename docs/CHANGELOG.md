@@ -1,5 +1,43 @@
 # Historique
 
+## 2026-12-10 — Coffres tenus à jour depuis Discord
+
+- Le bot envoie les salons du serveur à sa connexion et à chaque salon créé, renommé ou supprimé ; chaque
+  salon `entrepot-…` devient un coffre (« Entrepôt drogue 01 »), renommé avec son salon tant que le nom
+  n'a pas été changé sur le site ([ADR 0014](decisions/0014-warehouses-from-discord.md)).
+- Un nouvel objet prend la catégorie du coffre où il apparaît pour la première fois (sinon « Divers »).
+- Déploiement : le site met la base à jour tout seul à son démarrage (`prisma migrate deploy`) quand
+  `DATABASE_URL` est fournie ([ADR 0015](decisions/0015-migrations-on-start.md)).
+
+## 2026-12-10 — Contrats, catégories de coffres, disposition console
+
+- Nouvel onglet Contrats : contrats garage avec garage, membre qui suit, montant, dates, statut, notes
+  et photo ; droits « Voir / Gérer les contrats garage » ([ADR 0013](decisions/0013-warehouse-categories-contracts.md)).
+- Stock : chaque coffre a une catégorie (Drogue, Récolte, Labo, Nourriture, Utilitaire…), choisie sur le
+  site ou devinée du salon Discord (`entrepot-drogue-01`) ; le stock général est rangé par catégorie ;
+  photo par coffre ; seuil min d'alerte réglable objet par objet dans Alertes.
+- Accueil : un tableau des quotas de la semaine (en petit) remplace Marchandise et Classement.
+- Gestion : disposition de la maquette « Nuit × Console » (barre du haut, dock en bas) ;
+  l'ancienne barre latérale reste en réserve. Plus de couleur dans le fond. Le bandeau « En direct »,
+  essayé un temps, est retiré.
+- Photos (contrats, coffres, profils) : jusqu'à 10 Mo ; la limite des envois du site passe à 11 Mo.
+- Accueil plus bas : tout tient dans l'écran sans défiler (dock comme barre latérale) ; le tableau des
+  quotas et l'agenda défilent dans leur cadre, en-tête du tableau figé.
+- Essai : fond de la gestion en marbre noir veiné d'or avec le monogramme (`fond-marbre.webp`), à la
+  place de la photo du site.
+
+## 2026-12-10 — DA « Nuit × Console » sur la gestion
+
+Nouvelle DA noir, chrome et or ([ADR 0012](decisions/0012-chrome-gold-night.md)), même disposition et mêmes
+pages : photo du site en fond (noir et blanc, floutée, qui respire), grain, lueur qui suit la souris,
+bandes de cinéma à la première visite, logo doré dans la barre latérale, titres en métal chrome (italique
+en or), onglet actif en or avec un voyant, bouton principal blanc nacré, chiffres et menus déroulants en verre
+fumé avec bord doré et coins de visée. Tout s'arrête si l'appareil demande moins d'animations.
+
+Dans la foulée : formes de « Nuit » (panneaux de verre arrondis, barre latérale qui flotte, boutons
+ronds), coins de visée sur chaque bloc, horloge dans le cadre en tête de page, et sur l'accueil un cadran doré de la
+semaine (actions notées et quotas au centre) à la place du bandeau de chiffres.
+
 ## 2026-12-09 — Nouvel ordre du menu
 
 Menu de la gestion : Accueil, (Mon espace), Mes actions, Braquages, La semaine, Agenda, Stock, Armes,

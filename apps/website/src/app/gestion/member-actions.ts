@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import type { FormState } from '@/app/gestion/actions';
 import { field, idSchema, text } from '@/server/form-data';
-import { MAX_IMAGE_BYTES, sniffImage } from '@/server/images';
+import { readImageUpload } from '@/server/images';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
 
@@ -13,12 +13,10 @@ export async function uploadAvatar(_state: FormState, formData: FormData): Promi
   const memberId = idSchema.parse(field(formData, 'memberId'));
   if (account.memberId !== memberId && !can(account, 'members.edit'))
     return { error: 'Tu ne peux changer que ta propre photo.' };
-  const file = formData.get('photo');
-  if (!(file instanceof File) || file.size === 0) return { error: 'Choisis une image.' };
-  if (file.size > MAX_IMAGE_BYTES) return { error: 'Image trop lourde (2 Mo au plus).' };
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  const mime = sniffImage(bytes);
-  if (!mime) return { error: 'Format non pris en charge (PNG, JPEG ou WebP).' };
+  const upload = await readImageUpload(formData, 'photo');
+  if (!upload) return { error: 'Choisis une image.' };
+  if ('error' in upload) return upload;
+  const { mime, bytes } = upload;
   const prisma = requireDatabase();
   const member = await prisma.member.findUnique({
     where: { id: memberId },

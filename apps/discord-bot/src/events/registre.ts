@@ -12,6 +12,16 @@ export function registerRegistreEvents(
 ) {
   client.on(Events.MessageCreate, (message) => {
     if (message.guildId !== guildId || message.embeds.length === 0) return;
-    forwardRegistreMessage(message, api).catch(onError);
+    const channelName = 'name' in message.channel ? message.channel.name : null;
+    forwardRegistreMessage(
+      {
+        id: message.id,
+        channelId: message.channelId,
+        channelName,
+        createdAt: message.createdAt,
+        embeds: message.embeds,
+      },
+      api,
+    ).catch(onError);
   });
 }

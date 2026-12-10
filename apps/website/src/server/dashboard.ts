@@ -1,11 +1,9 @@
 import 'server-only';
 import { ACTION_SUGGESTIONS, HEIST_SUGGESTIONS } from '@/config/management-labels';
 import { nextOccurrence } from './agenda';
-import { can } from './permissions';
 import { QUOTAS, scores } from './quotas';
 import type { DatabaseConnection } from '@carter-family/database';
 import { requireDatabase, type CurrentAccount } from './session';
-import { stockByWarehouse, stockLevel } from './stock';
 import { weekRange } from './week';
 
 const DAY = 86_400_000;
@@ -15,14 +13,9 @@ export async function loadDashboard(account: CurrentAccount) {
   const prisma = requireDatabase();
   const now = new Date();
   const week = weekRange(now);
-  const seeStock = can(account, 'stock.view');
   const memberId = account.memberId;
 
-  const [stock, items, weekActions, weekScores, members, events] = await Promise.all([
-    seeStock ? stockByWarehouse(prisma) : null,
-    prisma.item.findMany({
-      select: { id: true, name: true, category: true, urgentBelow: true, okUpTo: true },
-    }),
+  const [weekActions, weekScores, members, events] = await Promise.all([
     prisma.activity.count({ where: { at: { gte: week.start, lt: week.end } } }),
     scores(prisma, week),
     prisma.member.findMany({
@@ -41,60 +34,9 @@ export async function loadDashboard(account: CurrentAccount) {
       },
     }),
   ]);
-  const itemById = new Map(items.map((i) => [i.id, i]));
   const memberById = new Map(members.map((m) => [m.id, m]));
 
-  // ───── Marchandise : total par objet, l'urgent d'abord ─────
-  let goods: {
-    id: string;
-    name: string;
-    category: string;
-    quantity: number;
-    places: number;
-    level: ReturnType<typeof stockLevel>;
-  }[] = [];
-  if (stock) {
-    const totals = new Map<string, { quantity: number; places: number }>();
-    for (const byItem of stock.values())
-      for (const [itemId, qty] of byItem) {
-        const t = totals.get(itemId) ?? { quantity: 0, places: 0 };
-        t.quantity += qty;
-        if (qty > 0) t.places += 1;
-        totals.set(itemId, t);
-      }
-    const rank = { urgent: 0, high: 1, ok: 2 } as const;
-    goods = [...totals.entries()]
-      .map(([id, t]) => {
-        const item = itemById.get(id);
-        return item
-          ? {
-              id,
-              name: item.name,
-              category: item.category,
-              ...t,
-              level: stockLevel(t.quantity, item),
-            }
-          : null;
-      })
-      .filter(
-        (g): g is NonNullable<typeof g> => g !== null && (g.quantity > 0 || g.level === 'urgent'),
-      )
-      .sort(
-        (a, b) =>
-          (a.level ? rank[a.level] : 3) - (b.level ? rank[b.level] : 3) || b.quantity - a.quantity,
-      );
-  }
-
-  // ───── Classement et quotas ─────
-  const ranking = members
-    .map((m) => ({
-      id: m.id,
-      name: m.rpName,
-      avatarId: m.avatarId,
-      gains: weekScores.get(m.id)?.gains ?? 0,
-    }))
-    .sort((a, b) => b.gains - a.gains)
-    .slice(0, 5);
+  // ───── Quotas ─────
   let quotasHeld = 0;
   let quotasSet = 0;
   for (const m of members) {
@@ -123,13 +65,10 @@ export async function loadDashboard(account: CurrentAccount) {
   return {
     week,
     closesIn: { days: Math.floor(left / DAY), hours: Math.floor((left % DAY) / 3_600_000) },
-    goods: goods.slice(0, 6),
     weekActions,
-    ranking,
     quotas: { held: quotasHeld, set: quotasSet },
     myMissing,
     agenda,
-    can: { stock: seeStock },
   };
 }
 

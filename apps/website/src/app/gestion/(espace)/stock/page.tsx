@@ -7,6 +7,7 @@ import {
   saveItem,
   saveWarehouse,
   setInventory,
+  setThreshold,
 } from '@/app/gestion/stock-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import {
@@ -30,6 +31,7 @@ import {
   count,
   LEVEL_LABELS,
   MOVEMENT_LABELS,
+  WAREHOUSE_CATEGORIES,
 } from '@/config/management-labels';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
@@ -38,6 +40,14 @@ import { formatDateTime, toParisInput } from '@/server/week';
 import { cn } from '@/utils/cn';
 
 export const metadata: Metadata = { title: 'Stock' };
+
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+const warehouseCategoryOptions = WAREHOUSE_CATEGORIES.map((key) => ({
+  value: key,
+  label: CATEGORY_LABELS[key],
+}));
+const photoInputClass =
+  'text-sm text-mute file:mr-4 file:h-10 file:rounded-full file:border-0 file:bg-white/10 file:px-4 file:text-ink';
 
 type ItemValues = {
   id?: string;
@@ -68,7 +78,7 @@ function ItemFields({ item }: { item?: ItemValues }) {
           defaultValue={item?.category ?? 'MISC'}
         />
       </Field>
-      <Field label="Urgent sous (total)">
+      <Field label="Seuil min : alerte sous (total)">
         <input
           name="urgentBelow"
           type="number"
@@ -140,9 +150,6 @@ export default async function StockPage({
   for (const byItem of stock.values())
     for (const [itemId, qty] of byItem) totals.set(itemId, (totals.get(itemId) ?? 0) + qty);
   const urgent = items.filter((i) => stockLevel(totals.get(i.id) ?? 0, i) === 'urgent');
-  const shownItems = items.filter(
-    (i) => totals.has(i.id) || i.urgentBelow !== null || i.okUpTo !== null,
-  );
   // Vue par coffre : le coffre choisi, sinon le premier qui contient quelque chose.
   const objectsIn = (id: string) => items.filter((i) => (stock.get(id)?.get(i.id) ?? 0) !== 0);
   const safe =
@@ -152,6 +159,21 @@ export default async function StockPage({
   const inSafe = safe
     ? objectsIn(safe.id).map((item) => ({ item, quantity: stock.get(safe.id)?.get(item.id) ?? 0 }))
     : [];
+  // Stock rangé par catégorie de coffre (ADR 0013) ; les coffres sans catégorie viennent à la fin.
+  const groups = [...WAREHOUSE_CATEGORIES, null].flatMap((category) => {
+    const safes = warehouses.filter((w) => (w.category ?? null) === category);
+    const rows = items
+      .map((item) => {
+        const where = safes.filter((w) => (stock.get(w.id)?.get(item.id) ?? 0) > 0);
+        const quantity = where.reduce((sum, w) => sum + (stock.get(w.id)?.get(item.id) ?? 0), 0);
+        return { item, quantity, where };
+      })
+      .filter((row) => row.quantity > 0);
+    return safes.length && rows.length ? [{ category, safes, rows }] : [];
+  });
+  const empty = items.filter(
+    (i) => (totals.get(i.id) ?? 0) <= 0 && (i.urgentBelow !== null || i.okUpTo !== null),
+  );
   const itemOptions = items.map((i) => ({ value: i.id, label: i.name }));
   const warehouseOptions = warehouses.map((w) => ({ value: w.id, label: w.name }));
 
@@ -180,17 +202,27 @@ export default async function StockPage({
 
       {view === 'stock' && (
         <>
-          <Section title="Stock général">
-            {shownItems.length === 0 ? (
+          {groups.length === 0 && empty.length === 0 && (
+            <Section title="Stock général">
               <Empty>
                 Aucun stock pour l’instant. Dès que le bot lira les salons registre de tes
                 entrepôts, chaque retrait et dépôt viendra remplir ce tableau.
               </Empty>
-            ) : (
-              <Table head={['Objet', 'Total', 'Où', 'Niveau']}>
-                {shownItems.map((item) => {
-                  const total = totals.get(item.id) ?? 0;
-                  const level = stockLevel(total, item);
+            </Section>
+          )}
+          {groups.map(({ category, safes, rows }) => (
+            <Section
+              key={category ?? 'none'}
+              title={category ? CATEGORY_LABELS[category] : 'Sans catégorie'}
+              action={
+                <span className="tabular-nums">
+                  {safes.length} coffre{safes.length > 1 ? 's' : ''}
+                </span>
+              }
+            >
+              <Table head={['Objet', 'Ici', 'Où', 'Niveau (total)']}>
+                {rows.map(({ item, quantity, where }) => {
+                  const level = stockLevel(totals.get(item.id) ?? 0, item);
                   return (
                     <tr key={item.id}>
                       <th scope="row" className="text-left font-normal">
@@ -199,57 +231,106 @@ export default async function StockPage({
                           {CATEGORY_LABELS[item.category]}
                         </span>
                       </th>
-                      <td className="font-didone text-[1.35rem] tabular-nums">{count(total)}</td>
+                      <td className="font-didone text-[1.35rem] tabular-nums">{count(quantity)}</td>
                       <td className="text-[0.85rem] text-mute">
-                        {warehouses
-                          .filter((w) => (stock.get(w.id)?.get(item.id) ?? 0) > 0)
-                          .map((w) => w.name)
-                          .join(' · ') || '—'}
+                        {where.map((w) => w.name).join(' · ')}
                       </td>
                       <td>{level && <Badge tone={level}>{LEVEL_LABELS[level]}</Badge>}</td>
                     </tr>
                   );
                 })}
               </Table>
-            )}
-          </Section>
+            </Section>
+          ))}
+          {empty.length > 0 && (
+            <Section title="À zéro">
+              <p className="text-[0.95rem] text-mute">{empty.map((i) => i.name).join(' · ')}</p>
+            </Section>
+          )}
         </>
       )}
 
       {view === 'alertes' && (
-        <Section title="Alertes">
-          {urgent.length === 0 ? (
-            <Empty>
-              Aucune alerte. Un objet arrive ici quand son stock passe sous son seuil urgent, réglé
-              dans le Catalogue.
-            </Empty>
-          ) : (
-            <Table head={['Objet', 'Reste', 'Seuil urgent', 'Où']}>
-              {urgent.map((item) => (
-                <tr key={item.id}>
-                  <th scope="row" className="text-left font-normal">
-                    <span className="text-ink">{item.name}</span>
-                    <span className="block text-xs text-mute">
-                      {CATEGORY_LABELS[item.category]}
+        <>
+          <Section title="Alertes">
+            {urgent.length === 0 ? (
+              <Empty>
+                Aucune alerte. Un objet arrive ici quand son stock passe sous son seuil urgent,
+                réglé dans le Catalogue.
+              </Empty>
+            ) : (
+              <Table head={['Objet', 'Reste', 'Seuil urgent', 'Où']}>
+                {urgent.map((item) => (
+                  <tr key={item.id}>
+                    <th scope="row" className="text-left font-normal">
+                      <span className="text-ink">{item.name}</span>
+                      <span className="block text-xs text-mute">
+                        {CATEGORY_LABELS[item.category]}
+                      </span>
+                    </th>
+                    <td className="font-didone text-[1.35rem] tabular-nums text-danger">
+                      {count(totals.get(item.id) ?? 0)}
+                    </td>
+                    <td className="tabular-nums text-mute">
+                      {item.urgentBelow === null ? '—' : `sous ${count(item.urgentBelow)}`}
+                    </td>
+                    <td className="text-[0.85rem] text-mute">
+                      {warehouses
+                        .filter((w) => (stock.get(w.id)?.get(item.id) ?? 0) > 0)
+                        .map((w) => w.name)
+                        .join(' · ') || '—'}
+                    </td>
+                  </tr>
+                ))}
+              </Table>
+            )}
+          </Section>
+          {manage && (
+            <Section title="Seuils d’alerte">
+              <Help>
+                Un objet passe en alerte quand le total de tous les coffres descend sous son seuil
+                min. Vide = pas d’alerte.
+              </Help>
+              <ul className="flex flex-col">
+                {items.map((item) => (
+                  <li
+                    key={item.id}
+                    className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-white/10 py-3"
+                  >
+                    <span className="min-w-40 flex-1 text-ink">
+                      {item.name}
+                      <span className="block text-xs text-mute">
+                        {CATEGORY_LABELS[item.category]} · {count(totals.get(item.id) ?? 0)} en
+                        stock
+                      </span>
                     </span>
-                  </th>
-                  <td className="font-didone text-[1.35rem] tabular-nums text-danger">
-                    {count(totals.get(item.id) ?? 0)}
-                  </td>
-                  <td className="tabular-nums text-mute">
-                    {item.urgentBelow === null ? '—' : `sous ${count(item.urgentBelow)}`}
-                  </td>
-                  <td className="text-[0.85rem] text-mute">
-                    {warehouses
-                      .filter((w) => (stock.get(w.id)?.get(item.id) ?? 0) > 0)
-                      .map((w) => w.name)
-                      .join(' · ') || '—'}
-                  </td>
-                </tr>
-              ))}
-            </Table>
+                    <ActionForm
+                      action={setThreshold}
+                      submit="OK"
+                      success="Seuil réglé."
+                      reset={false}
+                      variant="ghost"
+                      className="flex-row items-center gap-3"
+                    >
+                      <input type="hidden" name="id" value={item.id} />
+                      <label className="flex items-center gap-2 text-[0.8rem] text-mute">
+                        Alerte sous
+                        <input
+                          name="urgentBelow"
+                          type="number"
+                          min={0}
+                          defaultValue={item.urgentBelow ?? ''}
+                          aria-label={`Seuil min de ${item.name}`}
+                          className={cn(inputClass, 'w-24 text-right')}
+                        />
+                      </label>
+                    </ActionForm>
+                  </li>
+                ))}
+              </ul>
+            </Section>
           )}
-        </Section>
+        </>
       )}
 
       {view === 'coffres' && (
@@ -260,25 +341,51 @@ export default async function StockPage({
               {manage && ' Ajoute-les dans « Gérer les coffres », plus bas.'}
             </Empty>
           ) : (
-            <nav aria-label="Choisir un coffre" className="-mt-4 flex flex-wrap gap-2">
-              {warehouses.map((w) => (
-                <a
-                  key={w.id}
-                  href={`/gestion/stock?vue=coffres&coffre=${w.id}`}
-                  aria-current={w.id === safe?.id ? 'page' : undefined}
-                  className={cn(
-                    'flex h-11 items-center gap-3 border px-4 text-sm transition-[color,border-color,background-color] duration-200',
-                    w.id === safe?.id
-                      ? 'border-ink bg-ink text-ground'
-                      : 'border-line text-mute hover:border-ink/60 hover:text-ink',
-                  )}
-                >
-                  {w.name}
-                  <span className="text-[0.72rem] tabular-nums opacity-70">
-                    {objectsIn(w.id).length}
-                  </span>
-                </a>
-              ))}
+            <nav aria-label="Choisir un coffre" className="-mt-2 flex flex-col gap-5">
+              {[...WAREHOUSE_CATEGORIES, null].map((category) => {
+                const safes = warehouses.filter((w) => (w.category ?? null) === category);
+                if (safes.length === 0) return null;
+                return (
+                  <div key={category ?? 'none'}>
+                    <p className="mb-2 text-[0.68rem] uppercase tracking-[0.2em] text-mute">
+                      {category ? CATEGORY_LABELS[category] : 'Sans catégorie'}
+                    </p>
+                    <ul className="flex flex-wrap gap-2">
+                      {safes.map((w) => (
+                        <li key={w.id}>
+                          <a
+                            href={`/gestion/stock?vue=coffres&coffre=${w.id}`}
+                            aria-current={w.id === safe?.id ? 'page' : undefined}
+                            className={cn(
+                              'flex h-14 items-center gap-3 rounded-[12px] py-1.5 pl-1.5 pr-4 text-sm transition-[color,background-color,box-shadow] duration-200',
+                              w.id === safe?.id
+                                ? 'bg-white/10 text-ink shadow-[inset_0_0_0_1px_rgba(216,180,106,0.6)]'
+                                : 'bg-white/[0.03] text-mute shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] hover:bg-white/[0.06] hover:text-ink',
+                            )}
+                          >
+                            {w.imageId ? (
+                              // eslint-disable-next-line @next/next/no-img-element -- image privée servie par l'API
+                              <img
+                                src={`${BASE}/api/images/${w.imageId}`}
+                                alt=""
+                                className="size-11 rounded-[8px] object-cover"
+                              />
+                            ) : (
+                              <span className="grid size-11 place-items-center rounded-[8px] bg-white/[0.04] font-didone text-lg text-mute">
+                                {w.name.slice(0, 1)}
+                              </span>
+                            )}
+                            {w.name}
+                            <span className="text-[0.72rem] tabular-nums opacity-70">
+                              {objectsIn(w.id).length}
+                            </span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
             </nav>
           )}
           {safe && (
@@ -290,6 +397,14 @@ export default async function StockPage({
                 </span>
               }
             >
+              {safe.imageId && (
+                // eslint-disable-next-line @next/next/no-img-element -- image privée servie par l'API
+                <img
+                  src={`${BASE}/api/images/${safe.imageId}`}
+                  alt={`Photo du coffre ${safe.name}`}
+                  className="mb-6 aspect-[21/9] w-full rounded-[10px] object-cover outline outline-1 -outline-offset-1 outline-white/10"
+                />
+              )}
               {inSafe.length === 0 ? (
                 <Empty>Ce coffre est vide.</Empty>
               ) : (
@@ -311,7 +426,7 @@ export default async function StockPage({
             </Section>
           )}
           {manage && (
-            <details className="group mt-10 border border-line">
+            <details className="group mt-10 g-glass g-corners relative rounded-[14px]">
               <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-5 text-[0.98rem] transition-[background-color] duration-150 hover:bg-raised [&::-webkit-details-marker]:hidden">
                 <svg
                   viewBox="0 0 24 24"
@@ -323,16 +438,26 @@ export default async function StockPage({
                 Gérer les coffres
                 <span className="text-[0.82rem] tabular-nums text-mute">{warehouses.length}</span>
               </summary>
-              <div className="border-t border-line p-5">
+              <div className="border-t border-white/10 p-5">
                 <Help>
                   Chaque entrepôt a son salon registre sur Discord. Pour l’identifiant : clic droit
-                  sur le salon, « Copier l’identifiant » (mode développeur de Discord activé).
+                  sur le salon, « Copier l’identifiant » (mode développeur de Discord activé). Sans
+                  catégorie choisie, elle est devinée du nom du salon (« entrepot-drogue-01 » :
+                  Drogue).
                 </Help>
                 <ul className="mb-6 flex flex-col gap-2">
                   {warehouses.map((w) => (
-                    <li key={w.id} className=" bg-ground/40 p-2 border border-line">
+                    <li
+                      key={w.id}
+                      className="rounded-[10px] bg-white/[0.03] p-2 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]"
+                    >
                       <div className="flex flex-wrap items-center gap-3 px-2">
-                        <span className="min-w-0 flex-1 truncate text-ink">{w.name}</span>
+                        <span className="min-w-0 flex-1 truncate text-ink">
+                          {w.name}
+                          <span className="block text-xs text-mute">
+                            {w.category ? CATEGORY_LABELS[w.category] : 'Sans catégorie'}
+                          </span>
+                        </span>
                         {w.discordChannelId ? (
                           <Badge tone="ok">Salon lié</Badge>
                         ) : (
@@ -371,6 +496,22 @@ export default async function StockPage({
                                 className={inputClass}
                               />
                             </Field>
+                            <Field label="Catégorie">
+                              <Select
+                                name="category"
+                                options={warehouseCategoryOptions}
+                                placeholder="Devinée du salon"
+                                defaultValue={w.category ?? ''}
+                              />
+                            </Field>
+                            <Field label="Photo du coffre (10 Mo au plus)">
+                              <input
+                                name="photo"
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp"
+                                className={photoInputClass}
+                              />
+                            </Field>
                           </div>
                         </ActionForm>
                       </Disclosure>
@@ -395,6 +536,21 @@ export default async function StockPage({
                     </Field>
                     <Field label="Identifiant du salon registre (facultatif)">
                       <input name="discordChannelId" inputMode="numeric" className={inputClass} />
+                    </Field>
+                    <Field label="Catégorie">
+                      <Select
+                        name="category"
+                        options={warehouseCategoryOptions}
+                        placeholder="Devinée du salon"
+                      />
+                    </Field>
+                    <Field label="Photo du coffre (facultatif, 10 Mo au plus)">
+                      <input
+                        name="photo"
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        className={photoInputClass}
+                      />
                     </Field>
                   </div>
                 </ActionForm>

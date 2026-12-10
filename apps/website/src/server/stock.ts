@@ -1,6 +1,6 @@
-import type { RegistreMovement } from '@carter-family/contracts';
+import type { DiscordChannel, RegistreMovement } from '@carter-family/contracts';
 import type { DatabaseConnection } from '@carter-family/database';
-import { isUniqueViolation } from './database-helpers';
+import { isUniqueViolation, type ItemCategory } from './database-helpers';
 
 type Prisma = DatabaseConnection['prisma'];
 
@@ -34,15 +34,23 @@ export async function findMemberByName(prisma: Prisma, name: string) {
   return members.length === 1 ? (members[0]?.id ?? null) : null;
 }
 
-/** Objet du registre retrouvé par son nom, ou créé dans « Divers » s'il est inconnu. */
-async function findOrCreateItem(prisma: Prisma, name: string) {
+/**
+ * Objet du registre retrouvé par son nom ; s'il est inconnu, il est créé dans la catégorie du coffre
+ * où il apparaît pour la première fois, sinon dans « Divers » (ADR 0014).
+ */
+async function findOrCreateItem(prisma: Prisma, name: string, category: ItemCategory | null) {
   const existing = await prisma.item.findFirst({
     where: { name: { equals: name, mode: 'insensitive' } },
     select: { id: true },
   });
   if (existing) return existing.id;
   try {
-    return (await prisma.item.create({ data: { name }, select: { id: true } })).id;
+    return (
+      await prisma.item.create({
+        data: { name, category: category ?? 'MISC' },
+        select: { id: true },
+      })
+    ).id;
   } catch (error) {
     if (!isUniqueViolation(error)) throw error;
     const again = await prisma.item.findUniqueOrThrow({ where: { name }, select: { id: true } });
@@ -61,15 +69,123 @@ export function splitSerial(itemName: string): { name: string; serial: string | 
     : { name: itemName.trim(), serial: null };
 }
 
+/** Mot du salon Discord (« entrepot-drogue-01 ») vers la catégorie du coffre (ADR 0013). */
+const CHANNEL_CATEGORIES: Record<string, ItemCategory> = {
+  drogue: 'DRUGS',
+  drogues: 'DRUGS',
+  recolte: 'RAW_MATERIALS',
+  recoltes: 'RAW_MATERIALS',
+  labo: 'LAB',
+  labos: 'LAB',
+  nourriture: 'FOOD',
+  utilitaire: 'HEIST_GEAR',
+  utilitaires: 'HEIST_GEAR',
+  munition: 'AMMO',
+  munitions: 'AMMO',
+  argent: 'MONEY',
+};
+
+const plainName = (name: string) =>
+  name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
+/** Devine la catégorie d'un coffre d'après le nom de son salon ; émojis et accents ignorés. */
+export function categoryFromChannel(channelName: string | undefined): ItemCategory | null {
+  if (!channelName) return null;
+  const word = /entrepots?[-_ ]([a-z]+)/.exec(plainName(channelName))?.[1];
+  return (word && CHANNEL_CATEGORIES[word]) || null;
+}
+
+/** Un salon est un coffre quand son nom contient « entrepot » (émojis et accents ignorés). */
+export function isWarehouseChannel(channelName: string): boolean {
+  return plainName(channelName).includes('entrepot');
+}
+
+/** Nom lisible d'un coffre tiré de son salon : « 📦・entrepot-drogue-01 » → « Entrepôt drogue 01 ». */
+export function warehouseNameFromChannel(channelName: string): string {
+  const name = channelName
+    .replace(/^[^\p{L}\p{N}]+/u, '')
+    .replace(/[-_]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^entrep[oô]ts?\b/i, 'Entrepôt');
+  return (name.charAt(0).toUpperCase() + name.slice(1)).slice(0, 60) || 'Entrepôt';
+}
+
+/**
+ * Coffre du salon : créé s'il n'existe pas, renommé comme le salon tant que son nom n'a pas été
+ * changé sur le site, catégorie devinée tant que personne ne l'a choisie (ADR 0013, 0014).
+ */
+export async function ensureWarehouse(prisma: Prisma, channel: DiscordChannel) {
+  const name = warehouseNameFromChannel(channel.name);
+  const guessed = categoryFromChannel(channel.name);
+  const existing = await prisma.warehouse.findUnique({
+    where: { discordChannelId: channel.id },
+    select: { id: true, name: true, category: true, nameFromDiscord: true },
+  });
+  // Deux salons au même nom : le second garde la fin de son identifiant pour rester unique.
+  const withSuffix = `${name.slice(0, 52)} · ${channel.id.slice(-4)}`;
+  if (!existing) {
+    const data = { discordChannelId: channel.id, nameFromDiscord: true, category: guessed };
+    for (const candidate of [name, withSuffix]) {
+      try {
+        return await prisma.warehouse.create({
+          data: { ...data, name: candidate },
+          select: { id: true, category: true },
+        });
+      } catch (error) {
+        if (!isUniqueViolation(error)) throw error;
+        // Créé entre-temps par un autre appel : on le reprend.
+        const again = await prisma.warehouse.findUnique({
+          where: { discordChannelId: channel.id },
+          select: { id: true, category: true },
+        });
+        if (again) return again;
+      }
+    }
+    throw new Error('Warehouse name unavailable.');
+  }
+  const category = existing.category ?? guessed;
+  const rename = existing.nameFromDiscord && existing.name !== name && existing.name !== withSuffix;
+  if (category !== existing.category || rename) {
+    for (const candidate of rename ? [name, withSuffix] : [existing.name]) {
+      try {
+        await prisma.warehouse.update({
+          where: { id: existing.id },
+          data: { category, name: candidate },
+        });
+        break;
+      } catch (error) {
+        if (!isUniqueViolation(error)) throw error;
+      }
+    }
+  }
+  return { id: existing.id, category };
+}
+
+/** Liste des salons envoyée par le bot : chaque salon « entrepot » a son coffre, à jour. */
+export async function syncWarehouseChannels(prisma: Prisma, channels: DiscordChannel[]) {
+  const warehouses = channels.filter((channel) => isWarehouseChannel(channel.name));
+  for (const channel of warehouses) await ensureWarehouse(prisma, channel);
+  return warehouses.length;
+}
+
 /** Enregistre une ligne de registre envoyée par le bot ; une seule fois par message Discord. */
 export async function recordRegistreMovement(
   prisma: Prisma,
   movement: RegistreMovement,
 ): Promise<'recorded' | 'duplicate' | 'ignored'> {
-  const warehouse = await prisma.warehouse.findUnique({
-    where: { discordChannelId: movement.channelId },
-    select: { id: true },
-  });
+  // Un salon « entrepot » inconnu devient un coffre ; les autres salons doivent être reliés à la main.
+  const { channelId, channelName } = movement;
+  const warehouse =
+    channelName && isWarehouseChannel(channelName)
+      ? await ensureWarehouse(prisma, { id: channelId, name: channelName })
+      : await prisma.warehouse.findUnique({
+          where: { discordChannelId: channelId },
+          select: { id: true, category: true },
+        });
   if (!warehouse) return 'ignored';
   const known = await prisma.movement.findUnique({
     where: { discordMessageId: movement.messageId },
@@ -78,7 +194,7 @@ export async function recordRegistreMovement(
   if (known) return 'duplicate';
   const { name, serial } = splitSerial(movement.itemName);
   const [itemId, memberId] = await Promise.all([
-    findOrCreateItem(prisma, name),
+    findOrCreateItem(prisma, name, warehouse.category),
     findMemberByName(prisma, movement.actorName),
   ]);
   try {

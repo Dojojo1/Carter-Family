@@ -1,4 +1,6 @@
 import type {
+  DiscordChannel,
+  DiscordChannelsSyncResponse,
   DiscordRole,
   DiscordRolesSyncResponse,
   HealthResponse,
@@ -8,6 +10,7 @@ import type {
 } from '@carter-family/contracts';
 import {
   apiErrorResponseSchema,
+  discordChannelsSyncResponseSchema,
   discordRolesSyncResponseSchema,
   healthResponseSchema,
   readinessResponseSchema,
@@ -47,6 +50,11 @@ export interface ApiClient {
   getReadiness(signal?: AbortSignal): Promise<ReadinessResponse>;
   /** Remplace la liste des rôles du serveur connue du site (ADR 0006). */
   putDiscordRoles(roles: DiscordRole[], signal?: AbortSignal): Promise<DiscordRolesSyncResponse>;
+  /** Remplace la liste des salons texte connue du site ; il en tire les coffres (ADR 0014). */
+  putDiscordChannels(
+    channels: DiscordChannel[],
+    signal?: AbortSignal,
+  ): Promise<DiscordChannelsSyncResponse>;
   /** Transmet une ligne de registre d'entrepôt (ADR 0007). */
   postRegistreMovement(
     movement: RegistreMovement,
@@ -130,6 +138,13 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     async putDiscordRoles(roles, signal) {
       const result = discordRolesSyncResponseSchema.safeParse(
         await request('/api/bot/roles', { signal, method: 'PUT', body: { roles } }),
+      );
+      if (!result.success) throw new ApiClientError('INVALID_RESPONSE');
+      return result.data;
+    },
+    async putDiscordChannels(channels, signal) {
+      const result = discordChannelsSyncResponseSchema.safeParse(
+        await request('/api/bot/channels', { signal, method: 'PUT', body: { channels } }),
       );
       if (!result.success) throw new ApiClientError('INVALID_RESPONSE');
       return result.data;

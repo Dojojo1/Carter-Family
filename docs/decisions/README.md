@@ -13,3 +13,7 @@ Une fiche courte par choix structurant : contexte, décision, conséquences. Nom
 - [0009 — GSAP pour les animations de texte](0009-gsap.md)
 - [0010 — Chacun note ses actions, plus de justifications](0010-self-declared-actions.md)
 - [0011 — Armes suivies une par une, nouvelles catégories, fiche membre](0011-weapons-by-serial.md)
+- [0012 — DA « Nuit × Console » : noir, chrome et or](0012-chrome-gold-night.md)
+- [0013 — Catégories et photos des coffres, contrats garage](0013-warehouse-categories-contracts.md)
+- [0014 — Coffres tenus à jour depuis Discord, catégorie des nouveaux objets](0014-warehouses-from-discord.md)
+- [0015 — Migrations appliquées au démarrage du site](0015-migrations-on-start.md)

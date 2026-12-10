@@ -5,10 +5,12 @@ import { createLogger } from './utils/logger.js';
 
 import { readBotEnvironment } from './config/environment.js';
 import { createDiscordClient } from './integrations/discord-client.js';
+import { registerChannelEvents } from './events/channels.js';
 import { registerRegistreEvents } from './events/registre.js';
 import { registerRoleEvents } from './events/roles.js';
 import { createBotApiClient } from './services/api.js';
 import { ApiClientError } from './services/api-client.js';
+import { createChannelSync } from './services/channel-sync.js';
 import { createRoleSync } from './services/role-sync.js';
 
 if (existsSync('.env')) loadEnvFile('.env');
@@ -33,6 +35,7 @@ try {
 
   const { DISCORD_BOT_TOKEN: token, DISCORD_GUILD_ID: guildId } = environment;
   let roleSync: ReturnType<typeof createRoleSync> | undefined;
+  let channelSync: ReturnType<typeof createChannelSync> | undefined;
   if (token && guildId) {
     // Rôles du serveur → grades du site (ADR 0006). Le bot ne parle qu'à l'API, jamais à la base.
     roleSync = createRoleSync({
@@ -57,6 +60,25 @@ try {
         ),
     });
     registerRoleEvents(client, guildId, roleSync);
+    // Salons « entrepot » → coffres du site, créés et renommés tout seuls (ADR 0014).
+    channelSync = createChannelSync({
+      api,
+      readChannels: async () => {
+        const guild = await client.guilds.fetch(guildId);
+        const channels = await guild.channels.fetch();
+        return [...channels.values()].flatMap((channel) =>
+          channel ? [{ id: channel.id, name: channel.name, isText: channel.isTextBased() }] : [],
+        );
+      },
+      onSynced: (count) =>
+        logger.info({ warehouses: count }, 'Discord channels sent to the website.'),
+      onError: (error) =>
+        logger.warn(
+          { code: error instanceof ApiClientError ? error.code : 'CHANNEL_SYNC_FAILED' },
+          'Discord channels could not be sent to the website.',
+        ),
+    });
+    registerChannelEvents(client, guildId, channelSync);
     registerRegistreEvents(client, guildId, api, (error) =>
       logger.warn(
         { code: error instanceof ApiClientError ? error.code : 'REGISTRE_FORWARD_FAILED' },
@@ -80,6 +102,7 @@ try {
     stopping = true;
     clearInterval(heartbeat);
     roleSync?.stop();
+    channelSync?.stop();
     void client.destroy();
     logger.info('Discord bot stopped.');
   };
