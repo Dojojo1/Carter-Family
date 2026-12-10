@@ -167,19 +167,30 @@ export async function ensureWarehouse(prisma: Prisma, channel: DiscordChannel) {
 
 /**
  * Liste des salons envoyée par le bot : chaque salon « entrepot » a son coffre, à jour.
- * Renvoie aussi les salons reliés à un coffre (y compris à la main), dont le bot relit l'historique.
+ * Renvoie aussi les salons reliés à un coffre (y compris à la main) avec leur dernier message
+ * enregistré : le bot rattrape ce qui a été posté depuis.
  */
 export async function syncWarehouseChannels(prisma: Prisma, channels: DiscordChannel[]) {
   const warehouses = channels.filter((channel) => isWarehouseChannel(channel.name));
   for (const channel of warehouses) await ensureWarehouse(prisma, channel);
   const linked = await prisma.warehouse.findMany({
     where: { discordChannelId: { in: channels.map((channel) => channel.id) } },
-    select: { discordChannelId: true },
+    select: { id: true, discordChannelId: true },
   });
-  return {
-    warehouses: warehouses.length,
-    channelIds: linked.flatMap(({ discordChannelId: id }) => (id ? [id] : [])),
-  };
+  const warehouseChannels = [];
+  for (const { id, discordChannelId } of linked) {
+    if (!discordChannelId) continue;
+    const last = await prisma.movement.findFirst({
+      where: { warehouseId: id, discordMessageId: { not: null } },
+      orderBy: { at: 'desc' },
+      select: { discordMessageId: true },
+    });
+    warehouseChannels.push({
+      id: discordChannelId,
+      ...(last?.discordMessageId ? { lastMessageId: last.discordMessageId } : {}),
+    });
+  }
+  return { warehouses: warehouses.length, warehouseChannels };
 }
 
 /** Enregistre une ligne de registre envoyée par le bot ; une seule fois par message Discord. */

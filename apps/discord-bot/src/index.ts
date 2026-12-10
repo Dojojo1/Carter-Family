@@ -61,17 +61,14 @@ try {
         ),
     });
     registerRoleEvents(client, guildId, roleSync);
-    // Anciens messages des registres : relus une fois par démarrage, sans doublon côté site.
+    // Registres postés pendant que le bot était éteint : lus après le dernier message enregistré.
     const history = createRegistreHistory({
       api,
-      readPage: async (channelId, before) => {
+      readPage: async (channelId, after) => {
         const channel = await client.channels.fetch(channelId);
         if (!channel || channel.isDMBased() || channel.guildId !== guildId) return [];
         if (!channel.isTextBased()) return [];
-        const messages = await channel.messages.fetch({
-          limit: HISTORY_PAGE_SIZE,
-          ...(before ? { before } : {}),
-        });
+        const messages = await channel.messages.fetch({ limit: HISTORY_PAGE_SIZE, after });
         return [...messages.values()].map((message) => ({
           id: message.id,
           channelId: message.channelId,
@@ -80,8 +77,7 @@ try {
           embeds: message.embeds,
         }));
       },
-      onRead: (_channelId, summary) =>
-        logger.info(summary, 'Warehouse history sent to the website.'),
+      onRead: (_channelId, summary) => logger.info(summary, 'Warehouse logs caught up.'),
       onError: (error) =>
         logger.warn(
           { code: error instanceof ApiClientError ? error.code : 'HISTORY_READ_FAILED' },
@@ -98,9 +94,9 @@ try {
           channel ? [{ id: channel.id, name: channel.name, isText: channel.isTextBased() }] : [],
         );
       },
-      onSynced: ({ warehouses, channelIds }) => {
+      onSynced: ({ warehouses, warehouseChannels }) => {
         logger.info({ warehouses }, 'Discord channels sent to the website.');
-        void history.read(channelIds);
+        void history.read(warehouseChannels);
       },
       onError: (error) =>
         logger.warn(

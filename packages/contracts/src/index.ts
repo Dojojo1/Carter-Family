@@ -79,8 +79,16 @@ export type DiscordChannelsSyncRequest = z.infer<typeof discordChannelsSyncReque
 export const discordChannelsSyncResponseSchema = z.object({
   status: z.literal('ok'),
   warehouses: z.number().int().min(0),
-  /** Salons reliés à un coffre : le bot y relit l'historique des registres. */
-  channelIds: z.array(discordSnowflakeSchema).max(500).default([]),
+  /**
+   * Salons reliés à un coffre, avec le dernier message de registre déjà enregistré : le bot lit ce
+   * qui a été posté après (tout le salon s'il n'y en a pas).
+   */
+  warehouseChannels: z
+    .array(
+      z.object({ id: discordSnowflakeSchema, lastMessageId: discordSnowflakeSchema.optional() }),
+    )
+    .max(500)
+    .default([]),
 });
 export type DiscordChannelsSyncResponse = z.infer<typeof discordChannelsSyncResponseSchema>;
 

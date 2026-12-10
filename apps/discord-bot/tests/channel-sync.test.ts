@@ -20,7 +20,11 @@ describe('Discord channels sent to the website', () => {
     const fetch = vi.fn<typeof globalThis.fetch>(
       async () =>
         new Response(
-          JSON.stringify({ status: 'ok', warehouses: 1, channelIds: ['900000000000000001'] }),
+          JSON.stringify({
+            status: 'ok',
+            warehouses: 1,
+            warehouseChannels: [{ id: '900000000000000001' }],
+          }),
         ),
     );
     const api = createApiClient({
@@ -41,7 +45,7 @@ describe('Discord channels sent to the website', () => {
     expect(onSynced).toHaveBeenCalledWith({
       status: 'ok',
       warehouses: 1,
-      channelIds: ['900000000000000001'],
+      warehouseChannels: [{ id: '900000000000000001' }],
     });
     const [url, init] = fetch.mock.calls[0] ?? [];
     expect(String(url)).toBe('http://localhost:3000/api/bot/channels');
