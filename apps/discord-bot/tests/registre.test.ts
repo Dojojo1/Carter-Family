@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { forwardRegistreMessage, parseRegistreEmbed } from '../src/services/registre.js';
+import { ApiClientError } from '../src/services/api-client.js';
+import {
+  createRegistreQueue,
+  forwardRegistreMessage,
+  parseRegistreEmbed,
+} from '../src/services/registre.js';
 
 const title = '📦・registre-Entrepot 1t';
 
@@ -54,5 +59,54 @@ describe('warehouse log lines', () => {
       messageId: '900000000000000500',
       at: '2026-12-08T20:00:00.000Z',
     });
+  });
+});
+
+describe('log lines while the website is down', () => {
+  const line = (n: number) => ({
+    id: `80000000000000000${n}`,
+    channelId: '900000000000000001',
+    createdAt: new Date(Date.UTC(2026, 0, 1, 0, n)),
+    embeds: [{ title: 'Registre', description: `**Membre** a déposé ${n}x Objet` }],
+  });
+
+  it('waits for the website and keeps the order', async () => {
+    const sent: number[] = [];
+    let down = 2;
+    const api = {
+      postRegistreMovement: vi.fn(async (movement: { quantity: number }) => {
+        if (down > 0) {
+          down -= 1;
+          throw new ApiClientError('REQUEST_FAILED', 502);
+        }
+        sent.push(movement.quantity);
+        return { status: 'recorded' as const };
+      }),
+    };
+    const onWaiting = vi.fn();
+    const onError = vi.fn();
+    const queue = createRegistreQueue(api, { retryMs: 1, onWaiting, onError });
+    void queue.push(line(1));
+    await queue.push(line(2));
+
+    expect(sent).toEqual([1, 2]);
+    expect(onWaiting).toHaveBeenCalledOnce();
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('gives up on a refusal, without blocking the next lines', async () => {
+    const api = {
+      postRegistreMovement: vi
+        .fn()
+        .mockRejectedValueOnce(new ApiClientError('REQUEST_FAILED', 401))
+        .mockResolvedValue({ status: 'recorded' }),
+    };
+    const onError = vi.fn();
+    const queue = createRegistreQueue(api, { retryMs: 1, onError });
+    void queue.push(line(1));
+    await queue.push(line(2));
+
+    expect(onError).toHaveBeenCalledOnce();
+    expect(api.postRegistreMovement).toHaveBeenCalledTimes(2);
   });
 });

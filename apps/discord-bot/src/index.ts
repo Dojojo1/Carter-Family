@@ -61,6 +61,14 @@ try {
         ),
     });
     registerRoleEvents(client, guildId, roleSync);
+    // Site en panne passagère : les lignes de registre attendent son retour, dans l'ordre.
+    const retry = {
+      onWaiting: (error: unknown) =>
+        logger.warn(
+          { code: error instanceof ApiClientError ? error.code : 'REQUEST_FAILED' },
+          'Website unavailable: warehouse log lines wait for it.',
+        ),
+    };
     // Registres postés pendant que le bot était éteint : lus après le dernier message enregistré.
     const history = createRegistreHistory({
       api,
@@ -83,6 +91,7 @@ try {
           { code: error instanceof ApiClientError ? error.code : 'HISTORY_READ_FAILED' },
           'A warehouse history could not be read.',
         ),
+      retry,
     });
     // Salons « entrepot » → coffres du site, créés et renommés tout seuls (ADR 0014).
     channelSync = createChannelSync({
@@ -105,11 +114,16 @@ try {
         ),
     });
     registerChannelEvents(client, guildId, channelSync);
-    registerRegistreEvents(client, guildId, api, (error) =>
-      logger.warn(
-        { code: error instanceof ApiClientError ? error.code : 'REGISTRE_FORWARD_FAILED' },
-        'A warehouse log line could not be sent to the website.',
-      ),
+    registerRegistreEvents(
+      client,
+      guildId,
+      api,
+      (error) =>
+        logger.warn(
+          { code: error instanceof ApiClientError ? error.code : 'REGISTRE_FORWARD_FAILED' },
+          'A warehouse log line could not be sent to the website.',
+        ),
+      retry,
     );
     await client.login(token);
     logger.info({ mode: 'online' }, 'Discord bot connected.');

@@ -1,6 +1,6 @@
 import type { RegistreMovement } from '@carter-family/contracts';
 
-import type { ApiClient } from './api-client.js';
+import { isTemporaryApiError, type ApiClient } from './api-client.js';
 
 /** Ce que le bot lit d'un embed Discord. */
 export interface EmbedLike {
@@ -61,4 +61,53 @@ export async function forwardRegistreMessage(
     break;
   }
   return results;
+}
+
+export interface RetryOptions {
+  /** Délai entre deux essais quand le site est en panne passagère. */
+  retryMs?: number;
+  /** Appelé au premier échec passager d'un message, avant d'attendre. */
+  onWaiting?: (error: unknown) => void;
+}
+
+const pause = (ms: number) =>
+  new Promise<void>((resolve) => {
+    // Ne retient pas l'arrêt du bot : un message en attente est rattrapé au démarrage suivant.
+    setTimeout(resolve, ms).unref();
+  });
+
+/** Comme `forwardRegistreMessage`, mais attend que le site revienne au lieu d'abandonner. */
+export async function forwardWithRetry(
+  message: MessageLike,
+  api: Pick<ApiClient, 'postRegistreMovement'>,
+  { retryMs = 30_000, onWaiting }: RetryOptions = {},
+) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await forwardRegistreMessage(message, api);
+    } catch (error) {
+      if (!isTemporaryApiError(error)) throw error;
+      if (attempt === 0) onWaiting?.(error);
+      await pause(retryMs);
+    }
+  }
+}
+
+/**
+ * File des registres reçus en direct : un message à la fois, dans l'ordre d'arrivée. Si le site est
+ * en panne, le message attend et ceux d'après restent derrière lui ; tout part quand il revient.
+ */
+export function createRegistreQueue(
+  api: Pick<ApiClient, 'postRegistreMovement'>,
+  { onError, ...retry }: RetryOptions & { onError: (error: unknown) => void },
+) {
+  let queue = Promise.resolve();
+  return {
+    push(message: MessageLike) {
+      queue = queue.then(() =>
+        forwardWithRetry(message, api, retry).then(() => undefined, onError),
+      );
+      return queue;
+    },
+  };
 }

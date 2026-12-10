@@ -1,7 +1,7 @@
 import type { RegistreMovementResponse } from '@carter-family/contracts';
 
 import type { ApiClient } from './api-client.js';
-import { forwardRegistreMessage, type MessageLike } from './registre.js';
+import { forwardWithRetry, type MessageLike, type RetryOptions } from './registre.js';
 
 /** Taille d'une page d'historique Discord (maximum permis par l'API). */
 export const HISTORY_PAGE_SIZE = 100;
@@ -23,6 +23,7 @@ interface RegistreHistoryOptions {
   readPage: (channelId: string, after: string) => Promise<MessageLike[]>;
   onRead: (channelId: string, summary: HistorySummary) => void;
   onError: (error: unknown) => void;
+  retry?: RetryOptions;
 }
 
 const byId = (a: MessageLike, b: MessageLike) => {
@@ -36,7 +37,13 @@ const byId = (a: MessageLike, b: MessageLike) => {
  * (l'emplacement final d'une arme suit son dernier mouvement). Une fois par salon et par démarrage,
  * un salon à la fois ; le site ignore un message déjà enregistré.
  */
-export function createRegistreHistory({ api, readPage, onRead, onError }: RegistreHistoryOptions) {
+export function createRegistreHistory({
+  api,
+  readPage,
+  onRead,
+  onError,
+  retry,
+}: RegistreHistoryOptions) {
   const started = new Set<string>();
   let queue = Promise.resolve();
 
@@ -46,7 +53,7 @@ export function createRegistreHistory({ api, readPage, onRead, onError }: Regist
     for (;;) {
       const page = (await readPage(id, after)).sort(byId);
       for (const message of page) {
-        for (const result of await forwardRegistreMessage(message, api)) {
+        for (const result of await forwardWithRetry(message, api, retry)) {
           summary[result.status] += 1;
         }
       }

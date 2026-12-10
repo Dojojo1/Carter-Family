@@ -6,6 +6,8 @@
 - À chaque démarrage, il lit dans chaque salon de coffre seulement les messages postés après le dernier
   enregistré par le site (tout le salon pour un nouveau coffre), du plus ancien au plus récent ; un
   message déjà enregistré n'est jamais compté deux fois ([ADR 0014](decisions/0014-warehouses-from-discord.md)).
+- Si le site est en panne ou redémarre, le bot garde les lignes de registre et les renvoie toutes les
+  30 s, dans l'ordre, jusqu'à son retour ; l'envoi des rôles et des salons est aussi réessayé.
 
 ## 2026-12-10 — Gestion plus large, sans vide
 

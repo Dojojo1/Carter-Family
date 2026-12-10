@@ -1,6 +1,6 @@
 import type { DiscordChannel, DiscordChannelsSyncResponse } from '@carter-family/contracts';
 
-import type { ApiClient } from './api-client.js';
+import { isTemporaryApiError, type ApiClient } from './api-client.js';
 
 /** Ce que le bot lit d'un salon Discord (sous-ensemble de `GuildChannel` de discord.js). */
 export interface GuildChannelLike {
@@ -27,6 +27,8 @@ interface ChannelSyncOptions {
   onSynced: (result: DiscordChannelsSyncResponse) => void;
   /** Regroupe une rafale de changements (plusieurs salons créés d'un coup) en un seul envoi. */
   delayMs?: number;
+  /** Délai avant un nouvel essai quand le site est en panne passagère. */
+  retryMs?: number;
 }
 
 /** Envoie la liste des salons au site (ADR 0014), au plus une fois par rafale de changements. */
@@ -36,6 +38,7 @@ export function createChannelSync({
   onError,
   onSynced,
   delayMs = 2_000,
+  retryMs = 30_000,
 }: ChannelSyncOptions) {
   let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -44,14 +47,21 @@ export function createChannelSync({
       onSynced(await api.putDiscordChannels(toDiscordChannels(await readChannels())));
     } catch (error) {
       onError(error);
+      // Site en redémarrage : réessayer plus tard, sans retenir l'arrêt du bot.
+      if (isTemporaryApiError(error)) wait(retryMs);
     }
+  }
+
+  function wait(ms: number) {
+    clearTimeout(timer);
+    timer = setTimeout(() => void syncNow(), ms);
+    timer.unref();
   }
 
   return {
     syncNow,
     schedule() {
-      clearTimeout(timer);
-      timer = setTimeout(() => void syncNow(), delayMs);
+      wait(delayMs);
     },
     stop() {
       clearTimeout(timer);

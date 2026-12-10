@@ -37,6 +37,17 @@ export class ApiClientError extends Error {
   }
 }
 
+/**
+ * Panne passagère du site (injoignable, trop lent, en redémarrage ou en erreur 5xx) : la même
+ * requête peut réussir plus tard. Un refus (4xx) ne se répare pas en réessayant.
+ */
+export function isTemporaryApiError(error: unknown): boolean {
+  if (!(error instanceof ApiClientError)) return false;
+  if (error.code === 'REQUEST_TIMEOUT') return true;
+  if (error.code !== 'REQUEST_FAILED' && error.code !== 'INVALID_RESPONSE') return false;
+  return error.status === undefined || error.status >= 500;
+}
+
 export interface ApiClientOptions {
   baseUrl: string;
   timeoutMs?: number;
