@@ -18,7 +18,10 @@ describe('Discord channels sent to the website', () => {
 
   it('sends the list with the service key, as a PUT', async () => {
     const fetch = vi.fn<typeof globalThis.fetch>(
-      async () => new Response(JSON.stringify({ status: 'ok', warehouses: 1 })),
+      async () =>
+        new Response(
+          JSON.stringify({ status: 'ok', warehouses: 1, channelIds: ['900000000000000001'] }),
+        ),
     );
     const api = createApiClient({
       baseUrl: 'http://localhost:3000',
@@ -35,7 +38,11 @@ describe('Discord channels sent to the website', () => {
       onError: () => undefined,
     });
     await sync.syncNow();
-    expect(onSynced).toHaveBeenCalledWith(1);
+    expect(onSynced).toHaveBeenCalledWith({
+      status: 'ok',
+      warehouses: 1,
+      channelIds: ['900000000000000001'],
+    });
     const [url, init] = fetch.mock.calls[0] ?? [];
     expect(String(url)).toBe('http://localhost:3000/api/bot/channels');
     expect(init?.method).toBe('PUT');

@@ -40,5 +40,5 @@ WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=discord-bot-build --chown=node:node /out ./
 USER node
-# Phase 02: the program intentionally never calls Discord client.login().
+# Connects to Discord only when DISCORD_BOT_TOKEN and DISCORD_GUILD_ID are set.
 CMD ["node", "dist/index.js"]

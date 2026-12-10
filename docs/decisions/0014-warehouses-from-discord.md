@@ -20,8 +20,16 @@ dans « Divers ».
   (`Warehouse.nameFromDiscord`). Un salon supprimé ne supprime rien : l'historique reste.
 - Un objet jamais vu prend la catégorie du coffre où il apparaît pour la première fois ; sans
   catégorie de coffre, « Divers ». Le choix fait ensuite dans le Catalogue n'est jamais écrasé.
+- Historique : le site renvoie au bot les salons reliés à un coffre ; à chaque démarrage, le bot relit
+  tout l'historique de ces salons (et d'un nouveau coffre dès qu'il apparaît) et envoie les lignes de
+  registre du plus ancien au plus récent. Le site ignore un message déjà enregistré : rien n'est compté
+  deux fois.
 
 ## Conséquences
 
 Une colonne et une route de plus ; aucun nouveau droit Discord (l'intent `Guilds` couvre les salons).
+Le bot doit voir les salons des coffres (« Voir le salon », « Voir les anciens messages »). Relire tout
+l'historique à chaque démarrage coûte quelques requêtes par message déjà connu : acceptable à la taille
+d'une famille. Le stock calculé suppose que les logs commencent quand le coffre était vide ; sinon, un
+inventaire de départ corrige l'écart.
 Un objet rangé d'abord dans le mauvais coffre est mal classé une fois et se corrige dans le Catalogue.

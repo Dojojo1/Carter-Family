@@ -14,13 +14,13 @@ export const dynamic = 'force-dynamic';
 export async function PUT(request: Request) {
   const result = await readBotRequest(request, discordChannelsSyncRequestSchema);
   if (result.failure) return result.failure;
-  let warehouses: number;
+  let synced: Awaited<ReturnType<typeof syncWarehouseChannels>>;
   try {
-    warehouses = await syncWarehouseChannels(result.prisma, result.data.channels);
+    synced = await syncWarehouseChannels(result.prisma, result.data.channels);
   } catch {
     return apiFailure(503, 'DATABASE_UNAVAILABLE', 'Database unavailable.');
   }
   revalidatePath('/gestion', 'layout');
-  const response: DiscordChannelsSyncResponse = { status: 'ok', warehouses };
+  const response: DiscordChannelsSyncResponse = { status: 'ok', ...synced };
   return Response.json(response);
 }

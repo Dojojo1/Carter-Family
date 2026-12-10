@@ -37,7 +37,7 @@ membres ([ADR 0011](decisions/0011-weapons-by-serial.md)).
 Onglet Braquages : noter un braquage et récap de la semaine. Le Classement est fondu dans La semaine (rang,
 semaine passée, quotas par grade) ; l'accueil ne répète plus la comptabilité ni la liste des actions.
 En local, `GESTION_SANS_CONNEXION=1` ouvre la gestion sans connexion (jamais en production).
-Bot prêt (rôles, registres d'entrepôt) mais jamais connecté à un vrai serveur Discord. Dépôt sur GitHub (`Dojojo1/Carter-Family`) ; site déployé par l'utilisateur sur Coolify.
+Bot connecté au serveur Discord de la famille (rôles, salons de coffres, registres et leur historique), déployé sur Coolify. Dépôt sur GitHub (`Dojojo1/Carter-Family`) ; site déployé par l'utilisateur sur Coolify.
 
 ## Dernières vérifications (2026-12-09)
 
@@ -55,8 +55,8 @@ Parcours « Mes actions » testé dans un navigateur en 1440 et 390 px (noter, c
 - Anciennes images de la gestion (`public/images/gestion`, `managementBanners`, `brandArt`) plus utilisées :
   à supprimer si l'utilisateur le confirme. Seule la page Stock a des sous-vues pour l'instant.
 - Stock de départ : tant qu'aucun inventaire n'est saisi, le stock peut être négatif.
-- Bot jamais connecté à Discord : il faudra créer l'application et le bot sur le portail Discord, puis
-  renseigner `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID` et la même `API_SERVICE_CREDENTIAL` des deux côtés.
+- Bot : le format des lignes de registre n'a été testé que sur des exemples ; à vérifier sur les vrais
+  logs du serveur. Il relit tout l'historique des coffres à chaque démarrage.
 - Base locale dans `template1` : `prisma migrate dev` échoue (copie temporaire qui hérite des tables) ;
   migrations écrites avec `prisma migrate diff` puis appliquées par `prisma migrate deploy`.
 - Docker absent du poste : image construite seulement par Coolify, jamais en local.

@@ -7,7 +7,13 @@ Sans cible, Docker construit la dernière étape (le bot) et le conteneur redém
 | Application          | Cible         | Port | Variables et contrôle                                                                                                                          |
 | -------------------- | ------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | Site, gestion et API | `website`     | 3000 | `SESSION_SECRET`, `DATABASE_URL`, `API_SERVICE_CREDENTIAL`, `GESTION_OWNER` et `GESTION_OWNER_PASSWORD` (premier démarrage) ; `GET /api/ready` |
-| Bot                  | `discord-bot` | —    | `API_BASE_URL` (URL privée du site), `API_SERVICE_CREDENTIAL` ; hors ligne pour l'instant                                                      |
+| Bot                  | `discord-bot` | —    | `API_BASE_URL` (URL privée du site), `API_SERVICE_CREDENTIAL`, `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID`                                         |
+
+Bot → site : passer par le réseau interne, pas par l'adresse publique (qui expire depuis le même
+serveur). Dans le site, « Container naming » sur le nom fixe : le conteneur porte alors l'identifiant
+de la ressource, et le bot utilise `API_BASE_URL=http://<identifiant>:3000`. Variables du bot en
+« Runtime » seulement. Discord : intent « Message Content » activé ; le bot doit voir les salons des
+coffres et leurs anciens messages.
 
 Les secrets se saisissent dans Coolify à l'exécution : jamais en `ARG` Docker ni préfixés `NEXT_PUBLIC_`.
 Le token Discord, le secret OAuth et le credential interservices sont distincts.

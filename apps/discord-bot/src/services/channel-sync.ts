@@ -1,4 +1,4 @@
-import type { DiscordChannel } from '@carter-family/contracts';
+import type { DiscordChannel, DiscordChannelsSyncResponse } from '@carter-family/contracts';
 
 import type { ApiClient } from './api-client.js';
 
@@ -23,7 +23,8 @@ interface ChannelSyncOptions {
   /** Lit les salons actuels du serveur. */
   readChannels: () => Promise<Iterable<GuildChannelLike>>;
   onError: (error: unknown) => void;
-  onSynced: (warehouses: number) => void;
+  /** Reçoit le nombre de coffres et les salons reliés à un coffre. */
+  onSynced: (result: DiscordChannelsSyncResponse) => void;
   /** Regroupe une rafale de changements (plusieurs salons créés d'un coup) en un seul envoi. */
   delayMs?: number;
 }
@@ -40,8 +41,7 @@ export function createChannelSync({
 
   async function syncNow() {
     try {
-      const result = await api.putDiscordChannels(toDiscordChannels(await readChannels()));
-      onSynced(result.warehouses);
+      onSynced(await api.putDiscordChannels(toDiscordChannels(await readChannels())));
     } catch (error) {
       onError(error);
     }

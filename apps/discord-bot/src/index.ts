@@ -11,6 +11,7 @@ import { registerRoleEvents } from './events/roles.js';
 import { createBotApiClient } from './services/api.js';
 import { ApiClientError } from './services/api-client.js';
 import { createChannelSync } from './services/channel-sync.js';
+import { createRegistreHistory, HISTORY_PAGE_SIZE } from './services/registre-history.js';
 import { createRoleSync } from './services/role-sync.js';
 
 if (existsSync('.env')) loadEnvFile('.env');
@@ -60,6 +61,33 @@ try {
         ),
     });
     registerRoleEvents(client, guildId, roleSync);
+    // Anciens messages des registres : relus une fois par démarrage, sans doublon côté site.
+    const history = createRegistreHistory({
+      api,
+      readPage: async (channelId, before) => {
+        const channel = await client.channels.fetch(channelId);
+        if (!channel || channel.isDMBased() || channel.guildId !== guildId) return [];
+        if (!channel.isTextBased()) return [];
+        const messages = await channel.messages.fetch({
+          limit: HISTORY_PAGE_SIZE,
+          ...(before ? { before } : {}),
+        });
+        return [...messages.values()].map((message) => ({
+          id: message.id,
+          channelId: message.channelId,
+          channelName: channel.name,
+          createdAt: message.createdAt,
+          embeds: message.embeds,
+        }));
+      },
+      onRead: (_channelId, summary) =>
+        logger.info(summary, 'Warehouse history sent to the website.'),
+      onError: (error) =>
+        logger.warn(
+          { code: error instanceof ApiClientError ? error.code : 'HISTORY_READ_FAILED' },
+          'A warehouse history could not be read.',
+        ),
+    });
     // Salons « entrepot » → coffres du site, créés et renommés tout seuls (ADR 0014).
     channelSync = createChannelSync({
       api,
@@ -70,8 +98,10 @@ try {
           channel ? [{ id: channel.id, name: channel.name, isText: channel.isTextBased() }] : [],
         );
       },
-      onSynced: (count) =>
-        logger.info({ warehouses: count }, 'Discord channels sent to the website.'),
+      onSynced: ({ warehouses, channelIds }) => {
+        logger.info({ warehouses }, 'Discord channels sent to the website.');
+        void history.read(channelIds);
+      },
       onError: (error) =>
         logger.warn(
           { code: error instanceof ApiClientError ? error.code : 'CHANNEL_SYNC_FAILED' },

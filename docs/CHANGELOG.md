@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-12-10 — Bot en ligne, anciens registres relus
+
+- Le bot est connecté au serveur Discord de la famille (déployé sur Coolify, adresse interne du site).
+- À chaque démarrage, et dès qu'un nouveau coffre apparaît, il relit tout l'historique des salons de
+  coffres et l'envoie au site, du plus ancien au plus récent ; un message déjà enregistré n'est jamais
+  compté deux fois ([ADR 0014](decisions/0014-warehouses-from-discord.md)).
+
 ## 2026-12-10 — Gestion plus large, sans vide
 
 Barre latérale élargie (300 px, logo et menu plus grands), contenu jusqu'à 1640 px. Sur grand écran,

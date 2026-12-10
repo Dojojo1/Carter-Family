@@ -79,6 +79,8 @@ export type DiscordChannelsSyncRequest = z.infer<typeof discordChannelsSyncReque
 export const discordChannelsSyncResponseSchema = z.object({
   status: z.literal('ok'),
   warehouses: z.number().int().min(0),
+  /** Salons reliés à un coffre : le bot y relit l'historique des registres. */
+  channelIds: z.array(discordSnowflakeSchema).max(500).default([]),
 });
 export type DiscordChannelsSyncResponse = z.infer<typeof discordChannelsSyncResponseSchema>;
 
