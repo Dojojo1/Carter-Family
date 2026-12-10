@@ -3,10 +3,12 @@ import { bootstrapOwner } from '../src/server/owner';
 import { usernameSchema } from '../src/server/username';
 
 function fakePrisma(owners: number) {
-  return {
+  const prisma = {
     account: { count: vi.fn(async () => owners), upsert: vi.fn(async () => ({})) },
     grade: { count: vi.fn(async () => 1), createMany: vi.fn(async () => ({})) },
-  } as unknown as Parameters<typeof bootstrapOwner>[0];
+    $transaction: vi.fn(async (run: (tx: unknown) => Promise<unknown>) => run(prisma)),
+  };
+  return prisma as unknown as Parameters<typeof bootstrapOwner>[0];
 }
 
 describe('owner account from the server environment', () => {

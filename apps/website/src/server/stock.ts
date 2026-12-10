@@ -1,6 +1,11 @@
 import type { DiscordChannel, RegistreMovement } from '@carter-family/contracts';
 import type { DatabaseConnection } from '@carter-family/database';
 import { isUniqueViolation, type ItemCategory } from './database-helpers';
+import {
+  categoryFromChannel,
+  isWarehouseChannel,
+  warehouseNameFromChannel,
+} from './warehouse-channels';
 
 type Prisma = DatabaseConnection['prisma'];
 
@@ -67,51 +72,6 @@ export function splitSerial(itemName: string): { name: string; serial: string | 
   return match?.[1] && match[2]
     ? { name: match[1], serial: match[2].toUpperCase() }
     : { name: itemName.trim(), serial: null };
-}
-
-/** Mot du salon Discord (« entrepot-drogue-01 ») vers la catégorie du coffre (ADR 0013). */
-const CHANNEL_CATEGORIES: Record<string, ItemCategory> = {
-  drogue: 'DRUGS',
-  drogues: 'DRUGS',
-  recolte: 'RAW_MATERIALS',
-  recoltes: 'RAW_MATERIALS',
-  labo: 'LAB',
-  labos: 'LAB',
-  nourriture: 'FOOD',
-  utilitaire: 'HEIST_GEAR',
-  utilitaires: 'HEIST_GEAR',
-  munition: 'AMMO',
-  munitions: 'AMMO',
-  argent: 'MONEY',
-};
-
-const plainName = (name: string) =>
-  name
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
-
-/** Devine la catégorie d'un coffre d'après le nom de son salon ; émojis et accents ignorés. */
-export function categoryFromChannel(channelName: string | undefined): ItemCategory | null {
-  if (!channelName) return null;
-  const word = /entrepots?[-_ ]([a-z]+)/.exec(plainName(channelName))?.[1];
-  return (word && CHANNEL_CATEGORIES[word]) || null;
-}
-
-/** Un salon est un coffre quand son nom contient « entrepot » (émojis et accents ignorés). */
-export function isWarehouseChannel(channelName: string): boolean {
-  return plainName(channelName).includes('entrepot');
-}
-
-/** Nom lisible d'un coffre tiré de son salon : « 📦・entrepot-drogue-01 » → « Entrepôt drogue 01 ». */
-export function warehouseNameFromChannel(channelName: string): string {
-  const name = channelName
-    .replace(/^[^\p{L}\p{N}]+/u, '')
-    .replace(/[-_]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/^entrep[oô]ts?\b/i, 'Entrepôt');
-  return (name.charAt(0).toUpperCase() + name.slice(1)).slice(0, 60) || 'Entrepôt';
 }
 
 /**
@@ -218,37 +178,65 @@ export async function recordRegistreMovement(
     findOrCreateItem(prisma, name, warehouse.category),
     findMemberByName(prisma, movement.actorName),
   ]);
+  const at = new Date(movement.at);
   try {
-    await prisma.movement.create({
-      data: {
-        warehouseId: warehouse.id,
-        itemId,
-        memberId,
-        actorName: movement.actorName,
-        kind: movement.kind,
-        quantity: movement.quantity,
-        at: new Date(movement.at),
-        source: 'DISCORD',
-        discordMessageId: movement.messageId,
-      },
+    await prisma.$transaction(async (tx) => {
+      await tx.movement.create({
+        data: {
+          warehouseId: warehouse.id,
+          itemId,
+          memberId,
+          actorName: movement.actorName,
+          kind: movement.kind,
+          quantity: movement.quantity,
+          at,
+          source: 'DISCORD',
+          discordMessageId: movement.messageId,
+        },
+      });
+      // Arme avec numéro de série : sortie au nom du membre, ou rangée dans ce coffre (ADR 0011).
+      if (serial) {
+        const place =
+          movement.kind === 'WITHDRAW'
+            ? { warehouseId: null, holderId: memberId }
+            : { warehouseId: warehouse.id, holderId: null };
+        await placeWeapon(tx, { itemId, serial, at, place });
+      }
     });
   } catch (error) {
     if (isUniqueViolation(error)) return 'duplicate';
     throw error;
   }
-  // Arme avec numéro de série : sortie au nom du membre, ou rangée dans ce coffre (ADR 0011).
-  if (serial) {
-    const place =
-      movement.kind === 'WITHDRAW'
-        ? { warehouseId: null, holderId: memberId }
-        : { warehouseId: warehouse.id, holderId: null };
-    await prisma.weapon.upsert({
-      where: { serial },
-      create: { itemId, serial, ...place },
-      update: place,
-    });
-  }
   return 'recorded';
+}
+
+type Transaction = Parameters<Parameters<Prisma['$transaction']>[0]>[0];
+
+/**
+ * Range ou sort une arme selon un mouvement de registre, sauf si un mouvement plus récent l'a déjà
+ * placée : l'ordre d'arrivée des messages n'a pas d'importance (ADR 0014).
+ */
+async function placeWeapon(
+  tx: Transaction,
+  {
+    itemId,
+    serial,
+    at,
+    place,
+  }: {
+    itemId: string;
+    serial: string;
+    at: Date;
+    place: { warehouseId: string | null; holderId: string | null };
+  },
+) {
+  const { count } = await tx.weapon.updateMany({
+    where: { serial, OR: [{ movedAt: null }, { movedAt: { lte: at } }] },
+    data: { ...place, movedAt: at },
+  });
+  if (count > 0) return;
+  const known = await tx.weapon.findUnique({ where: { serial }, select: { id: true } });
+  if (!known) await tx.weapon.create({ data: { itemId, serial, ...place, movedAt: at } });
 }
 
 /** Stock par entrepôt et par objet (somme des mouvements). */

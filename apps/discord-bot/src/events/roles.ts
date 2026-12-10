@@ -1,12 +1,12 @@
 import { Events, type Client } from 'discord.js';
 
-import type { createRoleSync } from '../services/role-sync.js';
+import type { Sync } from '../services/sync.js';
 
 /** Envoie les rôles à la connexion, puis à chaque rôle créé, modifié ou supprimé sur le serveur. */
 export function registerRoleEvents(
   client: Client,
   guildId: string,
-  sync: ReturnType<typeof createRoleSync>,
+  sync: Pick<Sync, 'syncNow' | 'schedule'>,
 ) {
   client.once(Events.ClientReady, () => void sync.syncNow());
   const onChange = (role: { guild: { id: string } }) => {

@@ -20,14 +20,24 @@ export function requireDatabase() {
   return database.prisma;
 }
 
+/**
+ * Posé à la connexion, effacé par l'écran de chargement quand il a fini : la gestion ne joue le
+ * chargement « piratage » qu'à la première entrée après chaque connexion (ADR 0012).
+ */
+export const BOOT_COOKIE = 'gestion-boot';
+
 export async function openSession(accountId: string) {
-  (await cookies()).set(COOKIE, createSessionToken(accountId, secret()), {
+  const jar = await cookies();
+  const secure = process.env.NODE_ENV === 'production';
+  jar.set(COOKIE, createSessionToken(accountId, secret()), {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure,
     path: '/',
     maxAge: SESSION_DURATION_SECONDS,
   });
+  // Lisible par la page (pas httpOnly) : elle l'efface à la fin du chargement. Sans valeur secrète.
+  jar.set(BOOT_COOKIE, '1', { sameSite: 'lax', secure, path: '/gestion', maxAge: 600 });
 }
 
 export async function closeSession() {

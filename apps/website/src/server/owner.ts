@@ -23,16 +23,19 @@ const DEFAULT_GRADES = [
 
 /** Grades par défaut si aucun n'existe, puis le compte propriétaire, à changer à la connexion. */
 export async function writeOwner(prisma: Prisma, username: string, password: string) {
-  if ((await prisma.grade.count()) === 0) {
-    await prisma.grade.createMany({
-      data: DEFAULT_GRADES.map((grade, rank) => ({ ...grade, rank })),
-    });
-  }
   const passwordHash = await hashPassword(password);
-  await prisma.account.upsert({
-    where: { username },
-    create: { username, passwordHash, isOwner: true, mustChangePassword: true },
-    update: { passwordHash, isOwner: true, mustChangePassword: true },
+  // Tout ou rien : jamais de grades créés sans le compte.
+  await prisma.$transaction(async (tx) => {
+    if ((await tx.grade.count()) === 0) {
+      await tx.grade.createMany({
+        data: DEFAULT_GRADES.map((grade, rank) => ({ ...grade, rank })),
+      });
+    }
+    await tx.account.upsert({
+      where: { username },
+      create: { username, passwordHash, isOwner: true, mustChangePassword: true },
+      update: { passwordHash, isOwner: true, mustChangePassword: true },
+    });
   });
 }
 

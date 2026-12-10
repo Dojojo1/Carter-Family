@@ -62,7 +62,7 @@ export function WeaponLine({
       onChange={() => setDirty(true)}
       className={cn(
         'border-b border-line px-3 transition-[background-color] duration-150 hover:bg-or/[0.07]',
-        dirty && 'bg-raised/60',
+        dirty && 'bg-or/[0.1]',
       )}
     >
       <input type="hidden" name="id" value={weapon.id} />

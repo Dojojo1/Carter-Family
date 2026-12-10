@@ -272,7 +272,7 @@ export default async function WeaponsPage({
                         .filter((m) => m.list.length > 0)
                         .map((m) => (
                           <div key={m.id}>
-                            <h3 className="flex items-baseline justify-between gap-4 border-b border-line bg-raised px-3 py-2.5">
+                            <h3 className="flex items-baseline justify-between gap-4 border-b border-line bg-or/[0.05] px-3 py-2.5">
                               <span className="font-didone text-[1.15rem] font-normal">
                                 {m.name}
                               </span>
@@ -366,11 +366,11 @@ export default async function WeaponsPage({
                         <tr>
                           <th
                             colSpan={3}
-                            className="border-b border-line bg-raised px-4 py-2.5 text-left font-didone text-[1.1rem] font-normal"
+                            className="border-b border-line bg-or/[0.05] px-4 py-2.5 text-left font-didone text-[1.1rem] font-normal"
                           >
                             {t.title}
                           </th>
-                          <td className="border-b border-line bg-raised px-4 text-right tabular-nums text-mute">
+                          <td className="border-b border-line bg-or/[0.05] px-4 text-right tabular-nums text-mute">
                             {count(t.total)}
                           </td>
                         </tr>

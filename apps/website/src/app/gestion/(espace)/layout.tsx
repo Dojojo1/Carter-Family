@@ -3,10 +3,11 @@ import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
 import { logout } from '@/app/gestion/actions';
 import { DockShell } from '@/components/gestion/DockShell';
+import { GestionBoot } from '@/components/gestion/GestionBoot';
 import { GestionShell, type NavLink } from '@/components/gestion/Sidebar';
 import { can } from '@/server/permissions';
 import { closePreviousWeek } from '@/server/quotas';
-import { requireAccount, requireDatabase } from '@/server/session';
+import { BOOT_COOKIE, requireAccount, requireDatabase } from '@/server/session';
 import { weekRange } from '@/server/week';
 
 /** Disposition choisie (ADR 0012) : la barre latérale par défaut, le dock gardé en réserve. */
@@ -50,8 +51,9 @@ export default async function ManagementLayout({ children }: { children: ReactNo
     links.push({ href: '/gestion/reglages', label: 'Réglages', icon: 'gear' });
 
   const role = account.isOwner ? 'Propriétaire' : (account.grade?.name ?? 'Sans grade');
-  if ((await cookies()).get(LAYOUT_COOKIE)?.value === 'dock')
-    return (
+  const jar = await cookies();
+  const shell =
+    jar.get(LAYOUT_COOKIE)?.value === 'dock' ? (
       <DockShell
         links={links}
         username={account.username}
@@ -61,11 +63,16 @@ export default async function ManagementLayout({ children }: { children: ReactNo
       >
         {children}
       </DockShell>
+    ) : (
+      <GestionShell links={links} username={account.username} role={role} logout={logout}>
+        {children}
+      </GestionShell>
     );
-
   return (
-    <GestionShell links={links} username={account.username} role={role} logout={logout}>
-      {children}
-    </GestionShell>
+    <>
+      {/* Chargement « piratage » : seulement à la première entrée après la connexion. */}
+      {jar.has(BOOT_COOKIE) && <GestionBoot cookie={BOOT_COOKIE} />}
+      {shell}
+    </>
   );
 }

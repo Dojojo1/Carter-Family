@@ -59,6 +59,8 @@ export async function saveWeapon(_state: FormState, formData: FormData): Promise
     holderId,
     ownerId,
     note: w.note,
+    // Placée à la main maintenant : un mouvement de registre plus ancien ne la déplacera plus.
+    movedAt: new Date(),
   };
   const id = field(formData, 'id');
   try {

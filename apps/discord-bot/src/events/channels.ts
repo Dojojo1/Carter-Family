@@ -1,12 +1,12 @@
 import { Events, type Client } from 'discord.js';
 
-import type { createChannelSync } from '../services/channel-sync.js';
+import type { Sync } from '../services/sync.js';
 
 /** Envoie les salons à la connexion, puis à chaque salon créé, renommé ou supprimé (ADR 0014). */
 export function registerChannelEvents(
   client: Client,
   guildId: string,
-  sync: ReturnType<typeof createChannelSync>,
+  sync: Pick<Sync, 'syncNow' | 'schedule'>,
 ) {
   client.once(Events.ClientReady, () => void sync.syncNow());
   const onChange = (channel: { isDMBased(): boolean } & object) => {

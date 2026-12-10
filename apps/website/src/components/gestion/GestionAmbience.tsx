@@ -2,14 +2,12 @@
 
 import Image from 'next/image';
 import { useEffect } from 'react';
-import { GestionBoot } from './GestionBoot';
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 
 /**
  * Décor de la gestion (ADR 0012) : le marbre noir veiné d'or qui respire derrière le verre, le grain, et les
  * effets qui suivent la souris (lueur du fond, reflet du métal, bord doré des panneaux `.g-glass`).
- * Le chargement « piratage » (`GestionBoot`) ne se joue qu'une fois par session.
  */
 export function GestionAmbience() {
   useEffect(() => {
@@ -48,7 +46,6 @@ export function GestionAmbience() {
         <Image src={`${BASE}/images/gestion/fond-marbre.webp`} alt="" fill sizes="100vw" />
       </div>
       <div aria-hidden className="g-grain" />
-      <GestionBoot />
     </>
   );
 }

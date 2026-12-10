@@ -168,6 +168,9 @@ model Weapon {
   ownerId     String?
   owner       Member?    @relation("WeaponOwner", fields: [ownerId], references: [id], onDelete: SetNull)
   note        String     @default("")
+  /// Date du dernier mouvement de registre appliqué : un mouvement plus ancien, reçu en retard, ne la
+  /// déplace plus (ADR 0014).
+  movedAt     DateTime?
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 

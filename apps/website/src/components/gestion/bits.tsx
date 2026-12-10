@@ -176,7 +176,7 @@ export function Table({
                 key={i}
                 className={cn(
                   'border-b border-line pb-3 pr-5 font-normal',
-                  scrollClass && 'sticky top-0 z-[1] bg-[#121113] pt-1',
+                  scrollClass && 'sticky top-0 z-[1] bg-[rgb(14_13_15/0.84)] pt-1 backdrop-blur-md',
                 )}
               >
                 {h}

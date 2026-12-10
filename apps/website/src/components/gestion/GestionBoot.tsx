@@ -1,9 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-
-/** Clé de session : le chargement se joue à la première entrée dans la gestion après la connexion. */
-export const BOOT_KEY = 'carter-gestion-boot';
+import { useEffect, useRef, useState } from 'react';
 
 const GLYPHS = '01▌▐▒░/\\#$%&@ABCDEF';
 const LINES = [
@@ -42,11 +39,11 @@ function scramble(node: HTMLElement, text: string, duration: number, signal: { s
 /**
  * Chargement « piratage » à l'entrée de la gestion (ADR 0012), repris de l'intro de la vitrine sans
  * ses photos : écran de vieille télé brouillé, titre décrypté, lignes de terminal et barre de
- * progression. À chaque connexion (la page de connexion le réarme, `RearmBoot`), puis plus jusqu'à la
- * suivante ; un clic ou une touche le passe. Le script de `app/layout.tsx`
- * le cache avant l'affichage quand il a déjà été vu ou que l'appareil demande moins d'animations.
+ * progression ; un clic ou une touche le passe. Affiché par le layout tant que le cookie posé à la
+ * connexion existe ; il l'efface en partant, donc il ne revient qu'à la connexion suivante.
  */
-export function GestionBoot() {
+export function GestionBoot({ cookie }: { cookie: string }) {
+  const [done, setDone] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const titleRef = useRef<HTMLParagraphElement>(null);
@@ -55,12 +52,15 @@ export function GestionBoot() {
   const percentRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const html = document.documentElement;
     const root = rootRef.current;
     const canvas = canvasRef.current;
     const context = canvas?.getContext('2d');
-    if ('gBooted' in html.dataset || !root || !canvas || !context) return;
-    sessionStorage.setItem(BOOT_KEY, '1');
+    const finish = () => {
+      document.cookie = `${cookie}=; Max-Age=0; path=/gestion`;
+      setDone(true);
+    };
+    if (!root || !canvas || !context || matchMedia('(prefers-reduced-motion: reduce)').matches)
+      return finish();
 
     const signal = { stopped: false };
     const timers: number[] = [];
@@ -148,7 +148,7 @@ export function GestionBoot() {
       later(BURST_MS, () => root.classList.add('is-leaving'));
       later(BURST_MS + FADE_MS, () => {
         signal.stopped = true;
-        html.dataset.gBooted = '';
+        finish();
       });
     };
     later(DURATION + 250, leave);
@@ -162,8 +162,9 @@ export function GestionBoot() {
       removeEventListener('keydown', leave);
       root.removeEventListener('pointerdown', leave);
     };
-  }, []);
+  }, [cookie]);
 
+  if (done) return null;
   return (
     <div ref={rootRef} aria-hidden className="g-boot">
       <canvas ref={canvasRef} className="glitch-canvas" />
@@ -196,13 +197,4 @@ export function GestionBoot() {
       </div>
     </div>
   );
-}
-
-/** Page de connexion : la prochaine entrée dans la gestion rejoue le chargement. */
-export function RearmBoot() {
-  useEffect(() => {
-    sessionStorage.removeItem(BOOT_KEY);
-    delete document.documentElement.dataset.gBooted;
-  }, []);
-  return null;
 }

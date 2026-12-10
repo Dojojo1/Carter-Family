@@ -13,7 +13,7 @@ disposition actuelle de la gestion : seul l'habillage change (voir la règle « 
 - Remplace l'habillage de l'[ADR 0008](0008-management-noir-style.md) ; disposition, pages, onglets,
   fonctions et permissions inchangés.
 - Fond : marbre noir veiné d'or avec le monogramme, qui respire lentement, avec du grain ; une lueur
-  suit la souris. À la première entrée de la session, un chargement « piratage » repris de l'intro de la
+  suit la souris. À la première entrée après chaque connexion (cookie posé à la connexion, effacé par l'écran en partant), un chargement « piratage » repris de l'intro de la
   vitrine sans ses photos (télé brouillée, titre décrypté, lignes de terminal, barre de progression). Logo doré de la famille en tête de la barre latérale.
 - Matières : titres en métal poli (dégradé chrome dont le reflet suit la souris), or pour l'actif et
   l'important (onglet actif, mots en italique des titres), rouge seulement pour les alertes.

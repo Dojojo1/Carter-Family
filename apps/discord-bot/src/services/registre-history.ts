@@ -1,7 +1,9 @@
-import type { RegistreMovementResponse } from '@carter-family/contracts';
+import type {
+  DiscordChannelsSyncResponse,
+  RegistreMovementResponse,
+} from '@carter-family/contracts';
 
-import type { ApiClient } from './api-client.js';
-import { forwardWithRetry, type MessageLike, type RetryOptions } from './registre.js';
+import type { MessageLike, RegistreQueue } from './registre.js';
 
 /** Taille d'une page d'historique Discord (maximum permis par l'API). */
 export const HISTORY_PAGE_SIZE = 100;
@@ -10,20 +12,14 @@ export const HISTORY_PAGE_SIZE = 100;
 const FROM_START = '0';
 
 export type HistorySummary = Record<RegistreMovementResponse['status'], number>;
-
-export interface WarehouseChannel {
-  id: string;
-  /** Dernier message de registre déjà enregistré par le site. */
-  lastMessageId?: string | undefined;
-}
+type WarehouseChannel = DiscordChannelsSyncResponse['warehouseChannels'][number];
 
 interface RegistreHistoryOptions {
-  api: Pick<ApiClient, 'postRegistreMovement'>;
+  queue: Pick<RegistreQueue, 'push'>;
   /** Une page de messages d'un salon postés après `after`, dans n'importe quel ordre. */
   readPage: (channelId: string, after: string) => Promise<MessageLike[]>;
   onRead: (channelId: string, summary: HistorySummary) => void;
   onError: (error: unknown) => void;
-  retry?: RetryOptions;
 }
 
 const byId = (a: MessageLike, b: MessageLike) => {
@@ -33,19 +29,17 @@ const byId = (a: MessageLike, b: MessageLike) => {
 
 /**
  * Rattrape les registres postés pendant que le bot était éteint : lit chaque salon de coffre après
- * son dernier message enregistré (tout le salon la première fois), du plus ancien au plus récent
- * (l'emplacement final d'une arme suit son dernier mouvement). Une fois par salon et par démarrage,
- * un salon à la fois ; le site ignore un message déjà enregistré.
+ * son dernier message enregistré (tout le salon la première fois) et passe les lignes dans la file
+ * des registres. Une fois par salon et par démarrage ; réessayé si Discord échoue. Le site ignore un
+ * message déjà enregistré et ne déplace pas une arme pour un mouvement plus ancien (ADR 0014).
  */
 export function createRegistreHistory({
-  api,
+  queue,
   readPage,
   onRead,
   onError,
-  retry,
 }: RegistreHistoryOptions) {
   const started = new Set<string>();
-  let queue = Promise.resolve();
 
   async function readChannel({ id, lastMessageId }: WarehouseChannel) {
     const summary: HistorySummary = { recorded: 0, duplicate: 0, ignored: 0 };
@@ -53,9 +47,8 @@ export function createRegistreHistory({
     for (;;) {
       const page = (await readPage(id, after)).sort(byId);
       for (const message of page) {
-        for (const result of await forwardWithRetry(message, api, retry)) {
-          summary[result.status] += 1;
-        }
+        const result = await queue.push(message);
+        if (result) summary[result.status] += 1;
       }
       const newest = page.at(-1);
       if (page.length < HISTORY_PAGE_SIZE || !newest) break;
@@ -65,20 +58,19 @@ export function createRegistreHistory({
   }
 
   return {
-    /** Ajoute à la file les salons pas encore lus depuis le démarrage ; renvoie la fin de la file. */
+    /** Lit les salons pas encore lus depuis le démarrage ; se termine quand tous sont lus. */
     read(channels: readonly WarehouseChannel[]) {
-      for (const channel of channels) {
-        if (started.has(channel.id)) continue;
-        started.add(channel.id);
-        queue = queue.then(() =>
+      const fresh = channels.filter((channel) => !started.has(channel.id));
+      for (const channel of fresh) started.add(channel.id);
+      return Promise.all(
+        fresh.map((channel) =>
           readChannel(channel).catch((error: unknown) => {
             // Réessayé à la prochaine synchronisation des salons.
             started.delete(channel.id);
             onError(error);
           }),
-        );
-      }
-      return queue;
+        ),
+      );
     },
   };
 }

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { RegistreMovement } from '@carter-family/contracts';
 
 import { createRegistreHistory, HISTORY_PAGE_SIZE } from '../src/services/registre-history.js';
-import type { MessageLike } from '../src/services/registre.js';
+import { createRegistreQueue, type MessageLike } from '../src/services/registre.js';
 
 const CHANNEL = '900000000000000001';
 const messageId = (n: number) => `8000000000000${String(n).padStart(5, '0')}`;
@@ -52,7 +52,8 @@ describe('warehouse logs catch-up', () => {
     const { api, posted } = recordingApi();
     const readPage = pager(history(250));
     const onRead = vi.fn();
-    await createRegistreHistory({ api, readPage, onRead, onError: () => undefined }).read([
+    const queue = createRegistreQueue(api, { onError: () => undefined });
+    await createRegistreHistory({ queue, readPage, onRead, onError: () => undefined }).read([
       { id: CHANNEL },
     ]);
 
@@ -68,7 +69,7 @@ describe('warehouse logs catch-up', () => {
     const { api, posted } = recordingApi();
     const readPage = pager(history(250));
     await createRegistreHistory({
-      api,
+      queue: createRegistreQueue(api, { onError: () => undefined }),
       readPage,
       onRead: () => undefined,
       onError: () => undefined,
@@ -86,7 +87,8 @@ describe('warehouse logs catch-up', () => {
       .mockResolvedValue(history(2));
     const onError = vi.fn();
     const onRead = vi.fn();
-    const reader = createRegistreHistory({ api, readPage, onRead, onError });
+    const queue = createRegistreQueue(api, { onError: () => undefined });
+    const reader = createRegistreHistory({ queue, readPage, onRead, onError });
 
     await reader.read([{ id: CHANNEL }]);
     expect(onError).toHaveBeenCalledOnce();

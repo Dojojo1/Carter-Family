@@ -1,5 +1,18 @@
 # Historique
 
+## 2026-12-10 — Revue de qualité appliquée, Conseil et Armes
+
+- Conseil : la colonne des droits et l'en-tête sont en verre fumé au lieu de blocs noirs, ligne
+  survolée teintée d'or avec un trait doré. Armes : bandeaux des modèles teintés d'or, translucides.
+- Chargement « piratage » : déclenché par un cookie posé à la connexion et effacé à la fin ; plus de
+  script dans la page, de `sessionStorage` ni de réarmement sur la page de connexion.
+- Armes : un mouvement de registre plus ancien que le dernier appliqué ne déplace plus l'arme
+  (`Weapon.movedAt`, migration) ; le mouvement et l'arme sont enregistrés ensemble.
+- Bot : une seule file pour les registres (direct et rattrapage), une seule mécanique d'envoi pour
+  les rôles et les salons, lectures Discord sorties du point d'entrée.
+- Feuille de style découpée (`styles/gestion.css`, `styles/intro.css`) ; règles de nommage des salons
+  dans `server/warehouse-channels.ts` ; création du propriétaire et suppression d'un contrat atomiques.
+
 ## 2026-12-10 — Identifiants avec espaces
 
 Les identifiants des comptes acceptent les espaces (« mr carter »), en minuscules, espaces en trop

@@ -62,10 +62,11 @@ export async function saveContract(_state: FormState, formData: FormData): Promi
 
 export async function deleteContract(formData: FormData) {
   await requireAccount('contracts.manage');
-  const prisma = requireDatabase();
-  const removed = await prisma.contract.delete({
-    where: { id: idSchema.parse(field(formData, 'id')) },
+  await requireDatabase().$transaction(async (tx) => {
+    const removed = await tx.contract.delete({
+      where: { id: idSchema.parse(field(formData, 'id')) },
+    });
+    if (removed.imageId) await tx.image.delete({ where: { id: removed.imageId } });
   });
-  if (removed.imageId) await prisma.image.delete({ where: { id: removed.imageId } });
   revalidatePath('/gestion', 'layout');
 }

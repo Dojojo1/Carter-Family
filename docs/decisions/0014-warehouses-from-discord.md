@@ -24,8 +24,11 @@ dans « Divers ».
   message de registre déjà enregistré (tiré des mouvements, sans colonne de plus). À chaque démarrage,
   le bot lit seulement les messages postés après celui-ci (tout le salon pour un nouveau coffre), du
   plus ancien au plus récent. Le site ignore un message déjà enregistré : rien n'est compté deux fois.
+- Une seule file pour toutes les lignes de registre (en direct et rattrapées), une à la fois. L'ordre
+  d'arrivée n'a pas d'importance : une arme n'est déplacée que par un mouvement plus récent que le
+  dernier appliqué (`Weapon.movedAt`, aussi mis à jour quand on la place à la main).
 - Site en panne passagère (injoignable, trop lent ou erreur 5xx) : le bot garde la ligne et la renvoie
-  toutes les 30 s, les suivantes attendent derrière elle dans l'ordre ; l'envoi des rôles et des salons
+  toutes les 30 s, les suivantes attendent derrière elle ; l'envoi des rôles et des salons
   est lui aussi réessayé. Un refus (4xx) n'est pas réessayé. Les lignes en attente sont en mémoire :
   perdues seulement si le bot s'arrête pendant la panne du site.
 

@@ -1,4 +1,4 @@
-import type { RegistreMovement } from '@carter-family/contracts';
+import type { RegistreMovement, RegistreMovementResponse } from '@carter-family/contracts';
 
 import { isTemporaryApiError, type ApiClient } from './api-client.js';
 
@@ -38,36 +38,32 @@ export interface MessageLike {
   embeds: readonly EmbedLike[];
 }
 
-/** Transmet au site chaque ligne de registre du message ; ne répond jamais dans Discord. */
+/**
+ * Transmet au site la ligne de registre du message (un message n'en porte qu'une ; son identifiant
+ * sert de clé unique) ; `null` si le message n'en est pas une. Ne répond jamais dans Discord.
+ */
 export async function forwardRegistreMessage(
   message: MessageLike,
   api: Pick<ApiClient, 'postRegistreMovement'>,
-) {
-  const results = [];
+): Promise<RegistreMovementResponse | null> {
+  const line = message.embeds.map(parseRegistreEmbed).find((parsed) => parsed !== null);
+  if (!line) return null;
   const { channelName } = message;
-  for (const embed of message.embeds) {
-    const line = parseRegistreEmbed(embed);
-    if (!line) continue;
-    results.push(
-      await api.postRegistreMovement({
-        ...line,
-        channelId: message.channelId,
-        ...(channelName ? { channelName: channelName.slice(0, 100) } : {}),
-        messageId: message.id,
-        at: message.createdAt.toISOString(),
-      }),
-    );
-    // Un message de registre ne porte qu'une ligne ; l'identifiant du message sert de clé unique.
-    break;
-  }
-  return results;
+  return api.postRegistreMovement({
+    ...line,
+    channelId: message.channelId,
+    ...(channelName ? { channelName: channelName.slice(0, 100) } : {}),
+    messageId: message.id,
+    at: message.createdAt.toISOString(),
+  });
 }
 
-export interface RetryOptions {
+interface QueueOptions {
+  onError: (error: unknown) => void;
+  /** Appelé au premier échec passager d'un message, avant d'attendre le site. */
+  onWaiting?: (error: unknown) => void;
   /** Délai entre deux essais quand le site est en panne passagère. */
   retryMs?: number;
-  /** Appelé au premier échec passager d'un message, avant d'attendre. */
-  onWaiting?: (error: unknown) => void;
 }
 
 const pause = (ms: number) =>
@@ -76,38 +72,40 @@ const pause = (ms: number) =>
     setTimeout(resolve, ms).unref();
   });
 
-/** Comme `forwardRegistreMessage`, mais attend que le site revienne au lieu d'abandonner. */
-export async function forwardWithRetry(
-  message: MessageLike,
-  api: Pick<ApiClient, 'postRegistreMovement'>,
-  { retryMs = 30_000, onWaiting }: RetryOptions = {},
-) {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await forwardRegistreMessage(message, api);
-    } catch (error) {
-      if (!isTemporaryApiError(error)) throw error;
-      if (attempt === 0) onWaiting?.(error);
-      await pause(retryMs);
-    }
-  }
-}
-
 /**
- * File des registres reçus en direct : un message à la fois, dans l'ordre d'arrivée. Si le site est
- * en panne, le message attend et ceux d'après restent derrière lui ; tout part quand il revient.
+ * File unique des lignes de registre (en direct et rattrapage) : une à la fois. Si le site est en
+ * panne passagère, la ligne attend son retour et les suivantes restent derrière elle. Un refus (4xx)
+ * est signalé puis abandonné. `push` ne rejette jamais : il donne la réponse du site, ou `null`.
  */
 export function createRegistreQueue(
   api: Pick<ApiClient, 'postRegistreMovement'>,
-  { onError, ...retry }: RetryOptions & { onError: (error: unknown) => void },
+  { onError, onWaiting, retryMs = 30_000 }: QueueOptions,
 ) {
-  let queue = Promise.resolve();
+  async function send(message: MessageLike) {
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        return await forwardRegistreMessage(message, api);
+      } catch (error) {
+        if (!isTemporaryApiError(error)) throw error;
+        if (attempt === 0) onWaiting?.(error);
+        await pause(retryMs);
+      }
+    }
+  }
+
+  let tail: Promise<unknown> = Promise.resolve();
   return {
-    push(message: MessageLike) {
-      queue = queue.then(() =>
-        forwardWithRetry(message, api, retry).then(() => undefined, onError),
-      );
-      return queue;
+    push(message: MessageLike): Promise<RegistreMovementResponse | null> {
+      const result = tail
+        .then(() => send(message))
+        .catch((error: unknown) => {
+          onError(error);
+          return null;
+        });
+      tail = result;
+      return result;
     },
   };
 }
+
+export type RegistreQueue = ReturnType<typeof createRegistreQueue>;

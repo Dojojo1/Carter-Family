@@ -5,13 +5,12 @@ import { launderingRate, summarize } from '../src/server/accounting';
 import { orderGrades } from '../src/server/discord-roles';
 import { can } from '../src/server/permissions';
 import { createSessionToken, readSessionToken } from '../src/server/session-token';
+import { splitSerial, stockLevel } from '../src/server/stock';
 import {
   categoryFromChannel,
   isWarehouseChannel,
-  splitSerial,
-  stockLevel,
   warehouseNameFromChannel,
-} from '../src/server/stock';
+} from '../src/server/warehouse-channels';
 
 const SECRET = 'unit-test-secret-'.padEnd(40, 'x');
 

@@ -4,7 +4,12 @@ import { loadEnvFile } from 'node:process';
 import { createLogger } from './utils/logger.js';
 
 import { readBotEnvironment } from './config/environment.js';
-import { createDiscordClient } from './integrations/discord-client.js';
+import {
+  createDiscordClient,
+  readGuildChannels,
+  readGuildRoles,
+  readMessagesAfter,
+} from './integrations/discord-client.js';
 import { registerChannelEvents } from './events/channels.js';
 import { registerRegistreEvents } from './events/registre.js';
 import { registerRoleEvents } from './events/roles.js';
@@ -12,7 +17,9 @@ import { createBotApiClient } from './services/api.js';
 import { ApiClientError } from './services/api-client.js';
 import { createChannelSync } from './services/channel-sync.js';
 import { createRegistreHistory, HISTORY_PAGE_SIZE } from './services/registre-history.js';
+import { createRegistreQueue } from './services/registre.js';
 import { createRoleSync } from './services/role-sync.js';
+import type { Sync } from './services/sync.js';
 
 if (existsSync('.env')) loadEnvFile('.env');
 
@@ -35,96 +42,46 @@ try {
   }
 
   const { DISCORD_BOT_TOKEN: token, DISCORD_GUILD_ID: guildId } = environment;
-  let roleSync: ReturnType<typeof createRoleSync> | undefined;
-  let channelSync: ReturnType<typeof createChannelSync> | undefined;
+  /** Journal d'un échec : code de l'API s'il y en a un, sinon `fallback` ; jamais le détail. */
+  const warn = (fallback: string, message: string) => (error: unknown) =>
+    logger.warn({ code: error instanceof ApiClientError ? error.code : fallback }, message);
+  let syncs: Sync[] = [];
   if (token && guildId) {
     // Rôles du serveur → grades du site (ADR 0006). Le bot ne parle qu'à l'API, jamais à la base.
-    roleSync = createRoleSync({
+    const roleSync = createRoleSync({
       api,
       guildId,
-      readRoles: async () => {
-        const guild = await client.guilds.fetch(guildId);
-        const roles = await guild.roles.fetch();
-        return roles.map((role) => ({
-          id: role.id,
-          name: role.name,
-          color: role.colors.primaryColor,
-          position: role.position,
-          managed: role.managed,
-        }));
-      },
-      onSynced: (count) => logger.info({ roles: count }, 'Discord roles sent to the website.'),
-      onError: (error) =>
-        logger.warn(
-          { code: error instanceof ApiClientError ? error.code : 'ROLE_SYNC_FAILED' },
-          'Discord roles could not be sent to the website.',
-        ),
+      readRoles: () => readGuildRoles(client, guildId),
+      onSynced: (roles) => logger.info({ roles }, 'Discord roles sent to the website.'),
+      onError: warn('ROLE_SYNC_FAILED', 'Discord roles could not be sent to the website.'),
     });
-    registerRoleEvents(client, guildId, roleSync);
-    // Site en panne passagère : les lignes de registre attendent son retour, dans l'ordre.
-    const retry = {
-      onWaiting: (error: unknown) =>
-        logger.warn(
-          { code: error instanceof ApiClientError ? error.code : 'REQUEST_FAILED' },
-          'Website unavailable: warehouse log lines wait for it.',
-        ),
-    };
+    // Toutes les lignes de registre, en direct et rattrapées, passent par une seule file.
+    const queue = createRegistreQueue(api, {
+      onError: warn('REGISTRE_FORWARD_FAILED', 'A warehouse log line could not be sent.'),
+      onWaiting: warn('REQUEST_FAILED', 'Website unavailable: warehouse log lines wait for it.'),
+    });
     // Registres postés pendant que le bot était éteint : lus après le dernier message enregistré.
     const history = createRegistreHistory({
-      api,
-      readPage: async (channelId, after) => {
-        const channel = await client.channels.fetch(channelId);
-        if (!channel || channel.isDMBased() || channel.guildId !== guildId) return [];
-        if (!channel.isTextBased()) return [];
-        const messages = await channel.messages.fetch({ limit: HISTORY_PAGE_SIZE, after });
-        return [...messages.values()].map((message) => ({
-          id: message.id,
-          channelId: message.channelId,
-          channelName: channel.name,
-          createdAt: message.createdAt,
-          embeds: message.embeds,
-        }));
-      },
+      queue,
+      readPage: (channelId, after) =>
+        readMessagesAfter(client, guildId, channelId, after, HISTORY_PAGE_SIZE),
       onRead: (_channelId, summary) => logger.info(summary, 'Warehouse logs caught up.'),
-      onError: (error) =>
-        logger.warn(
-          { code: error instanceof ApiClientError ? error.code : 'HISTORY_READ_FAILED' },
-          'A warehouse history could not be read.',
-        ),
-      retry,
+      onError: warn('HISTORY_READ_FAILED', 'A warehouse history could not be read.'),
     });
     // Salons « entrepot » → coffres du site, créés et renommés tout seuls (ADR 0014).
-    channelSync = createChannelSync({
+    const channelSync = createChannelSync({
       api,
-      readChannels: async () => {
-        const guild = await client.guilds.fetch(guildId);
-        const channels = await guild.channels.fetch();
-        return [...channels.values()].flatMap((channel) =>
-          channel ? [{ id: channel.id, name: channel.name, isText: channel.isTextBased() }] : [],
-        );
-      },
+      readChannels: () => readGuildChannels(client, guildId),
       onSynced: ({ warehouses, warehouseChannels }) => {
         logger.info({ warehouses }, 'Discord channels sent to the website.');
         void history.read(warehouseChannels);
       },
-      onError: (error) =>
-        logger.warn(
-          { code: error instanceof ApiClientError ? error.code : 'CHANNEL_SYNC_FAILED' },
-          'Discord channels could not be sent to the website.',
-        ),
+      onError: warn('CHANNEL_SYNC_FAILED', 'Discord channels could not be sent to the website.'),
     });
+    syncs = [roleSync, channelSync];
+    registerRoleEvents(client, guildId, roleSync);
     registerChannelEvents(client, guildId, channelSync);
-    registerRegistreEvents(
-      client,
-      guildId,
-      api,
-      (error) =>
-        logger.warn(
-          { code: error instanceof ApiClientError ? error.code : 'REGISTRE_FORWARD_FAILED' },
-          'A warehouse log line could not be sent to the website.',
-        ),
-      retry,
-    );
+    registerRegistreEvents(client, guildId, queue);
     await client.login(token);
     logger.info({ mode: 'online' }, 'Discord bot connected.');
   } else {
@@ -141,8 +98,7 @@ try {
     if (stopping) return;
     stopping = true;
     clearInterval(heartbeat);
-    roleSync?.stop();
-    channelSync?.stop();
+    for (const sync of syncs) sync.stop();
     void client.destroy();
     logger.info('Discord bot stopped.');
   };

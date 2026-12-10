@@ -20,7 +20,7 @@ const smallButton =
 const applyButton =
   'inline-flex h-10 items-center px-2 text-[0.72rem] uppercase tracking-[0.18em] text-ink underline decoration-line underline-offset-[6px] transition-[text-decoration-color] duration-200 hover:decoration-ink';
 const headCell =
-  'border-b border-line bg-ground px-3 py-3.5 align-bottom text-[0.66rem] font-normal uppercase tracking-[0.18em]';
+  'border-b border-line bg-[rgb(18_16_17/0.55)] backdrop-blur-xl px-3 py-3.5 align-bottom text-[0.66rem] font-normal uppercase tracking-[0.18em]';
 
 /** Les droits rangés par thème, dans l'ordre où on les cherche. */
 const PERMISSION_GROUPS: { title: string; keys: Permission[] }[] = [
@@ -160,24 +160,24 @@ export default async function AccessCouncilPage() {
                       <tr>
                         <th
                           scope="rowgroup"
-                          className="sticky left-0 z-10 border-b border-line bg-raised px-4 py-2.5 text-left font-didone text-[1.1rem] font-normal"
+                          className="sticky left-0 z-10 border-b border-line bg-[rgb(26_23_18/0.88)] backdrop-blur-md px-4 py-2.5 text-left font-didone text-[1.1rem] font-normal"
                         >
                           {group.title}
                         </th>
                         <td
                           colSpan={grades.length + 1}
-                          className="border-b border-line bg-raised"
+                          className="border-b border-line bg-or/[0.05]"
                         />
                       </tr>
                       {group.keys.map((key) => (
                         <tr key={key} className="group/row">
                           <th
                             scope="row"
-                            className="sticky left-0 z-10 border-b border-line bg-ground px-4 py-1.5 text-left font-normal text-ink group-hover/row:bg-raised"
+                            className="sticky left-0 z-10 border-b border-line bg-[rgb(18_16_17/0.55)] backdrop-blur-xl px-4 py-1.5 text-left font-normal text-ink transition-[background-color,box-shadow] duration-150 group-hover/row:bg-[rgb(40_34_24/0.92)] group-hover/row:shadow-[inset_2px_0_0_var(--color-or)]"
                           >
                             {LABEL.get(key)}
                           </th>
-                          <td className="border-b border-line text-center text-mute group-hover/row:bg-raised">
+                          <td className="border-b border-line text-center text-mute transition-[background-color] duration-150 group-hover/row:bg-or/[0.07]">
                             <span aria-label="Toujours" className="text-[1rem]">
                               ✓
                             </span>
@@ -185,7 +185,7 @@ export default async function AccessCouncilPage() {
                           {grades.map((g) => (
                             <td
                               key={g.id}
-                              className="border-b border-line px-2 py-1.5 text-center group-hover/row:bg-raised"
+                              className="border-b border-line px-2 py-1.5 text-center transition-[background-color] duration-150 group-hover/row:bg-or/[0.07]"
                             >
                               <label className="relative mx-auto grid size-10 cursor-pointer place-items-center">
                                 <input

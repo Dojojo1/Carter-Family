@@ -1,0 +1,490 @@
+/* Intro de la vitrine : traversée photographique et collage « piraté ». */
+
+/* ── Traversée photographique (src/components/intro/PhotoFlight.tsx) ── */
+@layer components {
+  .pf-root {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: var(--color-noir);
+    overflow: hidden;
+  }
+  .pf-stage {
+    position: absolute;
+    inset: 0;
+    perspective: 900px;
+    perspective-origin: 50% 50%;
+  }
+  .pf-world {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  .pf-frame {
+    position: absolute;
+    left: 0;
+    top: 0;
+    aspect-ratio: 4 / 5;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+    will-change: transform, opacity;
+  }
+  .pf-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .pf-flash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-ivoire) 35%, transparent),
+      transparent 60%
+    );
+  }
+  /* Effet « piratage » : suivi HUD + glitch sur certaines photos du tunnel */
+  .pf-hud {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: var(--color-or);
+  }
+  .pf-lines {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(8, 8, 8, 0.55) 0 1px,
+      transparent 1px 4px
+    );
+    mix-blend-mode: multiply;
+  }
+  .pf-scan {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-or) 30%,
+      var(--color-ivoire) 50%,
+      var(--color-or) 70%,
+      transparent
+    );
+    box-shadow: 0 0 14px color-mix(in srgb, var(--color-or) 70%, transparent);
+  }
+  .pf-br {
+    position: absolute;
+    width: 11%;
+    aspect-ratio: 1;
+    border: 0 solid currentColor;
+  }
+  .pf-br--tl {
+    left: -2%;
+    top: -2%;
+    border-left-width: 2px;
+    border-top-width: 2px;
+  }
+  .pf-br--tr {
+    right: -2%;
+    top: -2%;
+    border-right-width: 2px;
+    border-top-width: 2px;
+  }
+  .pf-br--bl {
+    left: -2%;
+    bottom: -2%;
+    border-left-width: 2px;
+    border-bottom-width: 2px;
+  }
+  .pf-br--br {
+    right: -2%;
+    bottom: -2%;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+  }
+  .pf-target {
+    position: absolute;
+    color: var(--color-ivoire);
+  }
+  .pf-target .pf-br {
+    width: 20%;
+    border-width: 0;
+    border-color: currentColor;
+    left: auto;
+    right: auto;
+    top: auto;
+    bottom: auto;
+  }
+  .pf-target .pf-br--tl {
+    left: 0;
+    top: 0;
+    border-left-width: 2px;
+    border-top-width: 2px;
+  }
+  .pf-target .pf-br--tr {
+    right: 0;
+    top: 0;
+    border-right-width: 2px;
+    border-top-width: 2px;
+  }
+  .pf-target .pf-br--bl {
+    left: 0;
+    bottom: 0;
+    border-left-width: 2px;
+    border-bottom-width: 2px;
+  }
+  .pf-target .pf-br--br {
+    right: 0;
+    bottom: 0;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+  }
+  .pf-cross {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    translate: -50% -50%;
+  }
+  .pf-cross::before,
+  .pf-cross::after {
+    content: '';
+    position: absolute;
+    background: currentColor;
+  }
+  .pf-cross::before {
+    left: 50%;
+    top: 0;
+    width: 1px;
+    height: 100%;
+  }
+  .pf-cross::after {
+    top: 50%;
+    left: 0;
+    height: 1px;
+    width: 100%;
+  }
+  .pf-tag,
+  .pf-meta {
+    position: absolute;
+    font-size: 0.72rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .pf-tag {
+    left: 0;
+    bottom: -1.6em;
+    color: var(--color-or);
+  }
+  .pf-meta {
+    color: color-mix(in srgb, var(--color-ivoire) 75%, transparent);
+  }
+  .pf-meta--tl {
+    left: 0;
+    top: -2.2em;
+  }
+  .pf-meta--bl {
+    left: 0;
+    bottom: -2.2em;
+  }
+  .pf-ghost {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mix-blend-mode: screen;
+    pointer-events: none;
+  }
+  .pf-ghost--red {
+    filter: sepia(1) saturate(5) hue-rotate(-40deg) brightness(0.9);
+  }
+  .pf-ghost--cold {
+    filter: sepia(1) saturate(3) hue-rotate(150deg) brightness(0.85);
+  }
+  .pf-ghost--band {
+    mix-blend-mode: normal;
+    filter: contrast(1.25) brightness(1.15);
+  }
+  /* États de l'image (vidéo de référence) : caractères, thermique, cyan, négatif */
+  .pf-layer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    isolation: isolate;
+  }
+  .pf-layer--solid {
+    background: #080808;
+  }
+  .pf-layer img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .pf-img--thermal {
+    filter: grayscale(1) contrast(1.5) brightness(1.15);
+  }
+  .pf-heatmap {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, #5b1d99 0%, #d6471f 55%, #ffb347 100%);
+    mix-blend-mode: color;
+  }
+  .pf-img--cyan {
+    filter: grayscale(1) contrast(1.35) brightness(1.25) sepia(1) hue-rotate(135deg) saturate(3.5);
+  }
+  .pf-img--negative {
+    filter: invert(1) hue-rotate(180deg) contrast(1.15);
+  }
+  .pf-ghost--bandcold {
+    filter: grayscale(1) contrast(1.3) brightness(1.3) sepia(1) hue-rotate(135deg) saturate(4);
+  }
+  .pf-code {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+    color: var(--color-ivoire);
+    white-space: nowrap;
+    text-shadow: 0 0 4px rgba(8, 8, 8, 0.9);
+  }
+  .pf-sq {
+    width: 0.7rem;
+    aspect-ratio: 1;
+    border: 1px solid currentColor;
+  }
+  .pf-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 150%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    color: var(--color-or);
+    animation: pf-spin 6s linear infinite;
+  }
+  @keyframes pf-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  /* Voile de piratage sur tout l'écran */
+  .pf-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+  .pf-fx {
+    position: absolute;
+    inset: 0;
+    will-change: transform, filter;
+  }
+  .pf-screen {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    color: var(--color-ivoire);
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .pf-vlines {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(8, 8, 8, 0.32) 0 1px,
+      transparent 1px 4px
+    );
+    mix-blend-mode: multiply;
+  }
+  .pf-sbr {
+    position: absolute;
+    width: clamp(28px, 5vw, 64px);
+    aspect-ratio: 1;
+    border: 0 solid var(--color-or);
+    opacity: 0.8;
+  }
+  .pf-sbr--tl {
+    left: 18px;
+    top: 18px;
+    border-left-width: 2px;
+    border-top-width: 2px;
+  }
+  .pf-sbr--tr {
+    right: 18px;
+    top: 18px;
+    border-right-width: 2px;
+    border-top-width: 2px;
+  }
+  .pf-sbr--bl {
+    left: 18px;
+    bottom: 18px;
+    border-left-width: 2px;
+    border-bottom-width: 2px;
+  }
+  .pf-sbr--br {
+    right: 18px;
+    bottom: 18px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+  }
+  .pf-topbar {
+    position: absolute;
+    left: clamp(52px, 8vw, 110px);
+    right: clamp(52px, 8vw, 110px);
+    top: 24px;
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    margin: 0;
+    color: var(--color-or);
+  }
+  .pf-topbar__hex {
+    margin-left: auto;
+    color: var(--color-ivoire);
+    opacity: 0.7;
+  }
+  .pf-dot {
+    width: 0.6em;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #d6471f;
+    box-shadow: 0 0 10px #d6471f;
+  }
+  .pf-term {
+    position: absolute;
+    left: clamp(52px, 8vw, 110px);
+    bottom: 96px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: none;
+    line-height: 1.9;
+  }
+  .pf-term span {
+    color: var(--color-or);
+    margin-right: 0.8em;
+  }
+  @media (min-width: 900px) {
+    .pf-term {
+      display: block;
+    }
+  }
+  .pf-bigring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(86vmin, 900px);
+    translate: -50% -50%;
+    color: var(--color-ivoire);
+    animation: pf-spin 18s linear infinite;
+  }
+  .pf-progress {
+    position: absolute;
+    left: clamp(52px, 8vw, 110px);
+    right: clamp(130px, 14vw, 200px);
+    bottom: 34px;
+    display: flex;
+    align-items: center;
+    gap: 1.2em;
+  }
+  .pf-progress__bar {
+    flex: 1;
+    height: 2px;
+    background: rgba(231, 224, 210, 0.18);
+  }
+  .pf-progress__bar i {
+    display: block;
+    height: 100%;
+    background: var(--color-or);
+    box-shadow: 0 0 10px var(--color-or);
+  }
+  .pf-progress__label {
+    opacity: 0.75;
+    white-space: nowrap;
+  }
+  .pf-granted {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+    margin: 0;
+    text-align: center;
+    font-size: clamp(1.1rem, 3vw, 2rem);
+    letter-spacing: 0.5em;
+    color: var(--color-ivoire);
+    text-shadow:
+      3px 0 rgba(214, 71, 31, 0.8),
+      -3px 0 rgba(95, 227, 230, 0.8);
+  }
+  .pf-tear {
+    position: absolute;
+    left: -2%;
+    width: 104%;
+    mix-blend-mode: screen;
+  }
+  .pf-skip {
+    position: fixed;
+    right: 28px;
+    bottom: max(24px, env(safe-area-inset-bottom));
+    background: none;
+    border: 0;
+    cursor: pointer;
+    padding: 8px 8px 8px 11px;
+    color: color-mix(in srgb, var(--color-ivoire) 62%, transparent);
+    font: inherit;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3em;
+    transition: color 0.3s;
+  }
+  .pf-skip:hover,
+  .pf-skip:focus-visible {
+    color: var(--color-ivoire);
+  }
+}
+
+/* ───────── Intro : collage « piraté » ───────── */
+.glitch-base {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  object-fit: cover;
+  user-select: none;
+  pointer-events: none;
+  filter: blur(5px) brightness(0.42) saturate(0.7) contrast(1.1);
+}
+.glitch-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.glitch-scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.3) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
+}
