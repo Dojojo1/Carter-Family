@@ -1,5 +1,10 @@
 # Historique
 
+## 2026-12-10 — Identifiants avec espaces
+
+Les identifiants des comptes acceptent les espaces (« mr carter »), en minuscules, espaces en trop
+retirés ; une seule règle partagée par la connexion, la création de compte et le compte propriétaire.
+
 ## 2026-12-10 — Survol des lignes
 
 Dans toute la gestion (tableaux, listes repliables, armes), la ligne survolée n'est plus une bande

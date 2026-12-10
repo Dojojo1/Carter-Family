@@ -1,7 +1,7 @@
 import type { DatabaseConnection } from '@carter-family/database';
-import { z } from 'zod';
 import { hashPassword } from './password';
 import { PERMISSIONS } from './permissions';
+import { usernameSchema } from './username';
 
 type Prisma = DatabaseConnection['prisma'];
 
@@ -20,12 +20,6 @@ const DEFAULT_GRADES = [
   },
   { name: 'Membre', permissions: ['members.view', 'stock.view', 'activities.declare'] },
 ];
-
-export const ownerUsernameSchema = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .regex(/^[a-z0-9._-]{3,32}$/);
 
 /** Grades par défaut si aucun n'existe, puis le compte propriétaire, à changer à la connexion. */
 export async function writeOwner(prisma: Prisma, username: string, password: string) {
@@ -48,7 +42,7 @@ export async function writeOwner(prisma: Prisma, username: string, password: str
  * Les journaux ne contiennent ni l'identifiant ni le mot de passe.
  */
 export async function bootstrapOwner(prisma: Prisma, environment: NodeJS.ProcessEnv) {
-  const username = ownerUsernameSchema.safeParse(environment.GESTION_OWNER ?? '');
+  const username = usernameSchema.safeParse(environment.GESTION_OWNER ?? '');
   const password = environment.GESTION_OWNER_PASSWORD ?? '';
   if (!environment.GESTION_OWNER && !password) return 'skipped';
   if (!username.success || password.length < 12) return 'invalid';

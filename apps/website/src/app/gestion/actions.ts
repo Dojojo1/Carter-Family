@@ -10,15 +10,11 @@ import { clearLoginFailures, isLoginBlocked, recordLoginFailure } from '@/server
 import { generatePassword, hashPassword, verifyPassword } from '@/server/password';
 import { isPermission } from '@/server/permissions';
 import { closeSession, openSession, requireAccount, requireDatabase } from '@/server/session';
+import { usernameSchema } from '@/server/username';
 
 export type FormState =
   { error?: string; password?: string; ok?: boolean; username?: string; id?: string } | undefined;
 
-const username = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .regex(/^[a-z0-9._-]{3,32}$/, 'Identifiant : 3 à 32 caractères (lettres, chiffres, . _ -).');
 const newPassword = z.string().min(10, 'Mot de passe : 10 caractères minimum.').max(200);
 const id = z.string().min(1).max(64);
 const text = (max: number) => z.string().trim().max(max);
@@ -34,7 +30,7 @@ const DUMMY_HASH = hashPassword('carter-family-dummy-password');
 // ───────── Connexion ─────────
 
 export async function login(_state: FormState, formData: FormData): Promise<FormState> {
-  const name = username.safeParse(field(formData, 'username'));
+  const name = usernameSchema.safeParse(field(formData, 'username'));
   const password = field(formData, 'password');
   // L'identifiant saisi est renvoyé pour ne pas vider le champ après un refus.
   const refusal = {
@@ -133,7 +129,7 @@ export async function deleteMember(formData: FormData) {
 
 export async function createAccount(_state: FormState, formData: FormData): Promise<FormState> {
   await requireAccount('accounts.manage');
-  const name = username.safeParse(field(formData, 'username'));
+  const name = usernameSchema.safeParse(field(formData, 'username'));
   if (!name.success) return { error: name.error.issues[0]?.message ?? 'Formulaire invalide.' };
   const gradeId = field(formData, 'gradeId') || null;
   const password = generatePassword();

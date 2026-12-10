@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { bootstrapOwner } from '../src/server/owner';
+import { usernameSchema } from '../src/server/username';
 
 function fakePrisma(owners: number) {
   return {
@@ -38,5 +39,18 @@ describe('owner account from the server environment', () => {
     const taken = fakePrisma(1);
     expect(await bootstrapOwner(taken, env)).toBe('exists');
     expect(taken.account.upsert).not.toHaveBeenCalled();
+  });
+});
+
+describe('account usernames', () => {
+  it('accepts spaces, in lower case, extra spaces removed', () => {
+    expect(usernameSchema.parse('  Mr   Carter ')).toBe('mr carter');
+    expect(usernameSchema.parse('jean-luc.2')).toBe('jean-luc.2');
+  });
+
+  it('refuses names that are too short, too long or with other signs', () => {
+    expect(usernameSchema.safeParse('a ').success).toBe(false);
+    expect(usernameSchema.safeParse('x'.repeat(33)).success).toBe(false);
+    expect(usernameSchema.safeParse('mr@carter').success).toBe(false);
   });
 });
