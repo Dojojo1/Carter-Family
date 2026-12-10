@@ -61,7 +61,7 @@ export function WeaponLine({
       onSubmit={onSubmit}
       onChange={() => setDirty(true)}
       className={cn(
-        'border-b border-line px-3 transition-[background-color] duration-150 hover:bg-raised/60',
+        'border-b border-line px-3 transition-[background-color] duration-150 hover:bg-or/[0.07]',
         dirty && 'bg-raised/60',
       )}
     >

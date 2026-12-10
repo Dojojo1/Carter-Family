@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-12-10 — Survol des lignes
+
+Dans toute la gestion (tableaux, listes repliables, armes), la ligne survolée n'est plus une bande
+grise opaque : teinte dorée translucide sur le fond marbre, trait d'or à gauche dans les tableaux, et
+première colonne décollée du bord.
+
 ## 2026-12-10 — Bot en ligne, registres rattrapés
 
 - Le bot est connecté au serveur Discord de la famille (déployé sur Coolify, adresse interne du site).

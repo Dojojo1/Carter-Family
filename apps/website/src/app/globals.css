@@ -1144,3 +1144,19 @@ html:has(.gestion-root) {
     height: 3.4rem;
   }
 }
+
+/* Tableaux de la gestion : ligne survolée teintée d'or, translucide sur le fond marbre. */
+.g-table :is(thead th, tbody > tr > *):first-child {
+  padding-left: 0.875rem;
+}
+.g-table tbody > tr > * {
+  transition:
+    background-color 150ms ease-out,
+    box-shadow 150ms ease-out;
+}
+.g-table tbody > tr:hover > * {
+  background-color: rgb(184 154 86 / 0.07);
+}
+.g-table tbody > tr:hover > :first-child {
+  box-shadow: inset 2px 0 0 var(--color-or);
+}

@@ -165,7 +165,7 @@ export function Table({
       <table
         style={{ minWidth }}
         className={cn(
-          'w-full border-separate border-spacing-0 tabular-nums [&_td]:border-b [&_td]:border-line [&_td]:pr-5 [&_th[scope=row]]:border-b [&_th[scope=row]]:border-line [&_th[scope=row]]:pr-5 [&_th[scope=row]]:font-normal [&_tbody_tr]:transition-[background-color] [&_tbody_tr]:duration-150 [&_tbody_tr:hover]:bg-raised',
+          'g-table w-full border-separate border-spacing-0 tabular-nums [&_td]:border-b [&_td]:border-line [&_td]:pr-5 [&_th[scope=row]]:border-b [&_th[scope=row]]:border-line [&_th[scope=row]]:pr-5 [&_th[scope=row]]:font-normal',
           pad,
         )}
       >
