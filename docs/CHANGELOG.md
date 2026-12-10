@@ -1,5 +1,14 @@
 # Historique
 
+## 2026-12-10 — Menus déroulants et en-têtes allégés
+
+- Listes déroulantes de la gestion : menu en verre fumé, bord doré, ligne survolée teintée d'or, choix
+  actuel en or avec une coche, flèche qui pivote ; ouverture en fondu (Chrome et Edge récents, menu du
+  système aux couleurs de la gestion ailleurs). Les blocs repliables s'ouvrent en douceur.
+- Plus de grand titre en haut des pages (le menu dit déjà où l'on est) : la phrase d'aide et l'horloge
+  restent, le titre reste lisible par les lecteurs d'écran. L'accueil et la fiche d'un autre membre
+  gardent leur titre.
+
 ## 2026-12-10 — Revue de qualité appliquée, Conseil et Armes
 
 - Conseil : la colonne des droits et l'en-tête sont en verre fumé au lieu de blocs noirs, ligne

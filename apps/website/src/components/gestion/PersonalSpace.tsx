@@ -84,7 +84,7 @@ export async function PersonalSpace({
 
   return (
     <>
-      <PageHero title={own ? 'Mon espace' : member.rpName}>
+      <PageHero title={own ? 'Mon espace' : member.rpName} showTitle={!own}>
         {own ? `${member.rpName} · ` : ''}
         {member.grade?.name ?? 'Sans grade'} · {STATUS_LABELS[member.status]} · arrivé le{' '}
         {formatDay(member.joinedAt)}

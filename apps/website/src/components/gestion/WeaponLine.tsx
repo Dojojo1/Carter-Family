@@ -15,7 +15,7 @@ const cellInput = cn(
   'h-10 border-transparent text-[0.92rem] hover:border-line focus:border-ink',
 );
 /** Menu déroulant sans flèche : la ligne reste légère, le survol montre qu'il se change. */
-const cellSelect = cn(cellInput, 'cursor-pointer appearance-none');
+const cellSelect = cn(cellInput, 'g-cell-select cursor-pointer appearance-none');
 
 /** Une arme sur une ligne, modifiable sur place : rien à déplier. */
 export function WeaponLine({
