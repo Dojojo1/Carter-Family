@@ -1,5 +1,14 @@
 # Historique
 
+## 2026-12-10 — Membres et comptes réunis
+
+- Un seul onglet Membres : chaque ligne montre le compte du membre (identifiant, nouveau mot de passe)
+  ou permet de lui en créer un ; un membre peut être créé directement avec son identifiant. Les comptes
+  sans personnage sont listés à part pour être reliés. L'onglet Comptes disparaît.
+- Le grade est porté par le membre et donne les droits de son compte (migration
+  `20261210210000_grade_on_member`, [ADR 0016](decisions/0016-one-member-one-account.md)). Le
+  Conseil compte les membres par grade.
+
 ## 2026-12-10 — Menus déroulants et en-têtes allégés
 
 - Listes déroulantes de la gestion : menu en verre fumé, bord doré, ligne survolée teintée d'or, choix

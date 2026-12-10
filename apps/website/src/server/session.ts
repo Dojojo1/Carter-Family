@@ -50,8 +50,15 @@ const ACCOUNT_FIELDS = {
   isOwner: true,
   mustChangePassword: true,
   memberId: true,
-  grade: { select: { name: true, permissions: true } },
+  member: { select: { grade: { select: { name: true, permissions: true } } } },
 } as const;
+
+type LoadedAccount = { member: { grade: { name: string; permissions: string[] } | null } | null };
+
+/** Les droits d'un compte sont ceux du grade de son membre (ADR 0016). */
+function withGrade<T extends LoadedAccount>({ member, ...account }: T) {
+  return { ...account, grade: member?.grade ?? null };
+}
 
 /**
  * En local seulement (`GESTION_SANS_CONNEXION=1` et hors production) : sans session, on entre
@@ -70,9 +77,13 @@ export async function currentAccount() {
       orderBy: { createdAt: 'asc' },
       select: ACCOUNT_FIELDS,
     });
-    return owner && { ...owner, mustChangePassword: false };
+    return owner && { ...withGrade(owner), mustChangePassword: false };
   }
-  return requireDatabase().account.findUnique({ where: { id: accountId }, select: ACCOUNT_FIELDS });
+  const account = await requireDatabase().account.findUnique({
+    where: { id: accountId },
+    select: ACCOUNT_FIELDS,
+  });
+  return account && withGrade(account);
 }
 
 export type CurrentAccount = NonNullable<Awaited<ReturnType<typeof currentAccount>>>;

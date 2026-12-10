@@ -11,9 +11,9 @@ import {
 import { useFormStatus } from 'react-dom';
 import {
   changePassword,
-  createAccount,
   createGrade,
   createMember,
+  createMemberAccount,
   login,
   resetAccountPassword,
   updateMember,
@@ -208,11 +208,39 @@ function GradeSelect({
   );
 }
 
-export function MemberForm({ grades, member }: { grades: GradeOption[]; member?: MemberValues }) {
+function UsernameField({ required, hint }: { required?: boolean; hint?: string }) {
+  return (
+    <label className={labelClass}>
+      Identifiant de connexion
+      <input
+        name="username"
+        required={required}
+        maxLength={32}
+        autoComplete="off"
+        placeholder={hint}
+        className={inputClass}
+      />
+    </label>
+  );
+}
+
+/**
+ * Fiche d'un membre. À la création, `withAccount` ajoute l'identifiant : le compte est créé en
+ * même temps, avec un mot de passe provisoire (ADR 0016).
+ */
+export function MemberForm({
+  grades,
+  member,
+  withAccount = false,
+}: {
+  grades: GradeOption[];
+  member?: MemberValues;
+  withAccount?: boolean;
+}) {
   const [state, onSubmit, pending] = useKeptForm(member ? updateMember : createMember);
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => {
-    if (state?.ok && !member) form.current?.reset();
+    if ((state?.ok || state?.password) && !member) form.current?.reset();
   }, [state, member]);
   return (
     <form ref={form} onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
@@ -265,6 +293,7 @@ export function MemberForm({ grades, member }: { grades: GradeOption[]; member?:
         Identifiant en jeu
         <input name="gameId" maxLength={20} defaultValue={member?.gameId} className={inputClass} />
       </label>
+      {withAccount && !member && <UsernameField hint="Vide : pas de compte pour l’instant" />}
       <label className={cn(labelClass, 'sm:col-span-2')}>
         Note
         <textarea
@@ -283,24 +312,21 @@ export function MemberForm({ grades, member }: { grades: GradeOption[]; member?:
   );
 }
 
-export function AccountCreateForm({ grades }: { grades: GradeOption[] }) {
-  const [state, onSubmit, pending] = useKeptForm(createAccount);
+/** Compte d'un membre qui n'en a pas : l'identifiant suffit, le mot de passe est provisoire. */
+export function MemberAccountForm({ memberId }: { memberId: string }) {
+  const [state, onSubmit, pending] = useKeptForm(createMemberAccount);
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className={labelClass}>
-          Identifiant
-          <input name="username" required autoComplete="off" className={inputClass} />
-        </label>
-        <label className={labelClass}>
-          Grade
-          <GradeSelect grades={grades} />
-        </label>
+    <form onSubmit={onSubmit} className="flex flex-col gap-3">
+      <input type="hidden" name="memberId" value={memberId} />
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="min-w-0 flex-1 sm:max-w-xs">
+          <UsernameField required hint="ex. mr carter" />
+        </div>
+        <Submit pending={pending} variant="ghost">
+          Créer son compte
+        </Submit>
       </div>
       <Feedback state={state} />
-      <div>
-        <Submit pending={pending}>Créer le compte</Submit>
-      </div>
     </form>
   );
 }

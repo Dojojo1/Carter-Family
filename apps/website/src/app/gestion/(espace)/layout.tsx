@@ -41,10 +41,9 @@ export default async function ManagementLayout({ children }: { children: ReactNo
     links.push({ href: '/gestion/contrats', label: 'Contrats', icon: 'contract' });
   if (can(account, 'accounting.view'))
     links.push({ href: '/gestion/comptabilite', label: 'Comptabilité', icon: 'ledger' });
-  if (can(account, 'members.view'))
+  // Membres et comptes ne font qu'un (ADR 0016) : un seul onglet.
+  if (can(account, 'members.view') || can(account, 'accounts.manage'))
     links.push({ href: '/gestion/membres', label: 'Membres', icon: 'users' });
-  if (can(account, 'accounts.manage'))
-    links.push({ href: '/gestion/comptes', label: 'Comptes', icon: 'key' });
   if (can(account, 'permissions.manage'))
     links.push({ href: '/gestion/conseil', label: 'Conseil', icon: 'shield' });
   if (can(account, 'settings.manage'))

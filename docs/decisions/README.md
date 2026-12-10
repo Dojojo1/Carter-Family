@@ -17,3 +17,4 @@ Une fiche courte par choix structurant : contexte, décision, conséquences. Nom
 - [0013 — Catégories et photos des coffres, contrats garage](0013-warehouse-categories-contracts.md)
 - [0014 — Coffres tenus à jour depuis Discord, catégorie des nouveaux objets](0014-warehouses-from-discord.md)
 - [0015 — Migrations appliquées au démarrage du site](0015-migrations-on-start.md)
+- [0016 — Un membre, un compte ; le grade est porté par le membre](0016-one-member-one-account.md)

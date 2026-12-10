@@ -40,7 +40,7 @@ const LABEL = new Map(PERMISSIONS.map((p) => [p.key, p.label]));
 
 /**
  * Le conseil des Accès : quels rôles Discord sont des grades, ce que chaque grade a le droit de
- * faire, et l'ordre des grades. Les comptes ont leur propre onglet.
+ * faire, et l'ordre des grades. Le grade se donne aux membres.
  */
 export default async function AccessCouncilPage() {
   await requireAccount('permissions.manage');
@@ -50,7 +50,7 @@ export default async function AccessCouncilPage() {
       orderBy: { rank: 'asc' },
       include: {
         discordRole: { select: { color: true } },
-        _count: { select: { accounts: true } },
+        _count: { select: { members: true } },
       },
     }),
     prisma.discordRole.findMany({
@@ -268,7 +268,7 @@ export default async function AccessCouncilPage() {
                     </form>
                   )}
                   <span className="text-xs tabular-nums text-mute">
-                    {g._count.accounts} compte{g._count.accounts > 1 ? 's' : ''}
+                    {g._count.members} membre{g._count.members > 1 ? 's' : ''}
                   </span>
                   {manual !== -1 && (
                     <div className="flex items-center gap-1">

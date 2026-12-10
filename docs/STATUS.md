@@ -24,10 +24,12 @@ API fusionnée dans le site et packages réduits ([ADR 0004](decisions/0004-api-
 Espace de gestion : connexion par compte, grades et autorisations cochables, liste des membres
 ([ADR 0005](decisions/0005-management-accounts.md)).
 Plan produit validé ([PLAN.md](PLAN.md)). Faits : grades tirés des rôles Discord
-([ADR 0006](decisions/0006-grades-from-discord-roles.md)) ; onglets Stock, Armes, Mes actions, Braquages, La semaine, Comptes,
+([ADR 0006](decisions/0006-grades-from-discord-roles.md)) ; onglets Stock, Armes, Mes actions, Braquages, La semaine,
 Comptabilité, Mon espace, Agenda et Réglages ([ADR 0007](decisions/0007-stock-activities-accounting.md)).
 Gestion redessinée en style « noir » ([ADR 0008](decisions/0008-management-noir-style.md)).
 DA « Nuit × Console », noir, chrome et or ([ADR 0012](decisions/0012-chrome-gold-night.md)).
+Membres et comptes réunis, grade porté par le membre ([ADR 0016](decisions/0016-one-member-one-account.md)) ;
+connexion Discord avec création automatique du compte : à faire.
 Contrats garage, catégories et photos des coffres ([ADR 0013](decisions/0013-warehouse-categories-contracts.md)).
 Coffres créés et renommés depuis les salons Discord `entrepot-…` ([ADR 0014](decisions/0014-warehouses-from-discord.md)).
 Justifications retirées entièrement (plus de règle par objet ni de calcul d'écart) : chacun note ses actions

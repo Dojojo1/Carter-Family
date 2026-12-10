@@ -1,37 +1,67 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { deleteMember } from '@/app/gestion/actions';
+import { redirect } from 'next/navigation';
+import { deleteAccount, deleteMember, linkAccount } from '@/app/gestion/actions';
 import { Section } from '@/components/gestion/Panel';
 import { PageHero } from '@/components/gestion/PageHero';
 import { Avatar } from '@/components/gestion/PersonalSpace';
-import { MemberForm } from '@/components/gestion/forms';
-import { dangerButtonClass, STATUS_DOT, STATUS_LABELS } from '@/components/gestion/styles';
+import { MemberAccountForm, MemberForm, ResetPasswordForm } from '@/components/gestion/forms';
+import {
+  dangerButtonClass,
+  inputClass,
+  STATUS_DOT,
+  STATUS_LABELS,
+} from '@/components/gestion/styles';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
 
 export const metadata: Metadata = { title: 'Membres' };
 
+const ACCOUNT_FIELDS = {
+  id: true,
+  username: true,
+  isOwner: true,
+  mustChangePassword: true,
+} as const;
+
+/**
+ * Les membres de la famille. Chaque membre a son compte (ADR 0016) : il se crée avec le membre
+ * ou plus tard depuis sa ligne, et son grade donne les droits du compte.
+ */
 export default async function MembersPage() {
-  const account = await requireAccount('members.view');
+  const account = await requireAccount();
+  const manageAccounts = can(account, 'accounts.manage');
+  if (!manageAccounts && !can(account, 'members.view')) redirect('/gestion?refus=1');
   const editable = can(account, 'members.edit');
   const viewAll = can(account, 'personal.viewAll');
   const prisma = requireDatabase();
-  const [members, grades] = await Promise.all([
+  const [members, grades, orphans] = await Promise.all([
     prisma.member.findMany({
       include: {
         grade: { select: { name: true, rank: true } },
+        account: { select: ACCOUNT_FIELDS },
         _count: { select: { warnings: true } },
       },
       orderBy: [{ status: 'asc' }, { rpName: 'asc' }],
     }),
     prisma.grade.findMany({ orderBy: { rank: 'asc' }, select: { id: true, name: true } }),
+    manageAccounts
+      ? prisma.account.findMany({
+          where: { memberId: null },
+          orderBy: [{ isOwner: 'desc' }, { username: 'asc' }],
+          select: ACCOUNT_FIELDS,
+        })
+      : [],
   ]);
+  const withoutAccount = members.filter((m) => !m.account);
   // Tri par grade (le plus haut d'abord) ; le tri par statut puis nom est conservé à égalité.
   members.sort((a, b) => (a.grade?.rank ?? 999) - (b.grade?.rank ?? 999));
 
   return (
     <>
-      <PageHero title="Membres">Les personnages de la famille, leur grade et leur statut.</PageHero>
+      <PageHero title="Membres">
+        Les personnages de la famille, leur grade et leur compte. Le grade donne les droits.
+      </PageHero>
 
       {editable && (
         // Menu déroulant fermé par défaut : la liste passe en premier.
@@ -47,7 +77,7 @@ export default async function MembersPage() {
             Ajouter un membre
           </summary>
           <div className="border-t border-line p-5">
-            <MemberForm grades={grades} />
+            <MemberForm grades={grades} withAccount={manageAccounts} />
           </div>
         </details>
       )}
@@ -100,6 +130,18 @@ export default async function MembersPage() {
                       <span className="tabular-nums">
                         depuis le {m.joinedAt.toLocaleDateString('fr-FR', { timeZone: 'UTC' })}
                       </span>
+                      {manageAccounts && (
+                        <span>
+                          {m.account ? (
+                            <>
+                              Compte <span className="text-ink">{m.account.username}</span>
+                              {m.account.mustChangePassword && ' · mot de passe provisoire'}
+                            </>
+                          ) : (
+                            'Sans compte'
+                          )}
+                        </span>
+                      )}
                     </p>
                   </div>
                   {editable && (
@@ -114,26 +156,35 @@ export default async function MembersPage() {
                 {m.note && (
                   <p className="px-3 pb-3 pl-[4.25rem] text-pretty text-sm text-mute">{m.note}</p>
                 )}
-                {editable && (
+                {(editable || manageAccounts) && (
                   <details className="group px-3 pb-3 pl-[4.25rem]">
                     <summary className="w-fit cursor-pointer list-none text-xs text-mute transition-[color] duration-150 hover:text-ink">
                       <span className="group-open:hidden">Modifier</span>
                       <span className="hidden group-open:inline">Fermer</span>
                     </summary>
-                    <div className="mt-4">
-                      <MemberForm
-                        grades={grades}
-                        member={{
-                          id: m.id,
-                          rpName: m.rpName,
-                          gradeId: m.gradeId,
-                          status: m.status,
-                          joinedAt: m.joinedAt.toISOString().slice(0, 10),
-                          note: m.note,
-                          phone: m.phone,
-                          gameId: m.gameId,
-                        }}
-                      />
+                    <div className="mt-4 flex flex-col gap-6">
+                      {manageAccounts && (
+                        <MemberAccess
+                          memberId={m.id}
+                          account={m.account}
+                          viewerIsOwner={account.isOwner}
+                        />
+                      )}
+                      {editable && (
+                        <MemberForm
+                          grades={grades}
+                          member={{
+                            id: m.id,
+                            rpName: m.rpName,
+                            gradeId: m.gradeId,
+                            status: m.status,
+                            joinedAt: m.joinedAt.toISOString().slice(0, 10),
+                            note: m.note,
+                            phone: m.phone,
+                            gameId: m.gameId,
+                          }}
+                        />
+                      )}
                     </div>
                   </details>
                 )}
@@ -142,6 +193,96 @@ export default async function MembersPage() {
           </ul>
         )}
       </Section>
+
+      {orphans.length > 0 && (
+        <Section
+          title="Comptes sans personnage"
+          action={<span className="text-xs tabular-nums text-mute">{orphans.length}</span>}
+        >
+          <p className="-mt-1 mb-4 max-w-[62ch] text-pretty text-sm text-mute">
+            Sans membre, un compte n’a pas de grade donc aucun droit. Relie-le à son personnage.
+          </p>
+          <ul>
+            {orphans.map((a) => (
+              <li
+                key={a.id}
+                className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line py-3 last:border-0"
+              >
+                <p className="min-w-40 flex-1 text-[0.95rem]">
+                  {a.username}
+                  <span className="text-xs text-mute">
+                    {a.isOwner ? ' · propriétaire' : ''}
+                    {a.id === account.id ? ' · toi' : ''}
+                  </span>
+                </p>
+                <form action={linkAccount} className="flex items-center gap-2">
+                  <input type="hidden" name="id" value={a.id} />
+                  <select
+                    name="memberId"
+                    required
+                    defaultValue=""
+                    aria-label={`Personnage de ${a.username}`}
+                    className={inputClass}
+                  >
+                    <option value="" disabled>
+                      Choisir un membre
+                    </option>
+                    {withoutAccount.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.rpName}
+                      </option>
+                    ))}
+                  </select>
+                  <button type="submit" className={linkButton}>
+                    Relier
+                  </button>
+                </form>
+                {(!a.isOwner || account.isOwner) && <ResetPasswordForm accountId={a.id} />}
+                {!a.isOwner && a.id !== account.id && (
+                  <form action={deleteAccount}>
+                    <input type="hidden" name="id" value={a.id} />
+                    <button type="submit" className={dangerButtonClass}>
+                      Supprimer
+                    </button>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
     </>
+  );
+}
+
+const linkButton =
+  'inline-flex h-10 items-center px-2 text-[0.72rem] uppercase tracking-[0.18em] text-ink underline decoration-line underline-offset-[6px] transition-[text-decoration-color] duration-200 hover:decoration-ink';
+
+/** L'accès du membre à la gestion : son compte, ou de quoi lui en créer un. */
+function MemberAccess({
+  memberId,
+  account,
+  viewerIsOwner,
+}: {
+  memberId: string;
+  account: { id: string; username: string; isOwner: boolean } | null;
+  viewerIsOwner: boolean;
+}) {
+  return (
+    <section aria-label="Compte" className="border-b border-line pb-5">
+      <p className="mb-3 text-[0.66rem] uppercase tracking-[0.18em] text-mute">
+        Accès à la gestion
+      </p>
+      {account ? (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+          <span className="text-mute">
+            Se connecte avec <span className="text-ink">{account.username}</span>
+          </span>
+          {(!account.isOwner || viewerIsOwner) && <ResetPasswordForm accountId={account.id} />}
+        </div>
+      ) : (
+        <MemberAccountForm memberId={memberId} />
+      )}
+    </section>
   );
 }

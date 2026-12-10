@@ -8,7 +8,8 @@ import { isUniqueViolation, MemberStatus } from '@/server/database-helpers';
 import { chooseGradeRoles } from '@/server/discord-roles';
 import { clearLoginFailures, isLoginBlocked, recordLoginFailure } from '@/server/login-throttle';
 import { generatePassword, hashPassword, verifyPassword } from '@/server/password';
-import { isPermission } from '@/server/permissions';
+import { createMemberLogin } from '@/server/member-account';
+import { can, isPermission } from '@/server/permissions';
 import { closeSession, openSession, requireAccount, requireDatabase } from '@/server/session';
 import { usernameSchema } from '@/server/username';
 
@@ -100,13 +101,34 @@ function readMember(formData: FormData) {
   return { data: { ...rest, joinedAt: new Date(`${joinedAt}T00:00:00Z`) } };
 }
 
+/** Identifiant facultatif du formulaire : vide, pas de compte ; sinon il doit être valide. */
+function readUsername(formData: FormData) {
+  const raw = field(formData, 'username');
+  if (!raw.trim()) return { username: null };
+  const parsed = usernameSchema.safeParse(raw);
+  return parsed.success
+    ? { username: parsed.data }
+    : { error: parsed.error.issues[0]?.message ?? 'Identifiant invalide.' };
+}
+
+/** Un membre, et son compte en même temps si un identifiant est donné (droit « comptes »). */
 export async function createMember(_state: FormState, formData: FormData): Promise<FormState> {
-  await requireAccount('members.edit');
+  const viewer = await requireAccount('members.edit');
   const member = readMember(formData);
   if (!member.data) return { error: member.error };
-  await requireDatabase().member.create({ data: member.data });
-  revalidatePath('/gestion/membres');
-  return { ok: true };
+  const login = can(viewer, 'accounts.manage') ? readUsername(formData) : { username: null };
+  if ('error' in login) return { error: login.error };
+  try {
+    const password = await requireDatabase().$transaction(async (tx) => {
+      const created = await tx.member.create({ data: member.data, select: { id: true } });
+      return login.username ? createMemberLogin(tx, login.username, created.id) : undefined;
+    });
+    revalidatePath('/gestion', 'layout');
+    return password ? { password } : { ok: true };
+  } catch (error) {
+    if (isUniqueViolation(error)) return { error: 'Cet identifiant existe déjà.' };
+    throw error;
+  }
 }
 
 export async function updateMember(_state: FormState, formData: FormData): Promise<FormState> {
@@ -115,34 +137,52 @@ export async function updateMember(_state: FormState, formData: FormData): Promi
   const member = readMember(formData);
   if (!member.data) return { error: member.error };
   await requireDatabase().member.update({ where: { id: memberId }, data: member.data });
-  revalidatePath('/gestion/membres');
+  revalidatePath('/gestion', 'layout');
   return { ok: true };
 }
 
+/** Le membre et son compte partent ensemble ; le compte du propriétaire reste (détaché). */
 export async function deleteMember(formData: FormData) {
-  await requireAccount('members.edit');
-  await requireDatabase().member.delete({ where: { id: id.parse(field(formData, 'id')) } });
-  revalidatePath('/gestion/membres');
+  const viewer = await requireAccount('members.edit');
+  const memberId = id.parse(field(formData, 'id'));
+  await requireDatabase().$transaction(async (tx) => {
+    if (can(viewer, 'accounts.manage'))
+      await tx.account.deleteMany({ where: { memberId, isOwner: false, id: { not: viewer.id } } });
+    await tx.member.delete({ where: { id: memberId } });
+  });
+  revalidatePath('/gestion', 'layout');
 }
 
 // ───────── Comptes ─────────
 
-export async function createAccount(_state: FormState, formData: FormData): Promise<FormState> {
+/** Compte d'un membre qui n'en a pas encore. */
+export async function createMemberAccount(
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
   await requireAccount('accounts.manage');
-  const name = usernameSchema.safeParse(field(formData, 'username'));
-  if (!name.success) return { error: name.error.issues[0]?.message ?? 'Formulaire invalide.' };
-  const gradeId = field(formData, 'gradeId') || null;
-  const password = generatePassword();
+  const memberId = id.parse(field(formData, 'memberId'));
+  const login = readUsername(formData);
+  if ('error' in login) return { error: login.error };
+  if (!login.username) return { error: 'Choisis un identifiant.' };
+  const { username } = login;
   try {
-    await requireDatabase().account.create({
-      data: { username: name.data, passwordHash: await hashPassword(password), gradeId },
+    const password = await requireDatabase().$transaction(async (tx) => {
+      const member = await tx.member.findUnique({
+        where: { id: memberId },
+        select: { account: { select: { id: true } } },
+      });
+      if (!member || member.account) return null;
+      return createMemberLogin(tx, username, memberId);
     });
+    if (!password) return { error: 'Ce membre a déjà un compte, ou n’existe plus.' };
+    // Pas de rafraîchissement : la ligne passerait en « compte créé » et le mot de passe
+    // provisoire, affiché une seule fois, disparaîtrait. La liste se met à jour à la visite suivante.
+    return { password };
   } catch (error) {
     if (isUniqueViolation(error)) return { error: 'Cet identifiant existe déjà.' };
     throw error;
   }
-  revalidatePath('/gestion/comptes');
-  return { password };
 }
 
 export async function resetAccountPassword(
@@ -164,29 +204,20 @@ export async function resetAccountPassword(
   return { password };
 }
 
-/** Un compte en une fois : son personnage et son grade (le propriétaire garde le sien). */
-export async function updateAccount(formData: FormData) {
+/** Relie un compte sans personnage à un membre qui n'a pas de compte. */
+export async function linkAccount(formData: FormData) {
   await requireAccount('accounts.manage');
   const accountId = id.parse(field(formData, 'id'));
   const memberId = field(formData, 'memberId') || null;
-  const gradeId = field(formData, 'gradeId') || null;
   const prisma = requireDatabase();
   await prisma.$transaction(async (tx) => {
-    const account = await tx.account.findUnique({
-      where: { id: accountId },
-      select: { isOwner: true },
-    });
-    if (!account) return;
     // Un personnage n'a qu'un compte : on le détache d'un éventuel autre compte.
     if (memberId)
       await tx.account.updateMany({
         where: { memberId, id: { not: accountId } },
         data: { memberId: null },
       });
-    await tx.account.update({
-      where: { id: accountId },
-      data: { memberId, ...(!account.isOwner && { gradeId }) },
-    });
+    await tx.account.update({ where: { id: accountId }, data: { memberId } });
   });
   revalidatePath('/gestion', 'layout');
 }
@@ -197,7 +228,7 @@ export async function deleteAccount(formData: FormData) {
   // Jamais soi-même ni le propriétaire : personne ne peut se retrouver bloqué dehors.
   if (accountId === viewer.id) return;
   await requireDatabase().account.deleteMany({ where: { id: accountId, isOwner: false } });
-  revalidatePath('/gestion/comptes');
+  revalidatePath('/gestion', 'layout');
 }
 
 // ───────── Grades et autorisations ─────────

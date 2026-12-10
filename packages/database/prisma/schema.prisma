@@ -23,7 +23,6 @@ model Grade {
   quotaHarvest   Int          @default(0)
   quotaDrugSales Int          @default(0)
   quotaActions   Int          @default(0)
-  accounts       Account[]
   members        Member[]
   createdAt      DateTime     @default(now())
 }
@@ -41,7 +40,7 @@ model DiscordRole {
   updatedAt DateTime @updatedAt
 }
 
-/// Compte de connexion à l'espace de gestion (identifiant + mot de passe).
+/// Compte de connexion à l'espace de gestion (identifiant + mot de passe) : un par membre (ADR 0016).
 model Account {
   id                 String        @id @default(cuid())
   username           String        @unique
@@ -49,9 +48,7 @@ model Account {
   /// Le propriétaire a toujours tous les droits : impossible de se bloquer dehors.
   isOwner            Boolean       @default(false)
   mustChangePassword Boolean       @default(true)
-  gradeId            String?
-  grade              Grade?        @relation(fields: [gradeId], references: [id], onDelete: SetNull)
-  /// Personnage du compte : ouvre son espace perso.
+  /// Personnage du compte : son grade donne les droits du compte (ADR 0016).
   memberId           String?       @unique
   member             Member?       @relation(fields: [memberId], references: [id], onDelete: SetNull)
   activities         Activity[]
