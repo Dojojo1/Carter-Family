@@ -846,35 +846,51 @@
 .gestion-root:has(.g-scene) {
   background: transparent;
 }
-/* Bandes de cinéma qui s'ouvrent à la première visite de la session. */
-.g-letterbox {
-  display: none;
+/* Chargement « piratage » à la première entrée de la session (GestionBoot). Caché d'avance par le
+   script de app/layout.tsx ; disparaît seul au bout de 8 s si le JavaScript ne tourne pas. */
+.g-boot {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 50% at 50% 45%, rgba(216, 180, 106, 0.07), transparent 70%), #050505;
+  transition: opacity 0.45s ease;
+  animation: g-boot-failsafe 0.3s 8s forwards;
+}
+.g-boot.is-leaving {
+  opacity: 0;
   pointer-events: none;
 }
-.g-letterbox::before,
-.g-letterbox::after {
-  content: '';
+[data-g-booted] .g-boot {
+  display: none;
+}
+.g-boot-ok {
+  margin-left: 0.6em;
+  font-weight: 400;
+  color: var(--color-ok, #7fbf8a);
+}
+.g-boot-granted {
+  margin-top: 0.6rem;
+  color: var(--g-gold);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+.g-boot-bar {
   position: absolute;
-  inset-inline: 0;
-  height: 50vh;
-  background: #050505;
-  animation: g-letterbox 1.3s cubic-bezier(0.7, 0, 0.2, 1) 0.15s forwards;
+  inset: 0;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: linear-gradient(90deg, #8a6a2c, #f7e4a6);
+  box-shadow: 0 0 12px rgba(216, 180, 106, 0.6);
+  transition: transform 0.12s linear;
 }
-[data-g-intro] .g-letterbox {
-  display: block;
-}
-.g-letterbox::before {
-  top: 0;
-}
-.g-letterbox::after {
-  bottom: 0;
-}
-@keyframes g-letterbox {
+@keyframes g-boot-failsafe {
   to {
-    height: 0;
+    opacity: 0;
+    visibility: hidden;
   }
 }
 
@@ -1016,7 +1032,7 @@
   .g-led {
     animation: none;
   }
-  .g-letterbox {
+  .g-boot {
     display: none;
   }
   .g-corners,

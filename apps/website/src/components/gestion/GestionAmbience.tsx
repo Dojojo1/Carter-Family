@@ -2,23 +2,18 @@
 
 import Image from 'next/image';
 import { useEffect } from 'react';
+import { GestionBoot } from './GestionBoot';
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
-const INTRO_KEY = 'carter-gestion-intro';
 
 /**
  * Décor de la gestion (ADR 0012) : le marbre noir veiné d'or qui respire derrière le verre, le grain, et les
  * effets qui suivent la souris (lueur du fond, reflet du métal, bord doré des panneaux `.g-glass`).
- * Les bandes de cinéma ne s'ouvrent qu'une fois par session.
+ * Le chargement « piratage » (`GestionBoot`) ne se joue qu'une fois par session.
  */
 export function GestionAmbience() {
   useEffect(() => {
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!reduce && !sessionStorage.getItem(INTRO_KEY)) {
-      sessionStorage.setItem(INTRO_KEY, '1');
-      document.documentElement.dataset.gIntro = '';
-    }
-    if (reduce) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const root = document.documentElement;
     let frame = 0;
@@ -53,11 +48,7 @@ export function GestionAmbience() {
         <Image src={`${BASE}/images/gestion/fond-marbre.webp`} alt="" fill sizes="100vw" />
       </div>
       <div aria-hidden className="g-grain" />
-      <div
-        aria-hidden
-        className="g-letterbox"
-        onAnimationEnd={() => delete document.documentElement.dataset.gIntro}
-      />
+      <GestionBoot />
     </>
   );
 }

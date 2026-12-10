@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-12-10 — Chargement « piratage » à l'entrée de la gestion
+
+À la première entrée de la session : écran de vieille télé brouillé (sans photo), titre décrypté, lignes
+de terminal qui se déchiffrent (« OK »), « Accès autorisé » et barre de progression dorée, environ 3 s,
+passable d'un clic ou d'une touche. Remplace les bandes de cinéma ; rien si l'appareil demande moins
+d'animations.
+
 ## 2026-12-10 — Coffres tenus à jour depuis Discord
 
 - Le bot envoie les salons du serveur à sa connexion et à chaque salon créé, renommé ou supprimé ; chaque
