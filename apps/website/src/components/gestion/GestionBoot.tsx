@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
-/** Clé de session : le chargement ne se joue qu'à la première entrée dans la gestion. */
+/** Clé de session : le chargement se joue à la première entrée dans la gestion après la connexion. */
 export const BOOT_KEY = 'carter-gestion-boot';
 
 const GLYPHS = '01▌▐▒░/\\#$%&@ABCDEF';
@@ -42,7 +42,8 @@ function scramble(node: HTMLElement, text: string, duration: number, signal: { s
 /**
  * Chargement « piratage » à l'entrée de la gestion (ADR 0012), repris de l'intro de la vitrine sans
  * ses photos : écran de vieille télé brouillé, titre décrypté, lignes de terminal et barre de
- * progression. Une fois par session ; un clic ou une touche le passe. Le script de `app/layout.tsx`
+ * progression. À chaque connexion (la page de connexion le réarme, `RearmBoot`), puis plus jusqu'à la
+ * suivante ; un clic ou une touche le passe. Le script de `app/layout.tsx`
  * le cache avant l'affichage quand il a déjà été vu ou que l'appareil demande moins d'animations.
  */
 export function GestionBoot() {
@@ -195,4 +196,13 @@ export function GestionBoot() {
       </div>
     </div>
   );
+}
+
+/** Page de connexion : la prochaine entrée dans la gestion rejoue le chargement. */
+export function RearmBoot() {
+  useEffect(() => {
+    sessionStorage.removeItem(BOOT_KEY);
+    delete document.documentElement.dataset.gBooted;
+  }, []);
+  return null;
 }
