@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Empty, Table } from '@/components/gestion/bits';
+import { Icon, type IconName } from '@/components/gestion/Icon';
 import { PageHero } from '@/components/gestion/PageHero';
 import { Section } from '@/components/gestion/Panel';
 import { ghostButtonClass, linkClass, primaryButtonClass } from '@/components/gestion/styles';
@@ -26,6 +27,20 @@ const weekday = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', wee
 const WEEK_HOURS = 7 * 24;
 /** Les deux cadres du bas défilent en eux-mêmes : la page tient dans l'écran (globals.css). */
 const HOME_SCROLL = 'g-home-scroll';
+
+/** Message vide de l'accueil : centré dans son cadre, qui remplit l'écran sur grand écran. */
+function HomeEmpty({ icon, children }: { icon: IconName; children: string }) {
+  return (
+    <div className="grid h-full min-h-32 place-items-center text-center">
+      <div className="flex flex-col items-center gap-3">
+        <span className="grid size-11 place-items-center rounded-full bg-white/[0.04] text-or/70 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
+          <Icon name={icon} className="size-5" />
+        </span>
+        <Empty>{children}</Empty>
+      </div>
+    </div>
+  );
+}
 
 export default async function DashboardPage({
   searchParams,
@@ -105,9 +120,10 @@ export default async function DashboardPage({
         {d.myMissing.length > 0 && ` Ton quota (${d.myMissing.join(', ')}) n’est pas fait.`}
       </PageHero>
 
-      <div className="grid gap-5 xl:grid-cols-3">
+      <div className="g-home-fill grid gap-5 xl:grid-cols-3">
         <Section
           title="Quotas de la semaine"
+          fill
           className="xl:col-span-2"
           action={
             <Link href="/gestion/semaine" className={linkClass}>
@@ -116,7 +132,7 @@ export default async function DashboardPage({
           }
         >
           {team.length === 0 ? (
-            <Empty>Aucun membre pour l’instant.</Empty>
+            <HomeEmpty icon="users">Aucun membre pour l’instant.</HomeEmpty>
           ) : (
             <Table
               dense
@@ -156,6 +172,7 @@ export default async function DashboardPage({
 
         <Section
           title="Agenda"
+          fill
           action={
             <Link href="/gestion/agenda" className={linkClass}>
               Ajouter
@@ -163,7 +180,7 @@ export default async function DashboardPage({
           }
         >
           {d.agenda.length === 0 ? (
-            <Empty>Aucun rendez-vous à venir.</Empty>
+            <HomeEmpty icon="calendar">Aucun rendez-vous à venir.</HomeEmpty>
           ) : (
             <ul className={cn('-mt-6 overflow-y-auto pr-2', HOME_SCROLL)}>
               {d.agenda.map((e) => (

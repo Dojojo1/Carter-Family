@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-12-10 — Gestion plus large, sans vide
+
+Barre latérale élargie (300 px, logo et menu plus grands), contenu jusqu'à 1640 px. Sur grand écran,
+les cadres Quotas et Agenda de l'accueil descendent jusqu'en bas de l'écran (défilement dans le cadre),
+messages vides centrés avec une icône. Plus de bande noire à droite du fond : la gestion ne réserve
+plus la place de la barre de défilement. `baseUrl` retiré du tsconfig du site (déprécié).
+
 ## 2026-12-10 — Chargement « piratage » à l'entrée de la gestion
 
 À la première entrée de la session : écran de vieille télé brouillé (sans photo), titre décrypté, lignes

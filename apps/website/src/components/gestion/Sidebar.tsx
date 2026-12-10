@@ -83,7 +83,7 @@ export function GestionShell({ links, username, role, logout, children }: Props)
   }, [pathname]);
 
   return (
-    <div className="gestion-root min-h-dvh antialiased lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
+    <div className="gestion-root min-h-dvh antialiased lg:grid lg:grid-cols-[300px_minmax(0,1fr)]">
       <GestionAmbience />
       <aside className="sticky top-0 hidden h-dvh flex-col bg-[rgba(16,15,17,0.52)] backdrop-blur-[22px] backdrop-saturate-[1.4] lg:flex">
         <Link
@@ -97,10 +97,10 @@ export function GestionShell({ links, username, role, logout, children }: Props)
             width={640}
             height={455}
             priority
-            className="mx-auto h-auto w-[150px] drop-shadow-[0_0_18px_rgba(216,180,106,0.25)]"
+            className="mx-auto h-auto w-[176px] drop-shadow-[0_0_18px_rgba(216,180,106,0.25)]"
           />
         </Link>
-        <nav aria-label="Gestion" className="min-h-0 flex-1 overflow-y-auto px-3.5 pb-4">
+        <nav aria-label="Gestion" className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
           <ul className="flex flex-col gap-0.5">
             {links.map((link) => {
               const active = isActive(pathname, link.href);
@@ -110,13 +110,16 @@ export function GestionShell({ links, username, role, logout, children }: Props)
                     href={link.href}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'flex h-10 items-center gap-3 rounded-[9px] px-3.5 text-[0.9rem] transition-[color,background-color,box-shadow] duration-200',
+                      'flex h-11 items-center gap-3.5 rounded-[10px] px-4 text-[0.95rem] transition-[color,background-color,box-shadow] duration-200',
                       active
                         ? 'bg-white/[0.07] text-ink shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]'
                         : 'text-[#b6b0a8] hover:bg-white/[0.04] hover:text-ink',
                     )}
                   >
-                    <Icon name={link.icon} className={cn('size-4 shrink-0', active && 'text-or')} />
+                    <Icon
+                      name={link.icon}
+                      className={cn('size-[18px] shrink-0', active && 'text-or')}
+                    />
                     <span className="truncate">{link.label}</span>
                     {active && !link.count ? <span aria-hidden className="g-led ml-auto" /> : null}
                     {link.count ? (
@@ -131,7 +134,7 @@ export function GestionShell({ links, username, role, logout, children }: Props)
             })}
           </ul>
         </nav>
-        <div className="mx-3.5 border-t border-white/10 px-1 py-4">
+        <div className="mx-4 border-t border-white/10 px-1 py-4">
           <AccountMenu username={username} role={role} logout={logout} up />
         </div>
       </aside>
@@ -177,7 +180,7 @@ export function GestionShell({ links, username, role, logout, children }: Props)
             </ul>
           </nav>
         </header>
-        <main className="gestion-enter mx-auto flex max-w-[1320px] flex-col gap-5 px-4 pb-6 pt-4 sm:px-6 lg:px-6 lg:pt-4">
+        <main className="gestion-enter mx-auto flex max-w-[1640px] flex-col gap-5 px-4 pb-6 pt-4 sm:px-6 lg:min-h-dvh lg:px-8 lg:pt-5">
           {children}
         </main>
       </div>

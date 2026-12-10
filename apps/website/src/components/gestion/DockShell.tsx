@@ -66,7 +66,7 @@ export function DockShell({
   return (
     <div className="gestion-root g-dock min-h-dvh antialiased">
       <GestionAmbience />
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-4 pb-24 pt-4 sm:px-6">
+      <div className="mx-auto flex min-h-dvh max-w-[1640px] flex-col gap-4 px-4 pb-24 pt-4 sm:px-6">
         <header className="grid grid-cols-[auto_1fr] items-center gap-4 px-1 md:grid-cols-[1fr_auto_1fr]">
           <Link href="/gestion" aria-label="Carter Famiglia, accueil de la gestion">
             <Image
@@ -83,7 +83,7 @@ export function DockShell({
             <AccountMenu username={username} role={role} logout={logout} />
           </div>
         </header>
-        <main className="gestion-enter flex flex-col gap-5">{children}</main>
+        <main className="gestion-enter flex flex-1 flex-col gap-5">{children}</main>
       </div>
 
       <nav

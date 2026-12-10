@@ -1,7 +1,6 @@
 {
   "extends": "@carter-family/config-typescript/nextjs.json",
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
     }

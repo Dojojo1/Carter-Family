@@ -728,6 +728,10 @@
 }
 
 /* ───────── Espace de gestion : noir et blanc, luxe discret ───────── */
+/* Pas de place réservée à la barre de défilement : le fond fixe ne la couvre pas (bande noire à droite). */
+html:has(.gestion-root) {
+  scrollbar-gutter: auto;
+}
 .gestion-root {
   --g-gold: #d8b46a;
   --g-chrome: linear-gradient(
@@ -1106,6 +1110,18 @@
 }
 .g-dock .g-home-scroll {
   max-height: max(10rem, calc(100dvh - 40rem));
+}
+/* Grand écran : les cadres du bas descendent jusqu'en bas de l'écran, sans vide sous eux. */
+@media (min-width: 1280px) {
+  .g-home-fill {
+    flex: 1 1 0;
+    min-height: 18rem;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .g-home-fill .g-home-scroll {
+    height: 100%;
+    max-height: none;
+  }
 }
 /* Barre latérale : l'horloge reste dans le cadre, au-dessus du cadran et de la photo. */
 @media (min-width: 1280px) {

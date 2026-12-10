@@ -31,6 +31,7 @@ export function Section({
   action,
   children,
   className,
+  fill = false,
 }: {
   id?: string;
   title: ReactNode;
@@ -38,12 +39,15 @@ export function Section({
   children: ReactNode;
   flush?: boolean;
   className?: string | undefined;
+  /** Sur grand écran, le contenu prend toute la hauteur du bloc (accueil). */
+  fill?: boolean;
 }) {
   return (
     <section
       id={id}
       className={cn(
         'g-glass g-corners relative min-w-0 scroll-mt-28 rounded-[14px] px-5 py-6 sm:px-7',
+        fill && 'xl:flex xl:min-h-0 xl:flex-col',
         className,
       )}
     >
@@ -55,7 +59,7 @@ export function Section({
           <div className="text-[0.72rem] uppercase tracking-[0.18em] text-mute">{action}</div>
         )}
       </div>
-      <div className="pt-6">{children}</div>
+      <div className={cn('pt-6', fill && 'xl:min-h-0 xl:flex-1')}>{children}</div>
     </section>
   );
 }
