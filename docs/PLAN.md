@@ -26,7 +26,7 @@ défaut) ; réglages du bot lus depuis le site.
 9. **Réglages et site vitrine** (réglages faits ; photos du vitrine à faire) — photos du site, salons et webhooks des entrepôts, rôles, salons
    d'alerte, rappels, clôture de semaine.
 10. **Connexion Discord** — création automatique du membre (surnom du serveur, avatar), salon perso.
-11. **Bot** — lecture silencieuse des registres, récap perso quotidien au plus, alertes d'écart aux
+11. **Bot** — lecture silencieuse des registres, alertes d'écart aux
     chefs, bilan du dimanche.
 
 Plus tard : paye, absences, événements.

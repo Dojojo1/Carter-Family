@@ -51,7 +51,7 @@ Parcours « Mes actions » testé dans un navigateur en 1440 et 390 px (noter, c
 
 ## Limites connues
 
-- Pas encore fait : envoi des rappels d'agenda, du récap perso et du bilan du dimanche par le bot ; ping
+- Pas encore fait : envoi des rappels d'agenda et du bilan du dimanche par le bot ; ping
   dans le salon perso lors d'un avertissement ; photos du site vitrine modifiables ; connexion Discord
   (OAuth) et création automatique des membres.
 - Anciennes images de la gestion (`public/images/gestion`, `managementBanners`, `brandArt`) plus utilisées :

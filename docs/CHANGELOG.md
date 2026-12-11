@@ -1,5 +1,9 @@
 # Historique
 
+## 2026-12-11 — Récap perso retiré du plan
+
+Le récap perso quotidien envoyé par le bot est retiré du plan, à la demande de l'utilisateur.
+
 ## 2026-12-10 — Membres et comptes réunis
 
 - Un seul onglet Membres : chaque ligne montre le compte du membre (identifiant, nouveau mot de passe)
