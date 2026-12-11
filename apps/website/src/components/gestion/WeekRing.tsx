@@ -41,7 +41,7 @@ export function WeekRing({
     <div
       className={cn(
         'relative aspect-square shrink-0',
-        small ? 'w-[230px]' : 'w-[260px] sm:w-[280px]',
+        small ? 'w-[14.375rem]' : 'w-[16.25rem] sm:w-[17.5rem]',
       )}
     >
       <svg viewBox="0 0 400 400" aria-hidden className="size-full overflow-visible">
@@ -108,7 +108,7 @@ export function WeekRing({
         <p className="font-console text-[0.62rem] uppercase tracking-[0.22em] text-mute">{label}</p>
         <p
           className={cn(
-            'g-gold mb-1 mt-2 font-didone leading-none tracking-[-0.02em] drop-shadow-[0_0_26px_rgba(216,180,106,0.25)]',
+            'g-gold mb-1 mt-2 font-didone leading-none tracking-[-0.02em] drop-shadow-[0_0_1.625rem_rgba(216,180,106,0.25)]',
             small ? 'text-[3rem]' : 'text-[3.6rem] sm:text-[4.2rem]',
           )}
         >

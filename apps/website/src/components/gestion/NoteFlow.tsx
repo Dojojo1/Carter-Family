@@ -237,15 +237,15 @@ export function NoteFlow({
         inert={!open}
         tabIndex={-1}
         className={cn(
-          'fixed bottom-0 left-1/2 z-50 flex h-[min(92dvh,820px)] w-full -translate-x-1/2 flex-col overflow-hidden rounded-t-[26px] border border-b-0 border-line bg-raised font-gestion text-ink outline-none',
+          'fixed bottom-0 left-1/2 z-50 flex h-[min(92dvh,51.25rem)] w-full -translate-x-1/2 flex-col overflow-hidden rounded-t-[1.625rem] border border-b-0 border-line bg-raised font-gestion text-ink outline-none',
           'transition-[translate,scale,opacity] duration-500 ease-[cubic-bezier(.32,.72,0,1)] motion-reduce:transition-none',
-          'sm:top-1/2 sm:bottom-auto sm:h-[min(760px,calc(100dvh-60px))] sm:w-[min(560px,calc(100%-40px))] sm:rounded-[24px] sm:border-b',
+          'sm:top-1/2 sm:bottom-auto sm:h-[min(47.5rem,calc(100dvh-3.75rem))] sm:w-[min(35rem,calc(100%-2.5rem))] sm:rounded-[1.5rem] sm:border-b',
           open
             ? 'translate-y-0 sm:-translate-y-1/2'
             : 'pointer-events-none translate-y-full sm:-translate-y-[46%] sm:scale-[0.96] sm:opacity-0',
         )}
       >
-        <div className="flex h-[60px] flex-none items-center justify-between px-3.5 pt-3">
+        <div className="flex h-[3.75rem] flex-none items-center justify-between px-3.5 pt-3">
           <button
             type="button"
             onClick={() => setStep(step - 1)}
@@ -261,7 +261,7 @@ export function NoteFlow({
                 key={i}
                 className={cn(
                   'h-[7px] rounded-full transition-[width,background-color] duration-300',
-                  i === step ? 'w-[22px] bg-ink' : 'w-[7px] bg-line',
+                  i === step ? 'w-[1.375rem] bg-ink' : 'w-[7px] bg-line',
                 )}
               />
             ))}
@@ -314,7 +314,7 @@ export function NoteFlow({
                         setTimeout(() => setStep(2), 180);
                       }}
                       className={cn(
-                        'flex h-[84px] items-center justify-center rounded-2xl text-[1.15rem] shadow-[inset_0_0_0_1px_var(--color-line)] transition-[background-color,color,box-shadow,scale] duration-200 hover:shadow-[inset_0_0_0_1px_var(--color-mute)] active:scale-[0.97]',
+                        'flex h-[5.25rem] items-center justify-center rounded-2xl text-[1.15rem] shadow-[inset_0_0_0_1px_var(--color-line)] transition-[background-color,color,box-shadow,scale] duration-200 hover:shadow-[inset_0_0_0_1px_var(--color-mute)] active:scale-[0.97]',
                         label === s && 'bg-ink text-ground shadow-none',
                       )}
                     >
@@ -354,12 +354,12 @@ export function NoteFlow({
                     return (
                       <div
                         key={i.id}
-                        className="flex min-h-[62px] items-center gap-3 border-b border-line"
+                        className="flex min-h-[3.875rem] items-center gap-3 border-b border-line"
                       >
                         <span className="min-w-0 flex-1 text-[1rem]">{i.name}</span>
                         <span
                           className={cn(
-                            'flex h-11 items-center rounded-[14px] shadow-[inset_0_0_0_1px_var(--color-line)] transition-[background-color,color]',
+                            'flex h-11 items-center rounded-[0.875rem] shadow-[inset_0_0_0_1px_var(--color-line)] transition-[background-color,color]',
                             v > 0 && 'bg-ink text-ground shadow-none',
                           )}
                         >
@@ -385,7 +385,7 @@ export function NoteFlow({
                             onChange={(e) =>
                               setItem(i.id, Number(e.target.value.replace(/\D/g, '')))
                             }
-                            className="h-full w-[52px] rounded-lg bg-transparent text-center text-[1rem] font-medium outline-none placeholder:text-current placeholder:opacity-60 focus:bg-[rgba(127,127,127,.18)]"
+                            className="h-full w-[3.25rem] rounded-lg bg-transparent text-center text-[1rem] font-medium outline-none placeholder:text-current placeholder:opacity-60 focus:bg-[rgba(127,127,127,.18)]"
                           />
                           <button
                             type="button"
@@ -431,7 +431,7 @@ export function NoteFlow({
                     aria-pressed={money === m}
                     onClick={() => setMoney(m)}
                     className={cn(
-                      'h-9 rounded-[9px] px-4 text-[0.92rem] text-mute transition-[background-color,color] duration-200',
+                      'h-9 rounded-[0.5625rem] px-4 text-[0.92rem] text-mute transition-[background-color,color] duration-200',
                       money === m && 'bg-ink font-medium text-ground',
                     )}
                   >
@@ -446,7 +446,7 @@ export function NoteFlow({
                   key={a}
                   type="button"
                   onClick={() => setAmount(String(Math.min(9_999_999, total + a)))}
-                  className="h-[38px] rounded-full px-4 text-[0.92rem] shadow-[inset_0_0_0_1px_var(--color-line)] transition-[box-shadow] hover:shadow-[inset_0_0_0_1px_var(--color-mute)]"
+                  className="h-[2.375rem] rounded-full px-4 text-[0.92rem] shadow-[inset_0_0_0_1px_var(--color-line)] transition-[box-shadow] hover:shadow-[inset_0_0_0_1px_var(--color-mute)]"
                 >
                   +{count(a)}
                 </button>
@@ -463,7 +463,7 @@ export function NoteFlow({
                       k === 'del' ? a.slice(0, -1) : (a + k).replace(/^0+/, '').slice(0, 7),
                     )
                   }
-                  className="grid h-[58px] place-items-center rounded-2xl bg-ground/60 text-[1.6rem] transition-[background-color] duration-100 hover:bg-ground active:bg-line"
+                  className="grid h-[3.625rem] place-items-center rounded-2xl bg-ground/60 text-[1.6rem] transition-[background-color] duration-100 hover:bg-ground active:bg-line"
                 >
                   {k === 'del' ? (
                     <Glyph path="M9 6h11v12H9l-6-6zM12 10l4 4M16 10l-4 4" className="size-6" />
@@ -509,7 +509,7 @@ export function NoteFlow({
                     >
                       <span
                         className={cn(
-                          'relative grid size-[76px] place-items-center rounded-full transition-[box-shadow,scale] duration-200 group-active:scale-[0.94]',
+                          'relative grid size-[4.75rem] place-items-center rounded-full transition-[box-shadow,scale] duration-200 group-active:scale-[0.94]',
                           on
                             ? 'shadow-[0_0_0_2px_var(--color-ink)]'
                             : 'shadow-[0_0_0_1px_var(--color-line)]',
@@ -537,11 +537,11 @@ export function NoteFlow({
                         <span
                           aria-hidden
                           className={cn(
-                            'absolute right-0.5 bottom-0.5 grid size-[22px] place-items-center rounded-full bg-ink text-ground transition-[scale] duration-200',
+                            'absolute right-0.5 bottom-0.5 grid size-[1.375rem] place-items-center rounded-full bg-ink text-ground transition-[scale] duration-200',
                             on ? 'scale-100' : 'scale-0',
                           )}
                         >
-                          <Glyph path="M5 12l5 5 9-11" className="size-[13px] stroke-[3]" />
+                          <Glyph path="M5 12l5 5 9-11" className="size-[0.8125rem] stroke-[3]" />
                         </span>
                       </span>
                       <span className="max-w-full truncate">{p.name}</span>
@@ -608,7 +608,7 @@ export function NoteFlow({
                 onChange={(e) => setNote(e.target.value)}
                 maxLength={1000}
                 placeholder="Un mot en plus ? (facultatif)"
-                className="min-h-[84px] w-full resize-none rounded-[14px] bg-ground/60 px-4 py-3.5 text-[1rem] text-ink shadow-[inset_0_0_0_1px_var(--color-line)] outline-none placeholder:text-mute focus:shadow-[inset_0_0_0_1px_var(--color-mute)]"
+                className="min-h-[5.25rem] w-full resize-none rounded-[0.875rem] bg-ground/60 px-4 py-3.5 text-[1rem] text-ink shadow-[inset_0_0_0_1px_var(--color-line)] outline-none placeholder:text-mute focus:shadow-[inset_0_0_0_1px_var(--color-mute)]"
               />
             </label>
             {error && (
@@ -620,7 +620,7 @@ export function NoteFlow({
         </div>
 
         {step > 0 && (
-          <div className="flex-none px-5 pt-3 pb-[calc(18px+env(safe-area-inset-bottom))] sm:px-7 sm:pb-6">
+          <div className="flex-none px-5 pt-3 pb-[calc(1.125rem+env(safe-area-inset-bottom))] sm:px-7 sm:pb-6">
             <button
               type="button"
               onClick={next}
@@ -641,7 +641,7 @@ export function NoteFlow({
       >
         <div
           className={cn(
-            'flex size-[172px] flex-col items-center justify-center gap-2.5 rounded-[30px] bg-[rgba(31,31,31,.94)] shadow-[inset_0_0_0_1px_var(--color-line)] backdrop-blur-xl transition-[opacity,scale] duration-300 motion-reduce:transition-none',
+            'flex size-[10.75rem] flex-col items-center justify-center gap-2.5 rounded-[1.875rem] bg-[rgba(31,31,31,.94)] shadow-[inset_0_0_0_1px_var(--color-line)] backdrop-blur-xl transition-[opacity,scale] duration-300 motion-reduce:transition-none',
             done ? 'scale-100 opacity-100' : 'scale-[0.8] opacity-0',
           )}
         >
@@ -655,7 +655,7 @@ export function NoteFlow({
       </div>
       <div
         className={cn(
-          'fixed bottom-[calc(28px+env(safe-area-inset-bottom))] left-1/2 z-[55] flex -translate-x-1/2 items-center gap-4 whitespace-nowrap rounded-2xl bg-[#1f1f1f] py-2.5 pr-2.5 pl-5 font-gestion shadow-[inset_0_0_0_1px_var(--color-line),0_14px_40px_#000] transition-[opacity,translate] duration-300',
+          'fixed bottom-[calc(1.75rem+env(safe-area-inset-bottom))] left-1/2 z-[55] flex -translate-x-1/2 items-center gap-4 whitespace-nowrap rounded-2xl bg-[#1f1f1f] py-2.5 pr-2.5 pl-5 font-gestion shadow-[inset_0_0_0_1px_var(--color-line),0_0.875rem_2.5rem_#000] transition-[opacity,translate] duration-300',
           saved ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-5 opacity-0',
         )}
       >
@@ -664,7 +664,7 @@ export function NoteFlow({
           type="button"
           onClick={undo}
           tabIndex={saved ? 0 : -1}
-          className="h-10 rounded-[10px] px-3 font-medium transition-[background-color] hover:bg-white/5"
+          className="h-10 rounded-[0.625rem] px-3 font-medium transition-[background-color] hover:bg-white/5"
         >
           Annuler
         </button>
@@ -747,11 +747,11 @@ function KindTile({
       aria-pressed={pressed}
       onClick={onClick}
       className={cn(
-        'flex min-h-32 flex-col justify-between rounded-[20px] bg-ground/60 p-5 text-left shadow-[inset_0_0_0_1px_var(--color-line)] transition-[background-color,box-shadow,scale] duration-200 hover:bg-raised hover:shadow-[inset_0_0_0_1px_var(--color-mute)] active:scale-[0.96]',
+        'flex min-h-32 flex-col justify-between rounded-[1.25rem] bg-ground/60 p-5 text-left shadow-[inset_0_0_0_1px_var(--color-line)] transition-[background-color,box-shadow,scale] duration-200 hover:bg-raised hover:shadow-[inset_0_0_0_1px_var(--color-mute)] active:scale-[0.96]',
         pressed && 'shadow-[inset_0_0_0_2px_var(--color-ink)]',
       )}
     >
-      <Glyph path={KINDS[kind].path} className="size-[30px]" />
+      <Glyph path={KINDS[kind].path} className="size-[1.875rem]" />
       <span>
         <b className="block text-[1.1rem] font-medium">{ACTIVITY_LABELS[kind]}</b>
         <small className="block text-[0.85rem] text-mute">{KINDS[kind].sub}</small>

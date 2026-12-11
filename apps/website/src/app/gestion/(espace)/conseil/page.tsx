@@ -69,7 +69,7 @@ export default async function AccessCouncilPage() {
       </PageHero>
 
       {/* Menu déroulant : les rôles du serveur à retenir comme grades. */}
-      <details className="group g-glass g-corners relative rounded-[14px]">
+      <details className="group g-glass g-corners relative rounded-[0.875rem]">
         <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-5 text-[0.98rem] transition-[background-color] duration-150 hover:bg-or/[0.07] [&::-webkit-details-marker]:hidden">
           <svg
             viewBox="0 0 24 24"
@@ -104,7 +104,7 @@ export default async function AccessCouncilPage() {
                         name="role"
                         value={role.id}
                         defaultChecked={Boolean(role.grade)}
-                        className="size-[18px] shrink-0 cursor-pointer accent-ink"
+                        className="size-[1.125rem] shrink-0 cursor-pointer accent-ink"
                       />
                       <RoleDot color={role.color} />
                       <span className="min-w-0 truncate text-[0.95rem]">{role.name}</span>
@@ -130,9 +130,9 @@ export default async function AccessCouncilPage() {
           <form action={savePermissions} className="flex flex-col gap-5">
             {/* Cadre à défilement : les grades restent en haut, les droits à gauche. */}
             <div className="overflow-hidden border border-line">
-              <div className="max-h-[min(70vh,720px)] w-full overflow-auto overscroll-contain [scrollbar-color:var(--color-line)_transparent]">
+              <div className="max-h-[min(70vh,45rem)] w-full overflow-auto overscroll-contain [scrollbar-color:var(--color-line)_transparent]">
                 <table
-                  style={{ minWidth: 240 + (grades.length + 1) * 130 }}
+                  style={{ minWidth: `${15 + (grades.length + 1) * 8.125}rem` }}
                   className="w-full table-fixed border-separate border-spacing-0 text-sm"
                 >
                   <thead>

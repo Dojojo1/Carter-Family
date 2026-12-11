@@ -67,7 +67,7 @@ export function Archives({
       aria-label={section.label}
       className="relative bg-noir px-5 py-28 md:px-10 md:py-44"
     >
-      <div className="mx-auto max-w-[1600px]">
+      <div className="mx-auto max-w-[100rem]">
         <SectionHeader
           section={section}
           title="Ce que la mémoire a retenu"
@@ -117,7 +117,7 @@ export function Archives({
         <LayoutGroup>
           <motion.ul
             layout
-            className="relative mt-8 grid auto-rows-[150px] grid-flow-dense grid-cols-2 gap-2 sm:auto-rows-[190px] md:grid-cols-4 md:gap-3 lg:auto-rows-[230px]"
+            className="relative mt-8 grid auto-rows-[9.375rem] grid-flow-dense grid-cols-2 gap-2 sm:auto-rows-[11.875rem] md:grid-cols-4 md:gap-3 lg:auto-rows-[14.375rem]"
           >
             <AnimatePresence mode="popLayout">
               {visible.map((a, i) => (

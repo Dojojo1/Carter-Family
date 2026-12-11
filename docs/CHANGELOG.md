@@ -1,5 +1,13 @@
 # Historique
 
+## 2026-12-11 — Écrans 2K et 4K
+
+- Sur les grands écrans, toute l'interface (vitrine et gestion) grandit par paliers : taille de base
+  ×1,25 dès 2200 px de large, ×1,5 dès 2800 px, ×1,875 dès 3400 px. Fini le contenu minuscule perdu
+  au milieu de l'écran.
+- Les largeurs, hauteurs et arrondis écrits en pixels (colonnes, menu latéral, cadres, coins) sont passés
+  en `rem` pour suivre cet agrandissement. Rien ne change en dessous de 2200 px.
+
 ## 2026-12-11 — Plus de « RP » à l'écran, blason dans la carte de connexion
 
 - Le site et la gestion ne parlent plus de « RP » ni de « personnage » : « Nom et prénom », « membre »,

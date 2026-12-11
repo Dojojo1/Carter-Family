@@ -100,14 +100,14 @@ export default async function DashboardPage({
                   : 'Aucun quota fixé'}
               </p>
             </WeekRing>
-            <figure className="hidden w-[280px] xl:block 2xl:w-[340px]">
+            <figure className="hidden w-[17.5rem] xl:block 2xl:w-[21.25rem]">
               <Image
                 src={`${BASE}/images/carter/g03.webp`}
                 alt="La famille réunie"
                 width={1040}
                 height={680}
                 priority
-                className="gestion-photo h-[190px] w-full rounded-[10px] object-cover outline outline-1 -outline-offset-1 outline-white/10"
+                className="gestion-photo h-[11.875rem] w-full rounded-[0.625rem] object-cover outline outline-1 -outline-offset-1 outline-white/10"
               />
               <figcaption className="mt-3 text-right text-[0.68rem] uppercase tracking-[0.2em] text-mute">
                 Semaine du {formatDay(d.week.start)}

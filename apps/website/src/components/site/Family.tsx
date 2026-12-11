@@ -11,7 +11,7 @@ export function Family({ section, members }: { section: SectionMeta; members: Me
       aria-label={section.label}
       className="relative bg-noir px-5 py-28 md:px-10 md:py-44"
     >
-      <div className="mx-auto max-w-[1600px]">
+      <div className="mx-auto max-w-[100rem]">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
           <SectionHeader
             section={section}

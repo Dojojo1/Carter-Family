@@ -357,7 +357,7 @@ export default async function StockPage({
                             href={`/gestion/stock?vue=coffres&coffre=${w.id}`}
                             aria-current={w.id === safe?.id ? 'page' : undefined}
                             className={cn(
-                              'flex h-14 items-center gap-3 rounded-[12px] py-1.5 pl-1.5 pr-4 text-sm transition-[color,background-color,box-shadow] duration-200',
+                              'flex h-14 items-center gap-3 rounded-[0.75rem] py-1.5 pl-1.5 pr-4 text-sm transition-[color,background-color,box-shadow] duration-200',
                               w.id === safe?.id
                                 ? 'bg-white/10 text-ink shadow-[inset_0_0_0_1px_rgba(216,180,106,0.6)]'
                                 : 'bg-white/[0.03] text-mute shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] hover:bg-white/[0.06] hover:text-ink',
@@ -368,10 +368,10 @@ export default async function StockPage({
                               <img
                                 src={`${BASE}/api/images/${w.imageId}`}
                                 alt=""
-                                className="size-11 rounded-[8px] object-cover"
+                                className="size-11 rounded-[0.5rem] object-cover"
                               />
                             ) : (
-                              <span className="grid size-11 place-items-center rounded-[8px] bg-white/[0.04] font-didone text-lg text-mute">
+                              <span className="grid size-11 place-items-center rounded-[0.5rem] bg-white/[0.04] font-didone text-lg text-mute">
                                 {w.name.slice(0, 1)}
                               </span>
                             )}
@@ -402,7 +402,7 @@ export default async function StockPage({
                 <img
                   src={`${BASE}/api/images/${safe.imageId}`}
                   alt={`Photo du coffre ${safe.name}`}
-                  className="mb-6 aspect-[21/9] w-full rounded-[10px] object-cover outline outline-1 -outline-offset-1 outline-white/10"
+                  className="mb-6 aspect-[21/9] w-full rounded-[0.625rem] object-cover outline outline-1 -outline-offset-1 outline-white/10"
                 />
               )}
               {inSafe.length === 0 ? (
@@ -426,7 +426,7 @@ export default async function StockPage({
             </Section>
           )}
           {manage && (
-            <details className="group mt-10 g-glass g-corners relative rounded-[14px]">
+            <details className="group mt-10 g-glass g-corners relative rounded-[0.875rem]">
               <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-5 text-[0.98rem] transition-[background-color] duration-150 hover:bg-or/[0.07] [&::-webkit-details-marker]:hidden">
                 <svg
                   viewBox="0 0 24 24"
@@ -449,7 +449,7 @@ export default async function StockPage({
                   {warehouses.map((w) => (
                     <li
                       key={w.id}
-                      className="rounded-[10px] bg-white/[0.03] p-2 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]"
+                      className="rounded-[0.625rem] bg-white/[0.03] p-2 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]"
                     >
                       <div className="flex flex-wrap items-center gap-3 px-2">
                         <span className="min-w-0 flex-1 truncate text-ink">

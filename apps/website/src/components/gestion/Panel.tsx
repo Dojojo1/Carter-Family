@@ -14,14 +14,14 @@ export function AuthPanel({ title, children }: { title: string; children: ReactN
     <main className="gestion-root grid min-h-dvh place-items-center px-5 py-10 antialiased">
       <GestionAmbience />
       <div className="gestion-enter w-full max-w-[25rem]">
-        <section className="g-glass g-corners relative rounded-[18px] px-6 pb-7 pt-7 sm:px-8">
+        <section className="g-glass g-corners relative rounded-[1.125rem] px-6 pb-7 pt-7 sm:px-8">
           <Image
             src={`${BASE}/images/gestion/logo.webp`}
             alt="Carter Family"
             width={640}
             height={455}
             priority
-            className="mx-auto h-auto w-[min(12.5rem,58vw)] drop-shadow-[0_0_22px_rgba(216,180,106,0.25)]"
+            className="mx-auto h-auto w-[min(12.5rem,58vw)] drop-shadow-[0_0_1.375rem_rgba(216,180,106,0.25)]"
           />
           <h1 className="mt-7 text-center font-didone text-[2rem] leading-none text-ink">
             {title}
@@ -68,7 +68,7 @@ export function Section({
     <section
       id={id}
       className={cn(
-        'g-glass g-corners relative min-w-0 scroll-mt-28 rounded-[14px] px-5 py-6 sm:px-7',
+        'g-glass g-corners relative min-w-0 scroll-mt-28 rounded-[0.875rem] px-5 py-6 sm:px-7',
         fill && 'xl:flex xl:min-h-0 xl:flex-col',
         className,
       )}

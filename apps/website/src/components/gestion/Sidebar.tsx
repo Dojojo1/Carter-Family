@@ -83,9 +83,9 @@ export function GestionShell({ links, username, role, logout, children }: Props)
   }, [pathname]);
 
   return (
-    <div className="gestion-root min-h-dvh antialiased lg:grid lg:grid-cols-[300px_minmax(0,1fr)]">
+    <div className="gestion-root min-h-dvh antialiased lg:grid lg:grid-cols-[18.75rem_minmax(0,1fr)]">
       <GestionAmbience />
-      <aside className="sticky top-0 hidden h-dvh flex-col bg-[rgba(16,15,17,0.52)] backdrop-blur-[22px] backdrop-saturate-[1.4] lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col bg-[rgba(16,15,17,0.52)] backdrop-blur-[1.375rem] backdrop-saturate-[1.4] lg:flex">
         <Link
           href="/gestion"
           aria-label="Carter Family, accueil de la gestion"
@@ -97,7 +97,7 @@ export function GestionShell({ links, username, role, logout, children }: Props)
             width={640}
             height={455}
             priority
-            className="mx-auto h-auto w-[176px] drop-shadow-[0_0_18px_rgba(216,180,106,0.25)]"
+            className="mx-auto h-auto w-[11rem] drop-shadow-[0_0_1.125rem_rgba(216,180,106,0.25)]"
           />
         </Link>
         <nav aria-label="Gestion" className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
@@ -110,7 +110,7 @@ export function GestionShell({ links, username, role, logout, children }: Props)
                     href={link.href}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'flex h-11 items-center gap-3.5 rounded-[10px] px-4 text-[0.95rem] transition-[color,background-color,box-shadow] duration-200',
+                      'flex h-11 items-center gap-3.5 rounded-[0.625rem] px-4 text-[0.95rem] transition-[color,background-color,box-shadow] duration-200',
                       active
                         ? 'bg-white/[0.07] text-ink shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]'
                         : 'text-[#b6b0a8] hover:bg-white/[0.04] hover:text-ink',
@@ -118,7 +118,7 @@ export function GestionShell({ links, username, role, logout, children }: Props)
                   >
                     <Icon
                       name={link.icon}
-                      className={cn('size-[18px] shrink-0', active && 'text-or')}
+                      className={cn('size-[1.125rem] shrink-0', active && 'text-or')}
                     />
                     <span className="truncate">{link.label}</span>
                     {active && !link.count ? <span aria-hidden className="g-led ml-auto" /> : null}
@@ -141,7 +141,7 @@ export function GestionShell({ links, username, role, logout, children }: Props)
 
       <div className="min-w-0">
         <header className="g-glass relative border-b border-line lg:hidden">
-          <div className="flex h-[72px] items-center justify-between gap-4 px-5 sm:px-8">
+          <div className="flex h-[4.5rem] items-center justify-between gap-4 px-5 sm:px-8">
             <Link href="/gestion" aria-label="Carter Family, accueil de la gestion">
               <Wordmark />
             </Link>
@@ -180,7 +180,7 @@ export function GestionShell({ links, username, role, logout, children }: Props)
             </ul>
           </nav>
         </header>
-        <main className="gestion-enter mx-auto flex max-w-[1640px] flex-col gap-5 px-4 pb-6 pt-4 sm:px-6 lg:min-h-dvh lg:px-8 lg:pt-5">
+        <main className="gestion-enter mx-auto flex max-w-[102.5rem] flex-col gap-5 px-4 pb-6 pt-4 sm:px-6 lg:min-h-dvh lg:px-8 lg:pt-5">
           {children}
         </main>
       </div>
@@ -249,7 +249,7 @@ export function AccountMenu({
       <div
         role="menu"
         className={cn(
-          'absolute z-40 w-60 border border-line bg-ground py-2 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.8)] transition-[opacity,translate] duration-150 ease-out',
+          'absolute z-40 w-60 border border-line bg-ground py-2 shadow-[0_1.5rem_3rem_-0.75rem_rgba(0,0,0,0.8)] transition-[opacity,translate] duration-150 ease-out',
           up ? 'bottom-full left-0 mb-2' : 'right-0 top-full mt-2',
           open ? 'opacity-100' : 'pointer-events-none -translate-y-1 opacity-0',
         )}

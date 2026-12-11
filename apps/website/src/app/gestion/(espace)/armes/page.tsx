@@ -258,7 +258,7 @@ export default async function WeaponsPage({
                   action={<span className="tabular-nums">{shown.total}</span>}
                 >
                   <div className="-mx-2 overflow-x-auto px-2">
-                    <div className="min-w-[880px]">
+                    <div className="min-w-[55rem]">
                       <div className={cn(weaponColumns, 'border-b border-line px-3 pb-3')}>
                         {['Numéro de série', 'Où', 'Sortie par', 'Propriétaire', 'Note', ''].map(
                           (h, i) => (
@@ -340,7 +340,7 @@ export default async function WeaponsPage({
           ) : (
             <div className="overflow-hidden border border-line">
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[460px] border-separate border-spacing-0 text-sm">
+                <table className="w-full min-w-[28.75rem] border-separate border-spacing-0 text-sm">
                   <thead>
                     <tr>
                       <th className={cn(columnHead, 'border-b border-line px-4 py-3 text-left')}>

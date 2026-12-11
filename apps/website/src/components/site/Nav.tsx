@@ -129,7 +129,7 @@ export function Nav({
         animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: -12 }}
         transition={{ duration: 1.2, ease: EASE, delay: 0.6 }}
       >
-        <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-6 px-5 md:h-20 md:px-10">
+        <div className="mx-auto flex h-16 max-w-[100rem] items-center justify-between gap-6 px-5 md:h-20 md:px-10">
           <div className="flex items-center gap-8">
             <a
               href="#accueil"

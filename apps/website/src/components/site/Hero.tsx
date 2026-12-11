@@ -31,7 +31,7 @@ export function Hero({ ready, brand, photo }: { ready: boolean; brand: Brand; ph
       </div>
 
       <motion.div
-        className="relative mx-auto flex min-h-[100svh] w-full max-w-[1600px] flex-col justify-end px-5 pb-10 pt-32 md:px-10 md:pb-14"
+        className="relative mx-auto flex min-h-[100svh] w-full max-w-[100rem] flex-col justify-end px-5 pb-10 pt-32 md:px-10 md:pb-14"
         style={{ y: textY, opacity: textOpacity }}
         initial="hide"
         animate={ready ? 'show' : 'hide'}

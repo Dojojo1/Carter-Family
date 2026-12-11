@@ -36,7 +36,7 @@ export type IconName = keyof typeof PATHS;
 /** Icônes au trait 1,5 px (texte en graisse normale), couleur héritée. */
 export function Icon({
   name,
-  className = 'size-[18px]',
+  className = 'size-[1.125rem]',
   filled = false,
 }: {
   name: IconName;

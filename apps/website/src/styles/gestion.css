@@ -100,7 +100,7 @@ html:has(.gestion-root) {
   inset: 0;
   background:
     radial-gradient(
-      700px circle at var(--g-mx, 70%) var(--g-my, 20%),
+      43.75rem circle at var(--g-mx, 70%) var(--g-my, 20%),
       rgba(216, 180, 106, 0.12),
       transparent 70%
     ),
@@ -204,7 +204,7 @@ html:has(.gestion-root) {
   padding: 1px;
   pointer-events: none;
   background: radial-gradient(
-    260px circle at var(--g-x, -999px) var(--g-y, -999px),
+    16.25rem circle at var(--g-x, -999px) var(--g-y, -999px),
     rgba(255, 240, 191, 0.85),
     rgba(216, 180, 106, 0.35) 40%,
     transparent 70%
@@ -218,7 +218,7 @@ html:has(.gestion-root) {
 }
 /* Coins de visée (HUD) de la console : haut-gauche et bas-droite, qui grandissent en or au survol. */
 .g-corners {
-  --g-c: 14px;
+  --g-c: 0.875rem;
   --g-cc: rgba(255, 255, 255, 0.28);
   background-image:
     linear-gradient(var(--g-cc), var(--g-cc)), linear-gradient(var(--g-cc), var(--g-cc)),
@@ -230,16 +230,16 @@ html:has(.gestion-root) {
     var(--g-c) 1px,
     1px var(--g-c);
   background-position:
-    12px 12px,
-    12px 12px,
-    calc(100% - 12px) calc(100% - 12px),
-    calc(100% - 12px) calc(100% - 12px);
+    0.75rem 0.75rem,
+    0.75rem 0.75rem,
+    calc(100% - 0.75rem) calc(100% - 0.75rem),
+    calc(100% - 0.75rem) calc(100% - 0.75rem);
   transition:
     --g-c 0.4s cubic-bezier(0.16, 1, 0.3, 1),
     --g-cc 0.4s ease;
 }
 .g-corners:hover {
-  --g-c: 34px;
+  --g-c: 2.125rem;
   --g-cc: var(--g-gold);
 }
 @property --g-c {
@@ -336,7 +336,7 @@ html:has(.gestion-root) {
 .g-stats > :first-child::before {
   content: '';
   position: absolute;
-  inset-inline: 0 24px;
+  inset-inline: 0 1.5rem;
   top: -1px;
   height: 1px;
   background: linear-gradient(90deg, transparent, var(--g-gold), transparent);
@@ -473,7 +473,7 @@ html:has(.gestion-root) {
     margin-block: 6px;
     padding: 6px;
     border: 1px solid rgb(184 154 86 / 0.26);
-    border-radius: 14px;
+    border-radius: 0.875rem;
     background: rgb(18 16 17 / 0.82);
     backdrop-filter: blur(22px) saturate(1.4);
     box-shadow:
@@ -505,7 +505,7 @@ html:has(.gestion-root) {
     gap: 0.6rem;
     min-height: 2.5rem;
     padding: 0 0.75rem;
-    border-radius: 8px;
+    border-radius: 0.5rem;
     background: transparent;
     font-size: 0.94rem;
     color: var(--color-ink);

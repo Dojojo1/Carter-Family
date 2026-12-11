@@ -28,7 +28,7 @@ export function Heritage({ section, content }: { section: SectionMeta; content: 
         Héritage — Transmission — Héritage
       </motion.div>
 
-      <div className="relative mx-auto max-w-[1600px] px-5 pt-20 md:px-10 md:pt-48">
+      <div className="relative mx-auto max-w-[100rem] px-5 pt-20 md:px-10 md:pt-48">
         <SectionHeader
           section={section}
           title={content.title}
@@ -52,7 +52,7 @@ export function Heritage({ section, content }: { section: SectionMeta; content: 
               <RevealPhoto
                 photo={content.photos.detail}
                 from="bottom"
-                className="aspect-[4/5] w-full shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] photo-edge"
+                className="aspect-[4/5] w-full shadow-[0_1.875rem_5rem_-1.25rem_rgba(0,0,0,0.9)] photo-edge"
                 imgClassName="brightness-[0.85]"
               />
             </motion.div>

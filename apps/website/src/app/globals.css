@@ -163,6 +163,24 @@
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
   }
+  /* Grands écrans (2K, 4K) : toute l'interface grandit avec la taille de base,
+     au lieu de flotter, minuscule, au milieu de l'écran. Par paliers, pour que
+     le zoom du navigateur continue d'agrandir le texte. */
+  @media (min-width: 2200px) {
+    html {
+      font-size: 125%;
+    }
+  }
+  @media (min-width: 2800px) {
+    html {
+      font-size: 150%;
+    }
+  }
+  @media (min-width: 3400px) {
+    html {
+      font-size: 187.5%;
+    }
+  }
   body {
     background: var(--color-noir);
     color: var(--color-ivoire);

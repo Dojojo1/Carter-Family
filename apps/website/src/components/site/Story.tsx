@@ -17,7 +17,7 @@ export function Story({ section, content }: { section: SectionMeta; content: Sto
       aria-label={section.label}
       className="relative bg-noir px-5 py-28 md:px-10 md:py-44"
     >
-      <div className="mx-auto max-w-[1600px]">
+      <div className="mx-auto max-w-[100rem]">
         <SectionHeader section={section} title="Une famille avant|>~d'être un nom">
           <Reveal>
             <p className="max-w-xl text-lg text-ivoire/60 md:text-xl">{content.intro}</p>

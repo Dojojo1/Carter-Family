@@ -122,7 +122,11 @@ export default async function AgendaPage() {
               />
             </Field>
             <label className="flex h-11 cursor-pointer items-center gap-3 self-end text-sm text-ink">
-              <input name="repeatWeekly" type="checkbox" className="size-[18px] accent-accent" />
+              <input
+                name="repeatWeekly"
+                type="checkbox"
+                className="size-[1.125rem] accent-accent"
+              />
               Répéter chaque semaine
             </label>
             <Field label="Description" className="sm:col-span-2 lg:col-span-4">

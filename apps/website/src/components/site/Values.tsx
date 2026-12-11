@@ -11,7 +11,7 @@ export function Values({ section, values }: { section: SectionMeta; values: Pill
 
   return (
     <section id={section.id} aria-label={section.label} className="relative bg-noir py-28 md:py-44">
-      <div className="mx-auto max-w-[1600px] px-5 md:px-10">
+      <div className="mx-auto max-w-[100rem] px-5 md:px-10">
         <SectionHeader section={section} variant="center" title="Trois piliers,|une seule parole">
           <Reveal>
             <p className="max-w-xl text-lg text-ivoire/60 md:text-xl">
@@ -24,7 +24,7 @@ export function Values({ section, values }: { section: SectionMeta; values: Pill
       <div aria-hidden className="mx-auto mt-14 h-20 w-px bg-or/50 md:h-28" />
 
       <Reveal y={40} className="mt-0">
-        <div className="flex flex-col gap-px bg-ivoire/10 lg:h-[80vh] lg:min-h-[620px] lg:flex-row">
+        <div className="flex flex-col gap-px bg-ivoire/10 lg:h-[80vh] lg:min-h-[38.75rem] lg:flex-row">
           {values.map((v, i) => (
             <article
               key={v.title}

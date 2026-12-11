@@ -66,7 +66,7 @@ export function DockShell({
   return (
     <div className="gestion-root g-dock min-h-dvh antialiased">
       <GestionAmbience />
-      <div className="mx-auto flex min-h-dvh max-w-[1640px] flex-col gap-4 px-4 pb-24 pt-4 sm:px-6">
+      <div className="mx-auto flex min-h-dvh max-w-[102.5rem] flex-col gap-4 px-4 pb-24 pt-4 sm:px-6">
         <header className="grid grid-cols-[auto_1fr] items-center gap-4 px-1 md:grid-cols-[1fr_auto_1fr]">
           <Link href="/gestion" aria-label="Carter Family, accueil de la gestion">
             <Image
@@ -75,7 +75,7 @@ export function DockShell({
               width={640}
               height={455}
               priority
-              className="h-auto w-[92px] drop-shadow-[0_0_18px_rgba(216,180,106,0.28)] sm:w-[110px]"
+              className="h-auto w-[5.75rem] drop-shadow-[0_0_1.125rem_rgba(216,180,106,0.28)] sm:w-[6.875rem]"
             />
           </Link>
           <TopClock weekEnd={weekEnd} />
@@ -88,7 +88,7 @@ export function DockShell({
 
       <nav
         aria-label="Gestion"
-        className="g-glass fixed bottom-4 left-1/2 z-30 flex max-w-[calc(100%-1rem)] -translate-x-1/2 items-end gap-1.5 overflow-x-auto rounded-[18px] px-2.5 py-2 [scrollbar-width:none]"
+        className="g-glass fixed bottom-4 left-1/2 z-30 flex max-w-[calc(100%-1rem)] -translate-x-1/2 items-end gap-1.5 overflow-x-auto rounded-[1.125rem] px-2.5 py-2 [scrollbar-width:none]"
       >
         {links.map((link) => {
           const active = isActive(pathname, link.href);
@@ -99,12 +99,12 @@ export function DockShell({
               aria-current={active ? 'page' : undefined}
               aria-label={link.label}
               className={cn(
-                'g-dock-item group relative grid size-12 flex-none place-items-center rounded-[12px] transition-[width,height,background-color,color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-white/[0.07] hover:text-ink',
+                'g-dock-item group relative grid size-12 flex-none place-items-center rounded-[0.75rem] transition-[width,height,background-color,color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-white/[0.07] hover:text-ink',
                 active ? 'text-or' : 'text-mute',
               )}
             >
               <Icon name={link.icon} className="size-5" />
-              <span className="pointer-events-none absolute bottom-[calc(100%+10px)] hidden -translate-y-1 whitespace-nowrap rounded-md bg-[#0c0c0d] px-2.5 py-1 font-console text-[0.7rem] text-ink opacity-0 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12)] transition-[opacity,translate] duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 md:block">
+              <span className="pointer-events-none absolute bottom-[calc(100%+0.625rem)] hidden -translate-y-1 whitespace-nowrap rounded-md bg-[#0c0c0d] px-2.5 py-1 font-console text-[0.7rem] text-ink opacity-0 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12)] transition-[opacity,translate] duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 md:block">
                 {link.label}
               </span>
               {link.count ? (
@@ -116,7 +116,7 @@ export function DockShell({
               {active && (
                 <span
                   aria-hidden
-                  className="absolute bottom-1 size-1 rounded-full bg-or shadow-[0_0_8px_var(--color-or)]"
+                  className="absolute bottom-1 size-1 rounded-full bg-or shadow-[0_0_0.5rem_var(--color-or)]"
                 />
               )}
             </Link>

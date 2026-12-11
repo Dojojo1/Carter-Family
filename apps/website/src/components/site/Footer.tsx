@@ -17,7 +17,7 @@ export function Footer({ brand, sections }: { brand: Brand; sections: SectionMet
 
   return (
     <footer className="relative border-t border-ivoire/10 bg-noir px-5 pb-10 pt-16 md:px-10">
-      <div className="mx-auto grid max-w-[1600px] gap-12 md:grid-cols-[1fr_auto] md:items-end">
+      <div className="mx-auto grid max-w-[100rem] gap-12 md:grid-cols-[1fr_auto] md:items-end">
         <div>
           <Wordmark brand={brand} className="text-lg" />
           <p className="mt-6 font-display text-2xl italic text-ivoire/70">{brand.tagline}</p>
@@ -43,7 +43,7 @@ export function Footer({ brand, sections }: { brand: Brand; sections: SectionMet
         </nav>
       </div>
 
-      <div className="mx-auto mt-14 flex max-w-[1600px] flex-col gap-3 border-t border-ivoire/10 pt-6 text-xs text-ivoire/35 md:flex-row md:items-center md:justify-between">
+      <div className="mx-auto mt-14 flex max-w-[100rem] flex-col gap-3 border-t border-ivoire/10 pt-6 text-xs text-ivoire/35 md:flex-row md:items-center md:justify-between">
         <p>
           © {new Date().getFullYear()} {brand.name} — univers fictif de jeu de rôle. Visuels
           provisoires, à remplacer par les archives de la famille.

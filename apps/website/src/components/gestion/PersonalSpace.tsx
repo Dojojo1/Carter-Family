@@ -31,13 +31,17 @@ export function Avatar({
         height={size}
         unoptimized
         className="shrink-0 rounded-full object-cover outline outline-1 -outline-offset-1 outline-white/10"
-        style={{ width: size, height: size }}
+        style={{ width: `${size / 16}rem`, height: `${size / 16}rem` }}
       />
     );
   return (
     <span
       aria-hidden
-      style={{ width: size, height: size, fontSize: size * 0.42 }}
+      style={{
+        width: `${size / 16}rem`,
+        height: `${size / 16}rem`,
+        fontSize: `${(size * 0.42) / 16}rem`,
+      }}
       className="grid shrink-0 place-items-center rounded-full bg-line/50 font-didone uppercase text-accent"
     >
       {name.charAt(0)}
