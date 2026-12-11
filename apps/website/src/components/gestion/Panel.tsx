@@ -1,18 +1,38 @@
 import type { ReactNode } from 'react';
+import Image from 'next/image';
 import { cn } from '@/utils/cn';
-import { Wordmark } from './Sidebar';
+import { GestionAmbience } from './GestionAmbience';
 
-/** Écran centré (connexion, mot de passe) : nom de la famille, titre Bodoni, formulaire. */
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+
+/**
+ * Écran centré (connexion, mot de passe) : blason doré de la famille sur le marbre, puis une carte
+ * de verre avec le titre et le formulaire (DA de l'ADR 0012).
+ */
 export function AuthPanel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <main className="gestion-root grid min-h-dvh place-items-center px-5 py-12 antialiased">
-      <div className="gestion-enter w-full max-w-sm">
-        <Wordmark size="lg" />
-        <h1 className="mt-14 border-b border-ink pb-5 font-didone text-[2.6rem] leading-none">
-          {title}
-        </h1>
-        <div className="mt-8">{children}</div>
-        <p className="mt-10 text-xs uppercase tracking-[0.18em] text-mute">Réservé à la famille.</p>
+    <main className="gestion-root grid min-h-dvh place-items-center px-5 py-10 antialiased">
+      <GestionAmbience />
+      <div className="gestion-enter w-full max-w-[25rem]">
+        <Image
+          src={`${BASE}/images/gestion/logo.webp`}
+          alt="Carter Family"
+          width={640}
+          height={455}
+          priority
+          className="mx-auto h-auto w-[min(15rem,62vw)] drop-shadow-[0_0_26px_rgba(216,180,106,0.28)]"
+        />
+        <section className="g-glass g-corners relative mt-9 rounded-[18px] px-6 pb-7 pt-8 sm:px-8">
+          <h1 className="text-center font-didone text-[2.1rem] leading-none text-ink">{title}</h1>
+          <span
+            aria-hidden
+            className="mx-auto mt-4 block h-px w-14 bg-gradient-to-r from-transparent via-or to-transparent"
+          />
+          <div className="mt-7">{children}</div>
+        </section>
+        <p className="mt-7 text-center text-[0.68rem] uppercase tracking-[0.24em] text-mute">
+          Réservé à la famille
+        </p>
       </div>
     </main>
   );

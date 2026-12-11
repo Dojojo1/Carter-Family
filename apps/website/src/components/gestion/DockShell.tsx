@@ -68,7 +68,7 @@ export function DockShell({
       <GestionAmbience />
       <div className="mx-auto flex min-h-dvh max-w-[1640px] flex-col gap-4 px-4 pb-24 pt-4 sm:px-6">
         <header className="grid grid-cols-[auto_1fr] items-center gap-4 px-1 md:grid-cols-[1fr_auto_1fr]">
-          <Link href="/gestion" aria-label="Carter Famiglia, accueil de la gestion">
+          <Link href="/gestion" aria-label="Carter Family, accueil de la gestion">
             <Image
               src={`${BASE}/images/gestion/logo.webp`}
               alt=""

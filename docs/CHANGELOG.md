@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-12-11 — Nouvelle page de connexion
+
+Blason doré « Carter Family » sur le marbre, carte de verre, bouton Discord avec son logo ; le nom et le
+mot de passe sont dans un bloc repliable « Avec un mot de passe ». Même présentation pour le changement de
+mot de passe. Le nom écrit de la gestion devient « Carter family » (au lieu de « famiglia »).
+
 ## 2026-12-11 — Connexion Discord activée en ligne
 
 Variables Discord ajoutées au site sur Coolify ; connexion testée par l'utilisateur. Le token du bot

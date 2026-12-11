@@ -42,7 +42,7 @@ export function Crown({ className }: { className?: string }) {
   );
 }
 
-/** Nom de la famille : couronne, « CARTER » espacé, « famiglia » en italique. */
+/** Nom de la famille : couronne, « CARTER » espacé, « family » en italique. */
 export function Wordmark({ size = 'md' }: { size?: 'md' | 'lg' }) {
   return (
     <span className="flex items-center gap-3 whitespace-nowrap text-or">
@@ -61,7 +61,7 @@ export function Wordmark({ size = 'md' }: { size?: 'md' | 'lg' }) {
           size === 'lg' ? 'text-xl' : 'text-[1.05rem]',
         )}
       >
-        famiglia
+        family
       </span>
     </span>
   );
@@ -88,7 +88,7 @@ export function GestionShell({ links, username, role, logout, children }: Props)
       <aside className="sticky top-0 hidden h-dvh flex-col bg-[rgba(16,15,17,0.52)] backdrop-blur-[22px] backdrop-saturate-[1.4] lg:flex">
         <Link
           href="/gestion"
-          aria-label="Carter Famiglia, accueil de la gestion"
+          aria-label="Carter Family, accueil de la gestion"
           className="block px-6 pb-8 pt-7"
         >
           <Image
@@ -142,7 +142,7 @@ export function GestionShell({ links, username, role, logout, children }: Props)
       <div className="min-w-0">
         <header className="g-glass relative border-b border-line lg:hidden">
           <div className="flex h-[72px] items-center justify-between gap-4 px-5 sm:px-8">
-            <Link href="/gestion" aria-label="Carter Famiglia, accueil de la gestion">
+            <Link href="/gestion" aria-label="Carter Family, accueil de la gestion">
               <Wordmark />
             </Link>
             <AccountMenu username={username} role={role} logout={logout} />
