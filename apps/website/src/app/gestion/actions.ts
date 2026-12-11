@@ -219,34 +219,6 @@ export async function resetAccountPassword(
   return { password };
 }
 
-/**
- * Rattache un ancien compte sans personnage à un membre qui n'a pas de compte : il prend son nom RP
- * comme nom de connexion et garde son mot de passe (passage à l'ADR 0017).
- */
-export async function linkAccount(formData: FormData) {
-  await requireAccount('accounts.manage');
-  const accountId = id.parse(field(formData, 'id'));
-  const memberId = id.parse(field(formData, 'memberId'));
-  try {
-    await requireDatabase().$transaction(async (tx) => {
-      const member = await tx.member.findUnique({
-        where: { id: memberId },
-        select: { id: true, rpName: true, account: { select: { id: true } } },
-      });
-      if (!member || member.account) return;
-      const linked = await tx.account.updateMany({
-        where: { id: accountId, memberId: null },
-        data: { memberId },
-      });
-      if (linked.count > 0) await renameMemberLogin(tx, member);
-    });
-  } catch (error) {
-    // Nom déjà pris par un autre compte : rien n'est changé (transaction annulée).
-    if (!isUniqueViolation(error)) throw error;
-  }
-  revalidatePath('/gestion', 'layout');
-}
-
 /** Donne ou retire « propriétaire » (tous les droits). Réservé aux propriétaires ; pas à soi-même. */
 export async function setOwner(formData: FormData) {
   const viewer = await requireAccount();

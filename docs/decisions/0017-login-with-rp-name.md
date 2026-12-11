@@ -21,9 +21,8 @@ sont des personnages de la famille, et il peut y en avoir plusieurs.
 - **Plusieurs propriétaires.** Un propriétaire peut rendre un autre membre propriétaire ou le lui
   retirer, jamais à lui-même ; un propriétaire ne peut être supprimé que par un propriétaire, et il en
   reste toujours au moins un.
-- **Anciens comptes** (sans personnage) : listés à part, à rattacher une fois à leur membre (ils
-  prennent son nom RP et gardent leur mot de passe) ou à supprimer. C'est l'outil de passage pour le
-  compte « admin » créé par `GESTION_OWNER`.
+- **Anciens comptes** (sans personnage, comme le compte « admin » créé par `GESTION_OWNER`) : listés
+  à part, seulement pour être supprimés. Rien ne se relie : un membre a le compte créé avec lui.
 
 ## Conséquences
 

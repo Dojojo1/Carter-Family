@@ -1,17 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { deleteAccount, deleteMember, linkAccount, setOwner } from '@/app/gestion/actions';
+import { deleteAccount, deleteMember, setOwner } from '@/app/gestion/actions';
 import { Section } from '@/components/gestion/Panel';
 import { PageHero } from '@/components/gestion/PageHero';
 import { Avatar } from '@/components/gestion/PersonalSpace';
 import { MemberAccountForm, MemberForm, ResetPasswordForm } from '@/components/gestion/forms';
-import {
-  dangerButtonClass,
-  inputClass,
-  STATUS_DOT,
-  STATUS_LABELS,
-} from '@/components/gestion/styles';
+import { dangerButtonClass, STATUS_DOT, STATUS_LABELS } from '@/components/gestion/styles';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
 
@@ -53,7 +48,6 @@ export default async function MembersPage() {
         })
       : [],
   ]);
-  const withoutAccount = members.filter((m) => !m.account);
   // Tri par grade (le plus haut d'abord) ; le tri par statut puis nom est conservé à égalité.
   members.sort((a, b) => (a.grade?.rank ?? 999) - (b.grade?.rank ?? 999));
 
@@ -200,9 +194,8 @@ export default async function MembersPage() {
           action={<span className="text-xs tabular-nums text-mute">{orphans.length}</span>}
         >
           <p className="-mt-1 mb-4 max-w-[62ch] text-pretty text-sm text-mute">
-            Comptes d’avant « un membre = un compte ». Sans personnage, ils n’ont aucun droit :
-            rattache-le à son membre (il prendra son nom RP et gardera son mot de passe) ou
-            supprime-le.
+            Comptes d’avant « un membre = un compte », sans personnage. Ils n’ont aucun droit sauf
+            s’ils sont propriétaires : supprime-les quand ils ne servent plus.
           </p>
           <ul>
             {orphans.map((a) => (
@@ -217,28 +210,6 @@ export default async function MembersPage() {
                     {a.id === account.id ? ' · toi' : ''}
                   </span>
                 </p>
-                <form action={linkAccount} className="flex items-center gap-2">
-                  <input type="hidden" name="id" value={a.id} />
-                  <select
-                    name="memberId"
-                    required
-                    defaultValue=""
-                    aria-label={`Personnage de ${a.username}`}
-                    className={inputClass}
-                  >
-                    <option value="" disabled>
-                      Choisir un membre
-                    </option>
-                    {withoutAccount.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.rpName}
-                      </option>
-                    ))}
-                  </select>
-                  <button type="submit" className={linkButton}>
-                    Rattacher
-                  </button>
-                </form>
                 {(!a.isOwner || account.isOwner) && <ResetPasswordForm accountId={a.id} />}
                 {a.id !== account.id && (!a.isOwner || account.isOwner) && (
                   <form action={deleteAccount}>

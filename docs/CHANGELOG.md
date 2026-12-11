@@ -1,5 +1,9 @@
 # Historique
 
+## 2026-12-11 — Plus de « Rattacher »
+
+Les anciens comptes sans personnage ne se rattachent plus : ils sont seulement listés pour être supprimés.
+
 ## 2026-12-11 — Connexion avec le nom RP, plusieurs propriétaires
 
 - On se connecte avec son nom RP (majuscules, accents et espaces en trop ignorés). Le compte naît avec
