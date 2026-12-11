@@ -6,6 +6,7 @@ import {
   readDiscordLoginConfig,
   topGrade,
 } from '../src/server/discord-login';
+import { accessRoleId, gradeForRoles } from '../src/server/discord-members';
 import { verifyServiceToken } from '../src/server/service-token';
 
 const DISCORD_ENV = {
@@ -67,5 +68,26 @@ describe('Discord grade and name', () => {
   it('suffixes a name already taken', () => {
     expect(nameCandidates('Léon', 3)).toEqual(['Léon', 'Léon 2', 'Léon 3']);
     expect(nameCandidates('', 1)).toEqual(['Membre']);
+  });
+});
+
+describe('Discord members kept in step by the bot', () => {
+  const grades = [
+    { id: 'recruit', roleId: '900000000000000002', rolePosition: 2 },
+    { id: 'manager', roleId: '900000000000000003', rolePosition: 8 },
+  ];
+
+  it('takes the highest linked role among the roles held', () => {
+    expect(gradeForRoles(grades, ['900000000000000002', '900000000000000003'])?.id).toBe('manager');
+    expect(gradeForRoles(grades, ['900000000000000002'])?.id).toBe('recruit');
+    expect(gradeForRoles(grades, [])).toBeNull();
+  });
+
+  it('revokes nothing without a valid access role', () => {
+    expect(accessRoleId({})).toBeNull();
+    expect(accessRoleId({ DISCORD_ACCESS_ROLE_ID: 'abc' })).toBeNull();
+    expect(accessRoleId({ DISCORD_ACCESS_ROLE_ID: '900000000000000001' })).toBe(
+      '900000000000000001',
+    );
   });
 });

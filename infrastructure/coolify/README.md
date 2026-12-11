@@ -12,7 +12,7 @@ Sans cible, Docker construit la dernière étape (le bot) et le conteneur redém
 Bot → site : passer par le réseau interne, pas par l'adresse publique (qui expire depuis le même
 serveur). Dans le site, « Container naming » sur le nom fixe : le conteneur porte alors l'identifiant
 de la ressource, et le bot utilise `API_BASE_URL=http://<identifiant>:3000`. Variables du bot en
-« Runtime » seulement. Discord : intent « Message Content » activé ; le bot doit voir les salons des
+« Runtime » seulement. Discord : intents « Message Content » et « Server Members » activés ; le bot doit voir les salons des
 coffres et leurs anciens messages.
 
 Connexion Discord ([ADR 0018](../../docs/decisions/0018-discord-login.md)) : dans le Developer

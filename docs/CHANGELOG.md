@@ -1,5 +1,16 @@
 # Historique
 
+## 2026-12-11 — Le bot coupe l'accès
+
+- Le bot envoie au site tous les membres du serveur et leurs rôles, au démarrage puis à chaque
+  arrivée, départ ou changement de rôles. Le grade suit le rôle le plus haut sans attendre la
+  connexion suivante.
+- Un joueur qui perd le rôle d'accès ou quitte le serveur est déconnecté aussitôt et ne peut plus
+  entrer (Discord ou mot de passe) ; il retrouve l'accès avec le rôle. Jamais pour un propriétaire.
+  « Accès retiré » s'affiche sur sa ligne dans Membres ([ADR 0019](decisions/0019-bot-cuts-access.md),
+  migration `20261211150000_account_access_revoked`).
+- Bot : intent « Server Members » requis.
+
 ## 2026-12-11 — Nouvelle page de connexion
 
 Blason doré « Carter Family » sur le marbre, carte de verre, bouton Discord avec son logo ; le nom et le

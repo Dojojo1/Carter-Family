@@ -7,15 +7,18 @@ import { readBotEnvironment } from './config/environment.js';
 import {
   createDiscordClient,
   readGuildChannels,
+  readGuildMembers,
   readGuildRoles,
   readMessagesAfter,
 } from './integrations/discord-client.js';
 import { registerChannelEvents } from './events/channels.js';
+import { registerMemberEvents } from './events/members.js';
 import { registerRegistreEvents } from './events/registre.js';
 import { registerRoleEvents } from './events/roles.js';
 import { createBotApiClient } from './services/api.js';
 import { ApiClientError } from './services/api-client.js';
 import { createChannelSync } from './services/channel-sync.js';
+import { createMemberSync } from './services/member-sync.js';
 import { createRegistreHistory, HISTORY_PAGE_SIZE } from './services/registre-history.js';
 import { createRegistreQueue } from './services/registre.js';
 import { createRoleSync } from './services/role-sync.js';
@@ -78,8 +81,17 @@ try {
       },
       onError: warn('CHANNEL_SYNC_FAILED', 'Discord channels could not be sent to the website.'),
     });
-    syncs = [roleSync, channelSync];
+    // Membres et rôles → grades et accès du site : qui perd le rôle est coupé (ADR 0019).
+    const memberSync = createMemberSync({
+      api,
+      readMembers: () => readGuildMembers(client, guildId),
+      onSynced: ({ linked, revoked }) =>
+        logger.info({ linked, revoked }, 'Discord members sent to the website.'),
+      onError: warn('MEMBER_SYNC_FAILED', 'Discord members could not be sent to the website.'),
+    });
+    syncs = [roleSync, channelSync, memberSync];
     registerRoleEvents(client, guildId, roleSync);
+    registerMemberEvents(client, guildId, memberSync);
     registerChannelEvents(client, guildId, channelSync);
     registerRegistreEvents(client, guildId, queue);
     await client.login(token);

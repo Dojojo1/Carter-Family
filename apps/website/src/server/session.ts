@@ -50,6 +50,7 @@ const ACCOUNT_FIELDS = {
   isOwner: true,
   mustChangePassword: true,
   memberId: true,
+  accessRevokedAt: true,
   member: { select: { grade: { select: { name: true, permissions: true } } } },
 } as const;
 
@@ -83,7 +84,14 @@ export async function currentAccount() {
     where: { id: accountId },
     select: ACCOUNT_FIELDS,
   });
-  return account && withGrade(account);
+  // Accès retiré par Discord (ADR 0019) : la session ne vaut plus rien, même encore valide.
+  if (!account || isAccessRevoked(account)) return null;
+  return withGrade(account);
+}
+
+/** Rôle Discord perdu ou serveur quitté ; jamais pour un propriétaire (ADR 0019). */
+export function isAccessRevoked(account: { isOwner: boolean; accessRevokedAt: Date | null }) {
+  return account.accessRevokedAt !== null && !account.isOwner;
 }
 
 export type CurrentAccount = NonNullable<Awaited<ReturnType<typeof currentAccount>>>;

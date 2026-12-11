@@ -1,6 +1,8 @@
 import type {
   DiscordChannel,
   DiscordChannelsSyncResponse,
+  DiscordMember,
+  DiscordMembersSyncResponse,
   DiscordRole,
   DiscordRolesSyncResponse,
   HealthResponse,
@@ -11,6 +13,7 @@ import type {
 import {
   apiErrorResponseSchema,
   discordChannelsSyncResponseSchema,
+  discordMembersSyncResponseSchema,
   discordRolesSyncResponseSchema,
   healthResponseSchema,
   readinessResponseSchema,
@@ -66,6 +69,11 @@ export interface ApiClient {
     channels: DiscordChannel[],
     signal?: AbortSignal,
   ): Promise<DiscordChannelsSyncResponse>;
+  /** Envoie tous les membres du serveur et leurs rôles : grades et accès du site (ADR 0019). */
+  putDiscordMembers(
+    members: DiscordMember[],
+    signal?: AbortSignal,
+  ): Promise<DiscordMembersSyncResponse>;
   /** Transmet une ligne de registre d'entrepôt (ADR 0007). */
   postRegistreMovement(
     movement: RegistreMovement,
@@ -156,6 +164,13 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     async putDiscordChannels(channels, signal) {
       const result = discordChannelsSyncResponseSchema.safeParse(
         await request('/api/bot/channels', { signal, method: 'PUT', body: { channels } }),
+      );
+      if (!result.success) throw new ApiClientError('INVALID_RESPONSE');
+      return result.data;
+    },
+    async putDiscordMembers(members, signal) {
+      const result = discordMembersSyncResponseSchema.safeParse(
+        await request('/api/bot/members', { signal, method: 'PUT', body: { members } }),
       );
       if (!result.success) throw new ApiClientError('INVALID_RESPONSE');
       return result.data;

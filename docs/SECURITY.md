@@ -20,6 +20,9 @@
   retour fixe tirée de `SITE_URL` (HTTPS hors local). Rôle d'accès exigé à chaque connexion, propriétaires
   compris ; jeton Discord ni stocké ni journalisé ; session habituelle de la gestion ensuite. Désactivée
   si la configuration est incomplète.
+- Accès suivi par le bot ([ADR 0019](decisions/0019-bot-cuts-access.md)) : rôle perdu ou serveur
+  quitté → `accessRevokedAt`, session refusée dès la requête suivante et connexion refusée (sauf
+  propriétaire).
 - API (routes `/api` du site) : même origine que le site, erreurs sans détail ni valeur reçue.
 - Comparaison du credential de service en temps constant ; refus si absent ou trop court.
 

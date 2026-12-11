@@ -22,6 +22,7 @@ const ACCOUNT_FIELDS = {
   username: true,
   isOwner: true,
   mustChangePassword: true,
+  accessRevokedAt: true,
 } as const;
 
 /**
@@ -133,9 +134,11 @@ export default async function MembersPage() {
                         <span>
                           {!m.account
                             ? 'Sans compte'
-                            : m.account.mustChangePassword
-                              ? 'Mot de passe provisoire'
-                              : 'Compte actif'}
+                            : m.account.accessRevokedAt && !m.account.isOwner
+                              ? 'Accès retiré (rôle Discord)'
+                              : m.account.mustChangePassword
+                                ? 'Mot de passe provisoire'
+                                : 'Compte actif'}
                         </span>
                       )}
                     </p>

@@ -10,7 +10,13 @@ import { clearLoginFailures, isLoginBlocked, recordLoginFailure } from '@/server
 import { generatePassword, hashPassword, verifyPassword } from '@/server/password';
 import { createMemberLogin, renameMemberLogin, type Transaction } from '@/server/member-account';
 import { isPermission } from '@/server/permissions';
-import { closeSession, openSession, requireAccount, requireDatabase } from '@/server/session';
+import {
+  closeSession,
+  isAccessRevoked,
+  openSession,
+  requireAccount,
+  requireDatabase,
+} from '@/server/session';
 import { usernameSchema } from '@/server/username';
 
 export type FormState =
@@ -49,6 +55,11 @@ export async function login(_state: FormState, formData: FormData): Promise<Form
     return refusal;
   }
   clearLoginFailures(name.data);
+  if (isAccessRevoked(account))
+    return {
+      ...refusal,
+      error: 'Accès retiré : ton rôle Discord ne donne plus accès à la gestion.',
+    };
   await openSession(account.id);
   redirect(account.mustChangePassword ? '/gestion/mot-de-passe' : '/gestion');
 }

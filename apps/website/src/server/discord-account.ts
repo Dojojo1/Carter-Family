@@ -1,6 +1,7 @@
 import type { DatabaseConnection } from '@carter-family/database';
 import type { DiscordGuildMember } from './discord-login';
-import { gradeAfterLogin, nameCandidates, topGrade } from './discord-login';
+import { gradeAfterLogin, nameCandidates } from './discord-login';
+import { gradeForRoles, linkedGrades } from './discord-members';
 import type { Transaction } from './member-account';
 import { generatePassword, hashPassword } from './password';
 import { loginName } from './username';
@@ -48,13 +49,7 @@ export async function signInWithDiscord(
 ): Promise<{ accountId: string } | { refused: 'role' }> {
   if (!player.roles.includes(accessRoleId)) return { refused: 'role' };
 
-  const linked = await prisma.grade.findMany({
-    where: { discordRoleId: { in: player.roles } },
-    select: { id: true, discordRole: { select: { position: true } } },
-  });
-  const top = topGrade(
-    linked.map((grade) => ({ id: grade.id, rolePosition: grade.discordRole?.position ?? -1 })),
-  );
+  const top = gradeForRoles(await linkedGrades(prisma), player.roles);
   // Haché hors transaction : scrypt est lent. Inutilisé si le compte existe déjà.
   const unknownPasswordHash = await hashPassword(generatePassword());
 
@@ -88,7 +83,13 @@ export async function signInWithDiscord(
       where: { id: existing.id },
       data: { gradeId: gradeAfterLogin(top, current) },
     });
-    return existing.account?.id ?? createDiscordLogin(tx, existing, unknownPasswordHash);
+    if (!existing.account) return createDiscordLogin(tx, existing, unknownPasswordHash);
+    // Il a le rôle : un accès retiré plus tôt lui est rendu (ADR 0019).
+    await tx.account.update({
+      where: { id: existing.account.id },
+      data: { accessRevokedAt: null },
+    });
+    return existing.account.id;
   });
   return { accountId };
 }

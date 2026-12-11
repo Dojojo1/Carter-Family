@@ -61,6 +61,30 @@ export const discordRolesSyncResponseSchema = z.object({
 });
 export type DiscordRolesSyncResponse = z.infer<typeof discordRolesSyncResponseSchema>;
 
+// Membres du serveur et leurs rôles, envoyés par le bot : le site en tire grades et accès (ADR 0019).
+export const discordMemberSchema = z.object({
+  userId: discordSnowflakeSchema,
+  roles: z.array(discordSnowflakeSchema).max(250),
+});
+export type DiscordMember = z.infer<typeof discordMemberSchema>;
+
+export const discordMembersSyncRequestSchema = z.object({
+  members: z
+    .array(discordMemberSchema)
+    .max(5000)
+    .refine((members) => new Set(members.map((member) => member.userId)).size === members.length),
+});
+export type DiscordMembersSyncRequest = z.infer<typeof discordMembersSyncRequestSchema>;
+
+export const discordMembersSyncResponseSchema = z.object({
+  status: z.literal('ok'),
+  /** Membres du site reliés à un compte Discord. */
+  linked: z.number().int().min(0),
+  /** Comptes dont l'accès vient d'être retiré. */
+  revoked: z.number().int().min(0),
+});
+export type DiscordMembersSyncResponse = z.infer<typeof discordMembersSyncResponseSchema>;
+
 // Salons texte du serveur, envoyés par le bot ; le site en tire les coffres (ADR 0014).
 export const discordChannelSchema = z.object({
   id: discordSnowflakeSchema,

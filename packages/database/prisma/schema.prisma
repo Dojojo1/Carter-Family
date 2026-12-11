@@ -48,6 +48,9 @@ model Account {
   /// Le propriétaire a toujours tous les droits : impossible de se bloquer dehors.
   isOwner            Boolean       @default(false)
   mustChangePassword Boolean       @default(true)
+  /// Accès retiré par Discord (rôle perdu, serveur quitté) : sessions coupées, connexion refusée.
+  /// Jamais pour un propriétaire ; effacé quand le joueur retrouve le rôle (ADR 0019).
+  accessRevokedAt    DateTime?
   /// Personnage du compte : son grade donne les droits du compte (ADR 0016).
   memberId           String?       @unique
   member             Member?       @relation(fields: [memberId], references: [id], onDelete: SetNull)
