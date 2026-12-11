@@ -7,6 +7,7 @@ import {
   useRef,
   type FormEvent,
   type ReactNode,
+  type RefObject,
 } from 'react';
 import { useFormStatus } from 'react-dom';
 import {
@@ -45,6 +46,17 @@ export function useKeptForm(action: (state: FormState, formData: FormData) => Pr
     startTransition(() => run(formData));
   };
   return [state, onSubmit, pending] as const;
+}
+
+/**
+ * Après un enregistrement réussi, referme le bloc repliable (« Modifier ») qui contient le
+ * formulaire. `state` change à chaque envoi : deux enregistrements de suite referment tous les deux.
+ */
+function useCloseOnSave(form: RefObject<HTMLFormElement | null>, saved: boolean, state: FormState) {
+  useEffect(() => {
+    const details = form.current?.closest('details');
+    if (saved && details) details.open = false;
+  }, [form, saved, state]);
 }
 
 export function Submit({
@@ -220,6 +232,7 @@ export function MemberForm({ grades, member }: { grades: GradeOption[]; member?:
   useEffect(() => {
     if ((state?.ok || state?.password) && !member) form.current?.reset();
   }, [state, member]);
+  useCloseOnSave(form, Boolean(member && state?.ok), state);
   return (
     <form ref={form} onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
       {member && <input type="hidden" name="id" value={member.id} />}
@@ -311,8 +324,10 @@ export function MemberAccountForm({ memberId }: { memberId: string }) {
 /** ID Discord du membre (clic droit sur son profil, « Copier l’identifiant »). */
 export function DiscordUserForm({ memberId, value }: { memberId: string; value: string | null }) {
   const [state, onSubmit, pending] = useKeptForm(setDiscordUser);
+  const form = useRef<HTMLFormElement>(null);
+  useCloseOnSave(form, Boolean(state?.ok), state);
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-2">
+    <form ref={form} onSubmit={onSubmit} className="flex flex-col gap-2">
       <input type="hidden" name="memberId" value={memberId} />
       <div className="flex flex-wrap items-end gap-3">
         <label className={cn(labelClass, 'min-w-0 flex-1 sm:max-w-xs')}>

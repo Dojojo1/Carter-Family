@@ -1,5 +1,10 @@
 # Historique
 
+## 2026-12-11 — « Modifier » se referme après l'enregistrement
+
+Dans Membres, enregistrer la fiche ou l'ID Discord referme le bloc « Modifier » (pas la création d'un
+compte ni un nouveau mot de passe, pour laisser le mot de passe provisoire affiché).
+
 ## 2026-12-11 — ID Discord des membres
 
 Chaque membre peut recevoir son ID Discord (« Accès à la gestion », droit Comptes ; sur un propriétaire,
