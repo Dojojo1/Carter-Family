@@ -1,5 +1,9 @@
 # Historique
 
+## 2026-12-11 — Journaux du bot plus parlants
+
+Quand le site refuse une demande du bot, le journal donne aussi le code HTTP (`status`).
+
 ## 2026-12-11 — Le bot coupe l'accès
 
 - Le bot envoie au site tous les membres du serveur et leurs rôles, au démarrage puis à chaque

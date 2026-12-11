@@ -45,9 +45,14 @@ try {
   }
 
   const { DISCORD_BOT_TOKEN: token, DISCORD_GUILD_ID: guildId } = environment;
-  /** Journal d'un échec : code de l'API s'il y en a un, sinon `fallback` ; jamais le détail. */
+  /** Journal d'un échec : code et statut HTTP de l'API s'il y en a, sinon `fallback` ; jamais le détail. */
   const warn = (fallback: string, message: string) => (error: unknown) =>
-    logger.warn({ code: error instanceof ApiClientError ? error.code : fallback }, message);
+    logger.warn(
+      error instanceof ApiClientError
+        ? { code: error.code, status: error.status }
+        : { code: fallback },
+      message,
+    );
   let syncs: Sync[] = [];
   if (token && guildId) {
     // Rôles du serveur → grades du site (ADR 0006). Le bot ne parle qu'à l'API, jamais à la base.
