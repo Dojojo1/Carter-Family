@@ -219,6 +219,37 @@ export async function resetAccountPassword(
   return { password };
 }
 
+/**
+ * Compte Discord du membre : il décidera qui entre sur ce compte par Discord (ADR 0017). Droit
+ * « comptes » ; sur un compte propriétaire, seulement par un propriétaire. Vide : retiré.
+ */
+export async function setDiscordUser(_state: FormState, formData: FormData): Promise<FormState> {
+  const viewer = await requireAccount('accounts.manage');
+  const memberId = id.parse(field(formData, 'memberId'));
+  const raw = field(formData, 'discordUserId').trim();
+  const parsed = discordSnowflakeSchema.safeParse(raw);
+  if (raw && !parsed.success) return { error: 'ID Discord : 17 à 20 chiffres.' };
+  const prisma = requireDatabase();
+  const owner = await prisma.account.findFirst({
+    where: { memberId, isOwner: true },
+    select: { id: true },
+  });
+  if (owner && !viewer.isOwner)
+    return { error: 'Seul un propriétaire peut changer le Discord d’un propriétaire.' };
+  try {
+    await prisma.member.update({
+      where: { id: memberId },
+      data: { discordUserId: parsed.success ? parsed.data : null },
+    });
+  } catch (error) {
+    if (isUniqueViolation(error))
+      return { error: 'Ce compte Discord est déjà relié à un autre membre.' };
+    throw error;
+  }
+  revalidatePath('/gestion/membres');
+  return { ok: true };
+}
+
 /** Donne ou retire « propriétaire » (tous les droits). Réservé aux propriétaires ; pas à soi-même. */
 export async function setOwner(formData: FormData) {
   const viewer = await requireAccount();

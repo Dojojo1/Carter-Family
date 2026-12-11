@@ -24,6 +24,11 @@ sont des personnages de la famille, et il peut y en avoir plusieurs.
 - **Anciens comptes** (sans personnage, comme le compte « admin » créé par `GESTION_OWNER`) : listés
   à part, seulement pour être supprimés. Rien ne se relie : un membre a le compte créé avec lui.
 
+- **ID Discord du membre** (`Member.discordUserId`, unique) : saisi dans « Accès à la gestion », avec
+  le droit Comptes ; sur un compte propriétaire, seulement par un propriétaire, car il décidera qui
+  entre sur le compte quand la connexion par Discord existera. Les ID réels ne vont jamais dans le
+  code ni la doc.
+
 ## Conséquences
 
 - Les noms RP se devinent : la protection repose sur le mot de passe (scrypt, changé à la première

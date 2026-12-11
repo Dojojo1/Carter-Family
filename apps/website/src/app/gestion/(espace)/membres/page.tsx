@@ -5,7 +5,12 @@ import { deleteAccount, deleteMember, setOwner } from '@/app/gestion/actions';
 import { Section } from '@/components/gestion/Panel';
 import { PageHero } from '@/components/gestion/PageHero';
 import { Avatar } from '@/components/gestion/PersonalSpace';
-import { MemberAccountForm, MemberForm, ResetPasswordForm } from '@/components/gestion/forms';
+import {
+  DiscordUserForm,
+  MemberAccountForm,
+  MemberForm,
+  ResetPasswordForm,
+} from '@/components/gestion/forms';
 import { dangerButtonClass, STATUS_DOT, STATUS_LABELS } from '@/components/gestion/styles';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
@@ -162,7 +167,12 @@ export default async function MembersPage() {
                     </summary>
                     <div className="mt-4 flex flex-col gap-6">
                       {manageAccounts && (
-                        <MemberAccess memberId={m.id} account={m.account} viewer={account} />
+                        <MemberAccess
+                          memberId={m.id}
+                          discordUserId={m.discordUserId}
+                          account={m.account}
+                          viewer={account}
+                        />
                       )}
                       {editable && (
                         <MemberForm
@@ -234,10 +244,12 @@ const linkButton =
 /** L'accès du membre à la gestion : son compte, ou de quoi lui en créer un. */
 function MemberAccess({
   memberId,
+  discordUserId,
   account,
   viewer,
 }: {
   memberId: string;
+  discordUserId: string | null;
   account: { id: string; isOwner: boolean } | null;
   viewer: { id: string; isOwner: boolean };
 }) {
@@ -263,6 +275,11 @@ function MemberAccess({
         </div>
       ) : (
         <MemberAccountForm memberId={memberId} />
+      )}
+      {(!account?.isOwner || viewer.isOwner) && (
+        <div className="mt-4">
+          <DiscordUserForm memberId={memberId} value={discordUserId} />
+        </div>
       )}
     </section>
   );

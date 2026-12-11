@@ -16,6 +16,7 @@ import {
   createMemberAccount,
   login,
   resetAccountPassword,
+  setDiscordUser,
   updateMember,
   type FormState,
 } from '@/app/gestion/actions';
@@ -303,6 +304,34 @@ export function MemberAccountForm({ memberId }: { memberId: string }) {
         </div>
       )}
       <Feedback state={state} />
+    </form>
+  );
+}
+
+/** ID Discord du membre (clic droit sur son profil, « Copier l’identifiant »). */
+export function DiscordUserForm({ memberId, value }: { memberId: string; value: string | null }) {
+  const [state, onSubmit, pending] = useKeptForm(setDiscordUser);
+  return (
+    <form onSubmit={onSubmit} className="flex flex-col gap-2">
+      <input type="hidden" name="memberId" value={memberId} />
+      <div className="flex flex-wrap items-end gap-3">
+        <label className={cn(labelClass, 'min-w-0 flex-1 sm:max-w-xs')}>
+          ID Discord
+          <input
+            name="discordUserId"
+            inputMode="numeric"
+            maxLength={20}
+            autoComplete="off"
+            placeholder="17 à 20 chiffres"
+            defaultValue={value ?? ''}
+            className={cn(inputClass, 'tabular-nums')}
+          />
+        </label>
+        <Submit pending={pending} variant="ghost">
+          Enregistrer
+        </Submit>
+      </div>
+      <Feedback state={state} success="Discord enregistré." />
     </form>
   );
 }

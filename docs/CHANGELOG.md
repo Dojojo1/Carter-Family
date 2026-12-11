@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-12-11 — ID Discord des membres
+
+Chaque membre peut recevoir son ID Discord (« Accès à la gestion », droit Comptes ; sur un propriétaire,
+seulement par un propriétaire), en préparation de la connexion par Discord. Migration
+`20261211100000_member_discord_user`.
+
 ## 2026-12-11 — Plus de « Rattacher »
 
 Les anciens comptes sans personnage ne se rattachent plus : ils sont seulement listés pour être supprimés.

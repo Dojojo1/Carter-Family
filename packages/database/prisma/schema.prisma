@@ -77,6 +77,8 @@ model Member {
   phone          String                @default("")
   /// Identifiant du personnage sur le serveur.
   gameId         String                @default("")
+  /// Compte Discord du joueur : servira à la connexion par Discord (ADR 0017).
+  discordUserId  String?               @unique
   avatarId       String?               @unique
   avatar         Image?                @relation(fields: [avatarId], references: [id], onDelete: SetNull)
   account        Account?
