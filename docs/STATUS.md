@@ -31,7 +31,7 @@ DA « Nuit × Console », noir, chrome et or ([ADR 0012](decisions/0012-chrome-g
 Membres et comptes réunis, grade porté par le membre ([ADR 0016](decisions/0016-one-member-one-account.md)),
 connexion avec le nom RP et plusieurs propriétaires ([ADR 0017](decisions/0017-login-with-rp-name.md)) ;
 connexion par Discord avec création automatique du membre et grade du rôle le plus haut
-([ADR 0018](decisions/0018-discord-login.md)) ; à activer dans Coolify.
+([ADR 0018](decisions/0018-discord-login.md)) ; active en ligne depuis le 2026-12-11.
 Contrats garage, catégories et photos des coffres ([ADR 0013](decisions/0013-warehouse-categories-contracts.md)).
 Coffres créés et renommés depuis les salons Discord `entrepot-…` ([ADR 0014](decisions/0014-warehouses-from-discord.md)).
 Justifications retirées entièrement (plus de règle par objet ni de calcul d'écart) : chacun note ses actions

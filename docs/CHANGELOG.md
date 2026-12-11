@@ -1,5 +1,10 @@
 # Historique
 
+## 2026-12-11 — Connexion Discord activée en ligne
+
+Variables Discord ajoutées au site sur Coolify ; connexion testée par l'utilisateur. Le token du bot
+n'est plus dans les variables du site.
+
 ## 2026-12-11 — Connexion par Discord
 
 - Bouton « Se connecter avec Discord » sur la page de connexion : il faut être sur le serveur et avoir
