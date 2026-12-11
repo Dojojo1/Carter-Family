@@ -1,5 +1,14 @@
 # Historique
 
+## 2026-12-11 — Connexion avec le nom RP, plusieurs propriétaires
+
+- On se connecte avec son nom RP (majuscules, accents et espaces en trop ignorés). Le compte naît avec
+  le membre, mot de passe provisoire affiché une fois ; renommer le membre renomme sa connexion.
+- Plus d'identifiant à choisir ni de compte à relier ; les membres d'avant reçoivent leur compte d'un
+  clic. Les anciens comptes sans personnage sont listés à part, à rattacher ou supprimer.
+- Un propriétaire peut rendre un autre membre propriétaire ; il en reste toujours au moins un
+  ([ADR 0017](decisions/0017-login-with-rp-name.md)).
+
 ## 2026-12-11 — Récap perso retiré du plan
 
 Le récap perso quotidien envoyé par le bot est retiré du plan, à la demande de l'utilisateur.

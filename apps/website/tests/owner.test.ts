@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { bootstrapOwner } from '../src/server/owner';
-import { usernameSchema } from '../src/server/username';
+import { loginName, usernameSchema } from '../src/server/username';
 
 function fakePrisma(owners: number) {
   const prisma = {
@@ -44,15 +44,16 @@ describe('owner account from the server environment', () => {
   });
 });
 
-describe('account usernames', () => {
-  it('accepts spaces, in lower case, extra spaces removed', () => {
+describe('login names from RP names', () => {
+  it('ignores case, accents and extra spaces', () => {
     expect(usernameSchema.parse('  Mr   Carter ')).toBe('mr carter');
-    expect(usernameSchema.parse('jean-luc.2')).toBe('jean-luc.2');
+    expect(usernameSchema.parse('Léon  Carter')).toBe('leon carter');
+    expect(loginName('LÉON carter')).toBe(loginName('leon Carter'));
+    expect(usernameSchema.parse("D'Angelo")).toBe("d'angelo");
   });
 
-  it('refuses names that are too short, too long or with other signs', () => {
+  it('refuses names that are too short or too long', () => {
     expect(usernameSchema.safeParse('a ').success).toBe(false);
-    expect(usernameSchema.safeParse('x'.repeat(33)).success).toBe(false);
-    expect(usernameSchema.safeParse('mr@carter').success).toBe(false);
+    expect(usernameSchema.safeParse('x'.repeat(81)).success).toBe(false);
   });
 });

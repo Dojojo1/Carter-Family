@@ -98,7 +98,7 @@ function Feedback({ state, success }: { state: FormState; success?: string }) {
           {state.password}
         </code>
         <p className="mt-2 text-xs text-mute">
-          Transmets-le en privé ; il devra être changé à la première connexion.
+          Transmets-le en privé avec son nom RP ; il devra être changé à la première connexion.
         </p>
       </div>
     );
@@ -116,11 +116,12 @@ export function LoginForm() {
   return (
     <form action={action} className="flex flex-col gap-4">
       <label className={labelClass}>
-        Identifiant
+        Nom RP
         <input
           key={state?.username}
           name="username"
           autoComplete="username"
+          placeholder="ex. Léon Carter"
           required
           defaultValue={state?.username}
           className={inputClass}
@@ -208,35 +209,11 @@ function GradeSelect({
   );
 }
 
-function UsernameField({ required, hint }: { required?: boolean; hint?: string }) {
-  return (
-    <label className={labelClass}>
-      Identifiant de connexion
-      <input
-        name="username"
-        required={required}
-        maxLength={32}
-        autoComplete="off"
-        placeholder={hint}
-        className={inputClass}
-      />
-    </label>
-  );
-}
-
 /**
- * Fiche d'un membre. À la création, `withAccount` ajoute l'identifiant : le compte est créé en
- * même temps, avec un mot de passe provisoire (ADR 0016).
+ * Fiche d'un membre. À la création, son compte naît avec : il se connecte avec son nom RP et le
+ * mot de passe provisoire affiché une fois (ADR 0017).
  */
-export function MemberForm({
-  grades,
-  member,
-  withAccount = false,
-}: {
-  grades: GradeOption[];
-  member?: MemberValues;
-  withAccount?: boolean;
-}) {
+export function MemberForm({ grades, member }: { grades: GradeOption[]; member?: MemberValues }) {
   const [state, onSubmit, pending] = useKeptForm(member ? updateMember : createMember);
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => {
@@ -293,7 +270,6 @@ export function MemberForm({
         Identifiant en jeu
         <input name="gameId" maxLength={20} defaultValue={member?.gameId} className={inputClass} />
       </label>
-      {withAccount && !member && <UsernameField hint="Vide : pas de compte pour l’instant" />}
       <label className={cn(labelClass, 'sm:col-span-2')}>
         Note
         <textarea
@@ -312,20 +288,20 @@ export function MemberForm({
   );
 }
 
-/** Compte d'un membre qui n'en a pas : l'identifiant suffit, le mot de passe est provisoire. */
+/** Compte d'un membre ajouté avant que chaque membre ait le sien : un clic suffit. */
 export function MemberAccountForm({ memberId }: { memberId: string }) {
   const [state, onSubmit, pending] = useKeptForm(createMemberAccount);
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-3">
       <input type="hidden" name="memberId" value={memberId} />
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="min-w-0 flex-1 sm:max-w-xs">
-          <UsernameField required hint="ex. mr carter" />
+      {!state?.password && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+          <span className="text-mute">Pas encore de compte.</span>
+          <Submit pending={pending} variant="ghost">
+            Créer son compte
+          </Submit>
         </div>
-        <Submit pending={pending} variant="ghost">
-          Créer son compte
-        </Submit>
-      </div>
+      )}
       <Feedback state={state} />
     </form>
   );

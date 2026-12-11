@@ -1,12 +1,16 @@
 import { z } from 'zod';
 
-export const USERNAME_RULE = 'Identifiant : 3 à 32 caractères (lettres, chiffres, espaces, . _ -).';
+export const USERNAME_RULE = 'Nom de connexion : 2 à 80 caractères.';
 
 /**
- * Identifiant d'un compte de la gestion : minuscules, espaces autorisés (« mr carter »).
- * Les espaces en trop sont retirés, comme à la connexion : « Mr  Carter » et « mr carter » sont le même compte.
+ * Nom de connexion tiré d'un nom (ADR 0017) : sans accents, en minuscules, espaces en trop
+ * retirés. « Léon  Carter » et « leon carter » donnent le même compte.
  */
+export function loginName(name: string) {
+  return name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
 export const usernameSchema = z
   .string()
-  .transform((value) => value.trim().toLowerCase().replace(/\s+/g, ' '))
-  .pipe(z.string().regex(/^[a-z0-9 ._-]{3,32}$/, USERNAME_RULE));
+  .transform(loginName)
+  .pipe(z.string().min(2, USERNAME_RULE).max(80, USERNAME_RULE));

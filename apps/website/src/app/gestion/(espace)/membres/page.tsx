@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { deleteAccount, deleteMember, linkAccount } from '@/app/gestion/actions';
+import { deleteAccount, deleteMember, linkAccount, setOwner } from '@/app/gestion/actions';
 import { Section } from '@/components/gestion/Panel';
 import { PageHero } from '@/components/gestion/PageHero';
 import { Avatar } from '@/components/gestion/PersonalSpace';
@@ -25,8 +25,8 @@ const ACCOUNT_FIELDS = {
 } as const;
 
 /**
- * Les membres de la famille. Chaque membre a son compte (ADR 0016) : il se crée avec le membre
- * ou plus tard depuis sa ligne, et son grade donne les droits du compte.
+ * Les membres de la famille. Chaque membre a son compte, créé avec lui : il se connecte avec son
+ * nom RP et son grade donne les droits (ADR 0016, 0017).
  */
 export default async function MembersPage() {
   const account = await requireAccount();
@@ -77,7 +77,7 @@ export default async function MembersPage() {
             Ajouter un membre
           </summary>
           <div className="border-t border-line p-5">
-            <MemberForm grades={grades} withAccount={manageAccounts} />
+            <MemberForm grades={grades} />
           </div>
         </details>
       )}
@@ -132,26 +132,30 @@ export default async function MembersPage() {
                       </span>
                       {manageAccounts && (
                         <span>
-                          {m.account ? (
-                            <>
-                              Compte <span className="text-ink">{m.account.username}</span>
-                              {m.account.mustChangePassword && ' · mot de passe provisoire'}
-                            </>
-                          ) : (
-                            'Sans compte'
-                          )}
+                          {!m.account
+                            ? 'Sans compte'
+                            : m.account.mustChangePassword
+                              ? 'Mot de passe provisoire'
+                              : 'Compte actif'}
                         </span>
                       )}
                     </p>
                   </div>
-                  {editable && (
-                    <form action={deleteMember}>
-                      <input type="hidden" name="id" value={m.id} />
-                      <button type="submit" className={dangerButtonClass}>
-                        Supprimer
-                      </button>
-                    </form>
+                  {m.account?.isOwner && (
+                    <span className="text-[0.66rem] uppercase tracking-[0.18em] text-accent">
+                      Propriétaire
+                    </span>
                   )}
+                  {editable &&
+                    m.id !== account.memberId &&
+                    (!m.account?.isOwner || account.isOwner) && (
+                      <form action={deleteMember}>
+                        <input type="hidden" name="id" value={m.id} />
+                        <button type="submit" className={dangerButtonClass}>
+                          Supprimer
+                        </button>
+                      </form>
+                    )}
                 </div>
                 {m.note && (
                   <p className="px-3 pb-3 pl-[4.25rem] text-pretty text-sm text-mute">{m.note}</p>
@@ -164,11 +168,7 @@ export default async function MembersPage() {
                     </summary>
                     <div className="mt-4 flex flex-col gap-6">
                       {manageAccounts && (
-                        <MemberAccess
-                          memberId={m.id}
-                          account={m.account}
-                          viewerIsOwner={account.isOwner}
-                        />
+                        <MemberAccess memberId={m.id} account={m.account} viewer={account} />
                       )}
                       {editable && (
                         <MemberForm
@@ -196,11 +196,13 @@ export default async function MembersPage() {
 
       {orphans.length > 0 && (
         <Section
-          title="Comptes sans personnage"
+          title="Anciens comptes"
           action={<span className="text-xs tabular-nums text-mute">{orphans.length}</span>}
         >
           <p className="-mt-1 mb-4 max-w-[62ch] text-pretty text-sm text-mute">
-            Sans membre, un compte n’a pas de grade donc aucun droit. Relie-le à son personnage.
+            Comptes d’avant « un membre = un compte ». Sans personnage, ils n’ont aucun droit :
+            rattache-le à son membre (il prendra son nom RP et gardera son mot de passe) ou
+            supprime-le.
           </p>
           <ul>
             {orphans.map((a) => (
@@ -234,11 +236,11 @@ export default async function MembersPage() {
                     ))}
                   </select>
                   <button type="submit" className={linkButton}>
-                    Relier
+                    Rattacher
                   </button>
                 </form>
                 {(!a.isOwner || account.isOwner) && <ResetPasswordForm accountId={a.id} />}
-                {!a.isOwner && a.id !== account.id && (
+                {a.id !== account.id && (!a.isOwner || account.isOwner) && (
                   <form action={deleteAccount}>
                     <input type="hidden" name="id" value={a.id} />
                     <button type="submit" className={dangerButtonClass}>
@@ -262,11 +264,11 @@ const linkButton =
 function MemberAccess({
   memberId,
   account,
-  viewerIsOwner,
+  viewer,
 }: {
   memberId: string;
-  account: { id: string; username: string; isOwner: boolean } | null;
-  viewerIsOwner: boolean;
+  account: { id: string; isOwner: boolean } | null;
+  viewer: { id: string; isOwner: boolean };
 }) {
   return (
     <section aria-label="Compte" className="border-b border-line pb-5">
@@ -275,10 +277,18 @@ function MemberAccess({
       </p>
       {account ? (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-          <span className="text-mute">
-            Se connecte avec <span className="text-ink">{account.username}</span>
-          </span>
-          {(!account.isOwner || viewerIsOwner) && <ResetPasswordForm accountId={account.id} />}
+          <span className="text-mute">Se connecte avec son nom RP.</span>
+          {(!account.isOwner || viewer.isOwner) && <ResetPasswordForm accountId={account.id} />}
+          {/* Propriétaire = tous les droits ; seul un propriétaire le donne, jamais à lui-même. */}
+          {viewer.isOwner && account.id !== viewer.id && (
+            <form action={setOwner}>
+              <input type="hidden" name="id" value={account.id} />
+              <input type="hidden" name="owner" value={account.isOwner ? 'off' : 'on'} />
+              <button type="submit" className={linkButton}>
+                {account.isOwner ? 'Retirer « propriétaire »' : 'Rendre propriétaire'}
+              </button>
+            </form>
+          )}
         </div>
       ) : (
         <MemberAccountForm memberId={memberId} />

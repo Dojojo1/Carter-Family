@@ -8,8 +8,8 @@ import { isUniqueViolation, MemberStatus } from '@/server/database-helpers';
 import { chooseGradeRoles } from '@/server/discord-roles';
 import { clearLoginFailures, isLoginBlocked, recordLoginFailure } from '@/server/login-throttle';
 import { generatePassword, hashPassword, verifyPassword } from '@/server/password';
-import { createMemberLogin } from '@/server/member-account';
-import { can, isPermission } from '@/server/permissions';
+import { createMemberLogin, renameMemberLogin, type Transaction } from '@/server/member-account';
+import { isPermission } from '@/server/permissions';
 import { closeSession, openSession, requireAccount, requireDatabase } from '@/server/session';
 import { usernameSchema } from '@/server/username';
 
@@ -35,8 +35,8 @@ export async function login(_state: FormState, formData: FormData): Promise<Form
   const password = field(formData, 'password');
   // L'identifiant saisi est renvoyé pour ne pas vider le champ après un refus.
   const refusal = {
-    error: 'Identifiant ou mot de passe incorrect.',
-    username: field(formData, 'username').slice(0, 32),
+    error: 'Nom ou mot de passe incorrect.',
+    username: field(formData, 'username').slice(0, 80),
   };
   if (!name.success || !password) return refusal;
   if (isLoginBlocked(name.data))
@@ -101,53 +101,72 @@ function readMember(formData: FormData) {
   return { data: { ...rest, joinedAt: new Date(`${joinedAt}T00:00:00Z`) } };
 }
 
-/** Identifiant facultatif du formulaire : vide, pas de compte ; sinon il doit être valide. */
-function readUsername(formData: FormData) {
-  const raw = field(formData, 'username');
-  if (!raw.trim()) return { username: null };
-  const parsed = usernameSchema.safeParse(raw);
-  return parsed.success
-    ? { username: parsed.data }
-    : { error: parsed.error.issues[0]?.message ?? 'Identifiant invalide.' };
-}
+const NAME_TAKEN = 'Un autre membre porte déjà ce nom (ou un nom qui s’écrit pareil).';
 
-/** Un membre, et son compte en même temps si un identifiant est donné (droit « comptes »). */
+/** Un membre et son compte en même temps : il se connecte avec son nom RP (ADR 0017). */
 export async function createMember(_state: FormState, formData: FormData): Promise<FormState> {
-  const viewer = await requireAccount('members.edit');
+  await requireAccount('members.edit');
   const member = readMember(formData);
   if (!member.data) return { error: member.error };
-  const login = can(viewer, 'accounts.manage') ? readUsername(formData) : { username: null };
-  if ('error' in login) return { error: login.error };
   try {
     const password = await requireDatabase().$transaction(async (tx) => {
-      const created = await tx.member.create({ data: member.data, select: { id: true } });
-      return login.username ? createMemberLogin(tx, login.username, created.id) : undefined;
+      const created = await tx.member.create({
+        data: member.data,
+        select: { id: true, rpName: true },
+      });
+      return createMemberLogin(tx, created);
     });
     revalidatePath('/gestion', 'layout');
-    return password ? { password } : { ok: true };
+    return { password };
   } catch (error) {
-    if (isUniqueViolation(error)) return { error: 'Cet identifiant existe déjà.' };
+    if (isUniqueViolation(error)) return { error: NAME_TAKEN };
     throw error;
   }
 }
 
+/** Le nom de connexion suit le nom RP. */
 export async function updateMember(_state: FormState, formData: FormData): Promise<FormState> {
   await requireAccount('members.edit');
   const memberId = id.parse(field(formData, 'id'));
   const member = readMember(formData);
   if (!member.data) return { error: member.error };
-  await requireDatabase().member.update({ where: { id: memberId }, data: member.data });
+  try {
+    await requireDatabase().$transaction(async (tx) => {
+      const updated = await tx.member.update({
+        where: { id: memberId },
+        data: member.data,
+        select: { id: true, rpName: true },
+      });
+      await renameMemberLogin(tx, updated);
+    });
+  } catch (error) {
+    if (isUniqueViolation(error)) return { error: NAME_TAKEN };
+    throw error;
+  }
   revalidatePath('/gestion', 'layout');
   return { ok: true };
 }
 
-/** Le membre et son compte partent ensemble ; le compte du propriétaire reste (détaché). */
+/** Un propriétaire reste toujours : on ne retire jamais le dernier. */
+async function otherOwners(tx: Transaction, accountId: string) {
+  return tx.account.count({ where: { isOwner: true, id: { not: accountId } } });
+}
+
+/**
+ * Le membre et son compte partent ensemble. Jamais son propre compte ; un propriétaire seulement
+ * par un propriétaire, et jamais le dernier.
+ */
 export async function deleteMember(formData: FormData) {
   const viewer = await requireAccount('members.edit');
   const memberId = id.parse(field(formData, 'id'));
   await requireDatabase().$transaction(async (tx) => {
-    if (can(viewer, 'accounts.manage'))
-      await tx.account.deleteMany({ where: { memberId, isOwner: false, id: { not: viewer.id } } });
+    const account = await tx.account.findUnique({
+      where: { memberId },
+      select: { id: true, isOwner: true },
+    });
+    if (account?.id === viewer.id) return;
+    if (account?.isOwner && (!viewer.isOwner || (await otherOwners(tx, account.id)) === 0)) return;
+    if (account) await tx.account.delete({ where: { id: account.id } });
     await tx.member.delete({ where: { id: memberId } });
   });
   revalidatePath('/gestion', 'layout');
@@ -155,32 +174,28 @@ export async function deleteMember(formData: FormData) {
 
 // ───────── Comptes ─────────
 
-/** Compte d'un membre qui n'en a pas encore. */
+/** Compte d'un membre ajouté avant que chaque membre ait le sien. */
 export async function createMemberAccount(
   _state: FormState,
   formData: FormData,
 ): Promise<FormState> {
   await requireAccount('accounts.manage');
   const memberId = id.parse(field(formData, 'memberId'));
-  const login = readUsername(formData);
-  if ('error' in login) return { error: login.error };
-  if (!login.username) return { error: 'Choisis un identifiant.' };
-  const { username } = login;
   try {
     const password = await requireDatabase().$transaction(async (tx) => {
       const member = await tx.member.findUnique({
         where: { id: memberId },
-        select: { account: { select: { id: true } } },
+        select: { id: true, rpName: true, account: { select: { id: true } } },
       });
       if (!member || member.account) return null;
-      return createMemberLogin(tx, username, memberId);
+      return createMemberLogin(tx, member);
     });
     if (!password) return { error: 'Ce membre a déjà un compte, ou n’existe plus.' };
     // Pas de rafraîchissement : la ligne passerait en « compte créé » et le mot de passe
     // provisoire, affiché une seule fois, disparaîtrait. La liste se met à jour à la visite suivante.
     return { password };
   } catch (error) {
-    if (isUniqueViolation(error)) return { error: 'Cet identifiant existe déjà.' };
+    if (isUniqueViolation(error)) return { error: NAME_TAKEN };
     throw error;
   }
 }
@@ -195,7 +210,7 @@ export async function resetAccountPassword(
   });
   if (!target) return { error: 'Compte introuvable.' };
   if (target.isOwner && !viewer.isOwner)
-    return { error: 'Seul le propriétaire peut changer son mot de passe.' };
+    return { error: 'Seul un propriétaire peut changer son mot de passe.' };
   const password = generatePassword();
   await requireDatabase().account.update({
     where: { id: target.id },
@@ -204,30 +219,62 @@ export async function resetAccountPassword(
   return { password };
 }
 
-/** Relie un compte sans personnage à un membre qui n'a pas de compte. */
+/**
+ * Rattache un ancien compte sans personnage à un membre qui n'a pas de compte : il prend son nom RP
+ * comme nom de connexion et garde son mot de passe (passage à l'ADR 0017).
+ */
 export async function linkAccount(formData: FormData) {
   await requireAccount('accounts.manage');
   const accountId = id.parse(field(formData, 'id'));
-  const memberId = field(formData, 'memberId') || null;
-  const prisma = requireDatabase();
-  await prisma.$transaction(async (tx) => {
-    // Un personnage n'a qu'un compte : on le détache d'un éventuel autre compte.
-    if (memberId)
-      await tx.account.updateMany({
-        where: { memberId, id: { not: accountId } },
-        data: { memberId: null },
+  const memberId = id.parse(field(formData, 'memberId'));
+  try {
+    await requireDatabase().$transaction(async (tx) => {
+      const member = await tx.member.findUnique({
+        where: { id: memberId },
+        select: { id: true, rpName: true, account: { select: { id: true } } },
       });
-    await tx.account.update({ where: { id: accountId }, data: { memberId } });
-  });
+      if (!member || member.account) return;
+      const linked = await tx.account.updateMany({
+        where: { id: accountId, memberId: null },
+        data: { memberId },
+      });
+      if (linked.count > 0) await renameMemberLogin(tx, member);
+    });
+  } catch (error) {
+    // Nom déjà pris par un autre compte : rien n'est changé (transaction annulée).
+    if (!isUniqueViolation(error)) throw error;
+  }
   revalidatePath('/gestion', 'layout');
 }
 
+/** Donne ou retire « propriétaire » (tous les droits). Réservé aux propriétaires ; pas à soi-même. */
+export async function setOwner(formData: FormData) {
+  const viewer = await requireAccount();
+  if (!viewer.isOwner) return;
+  const accountId = id.parse(field(formData, 'id'));
+  const isOwner = field(formData, 'owner') === 'on';
+  if (accountId === viewer.id) return;
+  await requireDatabase().account.update({ where: { id: accountId }, data: { isOwner } });
+  revalidatePath('/gestion', 'layout');
+}
+
+/**
+ * Supprime un ancien compte sans personnage. Jamais soi-même ; un propriétaire seulement par un
+ * propriétaire, et jamais le dernier.
+ */
 export async function deleteAccount(formData: FormData) {
   const viewer = await requireAccount('accounts.manage');
   const accountId = id.parse(field(formData, 'id'));
-  // Jamais soi-même ni le propriétaire : personne ne peut se retrouver bloqué dehors.
   if (accountId === viewer.id) return;
-  await requireDatabase().account.deleteMany({ where: { id: accountId, isOwner: false } });
+  await requireDatabase().$transaction(async (tx) => {
+    const target = await tx.account.findUnique({
+      where: { id: accountId },
+      select: { isOwner: true },
+    });
+    if (!target) return;
+    if (target.isOwner && (!viewer.isOwner || (await otherOwners(tx, accountId)) === 0)) return;
+    await tx.account.delete({ where: { id: accountId } });
+  });
   revalidatePath('/gestion', 'layout');
 }
 
