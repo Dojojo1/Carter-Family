@@ -85,7 +85,7 @@ export async function changePassword(_state: FormState, formData: FormData): Pro
 // ───────── Membres ─────────
 
 const memberSchema = z.object({
-  rpName: text(80).min(1, 'Nom RP obligatoire.'),
+  rpName: text(80).min(1, 'Nom et prénom obligatoires.'),
   gradeId: z
     .string()
     .max(64)
@@ -94,7 +94,7 @@ const memberSchema = z.object({
   joinedAt: z.iso.date('Date d’arrivée invalide.'),
   note: text(1000),
   phone: text(20).regex(/^[0-9 +-]*$/, 'Téléphone : chiffres, espaces et tirets seulement.'),
-  gameId: text(20).regex(/^[A-Za-z0-9-]*$/, 'Identifiant en jeu : lettres et chiffres seulement.'),
+  gameId: text(20).regex(/^[A-Za-z0-9-]*$/, 'Numéro d’identité : lettres et chiffres seulement.'),
 });
 
 function readMember(formData: FormData) {

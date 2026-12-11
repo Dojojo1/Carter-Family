@@ -13,10 +13,10 @@ export default async function MySpacePage() {
   return (
     <>
       <PageHero title="Mon espace" />
-      <Section title="Pas encore de personnage">
+      <Section title="Pas encore de fiche">
         <Empty>
-          Ton compte n’est relié à aucun membre. Un chef peut le faire dans « Le conseil des Accès
-          », à côté de ton compte.
+          Ton compte n’a pas de fiche membre. Connecte-toi avec Discord, ou demande à un chef de
+          t’ajouter dans « Membres ».
         </Empty>
       </Section>
     </>

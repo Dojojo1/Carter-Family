@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-12-11 — Plus de « RP » à l'écran, blason dans la carte de connexion
+
+- Le site et la gestion ne parlent plus de « RP » ni de « personnage » : « Nom et prénom », « membre »,
+  « Numéro d’identité » (au lieu d'« Identifiant en jeu »). Message de « Mon espace » sans fiche mis à jour.
+- Connexion : le blason Carter Family est dans la carte de verre, au-dessus du titre.
+
 ## 2026-12-11 — Journaux du bot plus parlants
 
 Quand le site refuse une demande du bot, le journal donne aussi le code HTTP (`status`).

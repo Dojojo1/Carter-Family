@@ -6,24 +6,26 @@ import { GestionAmbience } from './GestionAmbience';
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 
 /**
- * Écran centré (connexion, mot de passe) : blason doré de la famille sur le marbre, puis une carte
- * de verre avec le titre et le formulaire (DA de l'ADR 0012).
+ * Écran centré (connexion, mot de passe) : sur le marbre, une carte de verre avec le blason doré de
+ * la famille, le titre et le formulaire (DA de l'ADR 0012).
  */
 export function AuthPanel({ title, children }: { title: string; children: ReactNode }) {
   return (
     <main className="gestion-root grid min-h-dvh place-items-center px-5 py-10 antialiased">
       <GestionAmbience />
       <div className="gestion-enter w-full max-w-[25rem]">
-        <Image
-          src={`${BASE}/images/gestion/logo.webp`}
-          alt="Carter Family"
-          width={640}
-          height={455}
-          priority
-          className="mx-auto h-auto w-[min(15rem,62vw)] drop-shadow-[0_0_26px_rgba(216,180,106,0.28)]"
-        />
-        <section className="g-glass g-corners relative mt-9 rounded-[18px] px-6 pb-7 pt-8 sm:px-8">
-          <h1 className="text-center font-didone text-[2.1rem] leading-none text-ink">{title}</h1>
+        <section className="g-glass g-corners relative rounded-[18px] px-6 pb-7 pt-7 sm:px-8">
+          <Image
+            src={`${BASE}/images/gestion/logo.webp`}
+            alt="Carter Family"
+            width={640}
+            height={455}
+            priority
+            className="mx-auto h-auto w-[min(12.5rem,58vw)] drop-shadow-[0_0_22px_rgba(216,180,106,0.25)]"
+          />
+          <h1 className="mt-7 text-center font-didone text-[2rem] leading-none text-ink">
+            {title}
+          </h1>
           <span
             aria-hidden
             className="mx-auto mt-4 block h-px w-14 bg-gradient-to-r from-transparent via-or to-transparent"

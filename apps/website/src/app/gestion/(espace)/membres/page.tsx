@@ -60,7 +60,7 @@ export default async function MembersPage() {
   return (
     <>
       <PageHero title="Membres">
-        Les personnages de la famille, leur grade et leur compte. Le grade donne les droits.
+        Les membres de la famille, leur grade et leur compte. Le grade donne les droits.
       </PageHero>
 
       {editable && (
@@ -207,7 +207,7 @@ export default async function MembersPage() {
           action={<span className="text-xs tabular-nums text-mute">{orphans.length}</span>}
         >
           <p className="-mt-1 mb-4 max-w-[62ch] text-pretty text-sm text-mute">
-            Comptes d’avant « un membre = un compte », sans personnage. Ils n’ont aucun droit sauf
+            Comptes d’avant « un membre = un compte », sans fiche membre. Ils n’ont aucun droit sauf
             s’ils sont propriétaires : supprime-les quand ils ne servent plus.
           </p>
           <ul>
@@ -263,7 +263,7 @@ function MemberAccess({
       </p>
       {account ? (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-          <span className="text-mute">Se connecte avec son nom RP.</span>
+          <span className="text-mute">Se connecte avec son nom et prénom.</span>
           {(!account.isOwner || viewer.isOwner) && <ResetPasswordForm accountId={account.id} />}
           {/* Propriétaire = tous les droits ; seul un propriétaire le donne, jamais à lui-même. */}
           {viewer.isOwner && account.id !== viewer.id && (

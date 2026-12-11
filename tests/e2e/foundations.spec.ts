@@ -12,7 +12,7 @@ test('management requires signing in', async ({ page }) => {
   await page.goto('http://127.0.0.1:3000/gestion/membres');
   await expect(page).toHaveURL(/\/gestion\/connexion$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Connexion');
-  await expect(page.getByLabel('Nom RP')).toBeVisible();
+  await expect(page.getByLabel('Nom et prénom')).toBeVisible();
   // Sans configuration Discord, pas de bouton Discord.
   await expect(page.getByRole('link', { name: 'Se connecter avec Discord' })).toHaveCount(0);
 });

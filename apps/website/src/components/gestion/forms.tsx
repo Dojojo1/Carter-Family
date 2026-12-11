@@ -111,7 +111,8 @@ function Feedback({ state, success }: { state: FormState; success?: string }) {
           {state.password}
         </code>
         <p className="mt-2 text-xs text-mute">
-          Transmets-le en privé avec son nom RP ; il devra être changé à la première connexion.
+          Transmets-le en privé avec son nom et prénom ; il devra être changé à la première
+          connexion.
         </p>
       </div>
     );
@@ -130,7 +131,7 @@ export function LoginForm({ secondary = false }: { secondary?: boolean }) {
   return (
     <form action={action} className="flex flex-col gap-4">
       <label className={labelClass}>
-        Nom RP
+        Nom et prénom
         <input
           key={state?.username}
           name="username"
@@ -240,7 +241,7 @@ export function MemberForm({ grades, member }: { grades: GradeOption[]; member?:
     <form ref={form} onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
       {member && <input type="hidden" name="id" value={member.id} />}
       <label className={labelClass}>
-        Nom RP
+        Nom et prénom
         <input
           name="rpName"
           required
@@ -284,7 +285,7 @@ export function MemberForm({ grades, member }: { grades: GradeOption[]; member?:
         />
       </label>
       <label className={labelClass}>
-        Identifiant en jeu
+        Numéro d’identité
         <input name="gameId" maxLength={20} defaultValue={member?.gameId} className={inputClass} />
       </label>
       <label className={cn(labelClass, 'sm:col-span-2')}>
