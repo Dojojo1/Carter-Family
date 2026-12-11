@@ -1,5 +1,16 @@
 # Historique
 
+## 2026-12-11 — Connexion par Discord
+
+- Bouton « Se connecter avec Discord » sur la page de connexion : il faut être sur le serveur et avoir
+  le rôle d'accès (propriétaires compris). Le membre est retrouvé par son ID Discord, sinon créé avec
+  son compte (nom RP = surnom sur le serveur). Son grade devient celui de son rôle Discord le plus haut
+  relié à un grade, à chaque connexion ; un grade donné à la main sans rôle relié est gardé.
+- La connexion nom RP + mot de passe reste. `next-auth`, jamais branché, est retiré : OAuth2 écrit
+  directement ([ADR 0018](decisions/0018-discord-login.md), remplace l'ADR 0002).
+- Nouvelles variables du site : `SITE_URL`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`,
+  `DISCORD_GUILD_ID`, `DISCORD_ACCESS_ROLE_ID` ; `NEXTAUTH_*` ne servent plus.
+
 ## 2026-12-11 — « Modifier » se referme après l'enregistrement
 
 Dans Membres, enregistrer la fiche ou l'ID Discord referme le bloc « Modifier » (pas la création d'un

@@ -124,7 +124,8 @@ function Feedback({ state, success }: { state: FormState; success?: string }) {
   return null;
 }
 
-export function LoginForm() {
+/** `secondary` : bouton discret quand la connexion Discord est proposée au-dessus. */
+export function LoginForm({ secondary = false }: { secondary?: boolean }) {
   const [state, action] = useActionState(login, undefined);
   return (
     <form action={action} className="flex flex-col gap-4">
@@ -151,7 +152,9 @@ export function LoginForm() {
         />
       </label>
       <Feedback state={state} />
-      <Submit className="mt-2 w-full">Se connecter</Submit>
+      <Submit variant={secondary ? 'ghost' : 'primary'} className="mt-2 w-full">
+        Se connecter
+      </Submit>
     </form>
   );
 }

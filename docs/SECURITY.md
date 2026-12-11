@@ -5,7 +5,7 @@
 - Jamais de secret dans Git, logs, captures, documentation ou `public/`. Seuls les `.env.example` sont versionnés
   (`pnpm check:structure` refuse un vrai `.env`).
 - `NEXT_PUBLIC_` = public. Les secrets restent côté serveur.
-- Secrets distincts : token du bot, secret OAuth Discord, `NEXTAUTH_SECRET`, credential interservices
+- Secrets distincts : token du bot, secret OAuth Discord, credential interservices
   (`API_SERVICE_CREDENTIAL`, ≥ 32 caractères), `DATABASE_URL`.
 - Le logger du bot masque ces clés ; les erreurs ne renvoient ni stack ni valeur reçue.
 
@@ -15,8 +15,11 @@
   (`SESSION_SECRET`), droits relus en base à chaque requête, essais de connexion limités.
 - En local seulement, `GESTION_SANS_CONNEXION=1` ouvre la gestion sans connexion avec le premier compte
   propriétaire ; ignoré dès que `NODE_ENV` vaut `production` (`next build`/`next start`, Coolify).
-- OAuth Discord : scope `identify`, sessions JWT, cookies sécurisés en HTTPS ; désactivé (503) sans identifiants,
-  configuration partielle refusée.
+- Connexion Discord ([ADR 0018](decisions/0018-discord-login.md)) : OAuth2 code, scopes `identify` et
+  `guilds.members.read`, `state` aléatoire en cookie `httpOnly` à usage unique (10 min), adresse de
+  retour fixe tirée de `SITE_URL` (HTTPS hors local). Rôle d'accès exigé à chaque connexion, propriétaires
+  compris ; jeton Discord ni stocké ni journalisé ; session habituelle de la gestion ensuite. Désactivée
+  si la configuration est incomplète.
 - API (routes `/api` du site) : même origine que le site, erreurs sans détail ni valeur reçue.
 - Comparaison du credential de service en temps constant ; refus si absent ou trop court.
 

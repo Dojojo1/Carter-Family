@@ -17,9 +17,10 @@ export default defineConfig({
       env: {
         DATABASE_URL: '',
         SESSION_SECRET: 'e2e-only-session-secret-not-used-anywhere-else',
-        NEXTAUTH_SECRET: '',
         DISCORD_CLIENT_ID: '',
         DISCORD_CLIENT_SECRET: '',
+        DISCORD_GUILD_ID: '',
+        DISCORD_ACCESS_ROLE_ID: '',
       },
     },
   ],

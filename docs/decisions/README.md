@@ -19,3 +19,4 @@ Une fiche courte par choix structurant : contexte, décision, conséquences. Nom
 - [0015 — Migrations appliquées au démarrage du site](0015-migrations-on-start.md)
 - [0016 — Un membre, un compte ; le grade est porté par le membre](0016-one-member-one-account.md)
 - [0017 — Connexion avec le nom RP, plusieurs propriétaires](0017-login-with-rp-name.md)
+- [0018 — Connexion par Discord](0018-discord-login.md)

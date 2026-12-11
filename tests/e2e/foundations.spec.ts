@@ -12,7 +12,9 @@ test('management requires signing in', async ({ page }) => {
   await page.goto('http://127.0.0.1:3000/gestion/membres');
   await expect(page).toHaveURL(/\/gestion\/connexion$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Connexion');
-  await expect(page.getByLabel('Identifiant')).toBeVisible();
+  await expect(page.getByLabel('Nom RP')).toBeVisible();
+  // Sans configuration Discord, pas de bouton Discord.
+  await expect(page.getByRole('link', { name: 'Se connecter avec Discord' })).toHaveCount(0);
 });
 
 test('technical API and OAuth are safe without external credentials', async ({ request }) => {
@@ -22,7 +24,8 @@ test('technical API and OAuth are safe without external credentials', async ({ r
   const ready = await request.get('http://127.0.0.1:3000/api/ready');
   expect(ready.status()).toBe(200);
   expect(await ready.json()).toEqual({ status: 'ready', checks: { database: 'disabled' } });
-  const auth = await request.get('http://127.0.0.1:3000/api/auth/providers');
-  expect(auth.status()).toBe(503);
-  expect(await auth.json()).toEqual({ error: 'Authentication is not configured' });
+  // Connexion Discord non configurée : retour à la page de connexion, jamais vers Discord.
+  const discord = await request.get('http://127.0.0.1:3000/gestion/discord', { maxRedirects: 0 });
+  expect(discord.status()).toBe(307);
+  expect(discord.headers()['location']).toContain('/gestion/connexion?discord=indisponible');
 });

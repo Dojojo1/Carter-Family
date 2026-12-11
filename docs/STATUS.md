@@ -30,7 +30,8 @@ Gestion redessinée en style « noir » ([ADR 0008](decisions/0008-management-no
 DA « Nuit × Console », noir, chrome et or ([ADR 0012](decisions/0012-chrome-gold-night.md)).
 Membres et comptes réunis, grade porté par le membre ([ADR 0016](decisions/0016-one-member-one-account.md)),
 connexion avec le nom RP et plusieurs propriétaires ([ADR 0017](decisions/0017-login-with-rp-name.md)) ;
-connexion Discord avec création automatique du compte : à faire.
+connexion par Discord avec création automatique du membre et grade du rôle le plus haut
+([ADR 0018](decisions/0018-discord-login.md)) ; à activer dans Coolify.
 Contrats garage, catégories et photos des coffres ([ADR 0013](decisions/0013-warehouse-categories-contracts.md)).
 Coffres créés et renommés depuis les salons Discord `entrepot-…` ([ADR 0014](decisions/0014-warehouses-from-discord.md)).
 Justifications retirées entièrement (plus de règle par objet ni de calcul d'écart) : chacun note ses actions
@@ -53,8 +54,8 @@ Parcours « Mes actions » testé dans un navigateur en 1440 et 390 px (noter, c
 ## Limites connues
 
 - Pas encore fait : envoi des rappels d'agenda et du bilan du dimanche par le bot ; ping
-  dans le salon perso lors d'un avertissement ; photos du site vitrine modifiables ; connexion Discord
-  (OAuth) et création automatique des membres.
+  dans le salon perso lors d'un avertissement ; photos du site vitrine modifiables ; coupure
+  immédiate de l'accès par le bot quand un joueur perd le rôle (aujourd'hui : à la connexion suivante).
 - Anciennes images de la gestion (`public/images/gestion`, `managementBanners`, `brandArt`) plus utilisées :
   à supprimer si l'utilisateur le confirme. Seule la page Stock a des sous-vues pour l'instant.
 - Stock de départ : tant qu'aucun inventaire n'est saisi, le stock peut être négatif.

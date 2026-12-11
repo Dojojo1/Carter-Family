@@ -1,6 +1,6 @@
 # 0002 — Version de la bibliothèque d'authentification
 
-Statut : acceptée (2026-12-08).
+Statut : remplacée par [0018](0018-discord-login.md) (2026-12-11) : `next-auth` est retiré.
 
 ## Contexte
 
