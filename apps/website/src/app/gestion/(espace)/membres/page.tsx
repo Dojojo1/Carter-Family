@@ -164,7 +164,7 @@ export default async function MembersPage() {
                 )}
                 {(editable || manageAccounts) && (
                   <details className="group px-3 pb-3 pl-[4.25rem]">
-                    <summary className="w-fit cursor-pointer list-none text-xs text-mute transition-[color] duration-150 hover:text-ink">
+                    <summary className="relative w-fit cursor-pointer list-none text-xs after:absolute after:-inset-x-3 after:-inset-y-3 after:content-[''] text-mute transition-[color] duration-150 hover:text-ink">
                       <span className="group-open:hidden">Modifier</span>
                       <span className="hidden group-open:inline">Fermer</span>
                     </summary>

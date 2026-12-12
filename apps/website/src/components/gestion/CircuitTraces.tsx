@@ -14,9 +14,9 @@ import { useEffect } from 'react';
 const CELL = 8;
 const MARGIN = 10;
 const TRACED = '.g-traced, .g-side';
-// un tableau est un bloc entier : une piste entre ses colonnes ou le long de ses lignes le rend illisible
+// un tableau ou un graphique est un bloc entier : une piste entre ses colonnes le rend illisible
 const OBSTACLES =
-  'table,img,svg:not(.g-trace-svg),input,select,textarea,button,canvas,video,summary';
+  'table,[role="img"],img,svg:not(.g-trace-svg),input,select,textarea,button,canvas,video,summary';
 const NS = 'http://www.w3.org/2000/svg';
 const DIRS = [
   [1, 0],

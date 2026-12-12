@@ -251,7 +251,9 @@ export default async function AccessCouncilPage() {
                       <span className="text-xs text-mute">rôle Discord</span>
                     </span>
                   ) : (
-                    <form action={renameGrade} className="flex min-w-0 flex-1 items-center gap-2">
+                    // largeur minimale : sur téléphone, le nombre de membres et les boutons passent dessous
+                    // au lieu d'écraser le champ
+                    <form action={renameGrade} className="flex min-w-56 flex-1 items-center gap-2">
                       <input type="hidden" name="id" value={g.id} />
                       <input
                         name="name"

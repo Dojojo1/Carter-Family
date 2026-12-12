@@ -14,6 +14,16 @@ import { formatDateTime, formatDay, toParisInput, weekRange, weekStart } from '@
 export const metadata: Metadata = { title: 'Comptabilité' };
 
 const HISTORY_WEEKS = 8;
+// sur téléphone, huit colonnes d'environ 40 px : date et montant en version courte
+const SHORT_DAY = new Intl.DateTimeFormat('fr-FR', {
+  timeZone: 'Europe/Paris',
+  day: '2-digit',
+  month: '2-digit',
+});
+const SHORT_DOLLARS = new Intl.NumberFormat('fr-FR', {
+  notation: 'compact',
+  maximumFractionDigits: 1,
+});
 
 function trend(current: number, previous: number) {
   if (previous === 0) return undefined;
@@ -95,16 +105,22 @@ export default async function AccountingPage() {
           {history.map((h) => (
             <div
               key={h.start.toISOString()}
-              className="flex h-full flex-1 flex-col items-center justify-end gap-2"
+              className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2"
             >
-              <span className="text-[0.7rem] tabular-nums text-mute">
-                {h.profit ? dollars(h.profit) : ''}
-              </span>
+              {h.profit !== 0 && (
+                <span className="whitespace-nowrap text-[0.7rem] tabular-nums text-mute">
+                  <span className="sm:hidden">{SHORT_DOLLARS.format(h.profit)} $</span>
+                  <span className="max-sm:hidden">{dollars(h.profit)}</span>
+                </span>
+              )}
               <div
                 className={h.profit >= 0 ? 'w-full max-w-14 bg-ok' : 'w-full max-w-14 bg-c-drugs'}
                 style={{ height: `${Math.max(2, (Math.abs(h.profit) / peak) * 75)}%` }}
               />
-              <span className="text-[0.7rem] text-mute">{formatDay(h.start)}</span>
+              <span className="whitespace-nowrap text-[0.7rem] tabular-nums text-mute">
+                <span className="sm:hidden">{SHORT_DAY.format(h.start)}</span>
+                <span className="max-sm:hidden">{formatDay(h.start)}</span>
+              </span>
             </div>
           ))}
         </div>

@@ -1,5 +1,19 @@
 # Historique
 
+## 2026-12-12 — Passage sur téléphone
+
+Toutes les pages de la gestion relues en 390 px sur la version en ligne.
+
+- Correction : sur téléphone, la fenêtre « Noter une action » (Mes actions, Braquages) restait
+  visible sous la liste, en double, et se plaçait mal à l'ouverture. Un cadre en verre (flou
+  d'arrière-plan) servait de repère à cette fenêtre au lieu de l'écran : elle est maintenant posée
+  directement dans la page.
+- Comptabilité : le graphique des 8 semaines débordait de l'écran ; dates et montants en version
+  courte sur téléphone (« 07/12 », « 178,5 k $ »), et les pistes néon le contournent.
+- Conseil : le nom d'un grade ajouté à la main disparaissait sous le bouton « Renommer » ; le
+  nombre de membres et les boutons passent sur une deuxième ligne.
+- Liens « Détails », « Ajouter » et « Modifier » : zone touchable agrandie, sans changer leur place.
+
 ## 2026-12-12 — Sauvegarde chaque jour à 7 h
 
 - La sauvegarde automatique part chaque jour entre 7 h et 8 h (heure de Paris) au lieu d'une fois

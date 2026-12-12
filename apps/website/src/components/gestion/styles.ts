@@ -12,8 +12,13 @@ export const ghostButtonClass = `${button} g-btn-glass`;
 export const dangerButtonClass =
   'inline-flex h-10 items-center gap-2 text-[0.72rem] uppercase tracking-[0.18em] text-mute transition-[color] duration-150 hover:text-danger';
 /** Lien d'action souligné (« Tout voir », « Valider »…). */
+/** Zone touchable agrandie (pseudo-élément), sans déplacer la mise en page : texte petit, doigt large. */
+export const hitAreaClass =
+  "relative after:absolute after:-inset-x-2 after:-inset-y-3 after:content-['']";
+
 export const linkClass =
-  'text-[0.72rem] uppercase tracking-[0.18em] text-ink underline decoration-line underline-offset-[6px] transition-[text-decoration-color] duration-200 hover:decoration-or';
+  hitAreaClass +
+  ' text-[0.72rem] uppercase tracking-[0.18em] text-ink underline decoration-line underline-offset-[6px] transition-[text-decoration-color] duration-200 hover:decoration-or';
 
 export const STATUS_LABELS = { ACTIVE: 'Actif', ABSENT: 'Absent', LEFT: 'Parti' } as const;
 export const STATUS_DOT = {
