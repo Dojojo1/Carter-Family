@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Image from 'next/image';
 import { cn } from '@/utils/cn';
+import { backdropPhotos } from '@/server/photo-bank';
 import { GestionAmbience } from './GestionAmbience';
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
@@ -9,10 +10,11 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
  * Écran centré (connexion, mot de passe) : sur le marbre, une carte de verre avec le blason doré de
  * la famille, le titre et le formulaire (DA de l'ADR 0012).
  */
-export function AuthPanel({ title, children }: { title: string; children: ReactNode }) {
+export async function AuthPanel({ title, children }: { title: string; children: ReactNode }) {
+  const photos = await backdropPhotos();
   return (
     <main className="gestion-root grid min-h-dvh place-items-center px-5 py-10 antialiased">
-      <GestionAmbience />
+      <GestionAmbience photos={photos} />
       <div className="gestion-enter w-full max-w-[25rem]">
         <section className="g-glass g-corners relative rounded-[1.125rem] px-6 pb-7 pt-7 sm:px-8">
           <Image

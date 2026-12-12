@@ -104,6 +104,9 @@ model Image {
   member    Member?
   warehouse Warehouse?
   contract  Contract?
+  sitePhoto SitePhoto? @relation("SitePhotoFull")
+  siteThumb SitePhoto? @relation("SitePhotoThumb")
+  portrait  Portrait?
   createdAt DateTime   @default(now())
 }
 
@@ -360,4 +363,34 @@ model Contract {
   image     Image?         @relation(fields: [imageId], references: [id], onDelete: SetNull)
   createdAt DateTime       @default(now())
   updatedAt DateTime       @updatedAt
+}
+
+/// Filtre de la galerie de la vitrine (ADR 0020).
+model GalleryCategory {
+  id       String      @id @default(cuid())
+  name     String      @unique
+  position Int         @default(0)
+  photos   SitePhoto[]
+}
+
+/// Photo de la banque partagée : vitrine et fond de la gestion (ADR 0020).
+model SitePhoto {
+  id         String           @id @default(cuid())
+  imageId    String           @unique
+  image      Image            @relation("SitePhotoFull", fields: [imageId], references: [id], onDelete: Cascade)
+  thumbId    String           @unique
+  thumb      Image            @relation("SitePhotoThumb", fields: [thumbId], references: [id], onDelete: Cascade)
+  categoryId String?
+  category   GalleryCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  createdAt  DateTime         @default(now())
+}
+
+/// Portrait de la section « La famille » de la vitrine (ADR 0020).
+model Portrait {
+  id       String @id @default(cuid())
+  name     String
+  role     String @default("")
+  imageId  String @unique
+  image    Image  @relation(fields: [imageId], references: [id], onDelete: Cascade)
+  position Int    @default(0)
 }

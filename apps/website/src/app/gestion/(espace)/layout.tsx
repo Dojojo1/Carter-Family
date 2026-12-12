@@ -6,6 +6,7 @@ import { DockShell } from '@/components/gestion/DockShell';
 import { GestionBoot } from '@/components/gestion/GestionBoot';
 import { GestionShell, type NavLink } from '@/components/gestion/Sidebar';
 import { can } from '@/server/permissions';
+import { backdropPhotos } from '@/server/photo-bank';
 import { closePreviousWeek } from '@/server/quotas';
 import { BOOT_COOKIE, requireAccount, requireDatabase } from '@/server/session';
 import { weekRange } from '@/server/week';
@@ -46,11 +47,13 @@ export default async function ManagementLayout({ children }: { children: ReactNo
     links.push({ href: '/gestion/membres', label: 'Membres', icon: 'users' });
   if (can(account, 'permissions.manage'))
     links.push({ href: '/gestion/conseil', label: 'Conseil', icon: 'shield' });
+  if (can(account, 'photos.manage'))
+    links.push({ href: '/gestion/photos', label: 'Photos', icon: 'image' });
   if (can(account, 'settings.manage'))
     links.push({ href: '/gestion/reglages', label: 'Réglages', icon: 'gear' });
 
   const role = account.isOwner ? 'Propriétaire' : (account.grade?.name ?? 'Sans grade');
-  const jar = await cookies();
+  const [jar, photos] = await Promise.all([cookies(), backdropPhotos()]);
   const shell =
     jar.get(LAYOUT_COOKIE)?.value === 'dock' ? (
       <DockShell
@@ -59,11 +62,18 @@ export default async function ManagementLayout({ children }: { children: ReactNo
         role={role}
         logout={logout}
         weekEnd={weekRange().end.toISOString()}
+        photos={photos}
       >
         {children}
       </DockShell>
     ) : (
-      <GestionShell links={links} username={account.username} role={role} logout={logout}>
+      <GestionShell
+        links={links}
+        username={account.username}
+        role={role}
+        logout={logout}
+        photos={photos}
+      >
         {children}
       </GestionShell>
     );

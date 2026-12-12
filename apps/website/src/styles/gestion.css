@@ -80,7 +80,8 @@ html:has(.gestion-root) {
 }
 
 /* ───────── DA « Nuit × Console » (ADR 0012) : noir, chrome et or ───────── */
-/* Le décor : la photo du site, en noir et blanc, floutée, qui respire ; lueur sous la souris. */
+/* Le décor (ADR 0020) : une photo de la banque par page, montrée en entier, une copie floue en remplit
+   les bords ; fondu d'une photo à l'autre, lueur sous la souris. */
 .g-scene {
   position: fixed;
   inset: 0;
@@ -88,11 +89,35 @@ html:has(.gestion-root) {
   overflow: hidden;
   pointer-events: none;
 }
+.g-scene .g-fam {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.2s ease-in-out;
+}
+.g-scene .g-fam-on {
+  opacity: 1;
+}
 .g-scene img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.g-scene .g-fam-blur {
   object-fit: cover;
-  filter: brightness(0.85) contrast(1.05);
-  scale: 1.08;
-  animation: g-breathe 38s ease-in-out infinite alternate;
+  filter: blur(2.5rem) brightness(0.5);
+  scale: 1.1;
+}
+.g-scene .g-fam-photo {
+  object-fit: contain;
+  filter: brightness(0.75);
+}
+/* Écran en hauteur : la photo remplit l'écran plutôt que d'y flotter en bande. */
+@media (orientation: portrait) {
+  .g-scene .g-fam-photo {
+    object-fit: cover;
+  }
 }
 .g-scene::after {
   content: '';
@@ -101,18 +126,10 @@ html:has(.gestion-root) {
   background:
     radial-gradient(
       43.75rem circle at var(--g-mx, 70%) var(--g-my, 20%),
-      rgba(216, 180, 106, 0.12),
+      rgba(216, 180, 106, 0.1),
       transparent 70%
     ),
-    radial-gradient(90% 60% at 30% 110%, rgba(214, 160, 70, 0.28), transparent 70%),
-    radial-gradient(60% 50% at 100% 0%, rgba(190, 30, 50, 0.16), transparent 70%),
-    linear-gradient(180deg, rgba(8, 8, 9, 0.15), rgba(8, 8, 9, 0.6));
-}
-@keyframes g-breathe {
-  to {
-    scale: 1.16;
-    translate: -1.5% -1%;
-  }
+    radial-gradient(120% 100% at 50% 40%, rgba(8, 8, 9, 0.35), rgba(8, 8, 9, 0.85));
 }
 .g-grain {
   position: fixed;
@@ -304,9 +321,11 @@ html:has(.gestion-root) {
   filter: grayscale(0.55) sepia(0.25) contrast(1.15) brightness(0.95);
 }
 @media (prefers-reduced-motion: reduce) {
-  .g-scene img,
   .g-led {
     animation: none;
+  }
+  .g-scene .g-fam {
+    transition: none;
   }
   .g-boot {
     display: none;

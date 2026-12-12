@@ -42,12 +42,13 @@ export type HeritageContent = {
 
 export type Activity = { n: string; title: string; text: string; photo: Photo };
 
-export type ArchiveCategory = 'Souvenirs' | 'Événements' | 'Véhicules' | 'Moments marquants';
-export type ArchiveFilter = 'Tous' | ArchiveCategory;
+/** Filtres de la galerie : réglables depuis la gestion (ADR 0020). « Tous » est toujours en tête. */
+export type ArchiveFilter = string;
 
 export type ArchiveItem = {
   id: string;
-  category: ArchiveCategory;
+  /** Filtre de la photo ; null : visible sous « Tous » seulement. */
+  category: string | null;
   caption: string;
   photo: Photo;
   /** Format dans la mosaïque (les autres vignettes sont carrées). */

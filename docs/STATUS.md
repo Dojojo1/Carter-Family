@@ -1,6 +1,6 @@
 # État du projet
 
-Dernière mise à jour : 2026-12-08.
+Dernière mise à jour : 2026-12-12.
 
 ## Objectif
 
@@ -33,6 +33,8 @@ connexion avec le nom RP et plusieurs propriétaires ([ADR 0017](decisions/0017-
 connexion par Discord avec création automatique du membre et grade du rôle le plus haut
 ([ADR 0018](decisions/0018-discord-login.md)) ; active en ligne depuis le 2026-12-11.
 Le bot tient grades et accès à jour et coupe qui perd le rôle ([ADR 0019](decisions/0019-bot-cuts-access.md)).
+Banque de photos partagée par la vitrine et le fond de la gestion, filtres de galerie et portraits
+réglables depuis l'onglet « Photos » ([ADR 0020](decisions/0020-photo-bank.md)).
 Contrats garage, catégories et photos des coffres ([ADR 0013](decisions/0013-warehouse-categories-contracts.md)).
 Coffres créés et renommés depuis les salons Discord `entrepot-…` ([ADR 0014](decisions/0014-warehouses-from-discord.md)).
 Justifications retirées entièrement (plus de règle par objet ni de calcul d'écart) : chacun note ses actions

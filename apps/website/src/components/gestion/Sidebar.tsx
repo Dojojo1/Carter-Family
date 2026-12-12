@@ -17,6 +17,8 @@ type Props = {
   username: string;
   role: string;
   logout: () => Promise<void>;
+  /** Fonds de la gestion (banque de photos, ADR 0020). */
+  photos: string[];
   children: ReactNode;
 };
 
@@ -71,7 +73,7 @@ export function Wordmark({ size = 'md' }: { size?: 'md' | 'lg' }) {
  * Coque de la gestion. Ordinateur : barre latérale fixe (nom, onglets, compte en bas).
  * Téléphone : barre du haut avec le nom et le compte, puis la rangée d'onglets défilante.
  */
-export function GestionShell({ links, username, role, logout, children }: Props) {
+export function GestionShell({ links, username, role, logout, photos, children }: Props) {
   const pathname = usePathname();
   const strip = useRef<HTMLUListElement>(null);
 
@@ -84,7 +86,7 @@ export function GestionShell({ links, username, role, logout, children }: Props)
 
   return (
     <div className="gestion-root min-h-dvh antialiased lg:grid lg:grid-cols-[18.75rem_minmax(0,1fr)]">
-      <GestionAmbience />
+      <GestionAmbience photos={photos} />
       <aside className="sticky top-0 hidden h-dvh flex-col bg-[rgba(16,15,17,0.52)] backdrop-blur-[1.375rem] backdrop-saturate-[1.4] lg:flex">
         <Link
           href="/gestion"
@@ -193,7 +195,7 @@ export function AccountMenu({
   role,
   logout,
   up = false,
-}: Omit<Props, 'links' | 'children'> & { up?: boolean }) {
+}: Omit<Props, 'links' | 'children' | 'photos'> & { up?: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 

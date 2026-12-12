@@ -42,3 +42,7 @@ Aucun pour l'instant. Si besoin : signature vérifiée avant traitement, protect
 - Routes du bot (`/api/bot/*`) : credential de service obligatoire, corps de 64 Kio au plus, contrat validé.
 - Photos de profil : 10 Mo au plus, format reconnu à ses octets (PNG, JPEG, WebP), servies avec `nosniff`
   et seulement aux comptes connectés.
+- Banque de photos ([ADR 0020](decisions/0020-photo-bank.md)) : droit `photos.manage`, 20 Mo par
+  photo, format reconnu à ses octets puis recompressé (métadonnées retirées). Ses images et celles des
+  portraits sont publiques (vitrine) ; toute autre image de `/api/images` exige une session, vérifiée
+  avant de lire ses octets. Rien de ce qui doit rester interne ne va dans la banque.

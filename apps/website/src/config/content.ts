@@ -7,7 +7,6 @@
  */
 import type {
   Activity,
-  ArchiveCategory,
   ArchiveFilter,
   ArchiveItem,
   HeritageContent,
@@ -143,7 +142,7 @@ export const archiveFilters: ArchiveFilter[] = [
   'Moments marquants',
 ];
 
-type ArchiveSeed = { category: ArchiveCategory; photo: Photo; layout?: ArchiveItem['layout'] };
+type ArchiveSeed = { category: string; photo: Photo; layout?: ArchiveItem['layout'] };
 
 const archiveSeeds: ArchiveSeed[] = [
   { category: 'Véhicules', photo: gallery.g11, layout: 'large' },

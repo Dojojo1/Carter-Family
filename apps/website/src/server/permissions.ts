@@ -13,6 +13,7 @@ export const PERMISSIONS = [
   { key: 'agenda.family', label: 'Créer un événement famille' },
   { key: 'contracts.view', label: 'Voir les contrats garage' },
   { key: 'contracts.manage', label: 'Gérer les contrats garage' },
+  { key: 'photos.manage', label: 'Gérer les photos du site' },
   { key: 'settings.manage', label: 'Gérer les réglages' },
   { key: 'accounts.manage', label: 'Gérer les comptes' },
   { key: 'permissions.manage', label: 'Gérer grades et droits' },

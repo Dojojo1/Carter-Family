@@ -53,6 +53,7 @@ export function DockShell({
   role,
   logout,
   weekEnd,
+  photos,
   children,
 }: {
   links: NavLink[];
@@ -60,12 +61,14 @@ export function DockShell({
   role: string;
   logout: () => Promise<void>;
   weekEnd: string;
+  /** Fonds de la gestion (banque de photos, ADR 0020). */
+  photos: string[];
   children: ReactNode;
 }) {
   const pathname = usePathname();
   return (
     <div className="gestion-root g-dock min-h-dvh antialiased">
-      <GestionAmbience />
+      <GestionAmbience photos={photos} />
       <div className="mx-auto flex min-h-dvh max-w-[102.5rem] flex-col gap-4 px-4 pb-24 pt-4 sm:px-6">
         <header className="grid grid-cols-[auto_1fr] items-center gap-4 px-1 md:grid-cols-[1fr_auto_1fr]">
           <Link href="/gestion" aria-label="Carter Family, accueil de la gestion">

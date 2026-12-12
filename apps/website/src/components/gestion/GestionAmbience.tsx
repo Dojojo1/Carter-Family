@@ -1,15 +1,35 @@
 'use client';
 
-import Image from 'next/image';
-import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+/** Une autre photo que la précédente, au hasard. */
+function pick(count: number, previous: number) {
+  if (count < 2) return 0;
+  const next = Math.floor(Math.random() * (count - 1));
+  return next >= previous ? next + 1 : next;
+}
 
 /**
- * Décor de la gestion (ADR 0012) : le marbre noir veiné d'or qui respire derrière le verre, le grain, et les
- * effets qui suivent la souris (lueur du fond, reflet du métal, bord doré des panneaux `.g-glass`).
+ * Décor de la gestion (ADR 0020) : une photo de la banque, tirée au hasard à chaque page et fondue
+ * sur la précédente, montrée en entier (une copie floue remplit les bords) ; le grain, et les effets
+ * qui suivent la souris (lueur du fond, reflet du métal, bord doré des panneaux `.g-glass`).
+ * `photos` arrive déjà mélangé du serveur : la première page montre la première.
  */
-export function GestionAmbience() {
+export function GestionAmbience({ photos }: { photos: string[] }) {
+  const path = usePathname();
+  const lastPath = useRef(path);
+  // Photos déjà montrées : gardées dans la page, le fondu part toujours d'une image chargée.
+  const [scene, setScene] = useState({ shown: 0, loaded: [0] });
+  useEffect(() => {
+    if (lastPath.current === path) return;
+    lastPath.current = path;
+    setScene(({ shown, loaded }) => {
+      const next = pick(photos.length, shown);
+      return { shown: next, loaded: loaded.includes(next) ? loaded : [...loaded, next] };
+    });
+  }, [path, photos.length]);
+
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
@@ -43,7 +63,18 @@ export function GestionAmbience() {
   return (
     <>
       <div aria-hidden className="g-scene">
-        <Image src={`${BASE}/images/gestion/fond-marbre.webp`} alt="" fill sizes="100vw" />
+        {scene.loaded.map((i) => {
+          const src = photos[i];
+          if (!src) return null;
+          return (
+            <div key={src} className={i === scene.shown ? 'g-fam g-fam-on' : 'g-fam'}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- photos déjà en WebP, servies telles quelles */}
+              <img src={src} alt="" decoding="async" className="g-fam-blur" />
+              {/* eslint-disable-next-line @next/next/no-img-element -- photos déjà en WebP, servies telles quelles */}
+              <img src={src} alt="" decoding="async" className="g-fam-photo" />
+            </div>
+          );
+        })}
       </div>
       <div aria-hidden className="g-grain" />
     </>
