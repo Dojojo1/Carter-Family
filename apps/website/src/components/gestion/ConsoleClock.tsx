@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { cn } from '@/utils/cn';
 
 const TIME = new Intl.DateTimeFormat('fr-FR', {
@@ -16,19 +16,23 @@ const DAY = new Intl.DateTimeFormat('fr-FR', {
   timeZone: 'Europe/Paris',
 });
 
-/** Horloge de la console (ADR 0012) : heure de Paris, à la seconde. Rien avant l'hydratation. */
-export function ConsoleClock({ className }: { className?: string }) {
-  const [now, setNow] = useState<Date | null>(null);
+/** Une seule minuterie pour toutes les horloges, qui ne tourne que tant qu'une horloge est affichée. */
+function subscribe(onTick: () => void) {
+  const id = setInterval(onTick, 1000);
+  return () => clearInterval(id);
+}
+/** La seconde en cours : stable entre deux lectures de la même seconde, comme React l'exige. */
+const second = () => Math.floor(Date.now() / 1000);
+const onServer = () => null;
 
-  useEffect(() => {
-    const tick = () => setNow(new Date());
-    const first = setTimeout(tick, 0);
-    const id = setInterval(tick, 1000);
-    return () => {
-      clearTimeout(first);
-      clearInterval(id);
-    };
-  }, []);
+/**
+ * Horloge de la console (ADR 0012) : heure de Paris, à la seconde. Rien avant l'hydratation (le
+ * serveur ne connaît pas l'heure du visiteur) ; une horloge recréée plus tard (changement de
+ * catégorie) affiche l'heure tout de suite, sans clignoter.
+ */
+export function ConsoleClock({ className }: { className?: string }) {
+  const at = useSyncExternalStore(subscribe, second, onServer);
+  const now = at === null ? null : new Date(at * 1000);
 
   return (
     <div

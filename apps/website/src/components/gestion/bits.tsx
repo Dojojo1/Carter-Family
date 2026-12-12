@@ -233,7 +233,7 @@ export function SubNav({
   return (
     <nav
       aria-label="Sections de la page"
-      className="-mt-4 flex items-center gap-6 border-b border-line"
+      className="g-still -mt-4 flex items-center gap-6 border-b border-line"
     >
       <ul className="-mb-px flex min-w-0 flex-1 gap-8 overflow-x-auto [scrollbar-width:none]">
         {items.map((item, i) => {

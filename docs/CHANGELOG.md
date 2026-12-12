@@ -5,6 +5,8 @@
 - Correction : les onglets de catégorie (Stock, Armes, Photos, La semaine, Mes actions), les types
   d'armes et les coffres rechargeaient toute la page (décor, photo et pistes repartaient de zéro).
   Ils changent maintenant la vue sur place, avec le même fondu qu'entre deux onglets.
+- Au changement de catégorie, la barre d'onglets et l'horloge restent en place (elles ne
+  clignotent plus) ; seule la vue en dessous fait le fondu.
 - Pistes néon : un tableau est contourné en entier (plus de piste entre ses colonnes).
 
 ## 2026-12-12 — Horloge dans les cadres, transitions plus douces
