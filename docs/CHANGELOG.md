@@ -1,5 +1,22 @@
 # Historique
 
+## 2026-12-12 — Banque de photos du site
+
+- Nouvel onglet « Photos » dans la gestion (droit « Gérer les photos du site », les propriétaires
+  l'ont toujours) : ajout de photos (12 photos et 25 Mo par envoi), filtre de chaque photo,
+  suppression, bouton « Importer les photos de départ ». Photos recompressées en WebP sur le serveur.
+- Filtres de la galerie réglables : ajouter, renommer, ordonner, supprimer. Les quatre filtres
+  d'origine sont créés par la migration.
+- Portraits de « La famille » : ajouter, modifier (nom, rôle, photo), ordonner, supprimer.
+- Vitrine : chaque emplacement photo (entrée, accueil, histoire, valeurs, héritage, activités) prend
+  une photo au hasard de la banque à chaque visite ; la galerie montre la banque avec ses filtres.
+  Banque vide ou base injoignable : les captures d'origine.
+- Gestion : fond en photo de la banque, tirée au hasard à chaque page (jamais deux fois de suite),
+  en couleur, montrée en entier avec une copie floue sur les bords, fondu de 1,2 s. Le marbre est
+  retiré. Banque vide : sept photos de la famille livrées avec le site.
+- `/api/images/[id]` : images de la banque et des portraits publiques ; les autres restent réservées
+  aux comptes connectés ([ADR 0020](decisions/0020-photo-bank.md)).
+
 ## 2026-12-11 — Écrans 2K et 4K
 
 - Sur les grands écrans, toute l'interface (vitrine et gestion) grandit par paliers : taille de base
