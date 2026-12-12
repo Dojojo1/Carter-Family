@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-12-12 — Pistes de la barre latérale sur les écrans bas
+
+- Sur un écran de 800 px de haut ou moins (1366 × 768, 1280 × 720), le menu de la barre latérale
+  défile : il comptait alors comme un obstacle entier et la barre perdait toutes ses pistes. Une
+  zone qui ne défile qu'en hauteur ne bloque plus que la colonne de son contenu.
+
 ## 2026-12-12 — Pistes néon : retour à la richesse d'origine, avec une logique
 
 - Quantité de pistes revenue à peu près à celle d'origine (réduite de 20 %), calculée sur la

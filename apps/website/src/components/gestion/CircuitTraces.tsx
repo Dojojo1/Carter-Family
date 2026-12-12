@@ -100,9 +100,35 @@ function obstacles(panel: HTMLElement): Rect[] {
     if (r.width < 1 || r.height < 1) return;
     out.push({ x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height });
   };
-  // une zone qui défile est un obstacle entier : son texte peut passer n'importe où dedans
+  // une zone qui défile est un obstacle : son contenu bouge sous les pistes. Si elle ne défile qu'en
+  // hauteur (le menu de la barre latérale sur un écran bas), son contenu reste dans la même colonne :
+  // seule cette colonne est bloquée, sur toute la hauteur de la zone
   const moving = scrollers(panel);
-  for (const el of moving) if (shown(el, panel)) push(el.getBoundingClientRect());
+  for (const el of moving) {
+    if (!shown(el, panel)) continue;
+    const r = el.getBoundingClientRect();
+    if (el.scrollWidth > el.clientWidth + 1) {
+      push(r);
+      continue;
+    }
+    let left = Infinity;
+    let right = -Infinity;
+    const take = (c: DOMRect) => {
+      if (c.width < 1 || c.height < 1) return;
+      left = Math.min(left, c.left);
+      right = Math.max(right, c.right);
+    };
+    const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const span = document.createRange();
+    for (let n = texts.nextNode(); n; n = texts.nextNode()) {
+      if (!n.textContent?.trim() || !n.parentElement || !shown(n.parentElement, panel)) continue;
+      span.selectNodeContents(n);
+      for (const c of span.getClientRects()) take(c);
+    }
+    for (const o of el.querySelectorAll(OBSTACLES))
+      if (shown(o, panel)) take(o.getBoundingClientRect());
+    if (right > left) push(new DOMRect(left, r.top, right - left, r.height));
+  }
   const inside = (el: Element) => moving.some((m) => m.contains(el));
   const walker = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
