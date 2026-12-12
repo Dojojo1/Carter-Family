@@ -3,7 +3,7 @@ import { backupFiles, readSnapshot } from './backup';
 import { BackupError, pushBackup, readBackupConfig, type BackupConfig } from './backup-github';
 
 /**
- * Sauvegarde vers GitHub (ADR 0021) : chaque semaine toute seule, ou à la demande dans Réglages.
+ * Sauvegarde vers GitHub (ADR 0021) : chaque jour vers 7 h (Paris), ou à la demande dans Réglages.
  * Le résultat est gardé dans les réglages pour être affiché.
  */
 
@@ -11,7 +11,6 @@ type Prisma = DatabaseConnection['prisma'];
 
 const LAST_AT = 'backup.lastAt';
 const LAST_ERROR = 'backup.lastError';
-const WEEK = 7 * 24 * 3_600_000;
 const HOUR = 3_600_000;
 
 export interface BackupStatus {
@@ -82,14 +81,39 @@ export async function runBackup(prisma: Prisma, config: BackupConfig): Promise<s
   }
 }
 
-/** Au démarrage du serveur : vérifie chaque heure si la dernière sauvegarde a plus d'une semaine. */
+/** Dernier passage de 7 h à Paris (aujourd'hui, ou hier avant 7 h), heure d'été comprise. */
+export function dailySlot(now: Date): Date {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Europe/Paris',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      timeZoneName: 'longOffset',
+    })
+      .formatToParts(now)
+      .map((part) => [part.type, part.value]),
+  );
+  const offset = String(parts.timeZoneName).replace('GMT', '') || '+00:00';
+  const slot = new Date(`${parts.year}-${parts.month}-${parts.day}T07:00:00${offset}`);
+  // avant 7 h : celui d'hier (12 h plus tôt tombe toujours hier après 7 h)
+  return slot > now ? dailySlot(new Date(now.getTime() - 12 * HOUR)) : slot;
+}
+
+/** À faire si aucune sauvegarde n'a réussi depuis le dernier passage de 7 h. */
+export const isBackupDue = (lastAt: Date | null, now: Date) => !lastAt || lastAt < dailySlot(now);
+
+/**
+ * Au démarrage du serveur : vérifie chaque heure, donc la sauvegarde part entre 7 h et 8 h ; une
+ * sauvegarde manquée (site arrêté à 7 h) part dès le redémarrage.
+ */
 export function startBackupSchedule(prisma: Prisma) {
   const config = readBackupConfig(process.env);
   if (!config) return false;
   const check = async () => {
     try {
       const { lastAt } = await backupStatus(prisma);
-      if (!lastAt || Date.now() - lastAt.getTime() >= WEEK) await runBackup(prisma, config);
+      if (isBackupDue(lastAt, new Date())) await runBackup(prisma, config);
     } catch {
       console.error('Backup check failed (database unavailable).');
     }

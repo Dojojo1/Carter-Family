@@ -8,6 +8,7 @@ import {
   type Snapshot,
 } from '../src/server/backup';
 import { pushBackup, readBackupConfig } from '../src/server/backup-github';
+import { dailySlot, isBackupDue } from '../src/server/backup-run';
 
 const TOKEN = 'github_pat_' + 'x'.repeat(30);
 
@@ -124,5 +125,33 @@ describe('push to GitHub', () => {
     expect(error).toBeInstanceOf(Error);
     expect((error as Error).message).toContain('jeton GitHub refusé');
     expect((error as Error).message).not.toContain(TOKEN);
+  });
+});
+
+describe('daily backup at 7 in Paris', () => {
+  it('finds the last 7 o’clock, winter and summer time', () => {
+    // hiver : 7 h à Paris = 6 h UTC ; été : 5 h UTC
+    expect(dailySlot(new Date('2026-12-12T10:00:00Z')).toISOString()).toBe(
+      '2026-12-12T06:00:00.000Z',
+    );
+    expect(dailySlot(new Date('2026-07-01T10:00:00Z')).toISOString()).toBe(
+      '2026-07-01T05:00:00.000Z',
+    );
+    // avant 7 h : celui de la veille
+    expect(dailySlot(new Date('2026-12-12T05:59:00Z')).toISOString()).toBe(
+      '2026-12-11T06:00:00.000Z',
+    );
+  });
+
+  it('is due once per day, and catches up a missed one', () => {
+    const at = (iso: string) => new Date(iso);
+    expect(isBackupDue(null, at('2026-12-12T03:00:00Z'))).toBe(true);
+    // faite hier à 7 h, il est 6 h 30 à Paris : pas encore
+    expect(isBackupDue(at('2026-12-11T06:10:00Z'), at('2026-12-12T05:30:00Z'))).toBe(false);
+    // 7 h passé : oui, puis plus une fois faite
+    expect(isBackupDue(at('2026-12-11T06:10:00Z'), at('2026-12-12T06:05:00Z'))).toBe(true);
+    expect(isBackupDue(at('2026-12-12T06:06:00Z'), at('2026-12-12T20:00:00Z'))).toBe(false);
+    // site arrêté plusieurs jours : rattrapée au redémarrage
+    expect(isBackupDue(at('2026-12-08T06:10:00Z'), at('2026-12-12T15:00:00Z'))).toBe(true);
   });
 });

@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-12-12 — Sauvegarde chaque jour à 7 h
+
+- La sauvegarde automatique part chaque jour entre 7 h et 8 h (heure de Paris) au lieu d'une fois
+  par semaine ; une sauvegarde manquée part toujours au redémarrage du site.
+- Première sauvegarde en ligne arrivée dans le dépôt privé (vérifiée sur GitHub).
+
 ## 2026-12-12 — Sauvegarde automatique
 
 - Chaque semaine, le site envoie toutes les données dans un dépôt GitHub privé à part

@@ -69,8 +69,8 @@ export default async function SettingsPage() {
       {backup && (
         <Section title="Sauvegarde">
           <Help>
-            Chaque semaine, toutes les données partent dans un dépôt GitHub privé (fiche 0021). Le
-            bouton en envoie une tout de suite, par exemple avant une grosse modification.
+            Chaque jour vers 7 h, toutes les données partent dans un dépôt GitHub privé (fiche
+            0021). Le bouton en envoie une tout de suite, par exemple avant une grosse modification.
           </Help>
           {backup.repo ? (
             <>

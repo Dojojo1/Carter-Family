@@ -25,7 +25,7 @@ HTTPS : utiliser un vrai nom de domaine (enregistrement A vers le serveur, ports
 Let's Encrypt limite les domaines `sslip.io` : le proxy sert alors un certificat par défaut non reconnu.
 
 PostgreSQL : ressource privée, jamais publiée ; `DATABASE_URL` uniquement dans la ressource website.
-Sauvegarde ([ADR 0021](../../docs/decisions/0021-backup-to-github.md)) : chaque semaine vers un dépôt
+Sauvegarde ([ADR 0021](../../docs/decisions/0021-backup-to-github.md)) : chaque jour vers 7 h vers un dépôt
 GitHub privé à part. `BACKUP_GITHUB_REPO` = `propriétaire/nom` ; `BACKUP_GITHUB_TOKEN` = jeton
 « fine-grained » limité à ce dépôt, permission Contents en lecture et écriture. Restauration :
 cloner ce dépôt, puis `pnpm db:restore <dossier>` sur une base neuve (migrations appliquées).

@@ -38,7 +38,7 @@ connexion par Discord avec création automatique du membre et grade du rôle le 
 Le bot tient grades et accès à jour et coupe qui perd le rôle ([ADR 0019](decisions/0019-bot-cuts-access.md)).
 Banque de photos partagée par la vitrine et le fond de la gestion, filtres de galerie et portraits
 réglables depuis l'onglet « Photos » ([ADR 0020](decisions/0020-photo-bank.md)).
-Sauvegarde automatique chaque semaine vers un dépôt GitHub privé à part, bouton et état dans Réglages,
+Sauvegarde automatique chaque jour vers 7 h vers un dépôt GitHub privé à part, bouton et état dans Réglages,
 restauration `pnpm db:restore` ([ADR 0021](decisions/0021-backup-to-github.md)) ; en attente du dépôt
 et du jeton dans Coolify.
 Contrats garage, catégories et photos des coffres ([ADR 0013](decisions/0013-warehouse-categories-contracts.md)).
