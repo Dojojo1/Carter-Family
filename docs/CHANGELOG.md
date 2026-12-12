@@ -1,5 +1,16 @@
 # Historique
 
+## 2026-12-12 — Horloge dans les cadres, transitions plus douces
+
+- L'heure n'a plus de cadre à elle : elle se range à droite de la barre du haut du premier cadre de
+  l'onglet (titre, menu, chiffres ou onglets).
+- Correction : au changement de page, les pistes néon traversaient le texte (le contenu en plein
+  fondu était pris pour absent), puis se recalaient. Elles contournent le texte dès le départ et
+  apparaissent en fondu.
+- Environ 20 % de pistes en moins dans les cadres ; la barre latérale ne change pas.
+- Photo du fond : la nouvelle se fond par-dessus l'ancienne, sans creux sombre au milieu.
+- Barre de défilement du menu latéral masquée (le menu défile toujours).
+
 ## 2026-12-12 — Cadres en verre, en-têtes allégés
 
 - Cadres de la gestion en verre clair : la photo du fond reste reconnaissable derrière (flou

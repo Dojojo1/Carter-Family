@@ -1,15 +1,16 @@
 import type { ReactNode } from 'react';
+import { cn } from '@/utils/cn';
 import { ConsoleClock } from './ConsoleClock';
 
+/** Titre des onglets, pour les lecteurs d'écran seulement : le menu dit déjà où l'on est. */
+export function PageTitle({ title }: { title: ReactNode }) {
+  return <h1 className="sr-only">{title}</h1>;
+}
+
 /**
- * En-tête des onglets : un petit cadre avec la date et l'heure, à droite. Le menu dit déjà où l'on
- * est ; le titre reste pour les lecteurs d'écran. En disposition dock, l'horloge est dans le dock.
+ * Date et heure, rangées à droite de la barre du haut du premier cadre de la page (titre de
+ * section, menu, chiffres ou onglets). En disposition dock, l'horloge est dans le dock.
  */
-export function PageClock({ title }: { title: ReactNode }) {
-  return (
-    <header className="g-page-clock g-glass g-traced relative self-end rounded-[0.875rem] px-6 py-3">
-      <h1 className="sr-only">{title}</h1>
-      <ConsoleClock />
-    </header>
-  );
+export function PageClock({ className }: { className?: string }) {
+  return <ConsoleClock className={cn('g-page-clock shrink-0', className)} />;
 }

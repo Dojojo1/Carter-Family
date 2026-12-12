@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { saveSettings } from '@/app/gestion/settings-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import { Field, Help } from '@/components/gestion/bits';
-import { PageClock } from '@/components/gestion/PageClock';
+import { PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
 import { inputClass } from '@/components/gestion/styles';
 import { requireAccount, requireDatabase } from '@/server/session';
@@ -30,11 +30,11 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <PageClock title="Réglages" />
+      <PageTitle title="Réglages" />
 
       <ActionForm action={saveSettings} submit="Enregistrer les réglages" reset={false}>
-        {GROUPS.map((group) => (
-          <Section key={group.title} title={group.title}>
+        {GROUPS.map((group, i) => (
+          <Section key={group.title} title={group.title} clock={i === 0}>
             <Help>{group.help}</Help>
             <div className="grid gap-4 sm:grid-cols-2">
               {group.keys.map((key) => (

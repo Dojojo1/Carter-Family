@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { deleteAccount, deleteMember, setOwner } from '@/app/gestion/actions';
 import { Section } from '@/components/gestion/Panel';
-import { PageClock } from '@/components/gestion/PageClock';
+import { PageClock, PageTitle } from '@/components/gestion/PageClock';
 import { Avatar } from '@/components/gestion/PersonalSpace';
 import {
   DiscordUserForm,
@@ -59,7 +59,7 @@ export default async function MembersPage() {
 
   return (
     <>
-      <PageClock title="Membres" />
+      <PageTitle title="Membres" />
 
       {editable && (
         // Menu déroulant fermé par défaut : la liste passe en premier.
@@ -73,6 +73,7 @@ export default async function MembersPage() {
               <path d="M9 6l6 6-6 6" />
             </svg>
             Ajouter un membre
+            <PageClock className="ml-auto max-sm:hidden" />
           </summary>
           <div className="border-t border-line p-5">
             <MemberForm grades={grades} />
@@ -81,6 +82,7 @@ export default async function MembersPage() {
       )}
 
       <Section
+        clock={!editable}
         title="Liste"
         action={<span className="text-xs tabular-nums text-mute">{members.length}</span>}
         flush

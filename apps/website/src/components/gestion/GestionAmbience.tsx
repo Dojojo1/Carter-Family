@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { cn } from '@/utils/cn';
 import { CircuitTraces } from './CircuitTraces';
 
 /** Une autre photo que la précédente, au hasard. */
@@ -21,7 +22,8 @@ export function GestionAmbience({ photos }: { photos: string[] }) {
   const path = usePathname();
   const lastPath = useRef(path);
   // Photos déjà montrées : gardées dans la page, le fondu part toujours d'une image chargée.
-  const [scene, setScene] = useState({ shown: 0, loaded: [0] });
+  // La précédente reste pleine sous la nouvelle pendant le fondu : pas de creux sombre au milieu.
+  const [scene, setScene] = useState({ shown: 0, previous: -1, loaded: [0] });
   useEffect(() => {
     if (lastPath.current === path) return;
     lastPath.current = path;
@@ -37,8 +39,9 @@ export function GestionAmbience({ photos }: { photos: string[] }) {
       .catch(() => undefined)
       .then(() => {
         if (cancelled) return;
-        setScene(({ loaded }) => ({
+        setScene(({ shown, loaded }) => ({
           shown: next,
+          previous: shown,
           loaded: loaded.includes(next) ? loaded : [...loaded, next],
         }));
       });
@@ -84,7 +87,14 @@ export function GestionAmbience({ photos }: { photos: string[] }) {
           const src = photos[i];
           if (!src) return null;
           return (
-            <div key={src} className={i === scene.shown ? 'g-fam g-fam-on' : 'g-fam'}>
+            <div
+              key={src}
+              className={cn(
+                'g-fam',
+                i === scene.shown && 'g-fam-on',
+                i === scene.previous && 'g-fam-prev',
+              )}
+            >
               {/* eslint-disable-next-line @next/next/no-img-element -- photos déjà en WebP, servies telles quelles */}
               <img src={src} alt="" decoding="async" className="g-fam-blur" />
               {/* eslint-disable-next-line @next/next/no-img-element -- photos déjà en WebP, servies telles quelles */}

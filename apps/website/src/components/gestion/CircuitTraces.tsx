@@ -31,13 +31,13 @@ type Rect = { x: number; y: number; w: number; h: number };
 let panelCount = 0;
 
 /**
- * Les menus fermés (cachés, ou transparents à l'intérieur du cadre) ne gênent pas les pistes. Le
- * fondu d'entrée de page joue sur un parent du cadre : il n'est pas pris en compte.
+ * Les menus fermés (cachés, ou transparents à l'intérieur du cadre) ne gênent pas les pistes. Un
+ * contenu transparent parce qu'il est en plein fondu d'entrée compte, lui : il va apparaître.
  */
 function shown(el: Element, panel: Element) {
   if (!el.checkVisibility({ visibilityProperty: true })) return false;
   for (let e: Element | null = el; e && e !== panel; e = e.parentElement)
-    if (getComputedStyle(e).opacity === '0') return false;
+    if (getComputedStyle(e).opacity === '0' && !e.getAnimations().length) return false;
   return true;
 }
 
@@ -305,6 +305,9 @@ function draw(panel: HTMLElement) {
   // trois troncs qui traversent le cadre, puis des branches et des rameaux de plus en plus fins
   {
     const rand = seeded(W * 7919 + H);
+    // cadre en hauteur (barre latérale) : les troncs descendent, avec toutes leurs branches ;
+    // ailleurs ils traversent, avec un peu moins de branches pour ne pas charger le contenu
+    const tall = H > W * 1.5;
     const grow = (start: number, goal: number, level: number) => {
       const cells = route(mem, blocked, cols, rows, start, goal, level > 0);
       if (!cells || cells.length < (level ? 5 : 10)) return;
@@ -317,7 +320,7 @@ function draw(panel: HTMLElement) {
         length += Math.hypot(pts[i]![0]! - pts[i - 1]![0]!, pts[i]![1]! - pts[i - 1]![1]!);
       paths.push({ d, start: pts[0]!, end: pts.at(-1)!, level, length });
       if (level >= 2) return;
-      const n = level === 0 ? 9 : 3;
+      const n = level === 0 ? (tall ? 9 : 7) : 3;
       for (let k = 0; k < n; k++) {
         const at = cells[Math.floor(cells.length * (0.12 + (0.8 * (k + rand() * 0.7)) / n))]!;
         const x = (at % cols) * CELL;
@@ -328,19 +331,17 @@ function draw(panel: HTMLElement) {
         if (target >= 0) grow(at, target, level + 1);
       }
     };
-    // cadre en hauteur (barre latérale) : les troncs descendent ; sinon ils traversent
-    const trunks =
-      H > W * 1.5
-        ? ([
-            [W - 2, 1, W * 0.75, H * 0.88],
-            [1, H * 0.2, W * 0.85, H * 0.5],
-            [W - 2, H * 0.6, W * 0.2, H * 0.9],
-          ] as const)
-        : ([
-            [W - 1, H * 0.2, W * 0.06, H * 0.5],
-            [1, H * 0.85, W * 0.94, H * 0.6],
-            [W * 0.5, 1, W * 0.62, H - 2],
-          ] as const);
+    const trunks = tall
+      ? ([
+          [W - 2, 1, W * 0.75, H * 0.88],
+          [1, H * 0.2, W * 0.85, H * 0.5],
+          [W - 2, H * 0.6, W * 0.2, H * 0.9],
+        ] as const)
+      : ([
+          [W - 1, H * 0.2, W * 0.06, H * 0.5],
+          [1, H * 0.85, W * 0.94, H * 0.6],
+          [W * 0.5, 1, W * 0.62, H - 2],
+        ] as const);
     for (const [sx, sy, tx, ty] of trunks) {
       const start = free(sx, sy);
       const goal = free(tx, ty);
@@ -355,6 +356,9 @@ function draw(panel: HTMLElement) {
     svg.setAttribute('aria-hidden', 'true');
     panel.append(svg);
   }
+  // les pistes apparaissent en douceur, avec le contenu
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: 'ease-out' });
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const id = (svg.dataset.id ||= String(++panelCount));
   const grad = (p: (typeof paths)[number], name: string, color: string) =>

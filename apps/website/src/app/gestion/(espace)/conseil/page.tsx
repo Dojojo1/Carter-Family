@@ -7,7 +7,7 @@ import {
   savePermissions,
 } from '@/app/gestion/actions';
 import { GradeCreateForm, Submit } from '@/components/gestion/forms';
-import { PageClock } from '@/components/gestion/PageClock';
+import { PageClock, PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
 import { dangerButtonClass, inputClass } from '@/components/gestion/styles';
 import { PERMISSIONS, type Permission } from '@/server/permissions';
@@ -63,7 +63,7 @@ export default async function AccessCouncilPage() {
 
   return (
     <>
-      <PageClock title="Le conseil des Accès" />
+      <PageTitle title="Le conseil des Accès" />
 
       {/* Menu déroulant : les rôles du serveur à retenir comme grades. */}
       <details className="group g-glass g-traced relative rounded-[0.875rem]">
@@ -79,6 +79,7 @@ export default async function AccessCouncilPage() {
             Rôles de la famille — <b className="font-medium tabular-nums">{gradeRoleCount}</b>
             <span className="text-mute"> retenus sur {roles.length}</span>
           </span>
+          <PageClock className="ml-auto max-sm:hidden" />
         </summary>
         <div className="border-t border-line p-5">
           {roles.length === 0 ? (

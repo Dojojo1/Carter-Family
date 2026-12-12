@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/utils/cn';
+import { PageClock } from './PageClock';
 import { inputClass, labelClass } from './styles';
 
 /** Petits éléments partagés par les onglets de la gestion. */
@@ -31,10 +32,16 @@ export function Stat({
   );
 }
 
-export function StatGrid({ children }: { children: ReactNode }) {
+/** `clock` : premier cadre de l'onglet, la date et l'heure en haut à droite. */
+export function StatGrid({ children, clock = false }: { children: ReactNode; clock?: boolean }) {
   return (
-    <div className="g-glass g-stats relative grid grid-cols-2 rounded-[0.875rem] px-5 py-2 sm:px-7 lg:grid-cols-4">
-      {children}
+    <div className="g-glass relative rounded-[0.875rem] px-5 py-2 sm:px-7">
+      {clock && (
+        <div className="flex justify-end border-b border-white/10 pb-1 pt-2">
+          <PageClock />
+        </div>
+      )}
+      <div className="g-stats grid grid-cols-2 lg:grid-cols-4">{children}</div>
     </div>
   );
 }
@@ -211,6 +218,7 @@ export function SubNav({
   current,
   items,
   hash = '',
+  clock = false,
 }: {
   base: string;
   /** Ancre ajoutée aux liens (`#liste`), pour rester sur la liste quand elle est bas de page. */
@@ -218,10 +226,15 @@ export function SubNav({
   current: string;
   /** `alert` : le nombre s'affiche en rouge (il signale un problème). */
   items: { key: string; label: string; count?: number | undefined; alert?: boolean }[];
+  /** Premier bloc de l'onglet : la date et l'heure à droite des onglets. */
+  clock?: boolean;
 }) {
   return (
-    <nav aria-label="Sections de la page" className="-mt-4 border-b border-line">
-      <ul className="-mb-px flex gap-8 overflow-x-auto [scrollbar-width:none]">
+    <nav
+      aria-label="Sections de la page"
+      className="-mt-4 flex items-center gap-6 border-b border-line"
+    >
+      <ul className="-mb-px flex min-w-0 flex-1 gap-8 overflow-x-auto [scrollbar-width:none]">
         {items.map((item, i) => {
           const active = item.key === current;
           return (
@@ -252,6 +265,7 @@ export function SubNav({
           );
         })}
       </ul>
+      {clock && <PageClock className="max-sm:hidden" />}
     </nav>
   );
 }

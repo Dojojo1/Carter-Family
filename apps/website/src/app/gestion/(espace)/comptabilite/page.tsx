@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { addLaundering, addLedgerEntry, deleteLedgerEntry } from '@/app/gestion/accounting-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import { Badge, Empty, Field, Select, Stat, StatGrid, Table } from '@/components/gestion/bits';
-import { PageClock } from '@/components/gestion/PageClock';
+import { PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
 import { dangerButtonClass, inputClass } from '@/components/gestion/styles';
 import { dollars, LEDGER_LABELS, MONEY_LABELS } from '@/config/management-labels';
@@ -60,9 +60,9 @@ export default async function AccountingPage() {
 
   return (
     <>
-      <PageClock title="Comptabilité" />
+      <PageTitle title="Comptabilité" />
 
-      <StatGrid>
+      <StatGrid clock>
         <Stat
           label="Entrées (semaine)"
           value={dollars(thisWeek.income)}

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { deleteContract, saveContract } from '@/app/gestion/contract-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import { Badge, Disclosure, Empty, Field, options, Select } from '@/components/gestion/bits';
-import { PageClock } from '@/components/gestion/PageClock';
+import { PageClock, PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
 import { dangerButtonClass, inputClass, textareaClass } from '@/components/gestion/styles';
 import { CONTRACT_STATUS_LABELS, dollars } from '@/config/management-labels';
@@ -128,7 +128,7 @@ export default async function ContractsPage() {
 
   return (
     <>
-      <PageClock title="Contrats" />
+      <PageTitle title="Contrats" />
 
       {manage && (
         <details className="group g-glass g-traced relative rounded-[0.875rem]">
@@ -141,6 +141,7 @@ export default async function ContractsPage() {
               <path d="M9 6l6 6-6 6" />
             </svg>
             Ajouter un contrat
+            <PageClock className="ml-auto max-sm:hidden" />
           </summary>
           <div className="border-t border-white/10 p-5">
             <ActionForm action={saveContract} submit="Ajouter le contrat" success="Contrat ajouté.">
@@ -151,6 +152,7 @@ export default async function ContractsPage() {
       )}
 
       <Section
+        clock={!manage}
         title="Contrats garage"
         action={
           <span className="tabular-nums">

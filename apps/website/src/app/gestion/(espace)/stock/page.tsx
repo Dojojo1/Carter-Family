@@ -21,7 +21,7 @@ import {
   SubNav,
   Table,
 } from '@/components/gestion/bits';
-import { PageClock } from '@/components/gestion/PageClock';
+import { PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
 import { dangerButtonClass, inputClass } from '@/components/gestion/styles';
 import {
@@ -179,9 +179,10 @@ export default async function StockPage({
 
   return (
     <>
-      <PageClock title="Stock" />
+      <PageTitle title="Stock" />
 
       <SubNav
+        clock
         base="/gestion/stock"
         current={view}
         items={[

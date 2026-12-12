@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { saveWeapon } from '@/app/gestion/weapon-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import { Empty, Field, Select, SubNav } from '@/components/gestion/bits';
-import { PageClock } from '@/components/gestion/PageClock';
+import { PageTitle } from '@/components/gestion/PageClock';
 import { WeaponLine } from '@/components/gestion/WeaponLine';
 import { Section } from '@/components/gestion/Panel';
 import { inputClass, weaponColumns } from '@/components/gestion/styles';
@@ -181,9 +181,10 @@ export default async function WeaponsPage({
 
   return (
     <>
-      <PageClock title="Armes" />
+      <PageTitle title="Armes" />
 
       <SubNav
+        clock
         base="/gestion/armes"
         current={view}
         items={[

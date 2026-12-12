@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { cn } from '@/utils/cn';
 import { backdropPhotos } from '@/server/photo-bank';
 import { GestionAmbience } from './GestionAmbience';
+import { PageClock } from './PageClock';
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 
@@ -60,6 +61,7 @@ export function Section({
   children,
   className,
   fill = false,
+  clock = false,
 }: {
   id?: string;
   title: ReactNode;
@@ -69,6 +71,8 @@ export function Section({
   className?: string | undefined;
   /** Sur grand écran, le contenu prend toute la hauteur du bloc (accueil). */
   fill?: boolean;
+  /** Premier cadre de l'onglet : la date et l'heure à droite du titre. */
+  clock?: boolean;
 }) {
   return (
     <section
@@ -79,8 +83,13 @@ export function Section({
         <h2 className="g-metal font-didone text-[2rem] leading-tight tracking-[-0.01em]">
           {title}
         </h2>
-        {action && (
-          <div className="text-[0.72rem] uppercase tracking-[0.18em] text-mute">{action}</div>
+        {(action || clock) && (
+          <div className="flex items-baseline gap-6">
+            {action && (
+              <div className="text-[0.72rem] uppercase tracking-[0.18em] text-mute">{action}</div>
+            )}
+            {clock && <PageClock />}
+          </div>
         )}
       </div>
       <div className={cn('pt-6', fill && 'xl:min-h-0 xl:flex-1')}>{children}</div>

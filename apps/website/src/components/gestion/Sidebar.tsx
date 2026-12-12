@@ -102,7 +102,10 @@ export function GestionShell({ links, username, role, logout, photos, children }
             className="mx-auto h-auto w-[11rem] drop-shadow-[0_0_1.125rem_rgba(216,180,106,0.25)]"
           />
         </Link>
-        <nav aria-label="Gestion" className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+        <nav
+          aria-label="Gestion"
+          className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 [scrollbar-width:none]"
+        >
           <ul className="flex flex-col gap-0.5">
             {links.map((link) => {
               const active = isActive(pathname, link.href);

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { saveQuotas } from '@/app/gestion/quota-actions';
 import { Empty, Help, SubNav, Table } from '@/components/gestion/bits';
 import { Submit } from '@/components/gestion/forms';
-import { PageClock } from '@/components/gestion/PageClock';
+import { PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
 import { Cell, QuotaCell } from '@/components/gestion/WeekCells';
 import { inputClass } from '@/components/gestion/styles';
@@ -36,9 +36,10 @@ export default async function WeekPage({
 
   return (
     <>
-      <PageClock title="La semaine" />
+      <PageTitle title="La semaine" />
 
       <SubNav
+        clock
         base="/gestion/semaine"
         current={past ? 'passee' : 'cette'}
         items={[

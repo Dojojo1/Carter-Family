@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { HeistRecap } from '@/components/gestion/HeistRecap';
 import { NoteFlow } from '@/components/gestion/NoteFlow';
-import { PageClock } from '@/components/gestion/PageClock';
+import { PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
 import { loadWeekHeists } from '@/server/dashboard';
 import { can } from '@/server/permissions';
@@ -33,10 +33,10 @@ export default async function HeistsPage() {
 
   return (
     <>
-      <PageClock title="Braquages" />
+      <PageTitle title="Braquages" />
 
       {canNote && (
-        <Section id="noter" title="Noter un braquage">
+        <Section id="noter" title="Noter un braquage" clock>
           <NoteFlow
             kinds={['HEIST']}
             items={[]}
@@ -46,6 +46,7 @@ export default async function HeistsPage() {
       )}
 
       <Section
+        clock={!canNote}
         title="Cette semaine"
         action={
           <span className="text-[0.82rem] tabular-nums text-mute">

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { deleteActivity } from '@/app/gestion/activity-actions';
 import { Empty, Stat, StatGrid, SubNav } from '@/components/gestion/bits';
 import { NoteFlow } from '@/components/gestion/NoteFlow';
-import { PageClock } from '@/components/gestion/PageClock';
+import { PageTitle } from '@/components/gestion/PageClock';
 import { Section, frameClass } from '@/components/gestion/Panel';
 import { dangerButtonClass } from '@/components/gestion/styles';
 import { ACTIVITY_LABELS, count, dollars } from '@/config/management-labels';
@@ -132,9 +132,9 @@ export default async function MyActionsPage({
 
   return (
     <>
-      <PageClock title={`Mes actions, ${name}`} />
+      <PageTitle title={`Mes actions, ${name}`} />
 
-      <StatGrid>
+      <StatGrid clock>
         <Stat label="Rapporté" value={dollars(brought)} note="Cette semaine, hors transacs" />
         <Stat label="Actions" value={count(myWeek.length)} note="Notées cette semaine" />
       </StatGrid>

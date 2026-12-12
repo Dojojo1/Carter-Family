@@ -15,7 +15,7 @@ import {
 } from '@/app/gestion/photo-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import { Disclosure, Empty, Field, Help, Select, SubNav } from '@/components/gestion/bits';
-import { PageClock } from '@/components/gestion/PageClock';
+import { PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
 import { PhotoCategory } from '@/components/gestion/PhotoCategory';
 import { dangerButtonClass, inputClass } from '@/components/gestion/styles';
@@ -80,9 +80,10 @@ export default async function PhotosPage({
 
   return (
     <>
-      <PageClock title="Photos" />
+      <PageTitle title="Photos" />
 
       <SubNav
+        clock
         base="/gestion/photos"
         current={view}
         items={[
