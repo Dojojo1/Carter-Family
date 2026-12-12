@@ -33,7 +33,7 @@ export function Stat({
 
 export function StatGrid({ children }: { children: ReactNode }) {
   return (
-    <div className="g-glass g-corners g-stats relative grid grid-cols-2 rounded-[0.875rem] px-5 py-2 sm:px-7 lg:grid-cols-4">
+    <div className="g-glass g-stats relative grid grid-cols-2 rounded-[0.875rem] px-5 py-2 sm:px-7 lg:grid-cols-4">
       {children}
     </div>
   );

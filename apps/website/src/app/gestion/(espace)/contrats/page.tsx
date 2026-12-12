@@ -134,7 +134,7 @@ export default async function ContractsPage() {
       </PageHero>
 
       {manage && (
-        <details className="group g-glass g-corners relative rounded-[0.875rem]">
+        <details className="group g-glass g-traced relative rounded-[0.875rem]">
           <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 rounded-[0.875rem] px-5 text-[0.98rem] transition-[background-color] duration-150 hover:bg-or/[0.07] [&::-webkit-details-marker]:hidden">
             <svg
               viewBox="0 0 24 24"

@@ -244,41 +244,54 @@ html:has(.gestion-root) {
   -webkit-mask-composite: xor;
   mask-composite: exclude;
 }
-/* Coins de visée (HUD) de la console : haut-gauche et bas-droite, qui grandissent en or au survol. */
-.g-corners {
-  --g-c: 0.875rem;
-  --g-cc: rgba(255, 255, 255, 0.28);
-  background-image:
-    linear-gradient(var(--g-cc), var(--g-cc)), linear-gradient(var(--g-cc), var(--g-cc)),
-    linear-gradient(var(--g-cc), var(--g-cc)), linear-gradient(var(--g-cc), var(--g-cc));
-  background-repeat: no-repeat;
-  background-size:
-    var(--g-c) 1px,
-    1px var(--g-c),
-    var(--g-c) 1px,
-    1px var(--g-c);
-  background-position:
-    0.75rem 0.75rem,
-    0.75rem 0.75rem,
-    calc(100% - 0.75rem) calc(100% - 0.75rem),
-    calc(100% - 0.75rem) calc(100% - 0.75rem);
-  transition:
-    --g-c 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-    --g-cc 0.4s ease;
+/* Pistes néon ramifiées, tracées par CircuitTraces sous le contenu des cadres et de la barre
+   latérale : elles contournent le texte et les zones qui défilent. */
+.g-trace-svg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+  fill: none;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
 }
-.g-corners:hover {
-  --g-c: 2.125rem;
-  --g-cc: var(--g-gold);
+.g-trace-halo {
+  stroke-width: 5;
+  opacity: 0.85;
+  filter: blur(2.5px);
 }
-@property --g-c {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 14px;
+.g-trace-core {
+  stroke-width: 1.4;
 }
-@property --g-cc {
-  syntax: '<color>';
-  inherits: false;
-  initial-value: rgba(255, 255, 255, 0.28);
+.g-trace-pulse {
+  stroke: #fff;
+  stroke-width: 2.2;
+  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px rgba(255, 190, 100, 0.9));
+}
+/* Branches (l1) et rameaux (l2), plus fins que le tronc. */
+.g-trace-halo .l1 {
+  stroke-width: 3.5;
+}
+.g-trace-halo .l2 {
+  stroke-width: 2.4;
+}
+.g-trace-core .l1 {
+  stroke-width: 1.1;
+}
+.g-trace-core .l2 {
+  stroke-width: 0.8;
+}
+.g-trace-pulse .l1 {
+  stroke-width: 1.6;
+}
+@media (prefers-reduced-motion: reduce) {
+  .g-trace-pulse {
+    display: none;
+  }
 }
 
 /* Voyant doré de l'onglet actif. */
@@ -341,7 +354,6 @@ html:has(.gestion-root) {
   .g-boot {
     display: none;
   }
-  .g-corners,
   .g-btn-white::after,
   .gestion-photo {
     transition: none;
@@ -376,13 +388,45 @@ html:has(.gestion-root) {
   text-shadow: 0 0 24px rgba(255, 77, 94, 0.5);
 }
 /* Cadran de la semaine : l'arc se trace à l'arrivée, l'arc extérieur tourne lentement. */
-.g-ring-progress {
-  filter: drop-shadow(0 0 6px rgba(216, 180, 106, 0.6));
-  animation: g-ring-draw 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards;
-}
 @keyframes g-ring-draw {
   from {
     stroke-dasharray: 0 var(--g-ring-len);
+  }
+}
+/* Cadran « Tron » : cœur blanc chaud sur un halo orangé, étincelle sur l'arc. */
+.g-ring-progress {
+  stroke: #ffb347;
+  stroke-width: 7;
+  opacity: 0.75;
+  filter: blur(2.5px) drop-shadow(0 0 10px rgba(255, 170, 70, 0.9));
+  animation: g-ring-draw 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards;
+}
+.g-ring-core {
+  filter: drop-shadow(0 0 2px #fff);
+  animation: g-ring-draw 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards;
+}
+.g-ring-spark {
+  filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px rgba(255, 190, 100, 1));
+  animation: g-ring-spark 3.5s cubic-bezier(0.45, 0, 0.55, 1) 2s infinite;
+}
+@keyframes g-ring-spark {
+  from {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  10%,
+  85% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: calc(var(--g-ring-done) * -1px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .g-ring-core,
+  .g-ring-spark {
+    animation: none;
   }
 }
 .g-ring-spin {

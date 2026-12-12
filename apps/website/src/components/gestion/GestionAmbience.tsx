@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { CircuitTraces } from './CircuitTraces';
 
 /** Une autre photo que la précédente, au hasard. */
 function pick(count: number, previous: number) {
@@ -93,6 +94,7 @@ export function GestionAmbience({ photos }: { photos: string[] }) {
         })}
       </div>
       <div aria-hidden className="g-grain" />
+      <CircuitTraces />
     </>
   );
 }

@@ -87,7 +87,7 @@ export function GestionShell({ links, username, role, logout, photos, children }
   return (
     <div className="gestion-root min-h-dvh antialiased lg:grid lg:grid-cols-[18.75rem_minmax(0,1fr)]">
       <GestionAmbience photos={photos} />
-      <aside className="sticky top-0 hidden h-dvh flex-col bg-[rgba(16,15,17,0.52)] backdrop-blur-[1.375rem] backdrop-saturate-[1.4] lg:flex">
+      <aside className="g-side sticky top-0 hidden h-dvh flex-col bg-[rgba(16,15,17,0.52)] backdrop-blur-[1.375rem] backdrop-saturate-[1.4] lg:flex">
         <Link
           href="/gestion"
           aria-label="Carter Family, accueil de la gestion"

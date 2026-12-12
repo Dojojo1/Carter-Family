@@ -49,7 +49,7 @@ export function WeekRing({
           <linearGradient id="g-ring-gold" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#fff0bf" />
             <stop offset=".45" stopColor="#d8b46a" />
-            <stop offset=".6" stopColor="#8a6a2c" />
+            <stop offset=".6" stopColor="#c99d48" />
             <stop offset="1" stopColor="#f7e4a6" />
           </linearGradient>
         </defs>
@@ -60,7 +60,7 @@ export function WeekRing({
             y1={t.y1}
             x2={t.x2}
             y2={t.y2}
-            stroke={t.major ? 'rgba(255,255,255,.45)' : 'rgba(255,255,255,.14)'}
+            stroke={t.major ? 'rgba(255,240,200,.7)' : 'rgba(255,240,200,.24)'}
             strokeWidth={t.major ? 1.5 : 1}
           />
         ))}
@@ -79,11 +79,38 @@ export function WeekRing({
           r={R}
           fill="none"
           stroke="url(#g-ring-gold)"
-          strokeWidth="2.5"
+          strokeWidth="3.5"
           strokeLinecap="round"
           transform="rotate(-90 200 200)"
           strokeDasharray={`${done} ${CIRCUMFERENCE}`}
           style={{ ['--g-ring-len' as string]: CIRCUMFERENCE }}
+        />
+        <circle
+          className="g-ring-core"
+          cx="200"
+          cy="200"
+          r={R}
+          fill="none"
+          stroke="#fff3d0"
+          strokeWidth="1.3"
+          strokeLinecap="round"
+          transform="rotate(-90 200 200)"
+          strokeDasharray={`${done} ${CIRCUMFERENCE}`}
+          style={{ ['--g-ring-len' as string]: CIRCUMFERENCE }}
+        />
+        {/* Style « Tron » : étincelle qui parcourt l'arc. */}
+        <circle
+          className="g-ring-spark"
+          cx="200"
+          cy="200"
+          r={R}
+          fill="none"
+          stroke="#fff"
+          strokeWidth="3"
+          strokeLinecap="round"
+          transform="rotate(-90 200 200)"
+          strokeDasharray={`14 ${CIRCUMFERENCE}`}
+          style={{ ['--g-ring-done' as string]: Math.max(0, done - 14) }}
         />
         <circle
           cx="200"
@@ -99,7 +126,7 @@ export function WeekRing({
             cy="200"
             r="186"
             fill="none"
-            stroke="rgba(255,255,255,.28)"
+            stroke="rgba(246,217,142,.55)"
             strokeDasharray="40 260 12 300"
           />
         </g>
@@ -108,7 +135,7 @@ export function WeekRing({
         <p className="font-console text-[0.62rem] uppercase tracking-[0.22em] text-mute">{label}</p>
         <p
           className={cn(
-            'g-gold mb-1 mt-2 font-didone leading-none tracking-[-0.02em] drop-shadow-[0_0_1.625rem_rgba(216,180,106,0.25)]',
+            'g-gold mb-1 mt-2 font-didone leading-none tracking-[-0.02em] drop-shadow-[0_0_1.25rem_rgba(240,200,120,0.6)]',
             small ? 'text-[3rem]' : 'text-[3.6rem] sm:text-[4.2rem]',
           )}
         >

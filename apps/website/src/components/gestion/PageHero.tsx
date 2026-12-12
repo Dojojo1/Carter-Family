@@ -30,7 +30,7 @@ export function PageHero({
   return (
     <header
       className={cn(
-        'g-glass g-corners relative grid items-end rounded-[0.875rem] px-5 sm:px-9 xl:grid-cols-[minmax(0,1fr)_auto]',
+        'g-glass g-traced relative grid items-end rounded-[0.875rem] px-5 sm:px-9 xl:grid-cols-[minmax(0,1fr)_auto]',
         compact ? 'gap-6 py-6 sm:py-6 xl:items-center' : 'gap-6 py-6 sm:py-7',
       )}
     >

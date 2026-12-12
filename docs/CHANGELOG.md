@@ -1,5 +1,16 @@
 # Historique
 
+## 2026-12-12 — Pistes néon « Tron » dans la gestion
+
+- Dans chaque cadre de la gestion, la barre latérale et la carte de connexion : pistes lumineuses
+  dorées façon circuit imprimé (lignes droites, coins à 45°). Trois troncs traversent le cadre et se
+  divisent en branches et en rameaux plus fins ; des éclats de lumière y circulent (coupés si le
+  système demande moins d'animations).
+- Les pistes contournent toujours le texte, les boutons, les images et les zones qui défilent
+  (tableaux) : rien n'est jamais caché. Elles se recalculent seulement quand un cadre change.
+- Le contour et les coins de visée des cadres sont retirés. Cadran de la semaine plus lumineux, au
+  style « Tron » (cœur blanc chaud, halo orangé, étincelle sur l'arc).
+
 ## 2026-12-12 — Changement d'onglet plus doux
 
 - Gestion : chaque onglet arrive en fondu (0,6 s, léger glissement) au lieu de remplacer la page d'un

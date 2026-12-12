@@ -1,0 +1,434 @@
+'use client';
+
+import { useEffect } from 'react';
+
+/**
+ * Pistes néon « Tron » ramifiées, tracées sous le contenu des cadres et de la barre latérale.
+ * Chaque cadre est découpé en grille ; le texte, les boutons, les images et les zones qui défilent
+ * y sont des obstacles (avec une marge). Trois troncs traversent le cadre, puis se divisent en
+ * branches et en rameaux, en lignes droites aux coins coupés à 45°, comme un circuit imprimé.
+ * Recalculé seulement quand la mise en page d'un cadre change.
+ */
+
+const CELL = 8;
+const MARGIN = 10;
+const TRACED = '.g-traced, .g-side';
+const OBSTACLES = 'img,svg:not(.g-trace-svg),input,select,textarea,button,canvas,video,summary';
+const NS = 'http://www.w3.org/2000/svg';
+const DIRS = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+  [1, 1],
+  [1, -1],
+  [-1, 1],
+  [-1, -1],
+] as const;
+
+type Rect = { x: number; y: number; w: number; h: number };
+
+let panelCount = 0;
+
+/**
+ * Les menus fermés (cachés, ou transparents à l'intérieur du cadre) ne gênent pas les pistes. Le
+ * fondu d'entrée de page joue sur un parent du cadre : il n'est pas pris en compte.
+ */
+function shown(el: Element, panel: Element) {
+  if (!el.checkVisibility({ visibilityProperty: true })) return false;
+  for (let e: Element | null = el; e && e !== panel; e = e.parentElement)
+    if (getComputedStyle(e).opacity === '0') return false;
+  return true;
+}
+
+/** Zones qui défilent dans le cadre (tableaux longs ou larges) : leur contenu bouge sous les pistes. */
+function scrollers(panel: HTMLElement) {
+  return [...panel.querySelectorAll<HTMLElement>('*')].filter((el) => {
+    const y = el.scrollHeight > el.clientHeight + 1;
+    const x = el.scrollWidth > el.clientWidth + 1;
+    if (!x && !y) return false;
+    const style = getComputedStyle(el);
+    const scrolls = (v: string) => v === 'auto' || v === 'scroll';
+    return (y && scrolls(style.overflowY)) || (x && scrolls(style.overflowX));
+  });
+}
+
+function obstacles(panel: HTMLElement): Rect[] {
+  const box = panel.getBoundingClientRect();
+  const out: Rect[] = [];
+  const push = (r: DOMRect) => {
+    if (r.width < 1 || r.height < 1) return;
+    out.push({ x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height });
+  };
+  // une zone qui défile est un obstacle entier : son texte peut passer n'importe où dedans
+  const moving = scrollers(panel);
+  for (const el of moving) if (shown(el, panel)) push(el.getBoundingClientRect());
+  const inside = (el: Element) => moving.some((m) => m.contains(el));
+  const walker = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const el = n.parentElement;
+    if (
+      !n.textContent?.trim() ||
+      !el ||
+      el.closest('.g-trace-svg') ||
+      inside(el) ||
+      !shown(el, panel)
+    )
+      continue;
+    range.selectNodeContents(n);
+    for (const r of range.getClientRects()) push(r);
+  }
+  for (const el of panel.querySelectorAll<HTMLElement>(OBSTACLES))
+    if (!inside(el) && shown(el, panel)) push(el.getBoundingClientRect());
+  return out;
+}
+
+class Heap {
+  private items: [number, number][] = [];
+  get size() {
+    return this.items.length;
+  }
+  push(item: [number, number]) {
+    const a = this.items;
+    a.push(item);
+    for (let i = a.length - 1; i > 0;) {
+      const p = (i - 1) >> 1;
+      if (a[p]![0] <= a[i]![0]) break;
+      [a[p], a[i]] = [a[i]!, a[p]!];
+      i = p;
+    }
+  }
+  pop() {
+    const a = this.items;
+    const top = a[0]!;
+    const last = a.pop()!;
+    if (a.length) {
+      a[0] = last;
+      for (let i = 0; ;) {
+        const l = 2 * i + 1;
+        const r = l + 1;
+        let m = i;
+        if (l < a.length && a[l]![0] < a[m]![0]) m = l;
+        if (r < a.length && a[r]![0] < a[m]![0]) m = r;
+        if (m === i) break;
+        [a[m], a[i]] = [a[i]!, a[m]!];
+        i = m;
+      }
+    }
+    return top;
+  }
+}
+
+/**
+ * Chemin le plus court en 8 directions, qui préfère les longues lignes droites (virages et
+ * diagonales pénalisés). blocked : 0 libre, 1 obstacle (texte…), 2 piste déjà tracée. Une branche
+ * peut traverser les pistes seulement près de son départ, pour se détacher de son tronc.
+ */
+function route(
+  blocked: Uint8Array,
+  cols: number,
+  rows: number,
+  start: number,
+  goal: number,
+  branch: boolean,
+) {
+  const sx = start % cols;
+  const sy = (start / cols) | 0;
+  const states = cols * rows * 8;
+  const cost = new Float32Array(states).fill(Infinity);
+  const from = new Int32Array(states).fill(-1);
+  const heap = new Heap();
+  const gx = goal % cols;
+  const gy = (goal / cols) | 0;
+  const h = (c: number) => Math.hypot((c % cols) - gx, ((c / cols) | 0) - gy);
+  for (let d = 0; d < 8; d++) {
+    cost[start * 8 + d] = 0;
+    heap.push([h(start), start * 8 + d]);
+  }
+  let found = -1;
+  let guard = 0;
+  while (heap.size && guard++ < 200_000) {
+    const [, state] = heap.pop();
+    const cell = (state / 8) | 0;
+    const dir = state % 8;
+    if (cell === goal) {
+      found = state;
+      break;
+    }
+    const x = cell % cols;
+    const y = (cell / cols) | 0;
+    for (let d = 0; d < 8; d++) {
+      const [dx, dy] = DIRS[d]!;
+      const nx = x + dx;
+      const ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+      const next = ny * cols + nx;
+      const b = blocked[next];
+      if (b === 1 || (b === 2 && (!branch || Math.abs(nx - sx) + Math.abs(ny - sy) > 3))) continue;
+      const step = (dx && dy ? 2.6 : 1) + (d === dir ? 0 : 6);
+      const ns = next * 8 + d;
+      const c = cost[state]! + step;
+      if (c < cost[ns]!) {
+        cost[ns] = c;
+        from[ns] = state;
+        heap.push([c + h(next), ns]);
+      }
+    }
+  }
+  if (found < 0) return null;
+  const cells: number[] = [];
+  for (let s = found; s >= 0; s = from[s]!) cells.push((s / 8) | 0);
+  return cells.reverse();
+}
+
+/** Garde seulement les points où la direction change. */
+function corners(cells: number[], cols: number) {
+  const pts = cells.map((c): [number, number] => [
+    (c % cols) * CELL + CELL / 2,
+    ((c / cols) | 0) * CELL + CELL / 2,
+  ]);
+  const out = [pts[0]!];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i - 1]!;
+    const [bx, by] = pts[i]!;
+    const [cx, cy] = pts[i + 1]!;
+    if (Math.sign(bx - ax) !== Math.sign(cx - bx) || Math.sign(by - ay) !== Math.sign(cy - by))
+      out.push(pts[i]!);
+  }
+  out.push(pts.at(-1)!);
+  return out;
+}
+
+/** Hasard reproductible : le même cadre garde les mêmes pistes d'un rendu à l'autre. */
+function seeded(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Coins à 45° : chaque angle droit est coupé, comme une piste de circuit imprimé. */
+function chamfer(pts: [number, number][]) {
+  const CUT = 10;
+  const out: [number, number][] = [pts[0]!];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i - 1]!;
+    const [bx, by] = pts[i]!;
+    const [cx, cy] = pts[i + 1]!;
+    const l1 = Math.hypot(bx - ax, by - ay);
+    const l2 = Math.hypot(cx - bx, cy - by);
+    const cut = Math.min(CUT, l1 / 2, l2 / 2);
+    out.push([bx - ((bx - ax) / l1) * cut, by - ((by - ay) / l1) * cut]);
+    out.push([bx + ((cx - bx) / l2) * cut, by + ((cy - by) / l2) * cut]);
+  }
+  out.push(pts.at(-1)!);
+  return out;
+}
+
+type Trace = { d: string; start: number[]; end: number[]; level: number };
+
+function draw(panel: HTMLElement) {
+  const W = panel.clientWidth;
+  const H = panel.clientHeight;
+  const cols = Math.max(1, Math.floor(W / CELL));
+  const rows = Math.max(1, Math.floor(H / CELL));
+  const blocked = new Uint8Array(cols * rows);
+  const mark = (x0: number, y0: number, x1: number, y1: number) => {
+    const c0 = Math.max(0, Math.floor(x0 / CELL));
+    const c1 = Math.min(cols - 1, Math.floor(x1 / CELL));
+    const r0 = Math.max(0, Math.floor(y0 / CELL));
+    const r1 = Math.min(rows - 1, Math.floor(y1 / CELL));
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) blocked[r * cols + c] = 1;
+  };
+  for (const o of obstacles(panel))
+    mark(o.x - MARGIN, o.y - MARGIN, o.x + o.w + MARGIN, o.y + o.h + MARGIN);
+
+  const free = (x: number, y: number) => {
+    // case libre la plus proche du point voulu
+    let best = -1;
+    let dist = Infinity;
+    const cx = Math.min(cols - 1, Math.max(0, Math.round(x / CELL)));
+    const cy = Math.min(rows - 1, Math.max(0, Math.round(y / CELL)));
+    for (let r = Math.max(0, cy - 12); r <= Math.min(rows - 1, cy + 12); r++)
+      for (let c = Math.max(0, cx - 12); c <= Math.min(cols - 1, cx + 12); c++) {
+        const d = Math.hypot(c - cx, r - cy);
+        if (!blocked[r * cols + c] && d < dist) {
+          dist = d;
+          best = r * cols + c;
+        }
+      }
+    return best;
+  };
+
+  const paths: Trace[] = [];
+  const claim = (cells: number[], value: number) => {
+    // la piste devient un obstacle (et son voisinage) pour les suivantes
+    for (const c of cells) {
+      const x = c % cols;
+      const y = (c / cols) | 0;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx >= 0 && ny >= 0 && nx < cols && ny < rows && !blocked[ny * cols + nx])
+            blocked[ny * cols + nx] = value;
+        }
+    }
+  };
+
+  // trois troncs qui traversent le cadre, puis des branches et des rameaux de plus en plus fins
+  {
+    const rand = seeded(W * 7919 + H);
+    const grow = (start: number, goal: number, level: number) => {
+      const cells = route(blocked, cols, rows, start, goal, level > 0);
+      if (!cells || cells.length < (level ? 5 : 10)) return;
+      claim(cells, 2);
+      const pts = chamfer(corners(cells, cols)).map(([x, y]) => [Math.round(x), Math.round(y)]);
+      const d = 'M' + pts.map(([x, y]) => `${x} ${y}`).join('L');
+      paths.push({ d, start: pts[0]!, end: pts.at(-1)!, level });
+      if (level >= 2) return;
+      const n = level === 0 ? 9 : 3;
+      for (let k = 0; k < n; k++) {
+        const at = cells[Math.floor(cells.length * (0.12 + (0.8 * (k + rand() * 0.7)) / n))]!;
+        const x = (at % cols) * CELL;
+        const y = ((at / cols) | 0) * CELL;
+        const angle = rand() * Math.PI * 2;
+        const len = level === 0 ? 90 + rand() * 160 : 40 + rand() * 80;
+        const target = free(x + Math.cos(angle) * len, y + Math.sin(angle) * len);
+        if (target >= 0) grow(at, target, level + 1);
+      }
+    };
+    // cadre en hauteur (barre latérale) : les troncs descendent ; sinon ils traversent
+    const trunks =
+      H > W * 1.5
+        ? ([
+            [W - 2, 1, W * 0.75, H * 0.88],
+            [1, H * 0.2, W * 0.85, H * 0.5],
+            [W - 2, H * 0.6, W * 0.2, H * 0.9],
+          ] as const)
+        : ([
+            [W - 1, H * 0.2, W * 0.06, H * 0.5],
+            [1, H * 0.85, W * 0.94, H * 0.6],
+            [W * 0.5, 1, W * 0.62, H - 2],
+          ] as const);
+    for (const [sx, sy, tx, ty] of trunks) {
+      const start = free(sx, sy);
+      const goal = free(tx, ty);
+      if (start >= 0 && goal >= 0 && start !== goal) grow(start, goal, 0);
+    }
+  }
+
+  let svg = panel.querySelector<SVGSVGElement>(':scope > svg.g-trace-svg');
+  if (!svg) {
+    svg = document.createElementNS(NS, 'svg');
+    svg.classList.add('g-trace-svg');
+    svg.setAttribute('aria-hidden', 'true');
+    panel.append(svg);
+  }
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const id = (svg.dataset.id ||= String(++panelCount));
+  const grad = (p: (typeof paths)[number], name: string, color: string) =>
+    `<linearGradient id="${name}" gradientUnits="userSpaceOnUse" x1="${p.start[0]}" y1="${p.start[1]}" x2="${p.end[0]}" y2="${p.end[1]}"><stop offset="0" stop-color="${color}"/><stop offset=".7" stop-color="${color}" stop-opacity=".6"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient>`;
+  const defs = paths
+    .map((p, i) => grad(p, `gh${id}-${i}`, '#ffb347') + grad(p, `gc${id}-${i}`, '#fff3d0'))
+    .join('');
+  const line = (prefix: string) =>
+    paths
+      .map((p, i) => `<path class="l${p.level}" d="${p.d}" stroke="url(#${prefix}${id}-${i})"/>`)
+      .join('');
+  svg.innerHTML =
+    `<defs>${defs}</defs>` +
+    `<g class="g-trace-halo">${line('gh')}</g>` +
+    `<g class="g-trace-core">${line('gc')}</g>` +
+    // impulsions lumineuses sur les troncs et les branches (pas sur les rameaux)
+    `<g class="g-trace-pulse">${paths
+      .filter((p) => p.level < 2)
+      .map((p) => `<path class="l${p.level}" d="${p.d}"/>`)
+      .join('')}</g>`;
+  svg.querySelectorAll<SVGPathElement>('.g-trace-pulse path').forEach((path, i) => {
+    const len = path.getTotalLength();
+    path.setAttribute('stroke-dasharray', `22 ${len + 40}`);
+    const anim = document.createElementNS(NS, 'animate');
+    anim.setAttribute('attributeName', 'stroke-dashoffset');
+    anim.setAttribute('from', String(len + 22));
+    anim.setAttribute('to', '-22');
+    anim.setAttribute('dur', `${Math.max(2, len / 160).toFixed(2)}s`);
+    anim.setAttribute('begin', `${(i * 0.9).toFixed(1)}s`);
+    anim.setAttribute('repeatCount', 'indefinite');
+    path.append(anim);
+  });
+}
+
+function signature(panel: HTMLElement) {
+  return (
+    panel.clientWidth +
+    'x' +
+    panel.clientHeight +
+    ':' +
+    obstacles(panel)
+      .map((o) => `${Math.round(o.x / 4)},${Math.round(o.y / 4)},${Math.round(o.w / 4)}`)
+      .join(';')
+  );
+}
+
+export function CircuitTraces() {
+  useEffect(() => {
+    const seen = new WeakMap<HTMLElement, string>();
+    // cadres à revérifier ; null = tous (premier rendu, redimensionnement, éléments ajoutés)
+    let dirty: Set<HTMLElement> | null = null;
+    let timer = 0;
+    const update = () => {
+      const panels = dirty ?? document.querySelectorAll<HTMLElement>(TRACED);
+      timer = 0;
+      dirty = new Set();
+      for (const panel of panels) {
+        // cadre masqué (barre latérale sur téléphone) ou retiré de la page : rien à tracer
+        if (!panel.isConnected || panel.clientWidth < 40) continue;
+        const sig = signature(panel);
+        if (seen.get(panel) === sig) continue;
+        seen.set(panel, sig);
+        draw(panel);
+      }
+    };
+    const schedule = (panel?: HTMLElement) => {
+      if (!panel) dirty = null;
+      else dirty?.add(panel);
+      if (!timer) timer = window.setTimeout(update, 250);
+    };
+    const all = () => schedule();
+    // un texte qui change (l'horloge…) ne revérifie que son cadre ; les pistes elles-mêmes et ce
+    // qui est hors des cadres sont ignorés ; un élément ajouté ou retiré peut tout déplacer
+    const mutations = new MutationObserver((list) => {
+      for (const m of list) {
+        const el = m.target instanceof Element ? m.target : m.target.parentElement;
+        if (!el || el.closest('.g-trace-svg')) continue;
+        if (m.type === 'childList') schedule();
+        else {
+          const panel = el.closest<HTMLElement>(TRACED);
+          if (panel) schedule(panel);
+        }
+      }
+    });
+    // ouvrir un menu ou un bloc repliable change la place du texte : les pistes suivent
+    mutations.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ['open', 'class', 'hidden'],
+    });
+    addEventListener('resize', all);
+    all();
+    return () => {
+      mutations.disconnect();
+      removeEventListener('resize', all);
+      clearTimeout(timer);
+    };
+  }, []);
+  return null;
+}

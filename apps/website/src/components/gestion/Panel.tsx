@@ -16,7 +16,7 @@ export async function AuthPanel({ title, children }: { title: string; children: 
     <main className="gestion-root grid min-h-dvh place-items-center px-5 py-10 antialiased">
       <GestionAmbience photos={photos} />
       <div className="gestion-enter w-full max-w-[25rem]">
-        <section className="g-glass g-corners relative rounded-[1.125rem] px-6 pb-7 pt-7 sm:px-8">
+        <section className="g-glass g-traced relative rounded-[1.125rem] px-6 pb-7 pt-7 sm:px-8">
           <Image
             src={`${BASE}/images/gestion/logo.webp`}
             alt="Carter Family"
@@ -70,7 +70,7 @@ export function Section({
     <section
       id={id}
       className={cn(
-        'g-glass g-corners relative min-w-0 scroll-mt-28 rounded-[0.875rem] px-5 py-6 sm:px-7',
+        'g-glass g-traced relative min-w-0 scroll-mt-28 rounded-[0.875rem] px-5 py-6 sm:px-7',
         fill && 'xl:flex xl:min-h-0 xl:flex-col',
         className,
       )}
