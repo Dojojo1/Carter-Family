@@ -233,9 +233,11 @@ export function SubNav({
   return (
     <nav
       aria-label="Sections de la page"
-      className="g-still -mt-4 flex items-center gap-6 border-b border-line"
+      className="g-still -mt-4 flex flex-wrap-reverse items-center gap-x-6 border-b border-line"
     >
-      <ul className="-mb-px flex min-w-0 flex-1 gap-8 overflow-x-auto [scrollbar-width:none]">
+      {/* les onglets gardent leur largeur ; s'ils ne laissent pas la place à l'heure, elle passe
+          au-dessus (wrap-reverse) au lieu de couper le dernier onglet */}
+      <ul className="-mb-px flex max-w-full flex-[1_0_auto] gap-8 overflow-x-auto [scrollbar-width:none]">
         {items.map((item, i) => {
           const active = item.key === current;
           return (
@@ -267,7 +269,7 @@ export function SubNav({
           );
         })}
       </ul>
-      {clock && <PageClock className="max-sm:hidden" />}
+      {clock && <PageClock className="ml-auto max-sm:hidden" />}
     </nav>
   );
 }

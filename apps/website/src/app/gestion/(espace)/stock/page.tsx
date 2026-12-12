@@ -24,7 +24,7 @@ import {
 } from '@/components/gestion/bits';
 import { PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
-import { dangerButtonClass, inputClass } from '@/components/gestion/styles';
+import { dangerButtonClass, fileInputClass, inputClass } from '@/components/gestion/styles';
 import {
   CATEGORY_LABELS,
   isWeaponCategory,
@@ -47,8 +47,6 @@ const warehouseCategoryOptions = WAREHOUSE_CATEGORIES.map((key) => ({
   value: key,
   label: CATEGORY_LABELS[key],
 }));
-const photoInputClass =
-  'text-sm text-mute file:mr-4 file:h-10 file:rounded-full file:border-0 file:bg-white/10 file:px-4 file:text-ink';
 
 type ItemValues = {
   id?: string;
@@ -510,7 +508,7 @@ export default async function StockPage({
                                 name="photo"
                                 type="file"
                                 accept="image/png,image/jpeg,image/webp"
-                                className={photoInputClass}
+                                className={fileInputClass}
                               />
                             </Field>
                           </div>
@@ -550,7 +548,7 @@ export default async function StockPage({
                         name="photo"
                         type="file"
                         accept="image/png,image/jpeg,image/webp"
-                        className={photoInputClass}
+                        className={fileInputClass}
                       />
                     </Field>
                   </div>

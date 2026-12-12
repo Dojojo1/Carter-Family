@@ -11,7 +11,8 @@ import { Badge, Empty, Field, Stat, StatGrid } from './bits';
 import { PageTitle } from './PageClock';
 import { PageHero } from './PageHero';
 import { Section } from './Panel';
-import { dangerButtonClass, STATUS_LABELS, textareaClass } from './styles';
+import { cn } from '@/utils/cn';
+import { dangerButtonClass, fileInputClass, STATUS_LABELS, textareaClass } from './styles';
 
 /** Avatar rond : photo du membre, sinon son initiale. */
 export function Avatar({
@@ -109,6 +110,7 @@ export async function PersonalSpace({
               submit="Changer la photo"
               success="Photo changée."
               variant="ghost"
+              inline
               className="min-w-0 flex-1"
             >
               <input type="hidden" name="memberId" value={member.id} />
@@ -118,7 +120,7 @@ export async function PersonalSpace({
                   type="file"
                   accept="image/png,image/jpeg,image/webp"
                   required
-                  className="text-sm text-mute file:mr-4 file:h-10 file:border-0 file:bg-line/50 file:px-4 file:text-ink"
+                  className={fileInputClass}
                 />
               </Field>
             </ActionForm>
@@ -195,10 +197,17 @@ export async function PersonalSpace({
             submit="Ajouter l’avertissement"
             success="Avertissement ajouté."
             variant="ghost"
+            inline
           >
             <input type="hidden" name="memberId" value={member.id} />
             <Field label="Motif">
-              <textarea name="reason" required maxLength={500} rows={2} className={textareaClass} />
+              <textarea
+                name="reason"
+                required
+                maxLength={500}
+                rows={1}
+                className={cn(textareaClass, 'min-h-11 [field-sizing:content]')}
+              />
             </Field>
           </ActionForm>
         )}

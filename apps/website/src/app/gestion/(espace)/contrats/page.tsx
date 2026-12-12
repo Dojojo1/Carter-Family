@@ -4,7 +4,12 @@ import { ActionForm } from '@/components/gestion/ActionForm';
 import { Badge, Disclosure, Empty, Field, options, Select } from '@/components/gestion/bits';
 import { PageClock, PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
-import { dangerButtonClass, inputClass, textareaClass } from '@/components/gestion/styles';
+import {
+  dangerButtonClass,
+  fileInputClass,
+  inputClass,
+  textareaClass,
+} from '@/components/gestion/styles';
 import { CONTRACT_STATUS_LABELS, dollars } from '@/config/management-labels';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
@@ -101,7 +106,7 @@ function ContractFields({
           name="photo"
           type="file"
           accept="image/png,image/jpeg,image/webp"
-          className="text-sm text-mute file:mr-4 file:h-10 file:rounded-full file:border-0 file:bg-white/10 file:px-4 file:text-ink"
+          className={fileInputClass}
         />
       </Field>
     </div>

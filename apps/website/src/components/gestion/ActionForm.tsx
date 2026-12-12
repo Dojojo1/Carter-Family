@@ -17,6 +17,7 @@ export function ActionForm({
   success = 'Enregistré.',
   reset = true,
   variant = 'primary',
+  inline = false,
   className,
 }: {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
@@ -27,6 +28,8 @@ export function ActionForm({
   success?: string;
   reset?: boolean;
   variant?: 'primary' | 'ghost';
+  /** Un seul champ : le bouton à sa droite (dessous sur téléphone), au lieu d'une ligne à lui. */
+  inline?: boolean;
   className?: string;
 }) {
   const [state, onSubmit, pending] = useKeptForm(action);
@@ -35,9 +38,13 @@ export function ActionForm({
     if (state?.ok && reset) form.current?.reset();
   }, [state, reset]);
   return (
-    <form ref={form} onSubmit={onSubmit} className={cn('flex flex-col gap-6', className)}>
+    <form
+      ref={form}
+      onSubmit={onSubmit}
+      className={cn('flex flex-col gap-6', inline && 'gap-4 sm:flex-row sm:items-end', className)}
+    >
       {title && <h3 className="font-didone text-xl text-ink">{title}</h3>}
-      {children}
+      {inline ? <div className="min-w-0 flex-1">{children}</div> : children}
       <div className="flex flex-wrap items-center gap-4">
         <Submit variant={variant} pending={pending}>
           {submit}

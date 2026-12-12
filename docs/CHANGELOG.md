@@ -1,5 +1,17 @@
 # Historique
 
+## 2026-12-12 — Formulaires plus compacts
+
+- Un formulaire à un seul champ met son bouton à côté du champ (option `inline` d'`ActionForm`) :
+  ajout de photos, nouveau filtre, renommer un filtre, photo du Profil, motif d'avertissement (une
+  ligne qui grandit avec le texte).
+- Onglet d'un filtre de photos : « Ajouter dans … » tient sur une ligne, « Choisir dans la banque »
+  est replié par défaut, et la droite du cadre reste libre pour les pistes néon.
+- Un seul style de bouton « Choisir un fichier » (`fileInputClass`) pour Photos, Profil, Contrats
+  et Stock, au lieu d'un pavé gris presque invisible.
+- Onglets de page (`SubNav`) : quand ils remplissent la ligne, la date et l'heure passent au-dessus
+  au lieu de couper le dernier onglet (« Catalogue » du Stock).
+
 ## 2026-12-12 — Photos rangées par filtre
 
 - Onglet Photos : sous « La banque », une ligne de filtres (Toutes, Souvenirs, Événements,

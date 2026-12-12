@@ -21,15 +21,13 @@ import { Disclosure, Empty, Field, Help, Select, SubNav } from '@/components/ges
 import { PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
 import { PhotoCategory } from '@/components/gestion/PhotoCategory';
-import { dangerButtonClass, inputClass } from '@/components/gestion/styles';
+import { dangerButtonClass, fileInputClass, inputClass } from '@/components/gestion/styles';
 import { imageUrl, MAX_PHOTOS_PER_UPLOAD } from '@/server/photo-bank';
 import { cn } from '@/utils/cn';
 import { requireAccount, requireDatabase } from '@/server/session';
 
 export const metadata: Metadata = { title: 'Photos' };
 
-const fileClass =
-  'text-sm normal-case tracking-normal text-mute file:mr-4 file:h-10 file:border-0 file:bg-line/50 file:px-4 file:text-ink';
 const ACCEPT = 'image/png,image/jpeg,image/webp';
 
 /** Vignette 4:5 d'une photo de la banque. */
@@ -153,7 +151,7 @@ export default async function PhotosPage({
               {MAX_PHOTOS_PER_UPLOAD} photos et 25 Mo au plus par envoi. Elles sont recompressées
               sur le serveur.
             </Help>
-            <ActionForm action={uploadPhotos} submit="Ajouter" success="Photos ajoutées.">
+            <ActionForm action={uploadPhotos} submit="Ajouter" success="Photos ajoutées." inline>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Photos">
                   <input
@@ -162,7 +160,7 @@ export default async function PhotosPage({
                     accept={ACCEPT}
                     multiple
                     required
-                    className={fileClass}
+                    className={fileInputClass}
                   />
                 </Field>
                 <Field label="Filtre de la galerie">
@@ -247,67 +245,72 @@ export default async function PhotosPage({
           </Section>
 
           <Section title={`Ajouter dans ${tab.name}`}>
+            {/* largeur bornée : la droite du cadre reste libre pour les pistes néon */}
             <ActionForm
               action={uploadPhotos}
               submit="Envoyer"
               success="Photos ajoutées."
-              title="Depuis le PC"
+              inline
+              className="sm:max-w-xl"
             >
               <input type="hidden" name="categoryId" value={tab.id} />
-              <Field label={`Photos (${MAX_PHOTOS_PER_UPLOAD} au plus, 16:9 idéalement)`}>
+              <Field
+                label={`Depuis le PC · ${MAX_PHOTOS_PER_UPLOAD} photos au plus, 16:9 idéalement`}
+              >
                 <input
                   name="photos"
                   type="file"
                   accept={ACCEPT}
                   multiple
                   required
-                  className={fileClass}
+                  className={fileInputClass}
                 />
               </Field>
             </ActionForm>
 
-            <div className="mt-10">
-              {photos.length === tab._count.photos ? (
-                <Empty>Toute la banque est déjà dans ce filtre.</Empty>
-              ) : (
-                <ActionForm
-                  action={addToCategory}
-                  submit={`Ranger dans ${tab.name}`}
-                  success="Photos rangées."
-                  title="Depuis la banque"
+            {photos.length > tab._count.photos && (
+              <div className="mt-6 [&>details>summary]:w-fit">
+                <Disclosure
+                  summary={`Choisir dans la banque · ${photos.length - tab._count.photos} photos`}
                 >
-                  <input type="hidden" name="categoryId" value={tab.id} />
-                  <Help>
-                    Coche les photos à ranger ici. Une photo n’a qu’un filtre : prise dans un autre,
-                    elle le quitte.
-                  </Help>
-                  <ul className={thumbGrid}>
-                    {photos
-                      .filter((p) => p.categoryId !== tab.id)
-                      .map((p) => (
-                        <li key={p.id} className="flex min-w-0 flex-col gap-2">
-                          <label className="relative block cursor-pointer">
-                            <input
-                              type="checkbox"
-                              name="ids"
-                              value={p.id}
-                              className="peer absolute right-3 top-3 z-10 size-5 cursor-pointer accent-[var(--color-or)]"
-                            />
-                            <span
-                              className={`${thumbFrame} transition-[outline-color] duration-150 peer-checked:outline-2 peer-checked:outline-or peer-focus-visible:outline-2 peer-focus-visible:outline-ink`}
-                            >
-                              <Thumb id={p.thumbId} />
-                            </span>
-                          </label>
-                          <p className="truncate text-[0.7rem] uppercase tracking-[0.18em] text-mute">
-                            {(p.categoryId && names.get(p.categoryId)) ?? 'Sans filtre'}
-                          </p>
-                        </li>
-                      ))}
-                  </ul>
-                </ActionForm>
-              )}
-            </div>
+                  <ActionForm
+                    action={addToCategory}
+                    submit={`Ranger dans ${tab.name}`}
+                    success="Photos rangées."
+                  >
+                    <input type="hidden" name="categoryId" value={tab.id} />
+                    <Help>
+                      Coche les photos à ranger ici. Une photo n’a qu’un filtre : prise dans un
+                      autre, elle le quitte.
+                    </Help>
+                    <ul className={thumbGrid}>
+                      {photos
+                        .filter((p) => p.categoryId !== tab.id)
+                        .map((p) => (
+                          <li key={p.id} className="flex min-w-0 flex-col gap-2">
+                            <label className="relative block cursor-pointer">
+                              <input
+                                type="checkbox"
+                                name="ids"
+                                value={p.id}
+                                className="peer absolute right-3 top-3 z-10 size-5 cursor-pointer accent-[var(--color-or)]"
+                              />
+                              <span
+                                className={`${thumbFrame} transition-[outline-color] duration-150 peer-checked:outline-2 peer-checked:outline-or peer-focus-visible:outline-2 peer-focus-visible:outline-ink`}
+                              >
+                                <Thumb id={p.thumbId} />
+                              </span>
+                            </label>
+                            <p className="truncate text-[0.7rem] uppercase tracking-[0.18em] text-mute">
+                              {(p.categoryId && names.get(p.categoryId)) ?? 'Sans filtre'}
+                            </p>
+                          </li>
+                        ))}
+                    </ul>
+                  </ActionForm>
+                </Disclosure>
+              </div>
+            )}
           </Section>
         </>
       )}
@@ -362,6 +365,7 @@ export default async function PhotosPage({
                       submit="Renommer"
                       reset={false}
                       variant="ghost"
+                      inline
                     >
                       <input type="hidden" name="id" value={c.id} />
                       <Field label="Nom">
@@ -383,9 +387,9 @@ export default async function PhotosPage({
             action={createCategory}
             submit="Ajouter le filtre"
             success="Filtre ajouté."
-            title="Nouveau filtre"
+            inline
           >
-            <Field label="Nom">
+            <Field label="Nouveau filtre">
               <input
                 name="name"
                 maxLength={40}
@@ -473,7 +477,12 @@ export default async function PhotosPage({
                           />
                         </Field>
                         <Field label="Nouvelle photo (facultatif)">
-                          <input name="photo" type="file" accept={ACCEPT} className={fileClass} />
+                          <input
+                            name="photo"
+                            type="file"
+                            accept={ACCEPT}
+                            className={fileInputClass}
+                          />
                         </Field>
                       </ActionForm>
                     </Disclosure>
@@ -501,7 +510,13 @@ export default async function PhotosPage({
                 />
               </Field>
               <Field label="Photo" className="sm:col-span-2">
-                <input name="photo" type="file" accept={ACCEPT} required className={fileClass} />
+                <input
+                  name="photo"
+                  type="file"
+                  accept={ACCEPT}
+                  required
+                  className={fileInputClass}
+                />
               </Field>
             </div>
           </ActionForm>

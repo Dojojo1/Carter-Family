@@ -2,6 +2,9 @@
 export const inputClass =
   'h-11 w-full border-0 border-b border-line bg-transparent px-0 font-gestion text-[1rem] normal-case tracking-normal text-ink outline-none transition-[border-color] duration-200 placeholder:text-mute/70 hover:border-mute focus:border-or focus-visible:outline-none disabled:opacity-50 [&>option]:bg-ground';
 export const textareaClass = inputClass.replace('h-11', 'min-h-24 py-2.5');
+/** Champ fichier : son bouton a l'allure d'un bouton fantôme, pas d'un pavé gris. */
+export const fileInputClass =
+  'min-w-0 text-[0.85rem] normal-case tracking-normal text-mute file:mr-4 file:h-10 file:cursor-pointer file:rounded-full file:border file:border-solid file:border-line file:bg-white/5 file:px-5 file:font-gestion file:text-[0.7rem] file:uppercase file:tracking-[0.18em] file:text-ink file:transition-[border-color,background-color] file:duration-150 hover:file:border-mute hover:file:bg-white/10';
 export const labelClass =
   'flex flex-col gap-1 text-[0.7rem] font-normal uppercase tracking-[0.18em] text-mute';
 
