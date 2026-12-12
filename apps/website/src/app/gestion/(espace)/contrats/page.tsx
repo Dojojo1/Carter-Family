@@ -180,8 +180,7 @@ export default async function ContractsPage() {
                 {c.imageId ? (
                   <a
                     href={`${BASE}/api/images/${c.imageId}`}
-                    target="_blank"
-                    rel="noreferrer"
+                    data-zoom="contrats"
                     aria-label={`Ouvrir la photo du contrat ${c.garage}`}
                     className="block"
                   >

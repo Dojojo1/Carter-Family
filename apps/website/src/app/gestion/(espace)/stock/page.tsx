@@ -397,12 +397,14 @@ export default async function StockPage({
               }
             >
               {safe.imageId && (
-                // eslint-disable-next-line @next/next/no-img-element -- image privée servie par l'API
-                <img
-                  src={`${BASE}/api/images/${safe.imageId}`}
-                  alt={`Photo du coffre ${safe.name}`}
-                  className="mb-6 aspect-[21/9] w-full rounded-[0.625rem] object-cover outline outline-1 -outline-offset-1 outline-white/10"
-                />
+                <a href={`${BASE}/api/images/${safe.imageId}`} data-zoom="coffre" className="block">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- image privée servie par l'API */}
+                  <img
+                    src={`${BASE}/api/images/${safe.imageId}`}
+                    alt={`Photo du coffre ${safe.name}`}
+                    className="mb-6 aspect-[21/9] w-full rounded-[0.625rem] object-cover outline outline-1 -outline-offset-1 outline-white/10"
+                  />
+                </a>
               )}
               {inSafe.length === 0 ? (
                 <Empty>Ce coffre est vide.</Empty>

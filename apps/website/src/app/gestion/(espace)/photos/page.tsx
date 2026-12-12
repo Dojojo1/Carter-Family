@@ -119,12 +119,7 @@ function PhotoSet({
           <ul className={thumbGrid}>
             {members.map((p) => (
               <li key={p.id} className="flex min-w-0 flex-col gap-2">
-                <a
-                  href={imageUrl(p.imageId)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={thumbFrame}
-                >
+                <a href={imageUrl(p.imageId)} data-zoom="photos" className={thumbFrame}>
                   <Thumb id={p.thumbId} />
                 </a>
                 {remove(p)}
@@ -322,12 +317,7 @@ export default async function PhotosPage({
               <ul className={thumbGrid}>
                 {photos.map((p) => (
                   <li key={p.id} className="flex min-w-0 flex-col gap-2">
-                    <a
-                      href={imageUrl(p.imageId)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={thumbFrame}
-                    >
+                    <a href={imageUrl(p.imageId)} data-zoom="photos" className={thumbFrame}>
                       <Thumb id={p.thumbId} />
                     </a>
                     <PhotoCategory id={p.id} value={p.categoryId} categories={categories} />

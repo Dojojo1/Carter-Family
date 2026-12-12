@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { logout } from '@/app/gestion/actions';
 import { DockShell } from '@/components/gestion/DockShell';
 import { GestionBoot } from '@/components/gestion/GestionBoot';
+import { PhotoZoom } from '@/components/gestion/PhotoZoom';
 import { GestionShell, type NavLink } from '@/components/gestion/Sidebar';
 import { can } from '@/server/permissions';
 import { backdropPhotos } from '@/server/photo-bank';
@@ -82,6 +83,7 @@ export default async function ManagementLayout({ children }: { children: ReactNo
       {/* Chargement « piratage » : seulement à la première entrée après la connexion. */}
       {jar.has(BOOT_COOKIE) && <GestionBoot cookie={BOOT_COOKIE} />}
       {shell}
+      <PhotoZoom />
     </>
   );
 }

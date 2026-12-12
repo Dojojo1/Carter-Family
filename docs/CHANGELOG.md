@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-12-12 — Photos en grand sur la page
+
+- Gestion : cliquer sur une photo (banque, filtre, traversée, contrat, photo d'un coffre) l'ouvre en
+  grand sur la page (`PhotoZoom`, une seule visionneuse montée dans la mise en page) au lieu d'un
+  nouvel onglet. Flèches ← → entre les photos de la même liste, Échap, « Fermer » ou clic à côté
+  pour revenir ; Ctrl/⌘-clic ouvre toujours un nouvel onglet.
+
 ## 2026-12-12 — Photos de la traversée au choix
 
 - Onglet Photos → « Traversée » : on choisit les photos du tunnel d'entrée de la vitrine, depuis le
