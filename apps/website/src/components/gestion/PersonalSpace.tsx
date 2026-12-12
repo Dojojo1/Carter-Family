@@ -8,6 +8,7 @@ import { requireDatabase } from '@/server/session';
 import { formatDateTime, formatDay, weekRange } from '@/server/week';
 import { ActionForm } from './ActionForm';
 import { Badge, Empty, Field, Stat, StatGrid } from './bits';
+import { PageTitle } from './PageClock';
 import { PageHero } from './PageHero';
 import { Section } from './Panel';
 import { dangerButtonClass, STATUS_LABELS, textareaClass } from './styles';
@@ -88,13 +89,18 @@ export async function PersonalSpace({
 
   return (
     <>
-      <PageHero title={own ? 'Mon espace' : member.rpName} showTitle={!own}>
-        {own ? `${member.rpName} · ` : ''}
-        {member.grade?.name ?? 'Sans grade'} · {STATUS_LABELS[member.status]} · arrivé le{' '}
-        {formatDay(member.joinedAt)}
-      </PageHero>
+      {/* Mon espace : pas d'en-tête, l'heure est dans le cadre Profil ; la fiche d'un autre membre
+          garde son nom en titre. */}
+      {own ? (
+        <PageTitle title="Mon espace" />
+      ) : (
+        <PageHero title={member.rpName} showTitle>
+          {member.grade?.name ?? 'Sans grade'} · {STATUS_LABELS[member.status]} · arrivé le{' '}
+          {formatDay(member.joinedAt)}
+        </PageHero>
+      )}
 
-      <Section title="Profil">
+      <Section title="Profil" clock={own}>
         <div className="flex flex-wrap items-center gap-6">
           <Avatar name={member.rpName} avatarId={member.avatarId} size={96} />
           {(own || can(viewer, 'members.edit')) && (

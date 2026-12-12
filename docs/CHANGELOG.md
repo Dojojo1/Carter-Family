@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-12-12 — Mon espace sans en-tête
+
+- Mon espace : le cadre du haut (nom, grade, statut, date d'arrivée) est retiré ; la date et l'heure
+  passent dans la barre du cadre « Profil ». La fiche d'un autre membre garde son en-tête avec son
+  nom.
+
 ## 2026-12-12 — Passage sur téléphone
 
 Toutes les pages de la gestion relues en 390 px sur la version en ligne.
