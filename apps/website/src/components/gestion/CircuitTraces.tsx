@@ -120,12 +120,24 @@ class Heap {
   }
 }
 
+/** Mémoire de recherche partagée par tous les tracés d'un cadre, remise à zéro par génération. */
+type Scratch = { cost: Float32Array; from: Int32Array; stamp: Uint32Array; gen: number };
+const scratch = (states: number): Scratch => ({
+  cost: new Float32Array(states),
+  from: new Int32Array(states),
+  stamp: new Uint32Array(states),
+  gen: 0,
+});
+/** Poids du cap vers le but : > 1 explore beaucoup moins, pour un chemin à peine plus long. */
+const GREED = 2.5;
+
 /**
- * Chemin le plus court en 8 directions, qui préfère les longues lignes droites (virages et
- * diagonales pénalisés). blocked : 0 libre, 1 obstacle (texte…), 2 piste déjà tracée. Une branche
- * peut traverser les pistes seulement près de son départ, pour se détacher de son tronc.
+ * Chemin court en 8 directions, qui préfère les longues lignes droites (virages et diagonales
+ * pénalisés). blocked : 0 libre, 1 obstacle (texte…), 2 piste déjà tracée. Une branche peut
+ * traverser les pistes seulement près de son départ, pour se détacher de son tronc.
  */
 function route(
+  mem: Scratch,
   blocked: Uint8Array,
   cols: number,
   rows: number,
@@ -133,29 +145,37 @@ function route(
   goal: number,
   branch: boolean,
 ) {
+  const gen = ++mem.gen;
+  const { cost, from, stamp } = mem;
+  const known = (s: number) => (stamp[s] === gen ? cost[s]! : Infinity);
   const sx = start % cols;
   const sy = (start / cols) | 0;
-  const states = cols * rows * 8;
-  const cost = new Float32Array(states).fill(Infinity);
-  const from = new Int32Array(states).fill(-1);
-  const heap = new Heap();
   const gx = goal % cols;
   const gy = (goal / cols) | 0;
-  const h = (c: number) => Math.hypot((c % cols) - gx, ((c / cols) | 0) - gy);
+  const h = (c: number) => GREED * Math.hypot((c % cols) - gx, ((c / cols) | 0) - gy);
+  const heap = new Heap();
   for (let d = 0; d < 8; d++) {
-    cost[start * 8 + d] = 0;
-    heap.push([h(start), start * 8 + d]);
+    const s = start * 8 + d;
+    stamp[s] = gen;
+    cost[s] = 0;
+    from[s] = -1;
+    heap.push([h(start), s]);
   }
+  // effort borné selon la distance : une branche sans issue abandonne vite au lieu de fouiller
+  // tout le cadre
+  const budget = Math.min(60_000, 300 + 120 * Math.hypot(sx - gx, sy - gy));
   let found = -1;
   let guard = 0;
-  while (heap.size && guard++ < 200_000) {
-    const [, state] = heap.pop();
+  while (heap.size && guard++ < budget) {
+    const [f, state] = heap.pop();
     const cell = (state / 8) | 0;
-    const dir = state % 8;
+    // entrée périmée : un chemin moins cher vers cet état a déjà été trouvé
+    if (f > known(state) + h(cell) + 1e-3) continue;
     if (cell === goal) {
       found = state;
       break;
     }
+    const dir = state % 8;
     const x = cell % cols;
     const y = (cell / cols) | 0;
     for (let d = 0; d < 8; d++) {
@@ -166,10 +186,10 @@ function route(
       const next = ny * cols + nx;
       const b = blocked[next];
       if (b === 1 || (b === 2 && (!branch || Math.abs(nx - sx) + Math.abs(ny - sy) > 3))) continue;
-      const step = (dx && dy ? 2.6 : 1) + (d === dir ? 0 : 6);
       const ns = next * 8 + d;
-      const c = cost[state]! + step;
-      if (c < cost[ns]!) {
+      const c = cost[state]! + (dx && dy ? 2.6 : 1) + (d === dir ? 0 : 6);
+      if (c < known(ns)) {
+        stamp[ns] = gen;
         cost[ns] = c;
         from[ns] = state;
         heap.push([c + h(next), ns]);
@@ -230,7 +250,7 @@ function chamfer(pts: [number, number][]) {
   return out;
 }
 
-type Trace = { d: string; start: number[]; end: number[]; level: number };
+type Trace = { d: string; start: number[]; end: number[]; level: number; length: number };
 
 function draw(panel: HTMLElement) {
   const W = panel.clientWidth;
@@ -238,6 +258,7 @@ function draw(panel: HTMLElement) {
   const cols = Math.max(1, Math.floor(W / CELL));
   const rows = Math.max(1, Math.floor(H / CELL));
   const blocked = new Uint8Array(cols * rows);
+  const mem = scratch(cols * rows * 8);
   const mark = (x0: number, y0: number, x1: number, y1: number) => {
     const c0 = Math.max(0, Math.floor(x0 / CELL));
     const c1 = Math.min(cols - 1, Math.floor(x1 / CELL));
@@ -285,12 +306,16 @@ function draw(panel: HTMLElement) {
   {
     const rand = seeded(W * 7919 + H);
     const grow = (start: number, goal: number, level: number) => {
-      const cells = route(blocked, cols, rows, start, goal, level > 0);
+      const cells = route(mem, blocked, cols, rows, start, goal, level > 0);
       if (!cells || cells.length < (level ? 5 : 10)) return;
       claim(cells, 2);
       const pts = chamfer(corners(cells, cols)).map(([x, y]) => [Math.round(x), Math.round(y)]);
       const d = 'M' + pts.map(([x, y]) => `${x} ${y}`).join('L');
-      paths.push({ d, start: pts[0]!, end: pts.at(-1)!, level });
+      // longueur calculée ici : la demander au navigateur forcerait un recalcul par piste
+      let length = 0;
+      for (let i = 1; i < pts.length; i++)
+        length += Math.hypot(pts[i]![0]! - pts[i - 1]![0]!, pts[i]![1]! - pts[i - 1]![1]!);
+      paths.push({ d, start: pts[0]!, end: pts.at(-1)!, level, length });
       if (level >= 2) return;
       const n = level === 0 ? 9 : 3;
       for (let k = 0; k < n; k++) {
@@ -345,23 +370,19 @@ function draw(panel: HTMLElement) {
     `<defs>${defs}</defs>` +
     `<g class="g-trace-halo">${line('gh')}</g>` +
     `<g class="g-trace-core">${line('gc')}</g>` +
-    // impulsions lumineuses sur les troncs et les branches (pas sur les rameaux)
+    // impulsions lumineuses sur les troncs et les branches (pas sur les rameaux), écrites d'un
+    // seul bloc avec leur animation
     `<g class="g-trace-pulse">${paths
       .filter((p) => p.level < 2)
-      .map((p) => `<path class="l${p.level}" d="${p.d}"/>`)
+      .map((p, i) => {
+        const dur = Math.max(2, p.length / 160).toFixed(2);
+        const begin = (i * 0.9).toFixed(1);
+        return (
+          `<path class="l${p.level}" d="${p.d}" stroke-dasharray="22 ${Math.round(p.length + 40)}">` +
+          `<animate attributeName="stroke-dashoffset" from="${Math.round(p.length + 22)}" to="-22" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/></path>`
+        );
+      })
       .join('')}</g>`;
-  svg.querySelectorAll<SVGPathElement>('.g-trace-pulse path').forEach((path, i) => {
-    const len = path.getTotalLength();
-    path.setAttribute('stroke-dasharray', `22 ${len + 40}`);
-    const anim = document.createElementNS(NS, 'animate');
-    anim.setAttribute('attributeName', 'stroke-dashoffset');
-    anim.setAttribute('from', String(len + 22));
-    anim.setAttribute('to', '-22');
-    anim.setAttribute('dur', `${Math.max(2, len / 160).toFixed(2)}s`);
-    anim.setAttribute('begin', `${(i * 0.9).toFixed(1)}s`);
-    anim.setAttribute('repeatCount', 'indefinite');
-    path.append(anim);
-  });
 }
 
 function signature(panel: HTMLElement) {
@@ -382,9 +403,12 @@ export function CircuitTraces() {
     // cadres à revérifier ; null = tous (premier rendu, redimensionnement, éléments ajoutés)
     let dirty: Set<HTMLElement> | null = null;
     let timer = 0;
+    let frame = 0;
     const update = () => {
       const panels = dirty ?? document.querySelectorAll<HTMLElement>(TRACED);
-      timer = 0;
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      timer = frame = 0;
       dirty = new Set();
       for (const panel of panels) {
         // cadre masqué (barre latérale sur téléphone) ou retiré de la page : rien à tracer
@@ -395,10 +419,13 @@ export function CircuitTraces() {
         draw(panel);
       }
     };
-    const schedule = (panel?: HTMLElement) => {
+    // `soon` : nouvelle page ou nouveau cadre, tracé dès l'image suivante ; sinon (texte qui
+    // change, fenêtre qu'on redimensionne) on attend que ça se calme
+    const schedule = (panel?: HTMLElement, soon = false) => {
       if (!panel) dirty = null;
       else dirty?.add(panel);
-      if (!timer) timer = window.setTimeout(update, 250);
+      if (soon) frame ||= requestAnimationFrame(update);
+      else timer ||= window.setTimeout(update, 250);
     };
     const all = () => schedule();
     // un texte qui change (l'horloge…) ne revérifie que son cadre ; les pistes elles-mêmes et ce
@@ -407,7 +434,7 @@ export function CircuitTraces() {
       for (const m of list) {
         const el = m.target instanceof Element ? m.target : m.target.parentElement;
         if (!el || el.closest('.g-trace-svg')) continue;
-        if (m.type === 'childList') schedule();
+        if (m.type === 'childList') schedule(undefined, true);
         else {
           const panel = el.closest<HTMLElement>(TRACED);
           if (panel) schedule(panel);
@@ -423,11 +450,12 @@ export function CircuitTraces() {
       attributeFilter: ['open', 'class', 'hidden'],
     });
     addEventListener('resize', all);
-    all();
+    schedule(undefined, true);
     return () => {
       mutations.disconnect();
       removeEventListener('resize', all);
       clearTimeout(timer);
+      cancelAnimationFrame(frame);
     };
   }, []);
   return null;

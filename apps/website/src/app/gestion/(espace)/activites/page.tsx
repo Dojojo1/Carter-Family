@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { deleteActivity } from '@/app/gestion/activity-actions';
 import { Empty, Stat, StatGrid, SubNav } from '@/components/gestion/bits';
 import { NoteFlow } from '@/components/gestion/NoteFlow';
-import { PageHero } from '@/components/gestion/PageHero';
+import { PageClock } from '@/components/gestion/PageClock';
+import { Section, frameClass } from '@/components/gestion/Panel';
 import { dangerButtonClass } from '@/components/gestion/styles';
 import { ACTIVITY_LABELS, count, dollars } from '@/config/management-labels';
 import { can } from '@/server/permissions';
@@ -131,16 +132,7 @@ export default async function MyActionsPage({
 
   return (
     <>
-      <PageHero
-        title={
-          <span>
-            Mes actions, <i className="text-mute">{name}.</i>
-          </span>
-        }
-      >
-        Note ici ce que tu fais pour la famille. Ça compte pour ta semaine, la caisse et le
-        classement.
-      </PageHero>
+      <PageClock title={`Mes actions, ${name}`} />
 
       <StatGrid>
         <Stat label="Rapporté" value={dollars(brought)} note="Cette semaine, hors transacs" />
@@ -148,19 +140,16 @@ export default async function MyActionsPage({
       </StatGrid>
 
       {kinds.length > 0 && (
-        <section aria-labelledby="noter">
-          <h2 id="noter" className="mb-5 font-didone text-[1.7rem]">
-            Qu’est-ce que tu as fait&nbsp;?
-          </h2>
+        <Section id="noter" title={'Qu’est-ce que tu as fait\u00a0?'}>
           <NoteFlow
             kinds={kinds}
             items={items}
             people={people.map((p) => ({ id: p.id, name: p.rpName, avatarId: p.avatarId }))}
           />
-        </section>
+        </Section>
       )}
 
-      <div id="liste" className="scroll-mt-8">
+      <div id="liste" className={frameClass}>
         <SubNav
           base="/gestion/activites"
           hash="#liste"

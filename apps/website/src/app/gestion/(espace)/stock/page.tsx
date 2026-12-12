@@ -21,7 +21,7 @@ import {
   SubNav,
   Table,
 } from '@/components/gestion/bits';
-import { PageHero } from '@/components/gestion/PageHero';
+import { PageClock } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
 import { dangerButtonClass, inputClass } from '@/components/gestion/styles';
 import {
@@ -179,9 +179,7 @@ export default async function StockPage({
 
   return (
     <>
-      <PageHero title="Stock">
-        Ce qu’il y a dans chaque entrepôt, calculé tout seul à partir des registres Discord.
-      </PageHero>
+      <PageClock title="Stock" />
 
       <SubNav
         base="/gestion/stock"

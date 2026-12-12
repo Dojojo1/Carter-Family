@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { saveWeapon } from '@/app/gestion/weapon-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import { Empty, Field, Select, SubNav } from '@/components/gestion/bits';
-import { PageHero } from '@/components/gestion/PageHero';
+import { PageClock } from '@/components/gestion/PageClock';
 import { WeaponLine } from '@/components/gestion/WeaponLine';
 import { Section } from '@/components/gestion/Panel';
 import { inputClass, weaponColumns } from '@/components/gestion/styles';
@@ -181,10 +181,7 @@ export default async function WeaponsPage({
 
   return (
     <>
-      <PageHero title="Armes">
-        Chaque arme avec son numéro de série : dans quel coffre elle est, ou qui l’a sortie, et à
-        qui elle appartient. Les registres des coffres la mettent à jour toute seule.
-      </PageHero>
+      <PageClock title="Armes" />
 
       <SubNav
         base="/gestion/armes"

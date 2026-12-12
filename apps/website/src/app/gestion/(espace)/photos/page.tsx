@@ -15,7 +15,7 @@ import {
 } from '@/app/gestion/photo-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import { Disclosure, Empty, Field, Help, Select, SubNav } from '@/components/gestion/bits';
-import { PageHero } from '@/components/gestion/PageHero';
+import { PageClock } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
 import { PhotoCategory } from '@/components/gestion/PhotoCategory';
 import { dangerButtonClass, inputClass } from '@/components/gestion/styles';
@@ -80,11 +80,7 @@ export default async function PhotosPage({
 
   return (
     <>
-      <PageHero title="Photos">
-        Les photos de la vitrine et du fond de la gestion. Chaque visite de la vitrine et chaque
-        page de la gestion en tirent une au hasard ; la galerie « Les archives » les montre avec
-        leurs filtres. Tout ce qui est ici est visible du public.
-      </PageHero>
+      <PageClock title="Photos" />
 
       <SubNav
         base="/gestion/photos"

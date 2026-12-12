@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { addLaundering, addLedgerEntry, deleteLedgerEntry } from '@/app/gestion/accounting-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import { Badge, Empty, Field, Select, Stat, StatGrid, Table } from '@/components/gestion/bits';
-import { PageHero } from '@/components/gestion/PageHero';
+import { PageClock } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
 import { dangerButtonClass, inputClass } from '@/components/gestion/styles';
 import { dollars, LEDGER_LABELS, MONEY_LABELS } from '@/config/management-labels';
@@ -60,10 +60,7 @@ export default async function AccountingPage() {
 
   return (
     <>
-      <PageHero title="Comptabilité">
-        Ce qui rentre, ce qui sort et le bénéfice de la semaine, calculés à partir des activités
-        déclarées et des écritures ajoutées ici.
-      </PageHero>
+      <PageClock title="Comptabilité" />
 
       <StatGrid>
         <Stat

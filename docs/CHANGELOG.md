@@ -1,5 +1,19 @@
 # Historique
 
+## 2026-12-12 — Cadres en verre, en-têtes allégés
+
+- Cadres de la gestion en verre clair : la photo du fond reste reconnaissable derrière (flou
+  léger), reflet en haut à gauche, arête lumineuse en haut, ombre douce sous le texte. Le grain posé
+  sur la photo est retiré.
+- Correction : le flou des cadres n'avait jamais marché sur Chrome (la règle standard disparaissait
+  à la compilation du CSS, et le fondu entre onglets bloquait le flou). Au changement d'onglet, les
+  cadres arrivent tout de suite avec leur verre ; seul leur contenu fait le fondu.
+- En-tête des onglets : le bandeau avec la phrase d'aide est remplacé par un petit cadre avec la
+  date et l'heure (l'accueil et la fiche membre gardent leur en-tête).
+- « Mes actions » et « Braquages » : le choix de l'action et la liste de la semaine sont dans des
+  cadres.
+- Pistes néon : tracées dès l'arrivée de la page (55 à 120 ms en local au lieu de 0,3 à 0,7 s).
+
 ## 2026-12-12 — Pistes néon « Tron » dans la gestion
 
 - Dans chaque cadre de la gestion, la barre latérale et la carte de connexion : pistes lumineuses

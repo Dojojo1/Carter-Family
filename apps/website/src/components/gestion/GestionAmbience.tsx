@@ -13,7 +13,7 @@ function pick(count: number, previous: number) {
 
 /**
  * Décor de la gestion (ADR 0020) : une photo de la banque, tirée au hasard à chaque page et fondue
- * sur la précédente, montrée en entier (une copie floue remplit les bords) ; le grain, et les effets
+ * * sur la précédente, montrée en entier (une copie floue remplit les bords) ; et les effets
  * qui suivent la souris (lueur du fond, reflet du métal, bord doré des panneaux `.g-glass`).
  * `photos` arrive déjà mélangé du serveur : la première page montre la première.
  */
@@ -93,7 +93,6 @@ export function GestionAmbience({ photos }: { photos: string[] }) {
           );
         })}
       </div>
-      <div aria-hidden className="g-grain" />
       <CircuitTraces />
     </>
   );

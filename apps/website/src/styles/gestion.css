@@ -64,28 +64,30 @@ html:has(.gestion-root) {
 .gestion-photo {
   filter: grayscale(0.45) sepia(0.12) contrast(1.15) brightness(0.9);
 }
-@keyframes gestion-enter {
-  from {
-    opacity: 0;
-    translate: 0 8px;
-  }
-}
-.gestion-enter {
-  animation: gestion-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-}
-/* Changement d'onglet (template de la gestion) : fondu doux et léger glissement. */
+/* Entrée d'un écran (connexion) et changement d'onglet : fondu doux, sans glissement (les pistes
+   néon, tracées dès l'arrivée, restent ainsi alignées sur le contenu).
+   Le fondu n'est jamais posé sur un parent d'un cadre de verre : un parent en cours de fondu
+   coupe le flou de ses cadres (ils montreraient la photo nette, puis le verre d'un coup à la
+   fin). Les cadres sont donc là tout de suite, avec leur verre ; seuls leur contenu et les blocs
+   sans cadre à côté d'eux font le fondu. */
 @keyframes gestion-page {
   from {
     opacity: 0;
-    translate: 0 0.375rem;
   }
 }
-.gestion-page {
-  animation: gestion-page 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+:is(.gestion-enter, .gestion-page)
+  :is(
+    :where(.gestion-enter, .gestion-page, .g-glass, :has(.g-glass))
+      > :not(.g-glass, :has(.g-glass), .g-trace-svg)
+  ) {
+  animation: gestion-page 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 @media (prefers-reduced-motion: reduce) {
-  .gestion-enter,
-  .gestion-page {
+  :is(.gestion-enter, .gestion-page)
+    :is(
+      :where(.gestion-enter, .gestion-page, .g-glass, :has(.g-glass))
+        > :not(.g-glass, :has(.g-glass), .g-trace-svg)
+    ) {
     animation: none;
   }
 }
@@ -141,14 +143,6 @@ html:has(.gestion-root) {
       transparent 70%
     ),
     radial-gradient(120% 100% at 50% 40%, rgba(8, 8, 9, 0.35), rgba(8, 8, 9, 0.85));
-}
-.g-grain {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.07;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 .gestion-root:has(.g-scene) {
   background: transparent;
@@ -216,14 +210,27 @@ html:has(.gestion-root) {
 
 /* Verre fumé : panneaux (barre latérale, chiffres, menus déroulants), bord doré sous la souris. */
 /* L'élément doit être positionné (relative, sticky…) : la classe ne l'impose pas. */
+/* Verre clair : la photo du fond reste reconnaissable derrière les cadres (flou léger), avec un
+   reflet en haut à gauche et une arête lumineuse en haut. Une ombre douce sous le texte le garde
+   lisible même sur une photo claire. */
 .g-glass {
-  background: rgba(16, 15, 17, 0.52);
-  backdrop-filter: blur(22px) saturate(1.4);
-  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  background:
+    linear-gradient(
+      125deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.04) 30%,
+      rgba(255, 255, 255, 0) 55%
+    ),
+    linear-gradient(180deg, rgba(14, 13, 17, 0.2), rgba(8, 8, 10, 0.36));
+  backdrop-filter: blur(5px) saturate(1.4) brightness(0.78);
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.09) inset,
-    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 0 0 1px rgba(255, 255, 255, 0.16) inset,
+    0 1px 0 rgba(255, 255, 255, 0.45) inset,
+    1px 0 0 rgba(255, 255, 255, 0.12) inset,
+    0 -1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 0 2.5rem rgba(255, 255, 255, 0.03) inset,
     0 30px 60px -30px rgba(0, 0, 0, 0.9);
+  text-shadow: 0 1px 0.5rem rgba(0, 0, 0, 0.55);
 }
 .g-glass::before {
   content: '';
@@ -446,7 +453,8 @@ html:has(.gestion-root) {
 }
 
 /* ───────── Disposition « console » : dock ───────── */
-.g-dock .g-hero-clock {
+.g-dock .g-hero-clock,
+.g-dock .g-page-clock {
   display: none;
 }
 /* Accueil : la page tient dans l'écran, les cadres du bas défilent en eux-mêmes.

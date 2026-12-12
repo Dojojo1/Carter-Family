@@ -45,6 +45,10 @@ export async function AuthPanel({ title, children }: { title: string; children: 
 /** Bloc encadré discret (formulaires, listes groupées). */
 export const surfaceClass = 'border border-line';
 
+/** Cadre de verre d'un bloc de page (avec pistes néon) : celui des sections. */
+export const frameClass =
+  'g-glass g-traced relative min-w-0 scroll-mt-28 rounded-[0.875rem] px-5 py-6 sm:px-7';
+
 /**
  * Section : titre Bodoni et lien d'action à droite, filet blanc dessous, contenu sans cadre.
  * `flush` est gardé pour compatibilité : les lignes vont toujours d'un bord à l'autre.
@@ -69,11 +73,7 @@ export function Section({
   return (
     <section
       id={id}
-      className={cn(
-        'g-glass g-traced relative min-w-0 scroll-mt-28 rounded-[0.875rem] px-5 py-6 sm:px-7',
-        fill && 'xl:flex xl:min-h-0 xl:flex-col',
-        className,
-      )}
+      className={cn(frameClass, fill && 'xl:flex xl:min-h-0 xl:flex-col', className)}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-white/10 pb-4">
         <h2 className="g-metal font-didone text-[2rem] leading-tight tracking-[-0.01em]">

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { deleteAccount, deleteMember, setOwner } from '@/app/gestion/actions';
 import { Section } from '@/components/gestion/Panel';
-import { PageHero } from '@/components/gestion/PageHero';
+import { PageClock } from '@/components/gestion/PageClock';
 import { Avatar } from '@/components/gestion/PersonalSpace';
 import {
   DiscordUserForm,
@@ -59,9 +59,7 @@ export default async function MembersPage() {
 
   return (
     <>
-      <PageHero title="Membres">
-        Les membres de la famille, leur grade et leur compte. Le grade donne les droits.
-      </PageHero>
+      <PageClock title="Membres" />
 
       {editable && (
         // Menu déroulant fermé par défaut : la liste passe en premier.

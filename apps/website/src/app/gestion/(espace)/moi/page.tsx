@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Empty } from '@/components/gestion/bits';
-import { PageHero } from '@/components/gestion/PageHero';
+import { PageClock } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
 import { PersonalSpace } from '@/components/gestion/PersonalSpace';
 import { requireAccount } from '@/server/session';
@@ -12,7 +12,7 @@ export default async function MySpacePage() {
   if (account.memberId) return <PersonalSpace memberId={account.memberId} viewer={account} />;
   return (
     <>
-      <PageHero title="Mon espace" />
+      <PageClock title="Mon espace" />
       <Section title="Pas encore de fiche">
         <Empty>
           Ton compte n’a pas de fiche membre. Connecte-toi avec Discord, ou demande à un chef de

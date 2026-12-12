@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { saveQuotas } from '@/app/gestion/quota-actions';
 import { Empty, Help, SubNav, Table } from '@/components/gestion/bits';
 import { Submit } from '@/components/gestion/forms';
-import { PageHero } from '@/components/gestion/PageHero';
+import { PageClock } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
 import { Cell, QuotaCell } from '@/components/gestion/WeekCells';
 import { inputClass } from '@/components/gestion/styles';
@@ -36,10 +36,7 @@ export default async function WeekPage({
 
   return (
     <>
-      <PageHero title="La semaine">
-        Qui a fait quoi, classé du plus rapporté au moins, et où chacun en est de ses quotas. Remise
-        à zéro le dimanche à minuit.
-      </PageHero>
+      <PageClock title="La semaine" />
 
       <SubNav
         base="/gestion/semaine"

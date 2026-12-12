@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { createEvent, deleteEvent } from '@/app/gestion/agenda-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import { Badge, Empty, Field, Help, Select } from '@/components/gestion/bits';
-import { PageHero } from '@/components/gestion/PageHero';
+import { PageClock } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
 import { dangerButtonClass, inputClass, textareaClass } from '@/components/gestion/styles';
 import { nextOccurrence, REMINDER_CHOICES } from '@/server/agenda';
@@ -30,9 +30,7 @@ export default async function AgendaPage() {
 
   return (
     <>
-      <PageHero title="Agenda">
-        Rendez-vous perso ou de famille, avec un rappel avant l’heure.
-      </PageHero>
+      <PageClock title="Agenda" />
 
       <Section
         title="À venir"

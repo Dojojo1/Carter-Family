@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { deleteContract, saveContract } from '@/app/gestion/contract-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import { Badge, Disclosure, Empty, Field, options, Select } from '@/components/gestion/bits';
-import { PageHero } from '@/components/gestion/PageHero';
+import { PageClock } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
 import { dangerButtonClass, inputClass, textareaClass } from '@/components/gestion/styles';
 import { CONTRACT_STATUS_LABELS, dollars } from '@/config/management-labels';
@@ -128,10 +128,7 @@ export default async function ContractsPage() {
 
   return (
     <>
-      <PageHero title="Contrats">
-        Les contrats de la famille avec les garages : qui les suit, ce qui est convenu, la photo du
-        papier signé.
-      </PageHero>
+      <PageClock title="Contrats" />
 
       {manage && (
         <details className="group g-glass g-traced relative rounded-[0.875rem]">

@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { saveSettings } from '@/app/gestion/settings-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import { Field, Help } from '@/components/gestion/bits';
-import { PageHero } from '@/components/gestion/PageHero';
+import { PageClock } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
 import { inputClass } from '@/components/gestion/styles';
 import { requireAccount, requireDatabase } from '@/server/session';
@@ -31,17 +30,7 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <PageHero title="Réglages">
-        Tout ce qui se règle sans toucher au code. Les entrepôts et leurs salons se règlent dans{' '}
-        <Link href="/gestion/stock" className="text-accent underline-offset-4 hover:underline">
-          Stock
-        </Link>
-        , les grades dans{' '}
-        <Link href="/gestion/conseil" className="text-accent underline-offset-4 hover:underline">
-          Le conseil des Accès
-        </Link>
-        .
-      </PageHero>
+      <PageClock title="Réglages" />
 
       <ActionForm action={saveSettings} submit="Enregistrer les réglages" reset={false}>
         {GROUPS.map((group) => (

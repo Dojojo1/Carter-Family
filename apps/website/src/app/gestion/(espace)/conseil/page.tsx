@@ -7,7 +7,7 @@ import {
   savePermissions,
 } from '@/app/gestion/actions';
 import { GradeCreateForm, Submit } from '@/components/gestion/forms';
-import { PageHero } from '@/components/gestion/PageHero';
+import { PageClock } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
 import { dangerButtonClass, inputClass } from '@/components/gestion/styles';
 import { PERMISSIONS, type Permission } from '@/server/permissions';
@@ -63,10 +63,7 @@ export default async function AccessCouncilPage() {
 
   return (
     <>
-      <PageHero title="Le conseil des Accès">
-        Quels rôles sont des grades, et ce que chaque grade a le droit de faire. Le propriétaire
-        garde toujours tous les droits.
-      </PageHero>
+      <PageClock title="Le conseil des Accès" />
 
       {/* Menu déroulant : les rôles du serveur à retenir comme grades. */}
       <details className="group g-glass g-traced relative rounded-[0.875rem]">
