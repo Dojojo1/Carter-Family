@@ -1,5 +1,13 @@
 # Historique
 
+## 2026-12-12 — Pistes néon qui poussent
+
+- À l'arrivée d'une page, les pistes se dessinent en moins d'une seconde : les troncs d'abord, puis
+  chaque branche depuis son point d'attache, puis les rameaux ; les impulsions viennent ensuite.
+- Un recalcul pendant la pousse la poursuit au lieu de la relancer ; après, les pistes changent
+  sans animation (avant, elles refaisaient un fondu à chaque recalcul).
+- Sans animation si le système les désactive.
+
 ## 2026-12-12 — Photo du fond sans à-coup
 
 - Correction : une photo montrée pour la première fois apparaissait d'un coup (son calque, tout

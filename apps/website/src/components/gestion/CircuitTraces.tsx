@@ -7,7 +7,8 @@ import { useEffect } from 'react';
  * Chaque cadre est découpé en grille ; le texte, les boutons, les images et les zones qui défilent
  * y sont des obstacles (avec une marge). Trois troncs traversent le cadre, puis se divisent en
  * branches et en rameaux, en lignes droites aux coins coupés à 45°, comme un circuit imprimé.
- * Recalculé seulement quand la mise en page d'un cadre change.
+ * Recalculé seulement quand la mise en page d'un cadre change. À l'arrivée d'un cadre, les pistes
+ * poussent : les troncs d'abord, puis chaque branche depuis son point d'attache, puis les rameaux.
  */
 
 const CELL = 8;
@@ -252,9 +253,47 @@ function chamfer(pts: [number, number][]) {
   return out;
 }
 
-type Trace = { d: string; start: number[]; end: number[]; level: number; length: number };
+type Trace = {
+  d: string;
+  start: number[];
+  end: number[];
+  level: number;
+  length: number;
+  /** début de la pousse (ms après l'arrivée du cadre) et sa durée */
+  at: number;
+  dur: number;
+};
 
-function draw(panel: HTMLElement) {
+/** Durée de pousse par niveau : tronc, branche, rameau (moins d'une seconde en tout). */
+const GROW = [420, 260, 200];
+
+/**
+ * Fait pousser les pistes, en reprenant où elles en sont : un recalcul pendant la pousse la
+ * poursuit au lieu de la relancer ; après, les pistes changent sans animation.
+ */
+function growIn(svg: SVGSVGElement, paths: Trace[], elapsed: number) {
+  const end = Math.max(0, ...paths.map((p) => p.at + p.dur));
+  if (elapsed >= end || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (const g of svg.querySelectorAll('.g-trace-halo, .g-trace-core'))
+    g.querySelectorAll('path').forEach((path, i) => {
+      const p = paths[i]!;
+      path.animate(
+        [
+          { strokeDasharray: '1 1', strokeDashoffset: 1 },
+          { strokeDasharray: '1 1', strokeDashoffset: 0 },
+        ],
+        { duration: p.dur, delay: p.at - elapsed, easing: 'ease-out', fill: 'backwards' },
+      );
+    });
+  // les impulsions arrivent une fois le circuit dessiné
+  svg.querySelector('.g-trace-pulse')?.animate([{ opacity: 0 }, { opacity: 1 }], {
+    duration: 300,
+    delay: end - elapsed,
+    fill: 'backwards',
+  });
+}
+
+function draw(panel: HTMLElement, elapsed: number) {
   const W = panel.clientWidth;
   const H = panel.clientHeight;
   const cols = Math.max(1, Math.floor(W / CELL));
@@ -310,7 +349,7 @@ function draw(panel: HTMLElement) {
     // cadre en hauteur (barre latérale) : les troncs descendent, avec toutes leurs branches ;
     // ailleurs ils traversent, avec un peu moins de branches pour ne pas charger le contenu
     const tall = H > W * 1.5;
-    const grow = (start: number, goal: number, level: number) => {
+    const grow = (start: number, goal: number, level: number, at: number) => {
       const cells = route(mem, blocked, cols, rows, start, goal, level > 0);
       if (!cells || cells.length < (level ? 5 : 10)) return;
       claim(cells, 2);
@@ -320,17 +359,20 @@ function draw(panel: HTMLElement) {
       let length = 0;
       for (let i = 1; i < pts.length; i++)
         length += Math.hypot(pts[i]![0]! - pts[i - 1]![0]!, pts[i]![1]! - pts[i - 1]![1]!);
-      paths.push({ d, start: pts[0]!, end: pts.at(-1)!, level, length });
+      const dur = GROW[level]!;
+      paths.push({ d, start: pts[0]!, end: pts.at(-1)!, level, length, at, dur });
       if (level >= 2) return;
       const n = level === 0 ? (tall ? 9 : 7) : 3;
       for (let k = 0; k < n; k++) {
-        const at = cells[Math.floor(cells.length * (0.12 + (0.8 * (k + rand() * 0.7)) / n))]!;
-        const x = (at % cols) * CELL;
-        const y = ((at / cols) | 0) * CELL;
+        const i = Math.floor(cells.length * (0.12 + (0.8 * (k + rand() * 0.7)) / n));
+        const from = cells[i]!;
+        const x = (from % cols) * CELL;
+        const y = ((from / cols) | 0) * CELL;
         const angle = rand() * Math.PI * 2;
         const len = level === 0 ? 90 + rand() * 160 : 40 + rand() * 80;
         const target = free(x + Math.cos(angle) * len, y + Math.sin(angle) * len);
-        if (target >= 0) grow(at, target, level + 1);
+        // la branche part quand la pousse de son parent atteint son point d'attache
+        if (target >= 0) grow(from, target, level + 1, at + (dur * i) / cells.length);
       }
     };
     const trunks = tall
@@ -347,7 +389,7 @@ function draw(panel: HTMLElement) {
     for (const [sx, sy, tx, ty] of trunks) {
       const start = free(sx, sy);
       const goal = free(tx, ty);
-      if (start >= 0 && goal >= 0 && start !== goal) grow(start, goal, 0);
+      if (start >= 0 && goal >= 0 && start !== goal) grow(start, goal, 0, 0);
     }
   }
 
@@ -358,9 +400,6 @@ function draw(panel: HTMLElement) {
     svg.setAttribute('aria-hidden', 'true');
     panel.append(svg);
   }
-  // les pistes apparaissent en douceur, avec le contenu
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-    svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: 'ease-out' });
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const id = (svg.dataset.id ||= String(++panelCount));
   const grad = (p: (typeof paths)[number], name: string, color: string) =>
@@ -370,7 +409,10 @@ function draw(panel: HTMLElement) {
     .join('');
   const line = (prefix: string) =>
     paths
-      .map((p, i) => `<path class="l${p.level}" d="${p.d}" stroke="url(#${prefix}${id}-${i})"/>`)
+      .map(
+        (p, i) =>
+          `<path class="l${p.level}" d="${p.d}" pathLength="1" stroke="url(#${prefix}${id}-${i})"/>`,
+      )
       .join('');
   svg.innerHTML =
     `<defs>${defs}</defs>` +
@@ -389,6 +431,7 @@ function draw(panel: HTMLElement) {
         );
       })
       .join('')}</g>`;
+  growIn(svg, paths, elapsed);
 }
 
 function signature(panel: HTMLElement) {
@@ -406,6 +449,8 @@ function signature(panel: HTMLElement) {
 export function CircuitTraces() {
   useEffect(() => {
     const seen = new WeakMap<HTMLElement, string>();
+    // arrivée de chaque cadre : la pousse se mesure depuis là
+    const born = new WeakMap<HTMLElement, number>();
     // cadres à revérifier ; null = tous (premier rendu, redimensionnement, éléments ajoutés)
     let dirty: Set<HTMLElement> | null = null;
     let timer = 0;
@@ -422,7 +467,8 @@ export function CircuitTraces() {
         const sig = signature(panel);
         if (seen.get(panel) === sig) continue;
         seen.set(panel, sig);
-        draw(panel);
+        if (!born.has(panel)) born.set(panel, performance.now());
+        draw(panel, performance.now() - born.get(panel)!);
       }
     };
     // `soon` : nouvelle page ou nouveau cadre, tracé dès l'image suivante ; sinon (texte qui
