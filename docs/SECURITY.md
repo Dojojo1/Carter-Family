@@ -6,7 +6,8 @@
   (`pnpm check:structure` refuse un vrai `.env`).
 - `NEXT_PUBLIC_` = public. Les secrets restent côté serveur.
 - Secrets distincts : token du bot, secret OAuth Discord, credential interservices
-  (`API_SERVICE_CREDENTIAL`, ≥ 32 caractères), `DATABASE_URL`.
+  (`API_SERVICE_CREDENTIAL`, ≥ 32 caractères), `DATABASE_URL`, jeton de sauvegarde
+  (`BACKUP_GITHUB_TOKEN`, limité au dépôt de sauvegarde).
 - Le logger du bot masque ces clés ; les erreurs ne renvoient ni stack ni valeur reçue.
 
 ## Mesures en place
@@ -24,6 +25,10 @@
   quitté → `accessRevokedAt`, session refusée dès la requête suivante et connexion refusée (sauf
   propriétaire).
 - API (routes `/api` du site) : même origine que le site, erreurs sans détail ni valeur reçue.
+- Sauvegarde ([ADR 0021](decisions/0021-backup-to-github.md)) : toutes les données, empreintes des mots
+  de passe comprises, partent dans un dépôt GitHub **privé** à part, jamais dans le dépôt du code (public).
+  Bouton réservé aux propriétaires ; les erreurs affichées ne contiennent jamais le jeton. La restauration
+  refuse une base qui a déjà des comptes ou des membres.
 - Comparaison du credential de service en temps constant ; refus si absent ou trop court.
 
 ## Permissions (à définir en phase 03)

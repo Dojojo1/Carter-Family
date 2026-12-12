@@ -26,7 +26,9 @@
         "DISCORD_CLIENT_ID",
         "DISCORD_CLIENT_SECRET",
         "SESSION_SECRET",
-        "DATABASE_POOL_MAX"
+        "DATABASE_POOL_MAX",
+        "BACKUP_GITHUB_REPO",
+        "BACKUP_GITHUB_TOKEN"
       ]
     },
     "lint": {

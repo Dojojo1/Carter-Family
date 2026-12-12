@@ -3,6 +3,8 @@
 import { discordSnowflakeSchema } from '@carter-family/contracts';
 import { revalidatePath } from 'next/cache';
 import type { FormState } from '@/app/gestion/actions';
+import { runBackup } from '@/server/backup-run';
+import { readBackupConfig } from '@/server/backup-github';
 import { field } from '@/server/form-data';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { SETTINGS, type SettingKey } from '@/server/settings';
@@ -27,4 +29,15 @@ export async function saveSettings(_state: FormState, formData: FormData): Promi
   );
   revalidatePath('/gestion', 'layout');
   return { ok: true };
+}
+
+/** Sauvegarde immédiate vers GitHub (ADR 0021), réservée aux propriétaires. */
+export async function backupNow(): Promise<FormState> {
+  const account = await requireAccount('settings.manage');
+  if (!account.isOwner) return { error: 'Réservé aux propriétaires.' };
+  const config = readBackupConfig(process.env);
+  if (!config) return { error: 'Sauvegarde non configurée.' };
+  const error = await runBackup(requireDatabase(), config);
+  revalidatePath('/gestion/reglages');
+  return error ? { error: `Échec : ${error}.` } : { ok: true };
 }

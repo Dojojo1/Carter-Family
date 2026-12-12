@@ -1,5 +1,17 @@
 # Historique
 
+## 2026-12-12 — Sauvegarde automatique
+
+- Chaque semaine, le site envoie toutes les données dans un dépôt GitHub privé à part
+  ([ADR 0021](decisions/0021-backup-to-github.md)) : un fichier par sauvegarde, les images une seule
+  fois. Une sauvegarde manquée (site arrêté) part au redémarrage.
+- Réglages (propriétaires) : dépôt, date de la dernière sauvegarde, dernier échec et bouton
+  « Sauvegarder maintenant ».
+- `pnpm db:backup <dossier>` et `pnpm db:restore <dossier>` : sauvegarde sur le disque et
+  restauration dans une base neuve, vérifiées en local (sauvegarde, restauration, nouvelle sauvegarde
+  identique : 21 tables, 46 images).
+- Nouvelles variables du site : `BACKUP_GITHUB_REPO`, `BACKUP_GITHUB_TOKEN`.
+
 ## 2026-12-12 — Pistes néon qui poussent
 
 - À l'arrivée d'une page, les pistes se dessinent en moins d'une seconde : les troncs d'abord, puis
