@@ -1,5 +1,16 @@
 # Historique
 
+## 2026-12-12 — Pistes néon mieux calées
+
+- Dans les cadres, les pistes ne longent plus le bord : collées à la bordure, l'arrondi des coins
+  les coupait. Un tronc qui part du bord y entre tout droit, comme une piste sortant d'un connecteur.
+- Les traits de séparation (sous les titres, entre les lignes, entre les chiffres) se croisent
+  bien droit et ne sont plus longés.
+- Marge un peu plus large autour du texte, et plus de pistes qui font un grand détour (boucles,
+  tour complet d'une liste) : une piste va droit à sa cible. Un cadre rempli par un tableau n'a
+  plus de piste plutôt qu'une piste coincée au bord.
+- Barre latérale inchangée.
+
 ## 2026-12-12 — Mon espace sans en-tête
 
 - Mon espace : le cadre du haut (nom, grade, statut, date d'arrivée) est retiré ; la date et l'heure
