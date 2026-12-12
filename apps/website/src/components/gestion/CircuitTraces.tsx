@@ -20,7 +20,7 @@ const MARGIN = 10;
  */
 const EDGE = 16;
 /** Distance à une séparation (trait d'en-tête, ligne de liste) le long de laquelle une piste ne court pas. */
-const RAIL = 14;
+const RAIL = 24;
 const TRACED = '.g-traced, .g-side';
 // un tableau ou un graphique est un bloc entier : une piste entre ses colonnes le rend illisible
 const OBSTACLES =
@@ -300,7 +300,93 @@ type Trace = {
   /** début de la pousse (ms après l'arrivée du cadre) et sa durée */
   at: number;
   dur: number;
+  /** piste d'où elle part (-1 pour un tronc) et centre de ses points */
+  parent: number;
+  center: [number, number];
 };
+
+/**
+ * Longueur de piste par px² de place libre dans un cadre : la même partout, qu'un cadre soit
+ * presque vide ou chargé. La barre latérale garde toutes ses pistes.
+ */
+const DENSITY = 0.009;
+/** Rayon dans lequel on mesure l'encombrement autour d'une piste avant d'élaguer. */
+const CROWD = 110;
+
+/**
+ * Demi-côté (en cases) du plus petit carré libre où une piste a le droit de passer : 3 → 56 px.
+ * Plus étroit (entre un titre et sa séparation, à côté d'un bouton), elle ne fait qu'une barre.
+ */
+const NARROW = 3;
+
+/** Ferme la place libre qu'aucun carré libre de (2r + 1) cases ne couvre (ouverture morphologique). */
+function closeNarrow(blocked: Uint8Array, cols: number, rows: number, r: number) {
+  // sommes cumulées : nombre de cases marquées dans un rectangle en temps constant
+  const sums = (hit: (i: number) => boolean) => {
+    const s = new Int32Array((cols + 1) * (rows + 1));
+    for (let y = 0; y < rows; y++)
+      for (let x = 0; x < cols; x++)
+        s[(y + 1) * (cols + 1) + x + 1] =
+          (hit(y * cols + x) ? 1 : 0) +
+          s[y * (cols + 1) + x + 1]! +
+          s[(y + 1) * (cols + 1) + x]! -
+          s[y * (cols + 1) + x]!;
+    return (x0: number, y0: number, x1: number, y1: number) =>
+      s[(y1 + 1) * (cols + 1) + x1 + 1]! -
+      s[y0 * (cols + 1) + x1 + 1]! -
+      s[(y1 + 1) * (cols + 1) + x0]! +
+      s[y0 * (cols + 1) + x0]!;
+  };
+  const walls = sums((i) => blocked[i] === 1);
+  // centres des carrés entièrement libres (et entièrement dans le cadre)
+  const fits = new Uint8Array(cols * rows);
+  for (let y = r; y < rows - r; y++)
+    for (let x = r; x < cols - r; x++)
+      if (!walls(x - r, y - r, x + r, y + r)) fits[y * cols + x] = 1;
+  const covered = sums((i) => fits[i] === 1);
+  for (let y = 0; y < rows; y++)
+    for (let x = 0; x < cols; x++) {
+      const i = y * cols + x;
+      if (blocked[i] === 1) continue;
+      const x0 = Math.max(0, x - r);
+      const y0 = Math.max(0, y - r);
+      if (!covered(x0, y0, Math.min(cols - 1, x + r), Math.min(rows - 1, y + r))) blocked[i] = 1;
+    }
+}
+
+/**
+ * Élague jusqu'à la longueur visée, en retirant toujours une extrémité (rameau, branche ou tronc sans
+ * suite) là où les pistes sont le plus serrées ; il en reste toujours une.
+ */
+function thin(paths: Trace[], target: number): Trace[] {
+  let total = paths.reduce((n, p) => n + p.length, 0);
+  const gone = new Set<number>();
+  const children = paths.map(() => 0);
+  for (const p of paths) if (p.parent >= 0) children[p.parent]!++;
+  while (total > target && gone.size < paths.length - 1) {
+    let pick = -1;
+    let worst = -1;
+    paths.forEach((p, i) => {
+      if (gone.has(i) || children[i]) return;
+      let crowd = 0;
+      paths.forEach((q, j) => {
+        if (j !== i && !gone.has(j))
+          if (Math.hypot(q.center[0] - p.center[0], q.center[1] - p.center[1]) < CROWD)
+            crowd += q.length;
+      });
+      if (crowd > worst) {
+        worst = crowd;
+        pick = i;
+      }
+    });
+    if (pick < 0) break;
+    gone.add(pick);
+    total -= paths[pick]!.length;
+    const parent = paths[pick]!.parent;
+    if (parent >= 0) children[parent]!--;
+  }
+  return paths.filter((_, i) => !gone.has(i));
+}
 
 /** Durée de pousse par niveau : tronc, branche, rameau (moins d'une seconde en tout). */
 const GROW = [420, 260, 200];
@@ -368,6 +454,7 @@ function draw(panel: HTMLElement, elapsed: number) {
     mark(0, H - inset, W, H);
     mark(0, 0, inset - 1, H);
     mark(W - inset, 0, W, H);
+    closeNarrow(blocked, cols, rows, NARROW);
   }
   /**
    * Point du bord en face de `pt`, si l'ancre (sx, sy) est sur un bord et que le segment reste
@@ -406,6 +493,11 @@ function draw(panel: HTMLElement, elapsed: number) {
   };
 
   const paths: Trace[] = [];
+  // place libre (séparations comprises) : la longueur visée en découle
+  let room = 0;
+  for (const b of blocked) if (b !== 1) room++;
+  const target = room * CELL * CELL * DENSITY;
+  let drawn = 0;
   const claim = (cells: number[], value: number) => {
     // la piste devient un obstacle (et son voisinage) pour les suivantes
     for (const c of cells) {
@@ -433,6 +525,7 @@ function draw(panel: HTMLElement, elapsed: number) {
       goal: number,
       level: number,
       at: number,
+      parent: number,
       ends?: readonly [number, number, number, number],
     ) => {
       const cells = route(mem, blocked, cols, rows, start, goal, level > 0);
@@ -444,14 +537,23 @@ function draw(panel: HTMLElement, elapsed: number) {
         ((start / cols) | 0) - ((goal / cols) | 0),
       );
       if (!side && cells.length > (level ? 1.5 : 2) * straight + 4) return;
-      claim(cells, 2);
       const path = corners(cells, cols);
-      if (ends) {
-        const head = plug(ends[0], ends[1], path[0]!);
-        const tail = plug(ends[2], ends[3], path.at(-1)!);
-        if (head) path.unshift(head);
-        if (tail) path.push(tail);
+      const head = ends && plug(ends[0], ends[1], path[0]!);
+      const tail = ends && plug(ends[2], ends[3], path.at(-1)!);
+      // un tronc presque droit se lit comme un soulignement égaré, même sorti par le bord (son
+      // petit coude final disparaît dans le fondu) : il doit couvrir assez de place dans les deux sens
+      if (!side && level === 0) {
+        const xs = path.map(([x]) => x!);
+        const ys = path.map(([, y]) => y!);
+        const spread = Math.min(
+          Math.max(...xs) - Math.min(...xs),
+          Math.max(...ys) - Math.min(...ys),
+        );
+        if (spread < 48) return;
       }
+      claim(cells, 2);
+      if (head) path.unshift(head);
+      if (tail) path.push(tail);
       const pts = chamfer(path).map(([x, y]) => [Math.round(x), Math.round(y)]);
       const d = 'M' + pts.map(([x, y]) => `${x} ${y}`).join('L');
       // longueur calculée ici : la demander au navigateur forcerait un recalcul par piste
@@ -459,7 +561,24 @@ function draw(panel: HTMLElement, elapsed: number) {
       for (let i = 1; i < pts.length; i++)
         length += Math.hypot(pts[i]![0]! - pts[i - 1]![0]!, pts[i]![1]! - pts[i - 1]![1]!);
       const dur = GROW[level]!;
-      paths.push({ d, start: pts[0]!, end: pts.at(-1)!, level, length, at, dur });
+      const center: [number, number] = [0, 0];
+      for (const [x, y] of pts) {
+        center[0] += x! / pts.length;
+        center[1] += y! / pts.length;
+      }
+      const self =
+        paths.push({
+          d,
+          start: pts[0]!,
+          end: pts.at(-1)!,
+          level,
+          length,
+          at,
+          dur,
+          parent,
+          center,
+        }) - 1;
+      drawn += length;
       if (level >= 2) return;
       const n = level === 0 ? (tall ? 9 : 7) : 3;
       for (let k = 0; k < n; k++) {
@@ -471,7 +590,7 @@ function draw(panel: HTMLElement, elapsed: number) {
         const len = level === 0 ? 90 + rand() * 160 : 40 + rand() * 80;
         const target = free(x + Math.cos(angle) * len, y + Math.sin(angle) * len);
         // la branche part quand la pousse de son parent atteint son point d'attache
-        if (target >= 0) grow(from, target, level + 1, at + (dur * i) / cells.length);
+        if (target >= 0) grow(from, target, level + 1, at + (dur * i) / cells.length, self);
       }
     };
     const trunks = tall
@@ -488,9 +607,43 @@ function draw(panel: HTMLElement, elapsed: number) {
     for (const anchors of trunks) {
       const start = free(anchors[0], anchors[1]);
       const goal = free(anchors[2], anchors[3]);
-      if (start >= 0 && goal >= 0 && start !== goal) grow(start, goal, 0, 0, anchors);
+      if (start >= 0 && goal >= 0 && start !== goal) grow(start, goal, 0, 0, -1, anchors);
+    }
+    // cadre encore trop vide (troncs bloqués par le contenu) : d'autres troncs partent de la place
+    // réellement libre, chaque fois du coin le plus éloigné des pistes déjà tracées
+    if (!side) {
+      const open: number[] = [];
+      blocked.forEach((b, i) => b === 0 && open.push(i));
+      for (let tries = 0; tries < 24 && drawn < target && open.length; tries++) {
+        let start = -1;
+        let far = -1;
+        for (let k = 0; k < 24; k++) {
+          const c = open[Math.floor(rand() * open.length)]!;
+          if (blocked[c]) continue;
+          const x = (c % cols) * CELL;
+          const y = ((c / cols) | 0) * CELL;
+          const near = Math.min(
+            Infinity,
+            ...paths.map((p) => Math.hypot(p.center[0] - x, p.center[1] - y)),
+          );
+          if (near > far) {
+            far = near;
+            start = c;
+          }
+        }
+        if (start < 0) break;
+        // en diagonale : la piste couvre de la place dans les deux sens au lieu d'une barre
+        const angle = Math.PI / 4 + (Math.floor(rand() * 4) * Math.PI) / 2 + (rand() - 0.5) * 0.5;
+        const len = 160 + rand() * 260;
+        const goal = free(
+          (start % cols) * CELL + Math.cos(angle) * len,
+          ((start / cols) | 0) * CELL + Math.sin(angle) * len,
+        );
+        if (goal >= 0 && goal !== start) grow(start, goal, 0, 0, -1);
+      }
     }
   }
+  const kept = side ? paths : thin(paths, target);
 
   let svg = panel.querySelector<SVGSVGElement>(':scope > svg.g-trace-svg');
   if (!svg) {
@@ -501,13 +654,13 @@ function draw(panel: HTMLElement, elapsed: number) {
   }
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const id = (svg.dataset.id ||= String(++panelCount));
-  const grad = (p: (typeof paths)[number], name: string, color: string) =>
+  const grad = (p: Trace, name: string, color: string) =>
     `<linearGradient id="${name}" gradientUnits="userSpaceOnUse" x1="${p.start[0]}" y1="${p.start[1]}" x2="${p.end[0]}" y2="${p.end[1]}"><stop offset="0" stop-color="${color}"/><stop offset=".7" stop-color="${color}" stop-opacity=".6"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient>`;
-  const defs = paths
+  const defs = kept
     .map((p, i) => grad(p, `gh${id}-${i}`, '#ffb347') + grad(p, `gc${id}-${i}`, '#fff3d0'))
     .join('');
   const line = (prefix: string) =>
-    paths
+    kept
       .map(
         (p, i) =>
           `<path class="l${p.level}" d="${p.d}" pathLength="1" stroke="url(#${prefix}${id}-${i})"/>`,
@@ -519,7 +672,7 @@ function draw(panel: HTMLElement, elapsed: number) {
     `<g class="g-trace-core">${line('gc')}</g>` +
     // impulsions lumineuses sur les troncs et les branches (pas sur les rameaux), écrites d'un
     // seul bloc avec leur animation
-    `<g class="g-trace-pulse">${paths
+    `<g class="g-trace-pulse">${kept
       .filter((p) => p.level < 2)
       .map((p, i) => {
         const dur = Math.max(2, p.length / 160).toFixed(2);
@@ -530,7 +683,7 @@ function draw(panel: HTMLElement, elapsed: number) {
         );
       })
       .join('')}</g>`;
-  growIn(svg, paths, elapsed);
+  growIn(svg, kept, elapsed);
 }
 
 function signature(panel: HTMLElement) {

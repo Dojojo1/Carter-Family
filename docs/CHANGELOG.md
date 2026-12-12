@@ -1,5 +1,17 @@
 # Historique
 
+## 2026-12-12 — Pistes néon harmonisées
+
+- Même densité de pistes dans tous les cadres : la longueur tracée suit la place libre du cadre.
+  Un cadre presque vide n'est plus saturé, les rameaux en trop sont élagués là où c'est le plus
+  serré.
+- Un cadre dont les troncs habituels sont bloqués par le contenu en reçoit d'autres, partis de la
+  place réellement libre, au lieu de rester vide.
+- Plus de barres droites isolées : un tronc doit tourner franchement, et les couloirs de moins de
+  56 px (entre un titre et sa séparation, à côté d'un bouton) restent vides.
+- Les cadres remplis par un tableau, un graphique ou un formulaire restent sans piste. Barre
+  latérale inchangée.
+
 ## 2026-12-12 — Pistes néon mieux calées
 
 - Dans les cadres, les pistes ne longent plus le bord : collées à la bordure, l'arrondi des coins
