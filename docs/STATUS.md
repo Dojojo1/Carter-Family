@@ -29,9 +29,9 @@ Comptabilité, Mon espace, Agenda et Réglages ([ADR 0007](decisions/0007-stock-
 Gestion redessinée en style « noir » ([ADR 0008](decisions/0008-management-noir-style.md)).
 DA « Nuit × Console », noir, chrome et or ([ADR 0012](decisions/0012-chrome-gold-night.md)).
 Pistes néon « Tron » ramifiées dans les cadres, la barre latérale et la connexion, qui contournent le
-texte (`CircuitTraces`) et poussent à l'arrivée d'une page ; dans les cadres, elles restent à distance du
-bord arrondi, ne sortent qu'en ligne droite et ne longent pas les séparations ; même densité dans
-tous les cadres, selon leur place libre. Cadres en verre clair, photo du fond visible au travers ; date et heure rangées dans
+texte (`CircuitTraces`) et poussent à l'arrivée d'une page ; dans les cadres, chaque tronc entre par un
+bord à angle droit, traverse tout droit la barre de titre, ne longe pas les séparations et reste
+entier dans les coins arrondis ; même densité dans tous les cadres, selon leur surface. Cadres en verre clair, photo du fond visible au travers ; date et heure rangées dans
 la barre du haut du premier cadre de chaque onglet (`PageClock`).
 Membres et comptes réunis, grade porté par le membre ([ADR 0016](decisions/0016-one-member-one-account.md)),
 connexion avec le nom RP et plusieurs propriétaires ([ADR 0017](decisions/0017-login-with-rp-name.md)) ;

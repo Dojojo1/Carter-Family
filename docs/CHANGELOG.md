@@ -1,5 +1,16 @@
 # Historique
 
+## 2026-12-12 — Pistes néon : retour à la richesse d'origine, avec une logique
+
+- Quantité de pistes revenue à peu près à celle d'origine (réduite de 20 %), calculée sur la
+  surface du cadre et non plus sur sa seule place libre : les cadres chargés ne sont plus vidés.
+- Une seule logique : chaque tronc entre par un bord du cadre, à angle droit, puis se ramifie
+  autour du contenu. La barre de titre (au-dessus du trait d'en-tête) se traverse tout droit, de
+  haut en bas : plus de pistes entassées à côté des titres.
+- Pistes à 12 px du bord au lieu de 16 : elles restent entières dans les coins arrondis et peuvent
+  de nouveau longer le bord. Marge autour du texte et poches minimales revenues à l'origine.
+- Élagage limité aux vrais nœuds (un voisinage deux fois plus chargé que la moyenne).
+
 ## 2026-12-12 — Pistes néon harmonisées
 
 - Même densité de pistes dans tous les cadres : la longueur tracée suit la place libre du cadre.
