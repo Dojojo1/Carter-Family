@@ -517,8 +517,29 @@ function draw(panel: HTMLElement, elapsed: number) {
     return edge && Math.hypot(edge[0] - px!, edge[1] - py!) <= inset + 2 * CELL ? edge : null;
   };
 
-  const free = (x: number, y: number) => {
-    // case libre la plus proche du point voulu
+  // zones d'un seul tenant : quand le contenu isole des poches (cadre Profil : une ligne libre sous
+  // le titre, la place utile en bas), une cible prise dans une poche que rien ne relie au départ
+  // fait échouer chaque piste ; un cadre resté vide refait donc ses pistes avec des cibles atteignables
+  let reachable = false;
+  const zone = new Int32Array(cols * rows).fill(-1);
+  for (let i = 0, n = 0; i < zone.length; i++) {
+    if (blocked[i] === 1 || zone[i]! >= 0) continue;
+    const stack = [i];
+    zone[i] = n;
+    while (stack.length) {
+      const c = stack.pop()!;
+      const x = c % cols;
+      for (const d of [x > 0 ? c - 1 : -1, x < cols - 1 ? c + 1 : -1, c - cols, c + cols])
+        if (d >= 0 && d < zone.length && blocked[d] !== 1 && zone[d]! < 0) {
+          zone[d] = n;
+          stack.push(d);
+        }
+    }
+    n++;
+  }
+
+  const free = (x: number, y: number, from = -1) => {
+    // case libre la plus proche du point voulu (dans la zone de `from` au second essai)
     let best = -1;
     let dist = Infinity;
     const cx = Math.min(cols - 1, Math.max(0, Math.round(x / CELL)));
@@ -526,9 +547,10 @@ function draw(panel: HTMLElement, elapsed: number) {
     for (let r = Math.max(0, cy - 12); r <= Math.min(rows - 1, cy + 12); r++)
       for (let c = Math.max(0, cx - 12); c <= Math.min(cols - 1, cx + 12); c++) {
         const d = Math.hypot(c - cx, r - cy);
-        if (!blocked[r * cols + c] && d < dist) {
+        const i = r * cols + c;
+        if (!blocked[i] && d < dist && (!reachable || from < 0 || zone[i] === zone[from])) {
           dist = d;
-          best = r * cols + c;
+          best = i;
         }
       }
     return best;
@@ -553,7 +575,7 @@ function draw(panel: HTMLElement, elapsed: number) {
   };
 
   // trois troncs qui traversent le cadre, puis des branches et des rameaux de plus en plus fins
-  {
+  const plant = () => {
     const rand = seeded(W * 7919 + H);
     // cadre en hauteur (barre latérale) : les troncs descendent, avec toutes leurs branches ;
     // ailleurs ils traversent, avec un peu moins de branches pour ne pas charger le contenu
@@ -627,7 +649,7 @@ function draw(panel: HTMLElement, elapsed: number) {
         const y = ((from / cols) | 0) * CELL;
         const angle = rand() * Math.PI * 2;
         const len = level === 0 ? 90 + rand() * 160 : 40 + rand() * 80;
-        const target = free(x + Math.cos(angle) * len, y + Math.sin(angle) * len);
+        const target = free(x + Math.cos(angle) * len, y + Math.sin(angle) * len, from);
         // la branche part quand la pousse de son parent atteint son point d'attache
         if (target >= 0) grow(from, target, level + 1, at + (dur * i) / cells.length, self);
       }
@@ -645,7 +667,7 @@ function draw(panel: HTMLElement, elapsed: number) {
         ] as const);
     for (const anchors of trunks) {
       const start = free(anchors[0], anchors[1]);
-      const goal = free(anchors[2], anchors[3]);
+      const goal = start >= 0 ? free(anchors[2], anchors[3], start) : -1;
       if (start >= 0 && goal >= 0 && start !== goal) grow(start, goal, 0, 0, -1, anchors);
     }
     // cadre encore trop vide (troncs bloqués par le contenu) : d'autres troncs entrent, eux aussi, par
@@ -692,10 +714,15 @@ function draw(panel: HTMLElement, elapsed: number) {
         const len = 160 + rand() * 260;
         const gx = x + Math.cos(angle) * len;
         const gy = y + Math.sin(angle) * len;
-        const goal = free(gx, gy);
+        const goal = free(gx, gy, start);
         if (goal >= 0 && goal !== start) grow(start, goal, 0, 0, -1, [ex!, ey!, gx, gy]);
       }
     }
+  };
+  plant();
+  if (!paths.length && !side) {
+    reachable = true;
+    plant();
   }
   const kept = side ? paths : thin(paths, target);
 
