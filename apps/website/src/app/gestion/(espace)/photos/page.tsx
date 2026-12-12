@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import {
+  addToCategory,
   createCategory,
   createPortrait,
   deleteCategory,
@@ -10,6 +12,7 @@ import {
   moveCategory,
   movePortrait,
   renameCategory,
+  setPhotoCategory,
   updatePortrait,
   uploadPhotos,
 } from '@/app/gestion/photo-actions';
@@ -20,6 +23,7 @@ import { Section } from '@/components/gestion/Panel';
 import { PhotoCategory } from '@/components/gestion/PhotoCategory';
 import { dangerButtonClass, inputClass } from '@/components/gestion/styles';
 import { imageUrl, MAX_PHOTOS_PER_UPLOAD } from '@/server/photo-bank';
+import { cn } from '@/utils/cn';
 import { requireAccount, requireDatabase } from '@/server/session';
 
 export const metadata: Metadata = { title: 'Photos' };
@@ -27,6 +31,23 @@ export const metadata: Metadata = { title: 'Photos' };
 const fileClass =
   'text-sm normal-case tracking-normal text-mute file:mr-4 file:h-10 file:border-0 file:bg-line/50 file:px-4 file:text-ink';
 const ACCEPT = 'image/png,image/jpeg,image/webp';
+
+/** Vignette 4:5 d'une photo de la banque. */
+function Thumb({ id }: { id: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- vignette déjà en WebP
+    <img
+      src={imageUrl(id)}
+      alt="Photo de la banque"
+      loading="lazy"
+      className="aspect-[4/5] w-full object-cover transition-[scale] duration-300 hover:scale-[1.03]"
+    />
+  );
+}
+
+const thumbFrame =
+  'block overflow-hidden rounded-[0.5rem] outline outline-1 -outline-offset-1 outline-white/10';
+const thumbGrid = 'grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5';
 
 /** Petit bouton de formulaire (monter, descendre, supprimer), sans JavaScript. */
 function RowAction({
@@ -60,7 +81,6 @@ export default async function PhotosPage({
 }) {
   await requireAccount('photos.manage');
   const { vue } = await searchParams;
-  const view = vue === 'filtres' || vue === 'portraits' ? vue : 'banque';
   const prisma = requireDatabase();
   const [photos, categories, portraits] = await Promise.all([
     prisma.sitePhoto.findMany({
@@ -77,6 +97,10 @@ export default async function PhotosPage({
     }),
   ]);
   const categoryOptions = categories.map((c) => ({ value: c.id, label: c.name }));
+  // un onglet par filtre de la galerie, entre la banque entière et la gestion des filtres
+  const tab = categories.find((c) => c.id === vue);
+  const view = tab ? tab.id : vue === 'filtres' || vue === 'portraits' ? vue : 'banque';
+  const names = new Map(categories.map((c) => [c.id, c.name] as const));
 
   return (
     <>
@@ -85,13 +109,40 @@ export default async function PhotosPage({
       <SubNav
         clock
         base="/gestion/photos"
-        current={view}
+        current={tab ? 'banque' : view}
         items={[
           { key: 'banque', label: 'La banque', count: photos.length },
           { key: 'filtres', label: 'Filtres de la galerie', count: categories.length },
           { key: 'portraits', label: 'Portraits', count: portraits.length },
         ]}
       />
+
+      {(view === 'banque' || tab) && (
+        <nav aria-label="Filtres de la banque" className="g-still flex flex-wrap gap-2">
+          {[
+            { id: '', name: 'Toutes', count: photos.length },
+            ...categories.map((c) => ({ id: c.id, name: c.name, count: c._count.photos })),
+          ].map((c) => {
+            const active = (tab?.id ?? '') === c.id;
+            return (
+              <Link
+                key={c.id || 'toutes'}
+                href={c.id ? `/gestion/photos?vue=${c.id}` : '/gestion/photos'}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'inline-flex h-10 items-center gap-2 rounded-full border px-4 text-[0.72rem] uppercase tracking-[0.18em] transition-[color,border-color,background-color] duration-150',
+                  active
+                    ? 'border-or/60 bg-ground/80 text-ink backdrop-blur-sm'
+                    : 'border-line bg-ground/70 text-mute backdrop-blur-sm hover:border-mute hover:text-ink',
+                )}
+              >
+                {c.name}
+                <span className="font-gestion tabular-nums text-mute">{c.count}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      )}
 
       {view === 'banque' && (
         <>
@@ -140,22 +191,16 @@ export default async function PhotosPage({
                 </ActionForm>
               </>
             ) : (
-              <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+              <ul className={thumbGrid}>
                 {photos.map((p) => (
                   <li key={p.id} className="flex min-w-0 flex-col gap-2">
                     <a
                       href={imageUrl(p.imageId)}
                       target="_blank"
                       rel="noreferrer"
-                      className="block overflow-hidden rounded-[0.5rem] outline outline-1 -outline-offset-1 outline-white/10"
+                      className={thumbFrame}
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element -- vignette déjà en WebP */}
-                      <img
-                        src={imageUrl(p.thumbId)}
-                        alt="Photo de la banque"
-                        loading="lazy"
-                        className="aspect-[4/5] w-full object-cover transition-[scale] duration-300 hover:scale-[1.03]"
-                      />
+                      <Thumb id={p.thumbId} />
                     </a>
                     <PhotoCategory id={p.id} value={p.categoryId} categories={categories} />
                     <RowAction action={deletePhoto} id={p.id} label="Supprimer cette photo">
@@ -165,6 +210,104 @@ export default async function PhotosPage({
                 ))}
               </ul>
             )}
+          </Section>
+        </>
+      )}
+
+      {tab && (
+        <>
+          <Section title={tab.name}>
+            {tab._count.photos === 0 ? (
+              <Empty>Aucune photo dans ce filtre : ajoute-en ci-dessous.</Empty>
+            ) : (
+              <ul className={thumbGrid}>
+                {photos
+                  .filter((p) => p.categoryId === tab.id)
+                  .map((p) => (
+                    <li key={p.id} className="flex min-w-0 flex-col gap-2">
+                      <a
+                        href={imageUrl(p.imageId)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={thumbFrame}
+                      >
+                        <Thumb id={p.thumbId} />
+                      </a>
+                      <form action={setPhotoCategory}>
+                        <input type="hidden" name="id" value={p.id} />
+                        <input type="hidden" name="categoryId" value="" />
+                        <button type="submit" className={dangerButtonClass}>
+                          Retirer du filtre
+                        </button>
+                      </form>
+                    </li>
+                  ))}
+              </ul>
+            )}
+          </Section>
+
+          <Section title={`Ajouter dans ${tab.name}`}>
+            <ActionForm
+              action={uploadPhotos}
+              submit="Envoyer"
+              success="Photos ajoutées."
+              title="Depuis le PC"
+            >
+              <input type="hidden" name="categoryId" value={tab.id} />
+              <Field label={`Photos (${MAX_PHOTOS_PER_UPLOAD} au plus, 16:9 idéalement)`}>
+                <input
+                  name="photos"
+                  type="file"
+                  accept={ACCEPT}
+                  multiple
+                  required
+                  className={fileClass}
+                />
+              </Field>
+            </ActionForm>
+
+            <div className="mt-10">
+              {photos.length === tab._count.photos ? (
+                <Empty>Toute la banque est déjà dans ce filtre.</Empty>
+              ) : (
+                <ActionForm
+                  action={addToCategory}
+                  submit={`Ranger dans ${tab.name}`}
+                  success="Photos rangées."
+                  title="Depuis la banque"
+                >
+                  <input type="hidden" name="categoryId" value={tab.id} />
+                  <Help>
+                    Coche les photos à ranger ici. Une photo n’a qu’un filtre : prise dans un autre,
+                    elle le quitte.
+                  </Help>
+                  <ul className={thumbGrid}>
+                    {photos
+                      .filter((p) => p.categoryId !== tab.id)
+                      .map((p) => (
+                        <li key={p.id} className="flex min-w-0 flex-col gap-2">
+                          <label className="relative block cursor-pointer">
+                            <input
+                              type="checkbox"
+                              name="ids"
+                              value={p.id}
+                              className="peer absolute right-3 top-3 z-10 size-5 cursor-pointer accent-[var(--color-or)]"
+                            />
+                            <span
+                              className={`${thumbFrame} transition-[outline-color] duration-150 peer-checked:outline-2 peer-checked:outline-or peer-focus-visible:outline-2 peer-focus-visible:outline-ink`}
+                            >
+                              <Thumb id={p.thumbId} />
+                            </span>
+                          </label>
+                          <p className="truncate text-[0.7rem] uppercase tracking-[0.18em] text-mute">
+                            {(p.categoryId && names.get(p.categoryId)) ?? 'Sans filtre'}
+                          </p>
+                        </li>
+                      ))}
+                  </ul>
+                </ActionForm>
+              )}
+            </div>
           </Section>
         </>
       )}

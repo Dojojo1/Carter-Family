@@ -1,5 +1,13 @@
 # Historique
 
+## 2026-12-12 — Photos rangées par filtre
+
+- Onglet Photos : sous « La banque », une ligne de filtres (Toutes, Souvenirs, Événements,
+  Véhicules, Moments marquants…) ouvre les photos d'un filtre.
+- Dans un filtre, on ajoute des photos depuis le PC (elles prennent directement ce filtre) ou on
+  coche des photos de la banque pour les y ranger ; « Retirer du filtre » les garde dans la banque.
+  Une photo n'a toujours qu'un filtre : prise dans un autre, elle le quitte.
+
 ## 2026-12-12 — Pistes de la barre latérale sur les écrans bas
 
 - Sur un écran de 800 px de haut ou moins (1366 × 768, 1280 × 720), le menu de la barre latérale

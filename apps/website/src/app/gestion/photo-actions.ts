@@ -82,6 +82,24 @@ export async function setPhotoCategory(formData: FormData) {
   refresh();
 }
 
+const photoIds = z.array(idSchema).min(1, 'Coche au moins une photo.').max(500);
+
+/** Photos cochées dans la banque, rangées dans le filtre de l'onglet (une photo a un seul filtre). */
+export async function addToCategory(_state: FormState, formData: FormData): Promise<FormState> {
+  const prisma = await requirePhotos();
+  const category = await readCategory(formData);
+  if ('error' in category) return category;
+  if (!category.categoryId) return { error: 'Filtre introuvable.' };
+  const ids = photoIds.safeParse(formData.getAll('ids'));
+  if (!ids.success) return { error: firstIssue(ids.error) };
+  await prisma.sitePhoto.updateMany({
+    where: { id: { in: ids.data } },
+    data: { categoryId: category.categoryId },
+  });
+  refresh();
+  return { ok: true };
+}
+
 /** Supprimer les deux images efface la photo de la banque (suppression en cascade). */
 export async function deletePhoto(formData: FormData) {
   const prisma = await requirePhotos();
