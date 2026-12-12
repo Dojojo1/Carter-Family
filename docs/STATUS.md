@@ -41,8 +41,8 @@ Le bot tient grades et accès à jour et coupe qui perd le rôle ([ADR 0019](dec
 Banque de photos partagée par la vitrine et le fond de la gestion, filtres de galerie et portraits
 réglables depuis l'onglet « Photos » ([ADR 0020](decisions/0020-photo-bank.md)).
 Sauvegarde automatique chaque jour vers 7 h vers un dépôt GitHub privé à part, bouton et état dans Réglages,
-restauration `pnpm db:restore` ([ADR 0021](decisions/0021-backup-to-github.md)) ; en attente du dépôt
-et du jeton dans Coolify.
+restauration `pnpm db:restore` ([ADR 0021](decisions/0021-backup-to-github.md)) ; active en ligne
+depuis le 2026-12-12 (première sauvegarde reçue dans le dépôt privé).
 Contrats garage, catégories et photos des coffres ([ADR 0013](decisions/0013-warehouse-categories-contracts.md)).
 Coffres créés et renommés depuis les salons Discord `entrepot-…` ([ADR 0014](decisions/0014-warehouses-from-discord.md)).
 Justifications retirées entièrement (plus de règle par objet ni de calcul d'écart) : chacun note ses actions
@@ -74,9 +74,9 @@ Parcours « Mes actions » testé dans un navigateur en 1440 et 390 px (noter, c
 - Base locale dans `template1` : `prisma migrate dev` échoue (copie temporaire qui hérite des tables) ;
   migrations écrites avec `prisma migrate diff` puis appliquées par `prisma migrate deploy`.
 - Docker absent du poste : image construite seulement par Coolify, jamais en local.
-- Gestion pas encore en ligne : base PostgreSQL créée sur Coolify par l'utilisateur ; restent
-  `DATABASE_URL`, `SESSION_SECRET` et le compte propriétaire. Les migrations s'appliquent au démarrage
-  du site ([ADR 0015](decisions/0015-migrations-on-start.md)), jamais essayé avec Docker. Image Docker avec Prisma jamais construite localement.
+- Image Docker avec Prisma construite seulement par Coolify, jamais en local ; les migrations
+  s'appliquent au démarrage du site ([ADR 0015](decisions/0015-migrations-on-start.md)).
+- Le jeton de sauvegarde expire (au plus un an) : Réglages affiche alors l'erreur, il faudra le refaire.
 - Base locale `prisma dev` : une seule connexion, donc arrêter le site avant `pnpm gestion:owner`.
 - HTTPS non valide sur l'adresse `sslip.io` : un vrai nom de domaine est nécessaire.
 - `next start` avertit à cause de `output: standalone` (fonctionne ; les images utilisent `server.js`).
