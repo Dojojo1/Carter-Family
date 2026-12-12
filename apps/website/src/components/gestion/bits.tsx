@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 import { cn } from '@/utils/cn';
 import { PageClock } from './PageClock';
 import { inputClass, labelClass } from './styles';
@@ -239,8 +240,9 @@ export function SubNav({
           const active = item.key === current;
           return (
             <li key={item.key} className="shrink-0">
-              <a
+              <Link
                 href={`${i === 0 ? base : `${base}?vue=${item.key}`}${hash}`}
+                scroll={Boolean(hash)}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'flex h-12 items-center gap-2 border-b font-didone text-[1.25rem] transition-[color,border-color] duration-200',
@@ -260,7 +262,7 @@ export function SubNav({
                     {item.count}
                   </span>
                 )}
-              </a>
+              </Link>
             </li>
           );
         })}

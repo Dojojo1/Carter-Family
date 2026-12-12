@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-12-12 — Changement de catégorie sans rechargement
+
+- Correction : les onglets de catégorie (Stock, Armes, Photos, La semaine, Mes actions), les types
+  d'armes et les coffres rechargeaient toute la page (décor, photo et pistes repartaient de zéro).
+  Ils changent maintenant la vue sur place, avec le même fondu qu'entre deux onglets.
+- Pistes néon : un tableau est contourné en entier (plus de piste entre ses colonnes).
+
 ## 2026-12-12 — Horloge dans les cadres, transitions plus douces
 
 - L'heure n'a plus de cadre à elle : elle se range à droite de la barre du haut du premier cadre de

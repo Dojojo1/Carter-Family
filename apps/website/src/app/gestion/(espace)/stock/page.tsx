@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import {
   addMovement,
@@ -352,8 +353,9 @@ export default async function StockPage({
                     <ul className="flex flex-wrap gap-2">
                       {safes.map((w) => (
                         <li key={w.id}>
-                          <a
+                          <Link
                             href={`/gestion/stock?vue=coffres&coffre=${w.id}`}
+                            scroll={false}
                             aria-current={w.id === safe?.id ? 'page' : undefined}
                             className={cn(
                               'flex h-14 items-center gap-3 rounded-[0.75rem] py-1.5 pl-1.5 pr-4 text-sm transition-[color,background-color,box-shadow] duration-200',
@@ -378,7 +380,7 @@ export default async function StockPage({
                             <span className="text-[0.72rem] tabular-nums opacity-70">
                               {objectsIn(w.id).length}
                             </span>
-                          </a>
+                          </Link>
                         </li>
                       ))}
                     </ul>

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { saveWeapon } from '@/app/gestion/weapon-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
@@ -206,9 +207,10 @@ export default async function WeaponsPage({
               <div className="-mt-4 flex flex-wrap items-center justify-between gap-x-10 gap-y-4">
                 <nav aria-label="Type d’arme" className="flex flex-wrap gap-2">
                   {filledTypes.map((t) => (
-                    <a
+                    <Link
                       key={t.key}
                       href={`/gestion/armes?type=${t.key}`}
+                      scroll={false}
                       aria-current={t.key === shown?.key ? 'page' : undefined}
                       className={cn(
                         'flex h-10 items-center gap-3 border px-4 text-sm transition-[color,border-color,background-color] duration-200',
@@ -219,7 +221,7 @@ export default async function WeaponsPage({
                     >
                       {t.title}
                       <span className="text-[0.72rem] tabular-nums opacity-70">{t.total}</span>
-                    </a>
+                    </Link>
                   ))}
                 </nav>
                 <dl className="flex flex-wrap gap-x-7 gap-y-2">
