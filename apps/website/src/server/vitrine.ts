@@ -35,7 +35,13 @@ export async function getLiveVitrineContent(): Promise<VitrineContent> {
   try {
     const [photos, categories, portraits] = await Promise.all([
       prisma.sitePhoto.findMany({
-        select: { id: true, imageId: true, thumbId: true, category: { select: { name: true } } },
+        select: {
+          id: true,
+          imageId: true,
+          thumbId: true,
+          inTunnel: true,
+          category: { select: { name: true } },
+        },
       }),
       prisma.galleryCategory.findMany({
         orderBy: [{ position: 'asc' }, { name: 'asc' }],
@@ -66,7 +72,9 @@ export async function getLiveVitrineContent(): Promise<VitrineContent> {
     const slots = deal(photos, 25).map(toPhoto);
     const take = (n: number) => slots.splice(0, n);
     const [hero] = take(1) as [Photo];
-    const tunnel = take(12);
+    // traversée : les photos choisies dans la gestion, sinon le tirage dans toute la banque
+    const chosen = photos.filter((p) => p.inTunnel);
+    const tunnel = chosen.length > 0 ? shuffle(chosen).slice(0, 12).map(toPhoto) : take(12);
     const story = take(3);
     const values = take(3);
     const [main, detail] = take(2) as [Photo, Photo];

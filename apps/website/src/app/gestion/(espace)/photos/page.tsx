@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import type { FormState } from '@/app/gestion/actions';
 import {
   addToCategory,
+  addToTunnel,
   createCategory,
   createPortrait,
   deleteCategory,
@@ -11,6 +13,7 @@ import {
   importStarterPhotos,
   moveCategory,
   movePortrait,
+  removeFromTunnel,
   renameCategory,
   setPhotoCategory,
   updatePortrait,
@@ -72,6 +75,124 @@ function RowAction({
   );
 }
 
+type BankPhoto = {
+  id: string;
+  thumbId: string;
+  imageId: string;
+  categoryId: string | null;
+  inTunnel: boolean;
+};
+
+/**
+ * Un ensemble de photos de la banque (un filtre, la traversée) : ses photos, l'envoi depuis le PC
+ * qui les y range directement, et le choix dans le reste de la banque.
+ */
+function PhotoSet({
+  name,
+  photos,
+  inSet,
+  caption,
+  hidden,
+  remove,
+  add,
+  note,
+}: {
+  name: string;
+  photos: BankPhoto[];
+  inSet: (p: BankPhoto) => boolean;
+  /** Légende sous une photo à choisir (son filtre actuel). */
+  caption: (p: BankPhoto) => string;
+  /** Champs cachés qui rangent les photos envoyées ou cochées dans l'ensemble. */
+  hidden: ReactNode;
+  remove: (p: BankPhoto) => ReactNode;
+  add: (state: FormState, formData: FormData) => Promise<FormState>;
+  note?: string;
+}) {
+  const members = photos.filter(inSet);
+  const others = photos.filter((p) => !inSet(p));
+  return (
+    <>
+      <Section title={name}>
+        {members.length === 0 ? (
+          <Empty>Aucune photo ici pour l’instant : ajoute-en ci-dessous.</Empty>
+        ) : (
+          <ul className={thumbGrid}>
+            {members.map((p) => (
+              <li key={p.id} className="flex min-w-0 flex-col gap-2">
+                <a
+                  href={imageUrl(p.imageId)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={thumbFrame}
+                >
+                  <Thumb id={p.thumbId} />
+                </a>
+                {remove(p)}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+
+      <Section title={`Ajouter dans ${name}`}>
+        {/* largeur bornée : la droite du cadre reste libre pour les pistes néon */}
+        <ActionForm
+          action={uploadPhotos}
+          submit="Envoyer"
+          success="Photos ajoutées."
+          inline
+          className="sm:max-w-xl"
+        >
+          {hidden}
+          <Field label={`Depuis le PC · ${MAX_PHOTOS_PER_UPLOAD} photos au plus, 16:9 idéalement`}>
+            <input
+              name="photos"
+              type="file"
+              accept={ACCEPT}
+              multiple
+              required
+              className={fileInputClass}
+            />
+          </Field>
+        </ActionForm>
+
+        {others.length > 0 && (
+          <div className="mt-6 [&>details>summary]:w-fit">
+            <Disclosure summary={`Choisir dans la banque · ${others.length} photos`}>
+              <ActionForm action={add} submit={`Ranger dans ${name}`} success="Photos rangées.">
+                {hidden}
+                <Help>Coche les photos à ranger ici.{note ? ` ${note}` : ''}</Help>
+                <ul className={thumbGrid}>
+                  {others.map((p) => (
+                    <li key={p.id} className="flex min-w-0 flex-col gap-2">
+                      <label className="relative block cursor-pointer">
+                        <input
+                          type="checkbox"
+                          name="ids"
+                          value={p.id}
+                          className="peer absolute right-3 top-3 z-10 size-5 cursor-pointer accent-[var(--color-or)]"
+                        />
+                        <span
+                          className={`${thumbFrame} transition-[outline-color] duration-150 peer-checked:outline-2 peer-checked:outline-or peer-focus-visible:outline-2 peer-focus-visible:outline-ink`}
+                        >
+                          <Thumb id={p.thumbId} />
+                        </span>
+                      </label>
+                      <p className="truncate text-[0.7rem] uppercase tracking-[0.18em] text-mute">
+                        {caption(p)}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </ActionForm>
+            </Disclosure>
+          </div>
+        )}
+      </Section>
+    </>
+  );
+}
+
 export default async function PhotosPage({
   searchParams,
 }: {
@@ -83,7 +204,7 @@ export default async function PhotosPage({
   const [photos, categories, portraits] = await Promise.all([
     prisma.sitePhoto.findMany({
       orderBy: { createdAt: 'desc' },
-      select: { id: true, thumbId: true, imageId: true, categoryId: true },
+      select: { id: true, thumbId: true, imageId: true, categoryId: true, inTunnel: true },
     }),
     prisma.galleryCategory.findMany({
       orderBy: [{ position: 'asc' }, { name: 'asc' }],
@@ -97,7 +218,11 @@ export default async function PhotosPage({
   const categoryOptions = categories.map((c) => ({ value: c.id, label: c.name }));
   // un onglet par filtre de la galerie, entre la banque entière et la gestion des filtres
   const tab = categories.find((c) => c.id === vue);
-  const view = tab ? tab.id : vue === 'filtres' || vue === 'portraits' ? vue : 'banque';
+  const view = tab
+    ? tab.id
+    : vue === 'filtres' || vue === 'portraits' || vue === 'traversee'
+      ? vue
+      : 'banque';
   const names = new Map(categories.map((c) => [c.id, c.name] as const));
 
   return (
@@ -110,6 +235,11 @@ export default async function PhotosPage({
         current={tab ? 'banque' : view}
         items={[
           { key: 'banque', label: 'La banque', count: photos.length },
+          {
+            key: 'traversee',
+            label: 'Traversée',
+            count: photos.filter((p) => p.inTunnel).length,
+          },
           { key: 'filtres', label: 'Filtres de la galerie', count: categories.length },
           { key: 'portraits', label: 'Portraits', count: portraits.length },
         ]}
@@ -213,105 +343,46 @@ export default async function PhotosPage({
       )}
 
       {tab && (
+        <PhotoSet
+          name={tab.name}
+          photos={photos}
+          inSet={(p) => p.categoryId === tab.id}
+          caption={(p) => (p.categoryId && names.get(p.categoryId)) ?? 'Sans filtre'}
+          hidden={<input type="hidden" name="categoryId" value={tab.id} />}
+          remove={(p) => (
+            <form action={setPhotoCategory}>
+              <input type="hidden" name="id" value={p.id} />
+              <input type="hidden" name="categoryId" value="" />
+              <button type="submit" className={dangerButtonClass}>
+                Retirer du filtre
+              </button>
+            </form>
+          )}
+          add={addToCategory}
+          note="Une photo n’a qu’un filtre : prise dans un autre, elle le quitte."
+        />
+      )}
+
+      {view === 'traversee' && (
         <>
-          <Section title={tab.name}>
-            {tab._count.photos === 0 ? (
-              <Empty>Aucune photo dans ce filtre : ajoute-en ci-dessous.</Empty>
-            ) : (
-              <ul className={thumbGrid}>
-                {photos
-                  .filter((p) => p.categoryId === tab.id)
-                  .map((p) => (
-                    <li key={p.id} className="flex min-w-0 flex-col gap-2">
-                      <a
-                        href={imageUrl(p.imageId)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className={thumbFrame}
-                      >
-                        <Thumb id={p.thumbId} />
-                      </a>
-                      <form action={setPhotoCategory}>
-                        <input type="hidden" name="id" value={p.id} />
-                        <input type="hidden" name="categoryId" value="" />
-                        <button type="submit" className={dangerButtonClass}>
-                          Retirer du filtre
-                        </button>
-                      </form>
-                    </li>
-                  ))}
-              </ul>
+          <Help>
+            Les photos du tunnel qui s’ouvre après « Entrer » sur la vitrine : 12 au plus à chaque
+            visite (7 sur téléphone), tirées au hasard parmi celles choisies ici. Tant qu’aucune
+            n’est choisie, elles sont tirées dans toute la banque. Une photo garde son filtre.
+          </Help>
+          <PhotoSet
+            name="Traversée"
+            photos={photos}
+            inSet={(p) => p.inTunnel}
+            caption={(p) => (p.categoryId && names.get(p.categoryId)) ?? 'Sans filtre'}
+            hidden={<input type="hidden" name="tunnel" value="1" />}
+            remove={(p) => (
+              <RowAction action={removeFromTunnel} id={p.id} label="Retirer de la traversée">
+                Retirer de la traversée
+              </RowAction>
             )}
-          </Section>
-
-          <Section title={`Ajouter dans ${tab.name}`}>
-            {/* largeur bornée : la droite du cadre reste libre pour les pistes néon */}
-            <ActionForm
-              action={uploadPhotos}
-              submit="Envoyer"
-              success="Photos ajoutées."
-              inline
-              className="sm:max-w-xl"
-            >
-              <input type="hidden" name="categoryId" value={tab.id} />
-              <Field
-                label={`Depuis le PC · ${MAX_PHOTOS_PER_UPLOAD} photos au plus, 16:9 idéalement`}
-              >
-                <input
-                  name="photos"
-                  type="file"
-                  accept={ACCEPT}
-                  multiple
-                  required
-                  className={fileInputClass}
-                />
-              </Field>
-            </ActionForm>
-
-            {photos.length > tab._count.photos && (
-              <div className="mt-6 [&>details>summary]:w-fit">
-                <Disclosure
-                  summary={`Choisir dans la banque · ${photos.length - tab._count.photos} photos`}
-                >
-                  <ActionForm
-                    action={addToCategory}
-                    submit={`Ranger dans ${tab.name}`}
-                    success="Photos rangées."
-                  >
-                    <input type="hidden" name="categoryId" value={tab.id} />
-                    <Help>
-                      Coche les photos à ranger ici. Une photo n’a qu’un filtre : prise dans un
-                      autre, elle le quitte.
-                    </Help>
-                    <ul className={thumbGrid}>
-                      {photos
-                        .filter((p) => p.categoryId !== tab.id)
-                        .map((p) => (
-                          <li key={p.id} className="flex min-w-0 flex-col gap-2">
-                            <label className="relative block cursor-pointer">
-                              <input
-                                type="checkbox"
-                                name="ids"
-                                value={p.id}
-                                className="peer absolute right-3 top-3 z-10 size-5 cursor-pointer accent-[var(--color-or)]"
-                              />
-                              <span
-                                className={`${thumbFrame} transition-[outline-color] duration-150 peer-checked:outline-2 peer-checked:outline-or peer-focus-visible:outline-2 peer-focus-visible:outline-ink`}
-                              >
-                                <Thumb id={p.thumbId} />
-                              </span>
-                            </label>
-                            <p className="truncate text-[0.7rem] uppercase tracking-[0.18em] text-mute">
-                              {(p.categoryId && names.get(p.categoryId)) ?? 'Sans filtre'}
-                            </p>
-                          </li>
-                        ))}
-                    </ul>
-                  </ActionForm>
-                </Disclosure>
-              </div>
-            )}
-          </Section>
+            add={addToTunnel}
+          />
         </>
       )}
 

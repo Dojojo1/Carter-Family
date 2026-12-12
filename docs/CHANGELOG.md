@@ -1,5 +1,15 @@
 # Historique
 
+## 2026-12-12 — Photos de la traversée au choix
+
+- Onglet Photos → « Traversée » : on choisit les photos du tunnel d'entrée de la vitrine, depuis le
+  PC ou en les cochant dans la banque, et « Retirer de la traversée » les en sort. Une photo garde
+  son filtre de galerie.
+- La traversée tire au hasard parmi les photos choisies (12 au plus), et dans toute la banque tant
+  qu'aucune ne l'est. Nouvelle colonne `SitePhoto.inTunnel` (migration `20261212160000_photo_tunnel`,
+  appliquée au démarrage du site) ; ADR 0020 complétée.
+- Les vues d'un filtre et de la traversée partagent un même composant (`PhotoSet`).
+
 ## 2026-12-12 — Formulaires plus compacts
 
 - Un formulaire à un seul champ met son bouton à côté du champ (option `inline` d'`ActionForm`) :

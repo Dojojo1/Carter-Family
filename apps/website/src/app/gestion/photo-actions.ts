@@ -45,12 +45,14 @@ async function readCategory(
   return found ? { categoryId: found.id } : { error: 'Filtre introuvable.' };
 }
 
-async function addPhoto(bytes: Uint8Array, categoryId: string | null) {
+async function addPhoto(bytes: Uint8Array, categoryId: string | null, inTunnel = false) {
   const { full, thumb } = await processPhoto(bytes);
   await requireDatabase().$transaction(async (tx) => {
     const image = await tx.image.create({ data: { mime: WEBP, data: full } });
     const small = await tx.image.create({ data: { mime: WEBP, data: thumb } });
-    await tx.sitePhoto.create({ data: { imageId: image.id, thumbId: small.id, categoryId } });
+    await tx.sitePhoto.create({
+      data: { imageId: image.id, thumbId: small.id, categoryId, inTunnel },
+    });
   });
 }
 
@@ -62,9 +64,11 @@ export async function uploadPhotos(_state: FormState, formData: FormData): Promi
   if ('error' in category) return category;
   const upload = await readPhotoFiles(formData, 'photos');
   if ('error' in upload) return upload;
+  // envoyées depuis l'onglet Traversée : choisies d'emblée pour le tunnel
+  const inTunnel = field(formData, 'tunnel') === '1';
   try {
     // Une à une : une capture 4K décodée prend plusieurs dizaines de Mo en mémoire.
-    for (const bytes of upload.files) await addPhoto(bytes, category.categoryId);
+    for (const bytes of upload.files) await addPhoto(bytes, category.categoryId, inTunnel);
   } catch {
     return { error: 'Une photo n’a pas pu être lue. Les précédentes sont ajoutées.' };
   } finally {
@@ -98,6 +102,23 @@ export async function addToCategory(_state: FormState, formData: FormData): Prom
   });
   refresh();
   return { ok: true };
+}
+
+/** Photos cochées dans la banque, choisies pour la traversée (elles gardent leur filtre). */
+export async function addToTunnel(_state: FormState, formData: FormData): Promise<FormState> {
+  const prisma = await requirePhotos();
+  const ids = photoIds.safeParse(formData.getAll('ids'));
+  if (!ids.success) return { error: firstIssue(ids.error) };
+  await prisma.sitePhoto.updateMany({ where: { id: { in: ids.data } }, data: { inTunnel: true } });
+  refresh();
+  return { ok: true };
+}
+
+export async function removeFromTunnel(formData: FormData) {
+  const prisma = await requirePhotos();
+  const id = idSchema.parse(field(formData, 'id'));
+  await prisma.sitePhoto.updateMany({ where: { id }, data: { inTunnel: false } });
+  refresh();
 }
 
 /** Supprimer les deux images efface la photo de la banque (suppression en cascade). */

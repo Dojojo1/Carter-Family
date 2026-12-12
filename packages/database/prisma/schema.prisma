@@ -382,6 +382,8 @@ model SitePhoto {
   thumb      Image            @relation("SitePhotoThumb", fields: [thumbId], references: [id], onDelete: Cascade)
   categoryId String?
   category   GalleryCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  /// Choisie pour la traversée d'entrée de la vitrine (aucune choisie : tirage dans toute la banque).
+  inTunnel   Boolean          @default(false)
   createdAt  DateTime         @default(now())
 }
 

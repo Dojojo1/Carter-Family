@@ -21,6 +21,10 @@ propres photos et que la vitrine et la gestion piochent dans la même réserve.
 - **Vitrine** : rendue à chaque visite ; chaque emplacement photo (entrée, accueil, histoire,
   valeurs, héritage, activités) prend une photo **au hasard** dans la banque ; la galerie montre les
   photos avec leurs filtres. Banque vide ou base indisponible : les captures d'origine.
+- **Traversée choisie** (ajout du 2026-12-12, demandé par l'utilisateur) : une photo peut être
+  choisie pour la traversée d'entrée (`SitePhoto.inTunnel`), indépendamment de son filtre. La
+  traversée tire alors au hasard parmi les photos choisies, et dans toute la banque tant qu'aucune
+  ne l'est.
 - **Gestion** : en fond, une photo de la banque **au hasard à chaque page** (jamais deux fois la même
   d'affilée), en couleur, montrée en entier ; une copie floue remplit les bords, fondu d'environ 1 s.
 - **Accès** : `/api/images/[id]` reste réservé aux comptes connectés, sauf pour les images de la
