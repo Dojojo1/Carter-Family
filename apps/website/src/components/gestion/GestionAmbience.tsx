@@ -5,11 +5,16 @@ import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/utils/cn';
 import { CircuitTraces } from './CircuitTraces';
 
-/** Une autre photo que la précédente, au hasard. */
-function pick(count: number, previous: number) {
-  if (count < 2) return 0;
-  const next = Math.floor(Math.random() * (count - 1));
-  return next >= previous ? next + 1 : next;
+/**
+ * Une photo au hasard, ni celle affichée ni celle d'avant : celle d'avant est encore pleine sous
+ * l'actuelle, elle repasserait devant d'un coup au lieu de se fondre.
+ */
+function pick(count: number, [shown, previous]: [number, number]) {
+  const all = Array.from({ length: count }, (_, i) => i);
+  const fresh = all.filter((i) => i !== shown && i !== previous);
+  // deux photos seulement : on alterne, sans autre choix possible
+  const choices = fresh.length ? fresh : all.filter((i) => i !== shown);
+  return choices[Math.floor(Math.random() * choices.length)] ?? 0;
 }
 
 /**
@@ -28,13 +33,13 @@ export function GestionAmbience({ photos }: { photos: string[] }) {
   // part tout de suite au lieu d'attendre le téléchargement (sinon elle surgirait en fin de chargement).
   const upcoming = useRef<{ index: number; ready: Promise<unknown> } | null>(null);
   useEffect(() => {
-    const index = pick(photos.length, scene.shown);
+    const index = pick(photos.length, [scene.shown, scene.previous]);
     const src = photos[index];
     if (!src) return;
     const image = new Image();
     image.src = src;
     upcoming.current = { index, ready: image.decode().catch(() => undefined) };
-  }, [photos, scene.shown]);
+  }, [photos, scene.shown, scene.previous]);
 
   useEffect(() => {
     if (lastPath.current === path) return;
