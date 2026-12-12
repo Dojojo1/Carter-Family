@@ -579,8 +579,10 @@ function draw(panel: HTMLElement, elapsed: number) {
       const path = corners(cells, cols);
       const head = ends && plug(ends[0], ends[1], path[0]!);
       const tail = ends && plug(ends[2], ends[3], path.at(-1)!);
-      // un tronc presque droit se lit comme un soulignement égaré, même sorti par le bord (son
-      // petit coude final disparaît dans le fondu) : il doit couvrir assez de place dans les deux sens
+      if (head) path.unshift(head);
+      if (tail) path.push(tail);
+      // un tronc presque droit se lit comme un soulignement égaré (son petit coude final disparaît
+      // dans le fondu) : sortie par le bord comprise, il doit couvrir un peu de place dans les deux sens
       if (!side && level === 0) {
         const xs = path.map(([x]) => x!);
         const ys = path.map(([, y]) => y!);
@@ -588,11 +590,9 @@ function draw(panel: HTMLElement, elapsed: number) {
           Math.max(...xs) - Math.min(...xs),
           Math.max(...ys) - Math.min(...ys),
         );
-        if (spread < 48) return;
+        if (spread < 32) return;
       }
       claim(cells, 2);
-      if (head) path.unshift(head);
-      if (tail) path.push(tail);
       const pts = chamfer(path).map(([x, y]) => [Math.round(x), Math.round(y)]);
       const d = 'M' + pts.map(([x, y]) => `${x} ${y}`).join('L');
       // longueur calculée ici : la demander au navigateur forcerait un recalcul par piste

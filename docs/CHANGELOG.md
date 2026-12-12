@@ -5,6 +5,8 @@
 - Sur un écran de 800 px de haut ou moins (1366 × 768, 1280 × 720), le menu de la barre latérale
   défile : il comptait alors comme un obstacle entier et la barre perdait toutes ses pistes. Une
   zone qui ne défile qu'en hauteur ne bloque plus que la colonne de son contenu.
+- Un tronc doit couvrir 32 px dans les deux sens (sortie par le bord comprise) au lieu de 48 : les
+  cadres qui n'ont qu'une bande libre, comme « Profil » dans Mon espace, ont de nouveau des pistes.
 
 ## 2026-12-12 — Pistes néon : retour à la richesse d'origine, avec une logique
 
