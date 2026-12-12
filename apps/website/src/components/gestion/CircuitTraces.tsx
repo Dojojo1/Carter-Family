@@ -19,6 +19,8 @@ const MARGIN = 10;
  * Au moins le rayon des coins (14 px). La barre latérale garde ses pistes au ras du bord.
  */
 const EDGE = 16;
+/** Distance à une séparation (trait d'en-tête, ligne de liste) le long de laquelle une piste ne court pas. */
+const RAIL = 14;
 const TRACED = '.g-traced, .g-side';
 // un tableau ou un graphique est un bloc entier : une piste entre ses colonnes le rend illisible
 const OBSTACLES =
@@ -354,10 +356,10 @@ function draw(panel: HTMLElement, elapsed: number) {
   if (!side)
     for (const line of dividers(panel)) {
       const value = line.across === 'y' ? 3 : 4;
-      const c0 = Math.max(0, Math.floor((line.x - 6) / CELL));
-      const c1 = Math.min(cols - 1, Math.floor((line.x + line.w + 6) / CELL));
-      const r0 = Math.max(0, Math.floor((line.y - 6) / CELL));
-      const r1 = Math.min(rows - 1, Math.floor((line.y + line.h + 6) / CELL));
+      const c0 = Math.max(0, Math.floor((line.x - RAIL) / CELL));
+      const c1 = Math.min(cols - 1, Math.floor((line.x + line.w + RAIL) / CELL));
+      const r0 = Math.max(0, Math.floor((line.y - RAIL) / CELL));
+      const r1 = Math.min(rows - 1, Math.floor((line.y + line.h + RAIL) / CELL));
       for (let r = r0; r <= r1; r++)
         for (let c = c0; c <= c1; c++) if (!blocked[r * cols + c]) blocked[r * cols + c] = value;
     }
