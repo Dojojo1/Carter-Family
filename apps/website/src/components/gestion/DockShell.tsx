@@ -86,7 +86,7 @@ export function DockShell({
             <AccountMenu username={username} role={role} logout={logout} />
           </div>
         </header>
-        <main className="gestion-enter flex flex-1 flex-col gap-5">{children}</main>
+        <main className="flex flex-1 flex-col gap-5">{children}</main>
       </div>
 
       <nav

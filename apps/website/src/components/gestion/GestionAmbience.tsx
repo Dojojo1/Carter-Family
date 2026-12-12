@@ -24,11 +24,27 @@ export function GestionAmbience({ photos }: { photos: string[] }) {
   useEffect(() => {
     if (lastPath.current === path) return;
     lastPath.current = path;
-    setScene(({ shown, loaded }) => {
-      const next = pick(photos.length, shown);
-      return { shown: next, loaded: loaded.includes(next) ? loaded : [...loaded, next] };
-    });
-  }, [path, photos.length]);
+    const next = pick(photos.length, scene.shown);
+    const src = photos[next];
+    if (!src) return;
+    // La photo est chargée et décodée avant le fondu : sinon elle surgit d'un coup en fin de chargement.
+    let cancelled = false;
+    const image = new Image();
+    image.src = src;
+    image
+      .decode()
+      .catch(() => undefined)
+      .then(() => {
+        if (cancelled) return;
+        setScene(({ loaded }) => ({
+          shown: next,
+          loaded: loaded.includes(next) ? loaded : [...loaded, next],
+        }));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [path, photos, scene.shown]);
 
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;

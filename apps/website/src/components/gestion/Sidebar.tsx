@@ -182,7 +182,7 @@ export function GestionShell({ links, username, role, logout, photos, children }
             </ul>
           </nav>
         </header>
-        <main className="gestion-enter mx-auto flex max-w-[102.5rem] flex-col gap-5 px-4 pb-6 pt-4 sm:px-6 lg:min-h-dvh lg:px-8 lg:pt-5">
+        <main className="mx-auto flex max-w-[102.5rem] flex-col gap-5 px-4 pb-6 pt-4 sm:px-6 lg:min-h-dvh lg:px-8 lg:pt-5">
           {children}
         </main>
       </div>

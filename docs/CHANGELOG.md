@@ -1,5 +1,10 @@
 # Historique
 
+## 2026-12-12 — Changement d'onglet plus doux
+
+- Gestion : chaque onglet arrive en fondu (0,6 s, léger glissement) au lieu de remplacer la page d'un
+  coup. La photo de fond est chargée avant son fondu, elle ne surgit plus en fin de chargement.
+
 ## 2026-12-12 — Banque de photos du site
 
 - Nouvel onglet « Photos » dans la gestion (droit « Gérer les photos du site », les propriétaires

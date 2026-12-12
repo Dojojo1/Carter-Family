@@ -73,8 +73,19 @@ html:has(.gestion-root) {
 .gestion-enter {
   animation: gestion-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
+/* Changement d'onglet (template de la gestion) : fondu doux et léger glissement. */
+@keyframes gestion-page {
+  from {
+    opacity: 0;
+    translate: 0 0.375rem;
+  }
+}
+.gestion-page {
+  animation: gestion-page 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 @media (prefers-reduced-motion: reduce) {
-  .gestion-enter {
+  .gestion-enter,
+  .gestion-page {
     animation: none;
   }
 }
