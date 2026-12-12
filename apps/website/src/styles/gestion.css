@@ -121,6 +121,13 @@ html:has(.gestion-root) {
   z-index: 2;
   opacity: 1;
 }
+/* Une photo montrée pour la première fois arrive dans un calque tout neuf : sans point de départ,
+   le navigateur l'afficherait d'un coup au lieu de la fondre. */
+@starting-style {
+  .g-scene .g-fam-on {
+    opacity: 0;
+  }
+}
 .g-scene img {
   position: absolute;
   inset: 0;

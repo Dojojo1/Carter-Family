@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-12-12 — Photo du fond sans à-coup
+
+- Correction : une photo montrée pour la première fois apparaissait d'un coup (son calque, tout
+  neuf, n'avait pas de point de départ pour le fondu). Elle part maintenant de l'invisible.
+- La photo de la page suivante est choisie et préparée d'avance : le fondu commence dès le
+  changement de page (0,1 à 0,2 s) au lieu d'attendre le téléchargement (jusqu'à 1,6 s).
+
 ## 2026-12-12 — Changement de catégorie sans rechargement
 
 - Correction : les onglets de catégorie (Stock, Armes, Photos, La semaine, Mes actions), les types

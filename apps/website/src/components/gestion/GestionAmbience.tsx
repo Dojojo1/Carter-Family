@@ -24,31 +24,36 @@ export function GestionAmbience({ photos }: { photos: string[] }) {
   // Photos déjà montrées : gardées dans la page, le fondu part toujours d'une image chargée.
   // La précédente reste pleine sous la nouvelle pendant le fondu : pas de creux sombre au milieu.
   const [scene, setScene] = useState({ shown: 0, previous: -1, loaded: [0] });
+  // La photo de la page suivante est tirée et décodée d'avance : au changement de page, le fondu
+  // part tout de suite au lieu d'attendre le téléchargement (sinon elle surgirait en fin de chargement).
+  const upcoming = useRef<{ index: number; ready: Promise<unknown> } | null>(null);
+  useEffect(() => {
+    const index = pick(photos.length, scene.shown);
+    const src = photos[index];
+    if (!src) return;
+    const image = new Image();
+    image.src = src;
+    upcoming.current = { index, ready: image.decode().catch(() => undefined) };
+  }, [photos, scene.shown]);
+
   useEffect(() => {
     if (lastPath.current === path) return;
     lastPath.current = path;
-    const next = pick(photos.length, scene.shown);
-    const src = photos[next];
-    if (!src) return;
-    // La photo est chargée et décodée avant le fondu : sinon elle surgit d'un coup en fin de chargement.
+    const next = upcoming.current;
+    if (!next) return;
     let cancelled = false;
-    const image = new Image();
-    image.src = src;
-    image
-      .decode()
-      .catch(() => undefined)
-      .then(() => {
-        if (cancelled) return;
-        setScene(({ shown, loaded }) => ({
-          shown: next,
-          previous: shown,
-          loaded: loaded.includes(next) ? loaded : [...loaded, next],
-        }));
-      });
+    void next.ready.then(() => {
+      if (cancelled) return;
+      setScene(({ shown, loaded }) => ({
+        shown: next.index,
+        previous: shown,
+        loaded: loaded.includes(next.index) ? loaded : [...loaded, next.index],
+      }));
+    });
     return () => {
       cancelled = true;
     };
-  }, [path, photos, scene.shown]);
+  }, [path]);
 
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
