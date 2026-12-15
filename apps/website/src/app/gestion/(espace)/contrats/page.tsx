@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { deleteContract, saveContract } from '@/app/gestion/contract-actions';
+import { DateTimeField } from '@/components/gestion/DateTimeField';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import { Badge, Disclosure, Empty, Field, options, Select } from '@/components/gestion/bits';
 import { PageClock, PageTitle } from '@/components/gestion/PageClock';
@@ -70,21 +71,15 @@ function ContractFields({
         />
       </Field>
       <Field label="Début">
-        <input
+        <DateTimeField
           name="startsOn"
-          type="date"
+          withTime={false}
           required
           defaultValue={isoDay(contract?.startsOn ?? new Date())}
-          className={inputClass}
         />
       </Field>
       <Field label="Fin (facultatif)">
-        <input
-          name="endsOn"
-          type="date"
-          defaultValue={isoDay(contract?.endsOn)}
-          className={inputClass}
-        />
+        <DateTimeField name="endsOn" withTime={false} defaultValue={isoDay(contract?.endsOn)} />
       </Field>
       <Field label="Statut">
         <Select

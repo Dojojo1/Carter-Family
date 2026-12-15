@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { addLaundering, addLedgerEntry, deleteLedgerEntry } from '@/app/gestion/accounting-actions';
+import { DateTimeField } from '@/components/gestion/DateTimeField';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import { Badge, Empty, Field, Select, Stat, StatGrid, Table } from '@/components/gestion/bits';
 import { PageTitle } from '@/components/gestion/PageClock';
@@ -167,12 +168,7 @@ export default async function AccountingPage() {
                   <input name="amount" type="number" min={1} required className={inputClass} />
                 </Field>
                 <Field label="Quand">
-                  <input
-                    name="at"
-                    type="datetime-local"
-                    defaultValue={toParisInput(new Date())}
-                    className={inputClass}
-                  />
+                  <DateTimeField name="at" required defaultValue={toParisInput(new Date())} />
                 </Field>
               </div>
             </ActionForm>
@@ -198,12 +194,7 @@ export default async function AccountingPage() {
                   />
                 </Field>
                 <Field label="Quand">
-                  <input
-                    name="at"
-                    type="datetime-local"
-                    defaultValue={toParisInput(new Date())}
-                    className={inputClass}
-                  />
+                  <DateTimeField name="at" required defaultValue={toParisInput(new Date())} />
                 </Field>
               </div>
             </ActionForm>

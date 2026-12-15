@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { createEvent, deleteEvent } from '@/app/gestion/agenda-actions';
+import { DateTimeField } from '@/components/gestion/DateTimeField';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import { Badge, Empty, Field, Help, Select } from '@/components/gestion/bits';
 import { PageTitle } from '@/components/gestion/PageClock';
@@ -96,20 +97,19 @@ export default async function AgendaPage() {
               />
             </Field>
             <Field label="Quand">
-              <input
+              <DateTimeField
                 name="startsAt"
-                type="datetime-local"
                 required
                 defaultValue={toParisInput(hoursFromNow(1))}
-                className={inputClass}
               />
             </Field>
             <Field label="Pour">
               <Select
                 name="scope"
+                defaultValue={familyAllowed ? 'FAMILY' : 'PERSONAL'}
                 options={[
-                  { value: 'PERSONAL', label: 'Moi (perso)' },
                   ...(familyAllowed ? [{ value: 'FAMILY', label: 'Toute la famille' }] : []),
+                  { value: 'PERSONAL', label: 'Moi (perso)' },
                 ]}
               />
             </Field>

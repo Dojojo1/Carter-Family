@@ -11,6 +11,7 @@ import {
   setInventory,
   setThreshold,
 } from '@/app/gestion/stock-actions';
+import { DateTimeField } from '@/components/gestion/DateTimeField';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import {
   Badge,
@@ -738,12 +739,7 @@ export default async function StockPage({
                   <Select name="warehouseId" required placeholder="—" options={warehouseOptions} />
                 </Field>
                 <Field label="Quand">
-                  <input
-                    name="at"
-                    type="datetime-local"
-                    defaultValue={toParisInput(new Date())}
-                    className={inputClass}
-                  />
+                  <DateTimeField name="at" required defaultValue={toParisInput(new Date())} />
                 </Field>
               </div>
             </ActionForm>

@@ -1,5 +1,6 @@
 'use client';
 
+import { DateTimeField } from '@/components/gestion/DateTimeField';
 import {
   startTransition,
   useActionState,
@@ -266,12 +267,11 @@ export function MemberForm({ grades, member }: { grades: GradeOption[]; member?:
       </label>
       <label className={labelClass}>
         Arrivée
-        <input
+        <DateTimeField
           name="joinedAt"
-          type="date"
+          withTime={false}
           required
           defaultValue={member?.joinedAt ?? new Date().toISOString().slice(0, 10)}
-          className={inputClass}
         />
       </label>
       <label className={labelClass}>
