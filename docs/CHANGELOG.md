@@ -1,5 +1,14 @@
 # Historique
 
+## 2026-12-15 — Calendrier en français, cadres plus transparents
+
+- Dates de la gestion (agenda, compta, stock, contrats, membres) : calendrier maison en français,
+  lundi en premier, heures sur 24 h et minutes de 5 en 5, aux couleurs de la gestion, à la place
+  du calendrier du navigateur (anglais, AM/PM).
+- Agenda : « Toute la famille » choisi par défaut quand le grade le permet.
+- Cadres en verre plus clairs : flou réduit (2 px au lieu de 5), voile et vignettage allégés, la
+  photo du fond se voit à travers ; reflets et arête du verre gardés.
+
 ## 2026-12-15 — Agenda sur Discord
 
 - Le bot annonce chaque nouvel événement famille dans le salon de l'agenda (rôle famille mentionné),

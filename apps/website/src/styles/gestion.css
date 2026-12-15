@@ -160,7 +160,7 @@ html:has(.gestion-root) {
       rgba(216, 180, 106, 0.1),
       transparent 70%
     ),
-    radial-gradient(120% 100% at 50% 40%, rgba(8, 8, 9, 0.35), rgba(8, 8, 9, 0.85));
+    radial-gradient(120% 100% at 50% 40%, rgba(8, 8, 9, 0.2), rgba(8, 8, 9, 0.72));
 }
 .gestion-root:has(.g-scene) {
   background: transparent;
@@ -230,7 +230,7 @@ html:has(.gestion-root) {
 /* L'élément doit être positionné (relative, sticky…) : la classe ne l'impose pas. */
 /* Verre clair : la photo du fond reste reconnaissable derrière les cadres (flou léger), avec un
    reflet en haut à gauche et une arête lumineuse en haut. Une ombre douce sous le texte le garde
-   lisible même sur une photo claire. */
+   lisible même sur une photo claire. Allégé le 2026-12-15 : la photo doit se voir à travers. */
 .g-glass {
   background:
     linear-gradient(
@@ -239,8 +239,8 @@ html:has(.gestion-root) {
       rgba(255, 255, 255, 0.04) 30%,
       rgba(255, 255, 255, 0) 55%
     ),
-    linear-gradient(180deg, rgba(14, 13, 17, 0.2), rgba(8, 8, 10, 0.36));
-  backdrop-filter: blur(5px) saturate(1.4) brightness(0.78);
+    linear-gradient(180deg, rgba(14, 13, 17, 0.1), rgba(8, 8, 10, 0.24));
+  backdrop-filter: blur(2px) saturate(1.3) brightness(0.86);
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.16) inset,
     0 1px 0 rgba(255, 255, 255, 0.45) inset,
@@ -248,7 +248,9 @@ html:has(.gestion-root) {
     0 -1px 0 rgba(255, 255, 255, 0.04) inset,
     0 0 2.5rem rgba(255, 255, 255, 0.03) inset,
     0 30px 60px -30px rgba(0, 0, 0, 0.9);
-  text-shadow: 0 1px 0.5rem rgba(0, 0, 0, 0.55);
+  text-shadow:
+    0 1px 0.5rem rgba(0, 0, 0, 0.6),
+    0 0 1px rgba(0, 0, 0, 0.5);
 }
 .g-glass::before {
   content: '';
