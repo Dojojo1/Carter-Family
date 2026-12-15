@@ -2,7 +2,15 @@ import type { Metadata } from 'next';
 import { deleteContract, saveContract } from '@/app/gestion/contract-actions';
 import { DateTimeField } from '@/components/gestion/DateTimeField';
 import { ActionForm } from '@/components/gestion/ActionForm';
-import { Badge, Disclosure, Empty, Field, options, Select } from '@/components/gestion/bits';
+import {
+  Badge,
+  Disclosure,
+  Empty,
+  Field,
+  FoldPanel,
+  options,
+  Select,
+} from '@/components/gestion/bits';
 import { PageClock, PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
 import {
@@ -131,24 +139,18 @@ export default async function ContractsPage() {
       <PageTitle title="Contrats" />
 
       {manage && (
-        <details className="group g-glass g-traced relative rounded-[0.875rem]">
-          <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 rounded-[0.875rem] px-5 text-[0.98rem] transition-[background-color] duration-150 hover:bg-or/[0.07] [&::-webkit-details-marker]:hidden">
-            <svg
-              viewBox="0 0 24 24"
-              aria-hidden
-              className="size-4 shrink-0 fill-none stroke-current stroke-2 text-mute transition-[rotate] duration-200 group-open:rotate-90"
-            >
-              <path d="M9 6l6 6-6 6" />
-            </svg>
-            Ajouter un contrat
-            <PageClock className="ml-auto max-sm:hidden" />
-          </summary>
-          <div className="border-t border-white/10 p-5">
-            <ActionForm action={saveContract} submit="Ajouter le contrat" success="Contrat ajouté.">
-              <ContractFields members={memberOptions} />
-            </ActionForm>
-          </div>
-        </details>
+        <FoldPanel
+          summary={
+            <>
+              Ajouter un contrat
+              <PageClock className="ml-auto max-sm:hidden" />
+            </>
+          }
+        >
+          <ActionForm action={saveContract} submit="Ajouter le contrat" success="Contrat ajouté.">
+            <ContractFields members={memberOptions} />
+          </ActionForm>
+        </FoldPanel>
       )}
 
       <Section

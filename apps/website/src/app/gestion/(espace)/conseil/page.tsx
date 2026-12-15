@@ -12,6 +12,7 @@ import { Section } from '@/components/gestion/Panel';
 import { dangerButtonClass, inputClass } from '@/components/gestion/styles';
 import { PERMISSIONS, type Permission } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
+import { FoldPanel } from '@/components/gestion/bits';
 
 export const metadata: Metadata = { title: 'Le conseil des Accès' };
 
@@ -66,57 +67,51 @@ export default async function AccessCouncilPage() {
       <PageTitle title="Le conseil des Accès" />
 
       {/* Menu déroulant : les rôles du serveur à retenir comme grades. */}
-      <details className="group g-glass g-traced relative rounded-[0.875rem]">
-        <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-5 text-[0.98rem] transition-[background-color] duration-150 hover:bg-or/[0.07] [&::-webkit-details-marker]:hidden">
-          <svg
-            viewBox="0 0 24 24"
-            aria-hidden
-            className="size-4 shrink-0 fill-none stroke-current stroke-2 text-mute transition-[rotate] duration-200 group-open:rotate-90"
-          >
-            <path d="M9 6l6 6-6 6" />
-          </svg>
-          <span>
-            Rôles de la famille — <b className="font-medium tabular-nums">{gradeRoleCount}</b>
-            <span className="text-mute"> retenus sur {roles.length}</span>
-          </span>
-          <PageClock className="ml-auto max-sm:hidden" />
-        </summary>
-        <div className="border-t border-line p-5">
-          {roles.length === 0 ? (
+      <FoldPanel
+        summary={
+          <>
+            <span>
+              Rôles de la famille — <b className="font-medium tabular-nums">{gradeRoleCount}</b>
+              <span className="text-mute"> retenus sur {roles.length}</span>
+            </span>
+            <PageClock className="ml-auto max-sm:hidden" />
+          </>
+        }
+      >
+        {roles.length === 0 ? (
+          <p className="max-w-[62ch] text-pretty text-sm leading-relaxed text-mute">
+            Aucun rôle reçu pour l’instant. Dès que le bot sera connecté au serveur, tous les rôles
+            Discord apparaîtront ici : il suffira de cocher ceux qui sont des grades.
+          </p>
+        ) : (
+          <form action={saveGradeRoles} className="flex flex-col gap-5">
             <p className="max-w-[62ch] text-pretty text-sm leading-relaxed text-mute">
-              Aucun rôle reçu pour l’instant. Dès que le bot sera connecté au serveur, tous les
-              rôles Discord apparaîtront ici : il suffira de cocher ceux qui sont des grades.
+              Coche les rôles qui sont des grades de la famille. Leur nom et leur ordre suivent
+              Discord.
             </p>
-          ) : (
-            <form action={saveGradeRoles} className="flex flex-col gap-5">
-              <p className="max-w-[62ch] text-pretty text-sm leading-relaxed text-mute">
-                Coche les rôles qui sont des grades de la famille. Leur nom et leur ordre suivent
-                Discord.
-              </p>
-              <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                {roles.map((role) => (
-                  <li key={role.id}>
-                    <label className="flex h-12 cursor-pointer items-center gap-3 border border-line bg-ground/40 px-3.5 transition-[background-color,border-color] duration-150 hover:bg-line/50 has-[:checked]:border-ink">
-                      <input
-                        type="checkbox"
-                        name="role"
-                        value={role.id}
-                        defaultChecked={Boolean(role.grade)}
-                        className="size-[1.125rem] shrink-0 cursor-pointer accent-ink"
-                      />
-                      <RoleDot color={role.color} />
-                      <span className="min-w-0 truncate text-[0.95rem]">{role.name}</span>
-                    </label>
-                  </li>
-                ))}
-              </ul>
-              <div>
-                <Submit>Enregistrer les rôles</Submit>
-              </div>
-            </form>
-          )}
-        </div>
-      </details>
+            <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+              {roles.map((role) => (
+                <li key={role.id}>
+                  <label className="flex h-12 cursor-pointer items-center gap-3 border border-line bg-ground/40 px-3.5 transition-[background-color,border-color] duration-150 hover:bg-line/50 has-[:checked]:border-ink">
+                    <input
+                      type="checkbox"
+                      name="role"
+                      value={role.id}
+                      defaultChecked={Boolean(role.grade)}
+                      className="size-[1.125rem] shrink-0 cursor-pointer accent-ink"
+                    />
+                    <RoleDot color={role.color} />
+                    <span className="min-w-0 truncate text-[0.95rem]">{role.name}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+            <div>
+              <Submit>Enregistrer les rôles</Submit>
+            </div>
+          </form>
+        )}
+      </FoldPanel>
 
       <Section title="Les droits" action="Une colonne par grade">
         {grades.length === 0 ? (

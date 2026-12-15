@@ -15,6 +15,7 @@ import {
 import { dangerButtonClass, STATUS_DOT, STATUS_LABELS } from '@/components/gestion/styles';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
+import { FoldPanel } from '@/components/gestion/bits';
 
 export const metadata: Metadata = { title: 'Membres' };
 
@@ -64,22 +65,16 @@ export default async function MembersPage() {
 
       {editable && (
         // Menu déroulant fermé par défaut : la liste passe en premier.
-        <details className="group g-glass g-traced relative rounded-[0.875rem]">
-          <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-5 text-[0.98rem] transition-[background-color] duration-150 hover:bg-or/[0.07] [&::-webkit-details-marker]:hidden">
-            <svg
-              viewBox="0 0 24 24"
-              aria-hidden
-              className="size-4 shrink-0 fill-none stroke-current stroke-2 text-mute transition-[rotate] duration-200 group-open:rotate-90"
-            >
-              <path d="M9 6l6 6-6 6" />
-            </svg>
-            Ajouter un membre
-            <PageClock className="ml-auto max-sm:hidden" />
-          </summary>
-          <div className="border-t border-line p-5">
-            <MemberForm grades={grades} />
-          </div>
-        </details>
+        <FoldPanel
+          summary={
+            <>
+              Ajouter un membre
+              <PageClock className="ml-auto max-sm:hidden" />
+            </>
+          }
+        >
+          <MemberForm grades={grades} />
+        </FoldPanel>
       )}
 
       <Section
