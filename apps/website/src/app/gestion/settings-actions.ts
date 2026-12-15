@@ -16,9 +16,15 @@ export async function saveSettings(_state: FormState, formData: FormData): Promi
     SettingKey,
     (typeof SETTINGS)[SettingKey],
   ][]) {
-    const value = field(formData, key).trim();
+    // Chaque onglet a son formulaire : un réglage absent de celui-ci n'est pas touché.
+    if (!formData.has(key)) continue;
+    const value = field(formData, key).replace(/\r\n/g, '\n').trim();
     if (setting.kind === 'snowflake' && value && !discordSnowflakeSchema.safeParse(value).success)
       return { error: `${setting.label} : identifiant Discord invalide (17 à 20 chiffres).` };
+    if (setting.kind === 'text' && value.length > setting.max)
+      return { error: `${setting.label} : ${setting.max} caractères au plus.` };
+    if (setting.kind === 'color' && value && !/^#[0-9a-f]{6}$/i.test(value))
+      return { error: `${setting.label} : couleur invalide (format #D8B46A).` };
     values.push([key, value || setting.default]);
   }
   const prisma = requireDatabase();

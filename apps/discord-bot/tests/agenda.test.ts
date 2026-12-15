@@ -10,28 +10,22 @@ const USER = '900000000000000030';
 const notice = (over: Partial<AgendaNotice> = {}): AgendaNotice => ({
   kind: 'announce',
   scope: 'FAMILY',
-  title: 'Réunion',
-  description: 'Au QG.',
-  startsAt: '2026-12-16T20:00:00.000Z',
-  repeatWeekly: false,
+  embed: { title: '📅 Nouvel événement : Réunion', description: 'Au QG.', color: 0xd8b46a },
   ...over,
 });
 
 describe('agenda notices posted on Discord', () => {
-  it('announces a family event with the role mentioned and a Discord timestamp', () => {
+  it('posts the embed written by the site, family role mentioned', () => {
     const message = formatNotice(notice(), ROLE);
     expect(message.content).toBe(`<@&${ROLE}>`);
     expect(message.allowedMentions.roles).toEqual([ROLE]);
-    expect(message.embeds[0]?.title).toBe('📅 Nouvel événement : Réunion');
-    expect(message.embeds[0]?.description).toContain('<t:1797451200:F>');
-    expect(message.embeds[0]?.description).toContain('Au QG.');
+    expect(message.embeds).toEqual([notice().embed]);
   });
 
   it('a personal reminder mentions nobody', () => {
     const message = formatNotice(notice({ kind: 'reminder', scope: 'PERSONAL' }), ROLE);
     expect(message.content).toBeUndefined();
     expect(message.allowedMentions.roles).toEqual([]);
-    expect(message.embeds[0]?.title).toBe('⏰ Rappel : Réunion');
   });
 
   it('posts family notices in the channel and personal ones in private', async () => {

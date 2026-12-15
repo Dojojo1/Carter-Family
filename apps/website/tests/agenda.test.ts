@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { dueNotices, type NoticeEvent } from '../src/server/agenda';
+import {
+  colorNumber,
+  discordTime,
+  previewTime,
+  renderAgendaMessage,
+} from '../src/utils/agenda-message';
 
 const NOW = new Date('2026-12-15T18:00:00Z');
 const at = (iso: string) => new Date(iso);
@@ -50,5 +56,41 @@ describe('agenda notices for the bot', () => {
 
   it('skips past one-off events', () => {
     expect(dueNotices([event({ startsAt: at('2026-12-15T17:00:00Z') })], NOW)).toEqual([]);
+  });
+});
+
+describe('agenda message templates', () => {
+  const input = {
+    title: 'Réunion',
+    description: '',
+    startsAt: new Date('2026-12-16T20:00:00Z'),
+    repeatWeekly: false,
+    creator: 'Antonio',
+  };
+  const template = { title: '{titre} par {createur}', body: '{date}\n{semaine}\n\n{description}' };
+
+  it('fills the words with Discord timestamps and drops empty lines', () => {
+    const message = renderAgendaMessage(template, input, discordTime);
+    expect(message.title).toBe('Réunion par Antonio');
+    expect(message.description).toBe('<t:1797451200:F>');
+  });
+
+  it('keeps unknown words and falls back to the event title when empty', () => {
+    const message = renderAgendaMessage({ title: '{rien}', body: '{inconnu}' }, input, discordTime);
+    expect(message).toEqual({ title: '{rien}', description: '{inconnu}' });
+    expect(
+      renderAgendaMessage({ title: '{description}', body: '' }, input, discordTime).title,
+    ).toBe('Réunion');
+  });
+
+  it('previews dates as Discord shows them', () => {
+    const write = previewTime(new Date('2026-12-16T18:00:00Z'));
+    expect(write.relative(input.startsAt)).toBe('dans 2 heures');
+    expect(write.time(input.startsAt)).toBe('21:00');
+  });
+
+  it('reads the bar colour, gold when unreadable', () => {
+    expect(colorNumber('#ff0000')).toBe(0xff0000);
+    expect(colorNumber('rouge')).toBe(0xd8b46a);
   });
 });

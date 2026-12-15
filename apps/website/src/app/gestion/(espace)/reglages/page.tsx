@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { backupNow, saveSettings } from '@/app/gestion/settings-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
-import { Field, Help } from '@/components/gestion/bits';
+import { AgendaMessageEditor } from '@/components/gestion/AgendaMessageEditor';
+import { Field, Help, Select, SubNav } from '@/components/gestion/bits';
 import { PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
 import { inputClass } from '@/components/gestion/styles';
@@ -17,57 +18,134 @@ const WHEN = new Intl.DateTimeFormat('fr-FR', {
   timeStyle: 'short',
 });
 
+/** Onglet Discord : un cadre par usage. Un rôle se choisit dans la liste des rôles du serveur. */
 const GROUPS: { title: string; help: string; keys: SettingKey[] }[] = [
   {
-    title: 'Discord',
-    help: 'Identifiants copiés depuis Discord (mode développeur : clic droit, « Copier l’identifiant »). Sans salon de l’agenda, les événements famille vont dans le salon des annonces.',
-    keys: [
-      'memberRoleId',
-      'familyRoleId',
-      'agendaChannelId',
-      'alertChannelId',
-      'announceChannelId',
-      'personalCategoryId',
-    ],
+    title: 'Accès au site',
+    help: 'Seuls les membres qui ont ce rôle sur Discord peuvent se connecter (fiche 0019).',
+    keys: ['memberRoleId'],
+  },
+  {
+    title: 'Agenda',
+    help: 'Annonces et rappels des événements famille. Sans salon de l’agenda, ils vont dans le salon des annonces. Le texte des messages se règle dans « Messages de l’agenda ».',
+    keys: ['agendaChannelId', 'familyRoleId'],
+  },
+  {
+    title: 'Salons',
+    help: 'Identifiants copiés depuis Discord (mode développeur : clic droit, « Copier l’identifiant »).',
+    keys: ['announceChannelId', 'alertChannelId', 'personalCategoryId'],
   },
 ];
+const ROLE_KEYS: SettingKey[] = ['memberRoleId', 'familyRoleId'];
+const MESSAGE_KEYS = [
+  'agendaAnnounceTitle',
+  'agendaAnnounceBody',
+  'agendaReminderTitle',
+  'agendaReminderBody',
+  'agendaColor',
+] as const;
 
-export default async function SettingsPage() {
+export default async function SettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ vue?: string }>;
+}) {
   const account = await requireAccount('settings.manage');
   const prisma = requireDatabase();
-  const [values, backup] = await Promise.all([
+  const [values, backup, roles] = await Promise.all([
     readSettings(prisma),
     account.isOwner ? backupStatus(prisma) : null,
+    prisma.discordRole.findMany({
+      orderBy: { position: 'desc' },
+      select: { id: true, name: true, color: true },
+    }),
   ]);
+  const views = ['discord', 'messages', ...(backup ? ['sauvegarde'] : [])];
+  const asked = (await searchParams).vue;
+  const view = views.find((v) => v === asked) ?? 'discord';
+  const familyRole = roles.find((r) => r.id === values.familyRoleId) ?? null;
 
   return (
     <>
       <PageTitle title="Réglages" />
 
-      <ActionForm action={saveSettings} submit="Enregistrer les réglages" reset={false}>
-        {GROUPS.map((group, i) => (
-          <Section key={group.title} title={group.title} clock={i === 0}>
-            <Help>{group.help}</Help>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {group.keys.map((key) => (
-                <Field key={key} label={SETTINGS[key].label}>
-                  <input
-                    name={key}
-                    defaultValue={values[key]}
-                    inputMode="numeric"
-                    placeholder={
-                      SETTINGS[key].kind === 'snowflake' ? 'Ex. 1234567890123456789' : '0'
-                    }
-                    className={inputClass}
-                  />
-                </Field>
-              ))}
-            </div>
-          </Section>
-        ))}
-      </ActionForm>
+      <SubNav
+        clock
+        base="/gestion/reglages"
+        current={view}
+        items={[
+          { key: 'discord', label: 'Discord' },
+          { key: 'messages', label: 'Messages de l’agenda' },
+          ...(backup ? [{ key: 'sauvegarde', label: 'Sauvegarde' }] : []),
+        ]}
+      />
 
-      {backup && (
+      {view === 'discord' && (
+        <ActionForm action={saveSettings} submit="Enregistrer les réglages" reset={false}>
+          {GROUPS.map((group) => (
+            <Section key={group.title} title={group.title}>
+              <Help>{group.help}</Help>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {group.keys.map((key) => (
+                  <Field key={key} label={SETTINGS[key].label}>
+                    {ROLE_KEYS.includes(key) && roles.length > 0 ? (
+                      <Select
+                        name={key}
+                        placeholder="Aucun"
+                        defaultValue={values[key]}
+                        options={[
+                          ...roles.map((r) => ({ value: r.id, label: `@${r.name}` })),
+                          // Rôle réglé mais plus sur le serveur : gardé pour ne pas l'effacer en silence.
+                          ...(values[key] && !roles.some((r) => r.id === values[key])
+                            ? [{ value: values[key], label: `Rôle inconnu (${values[key]})` }]
+                            : []),
+                        ]}
+                      />
+                    ) : (
+                      <input
+                        name={key}
+                        defaultValue={values[key]}
+                        inputMode="numeric"
+                        placeholder="Ex. 1234567890123456789"
+                        className={inputClass}
+                      />
+                    )}
+                  </Field>
+                ))}
+              </div>
+            </Section>
+          ))}
+        </ActionForm>
+      )}
+
+      {view === 'messages' && (
+        <ActionForm
+          action={saveSettings}
+          submit="Enregistrer les messages"
+          success="Messages enregistrés."
+          reset={false}
+        >
+          <Section title="Messages de l’agenda">
+            <Help>
+              Le texte que le bot poste sur Discord. Les mots entre accolades sont remplacés pour
+              chaque événement ; une ligne qui reste vide disparaît. Un champ vidé revient au format
+              d’origine.
+            </Help>
+            <AgendaMessageEditor
+              initial={
+                Object.fromEntries(MESSAGE_KEYS.map((k) => [k, values[k]])) as Record<
+                  (typeof MESSAGE_KEYS)[number],
+                  string
+                >
+              }
+              creator={account.username}
+              role={familyRole && { name: familyRole.name, color: familyRole.color }}
+            />
+          </Section>
+        </ActionForm>
+      )}
+
+      {view === 'sauvegarde' && backup && (
         <Section title="Sauvegarde">
           <Help>
             Chaque jour vers 7 h, toutes les données partent dans un dépôt GitHub privé (fiche

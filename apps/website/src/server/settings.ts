@@ -1,16 +1,17 @@
 import type { DatabaseConnection } from '@carter-family/database';
+import { AGENDA_BODY_MAX, AGENDA_MESSAGE_DEFAULTS, AGENDA_TITLE_MAX } from '@/utils/agenda-message';
 
 type Prisma = DatabaseConnection['prisma'];
 
 /** Réglages modifiables dans l'onglet Réglages, avec leur valeur par défaut. */
 export const SETTINGS = {
   familyRoleId: {
-    label: 'Rôle Discord à mentionner (événements famille)',
+    label: 'Rôle mentionné (événements famille)',
     default: '',
     kind: 'snowflake',
   },
   agendaChannelId: {
-    label: 'Salon de l’agenda (annonces et rappels des événements famille)',
+    label: 'Salon de l’agenda',
     default: '',
     kind: 'snowflake',
   },
@@ -22,6 +23,36 @@ export const SETTINGS = {
   },
   personalCategoryId: { label: 'Catégorie des salons perso', default: '', kind: 'snowflake' },
   memberRoleId: { label: 'Rôle Discord autorisé à se connecter', default: '', kind: 'snowflake' },
+  // Messages de l'agenda (ADR 0022) : vides, ils reviennent au format d'origine.
+  agendaAnnounceTitle: {
+    label: 'Titre de l’annonce',
+    default: AGENDA_MESSAGE_DEFAULTS.agendaAnnounceTitle,
+    kind: 'text',
+    max: AGENDA_TITLE_MAX,
+  },
+  agendaAnnounceBody: {
+    label: 'Texte de l’annonce',
+    default: AGENDA_MESSAGE_DEFAULTS.agendaAnnounceBody,
+    kind: 'text',
+    max: AGENDA_BODY_MAX,
+  },
+  agendaReminderTitle: {
+    label: 'Titre du rappel',
+    default: AGENDA_MESSAGE_DEFAULTS.agendaReminderTitle,
+    kind: 'text',
+    max: AGENDA_TITLE_MAX,
+  },
+  agendaReminderBody: {
+    label: 'Texte du rappel',
+    default: AGENDA_MESSAGE_DEFAULTS.agendaReminderBody,
+    kind: 'text',
+    max: AGENDA_BODY_MAX,
+  },
+  agendaColor: {
+    label: 'Couleur de la barre',
+    default: AGENDA_MESSAGE_DEFAULTS.agendaColor,
+    kind: 'color',
+  },
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS;

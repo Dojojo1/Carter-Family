@@ -22,6 +22,12 @@ Le site ne parle pas à Discord : seul le bot le fait, et il ne passe que par l'
 - **Événement hebdomadaire** : annoncé une fois, rappelé chaque semaine (`remindedFor` garde la
   séance déjà rappelée).
 - Dates en horodatages Discord (`<t:…>`) : chacun les lit à son heure, avec le compte à rebours.
+- **Le texte se règle dans la gestion** (Réglages → « Messages de l'agenda », 2026-12-15) : titre et
+  texte de l'annonce et du rappel, avec des mots remplacés (`{titre}`, `{date}`, `{heure}`, `{dans}`,
+  `{description}`, `{createur}`, `{semaine}`), et la couleur de la barre ; aperçu du rendu Discord.
+  C'est le **site qui écrit le message** et le remet tout prêt au bot, qui ne fait que le poster et
+  ajouter la mention du rôle famille. Seul ce rôle peut être mentionné : un `@everyone` écrit dans
+  un modèle ne prévient personne.
 
 ## Conséquences
 

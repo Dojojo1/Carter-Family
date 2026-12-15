@@ -1,6 +1,7 @@
 import 'server-only';
 import type { AgendaNotice, AgendaNoticesResponse } from '@carter-family/contracts';
 import type { DatabaseConnection } from '@carter-family/database';
+import { colorNumber, discordTime, renderAgendaMessage } from '@/utils/agenda-message';
 import { dueNotices } from './agenda';
 import { readSettings } from './settings';
 
@@ -17,6 +18,11 @@ export async function claimAgendaNotices(
   const settings = await readSettings(prisma);
   const channelId = settings.agendaChannelId || settings.announceChannelId || undefined;
   const roleId = settings.familyRoleId || undefined;
+  const templates = {
+    announce: { title: settings.agendaAnnounceTitle, body: settings.agendaAnnounceBody },
+    reminder: { title: settings.agendaReminderTitle, body: settings.agendaReminderBody },
+  };
+  const color = colorNumber(settings.agendaColor);
   const events = await prisma.event.findMany({
     where: {
       OR: [{ repeatWeekly: true }, { startsAt: { gte: now } }],
@@ -30,7 +36,11 @@ export async function claimAgendaNotices(
         },
       ],
     },
-    include: { owner: { select: { member: { select: { discordUserId: true } } } } },
+    include: {
+      owner: {
+        select: { username: true, member: { select: { discordUserId: true, rpName: true } } },
+      },
+    },
   });
   const byId = new Map(events.map((event) => [event.id, event]));
   const notices: AgendaNotice[] = [];
@@ -51,14 +61,22 @@ export async function claimAgendaNotices(
     });
     if (claimed.count === 0) continue;
     const ownerDiscordUserId = event.owner.member?.discordUserId ?? undefined;
+    const message = renderAgendaMessage(
+      templates[due.kind],
+      {
+        title: event.title,
+        description: event.description,
+        startsAt: due.occurrence,
+        repeatWeekly: event.repeatWeekly,
+        creator: event.owner.member?.rpName ?? event.owner.username,
+      },
+      discordTime,
+    );
     notices.push({
       kind: due.kind,
       scope: event.scope,
-      title: event.title,
-      description: event.description,
-      startsAt: due.occurrence.toISOString(),
-      repeatWeekly: event.repeatWeekly,
       ...(ownerDiscordUserId ? { ownerDiscordUserId } : {}),
+      embed: { ...message, color },
     });
   }
   return {

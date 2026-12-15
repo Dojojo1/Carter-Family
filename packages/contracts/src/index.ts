@@ -135,18 +135,19 @@ export const registreMovementResponseSchema = z.object({
 });
 export type RegistreMovementResponse = z.infer<typeof registreMovementResponseSchema>;
 
-// Annonces et rappels d'agenda que le bot poste sur Discord (ADR 0022). Le site les marque comme
-// envoyés en les remettant : chacun n'est remis qu'une fois.
+// Annonces et rappels d'agenda que le bot poste sur Discord (ADR 0022). Le site écrit le message
+// (modèles de Réglages) et le marque comme envoyé en le remettant : chacun n'est remis qu'une fois.
 export const agendaNoticeSchema = z.object({
   kind: z.enum(['announce', 'reminder']),
   scope: z.enum(['FAMILY', 'PERSONAL']),
-  title: z.string().min(1).max(100),
-  description: z.string().max(1000),
-  /** Date de la séance concernée (la prochaine, pour un événement hebdomadaire). */
-  startsAt: z.iso.datetime(),
-  repeatWeekly: z.boolean(),
   /** Créateur : `PERSONAL` est rappelé en message privé à ce compte Discord. */
   ownerDiscordUserId: discordSnowflakeSchema.optional(),
+  /** Encadré Discord, prêt à poster. */
+  embed: z.object({
+    title: z.string().min(1).max(256),
+    description: z.string().max(4000),
+    color: z.number().int().min(0).max(0xffffff),
+  }),
 });
 export type AgendaNotice = z.infer<typeof agendaNoticeSchema>;
 

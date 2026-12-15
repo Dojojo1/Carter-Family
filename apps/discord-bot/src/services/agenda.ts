@@ -9,33 +9,15 @@ export interface OutgoingMessage {
   allowedMentions: { roles: string[] };
 }
 
-const GOLD = 0xd8b46a;
-
 /**
- * Message d'une annonce ou d'un rappel. Les dates sont des horodatages Discord : chacun les voit à
- * son heure, avec le compte à rebours (« dans 2 heures »).
+ * Message posté : l'encadré écrit par le site (modèles de Réglages), et la mention du rôle famille
+ * au-dessus pour un événement famille. Seul ce rôle peut être mentionné.
  */
 export function formatNotice(notice: AgendaNotice, roleId?: string): OutgoingMessage {
-  const unix = Math.floor(Date.parse(notice.startsAt) / 1000);
-  const family = notice.scope === 'FAMILY';
-  const title =
-    notice.kind === 'announce'
-      ? `📅 Nouvel événement : ${notice.title}`
-      : `⏰ Rappel : ${notice.title}`;
-  const when =
-    notice.kind === 'announce'
-      ? `<t:${unix}:F> (<t:${unix}:R>)${notice.repeatWeekly ? '\nToutes les semaines.' : ''}`
-      : `Commence <t:${unix}:R>, <t:${unix}:t>.`;
-  const mention = family && roleId;
+  const mention = notice.scope === 'FAMILY' && roleId;
   return {
     ...(mention ? { content: `<@&${roleId}>` } : {}),
-    embeds: [
-      {
-        title: title.slice(0, 256),
-        description: [when, notice.description].filter(Boolean).join('\n\n').slice(0, 4000),
-        color: GOLD,
-      },
-    ],
+    embeds: [notice.embed],
     allowedMentions: { roles: mention ? [roleId] : [] },
   };
 }

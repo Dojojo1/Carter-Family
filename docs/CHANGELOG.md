@@ -1,5 +1,16 @@
 # Historique
 
+## 2026-12-15 — Messages de l'agenda modifiables, Réglages rangés
+
+- Réglages en trois onglets : **Discord** (cadres Accès au site, Agenda, Salons ; rôles choisis
+  dans la liste des rôles du serveur quand le bot l'a envoyée), **Messages de l'agenda** et
+  **Sauvegarde** (propriétaires). Chaque onglet enregistre seulement ses propres réglages.
+- Messages de l'agenda : titre et texte de l'annonce et du rappel, mots à insérer d'un clic
+  (`{titre}`, `{date}`, `{heure}`, `{dans}`, `{description}`, `{createur}`, `{semaine}`), couleur de
+  la barre, aperçu fidèle au rendu Discord, retour au format d'origine.
+- Le site écrit désormais le message et le remet tout prêt au bot (contrat `agendaNotice.embed`) :
+  le bot et le site doivent être redéployés ensemble.
+
 ## 2026-12-15 — Calendrier en français, cadres plus transparents
 
 - Dates de la gestion (agenda, compta, stock, contrats, membres) : calendrier maison en français,
