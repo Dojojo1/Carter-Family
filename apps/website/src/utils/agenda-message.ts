@@ -11,11 +11,17 @@ export const AGENDA_MESSAGE_DEFAULTS = {
   agendaColor: '#D8B46A',
 } as const;
 
+/** Mot à insérer dans un modèle, avec ce qu'il devient. */
+export interface Placeholder {
+  key: string;
+  help: string;
+}
+
 export const AGENDA_TITLE_MAX = 200;
 export const AGENDA_BODY_MAX = 1500;
 
 /** Mots remplacés dans les modèles, avec ce qu'ils deviennent. */
-export const AGENDA_PLACEHOLDERS = [
+export const AGENDA_PLACEHOLDERS: readonly Placeholder[] = [
   { key: 'titre', help: 'titre de l’événement' },
   { key: 'date', help: 'jour et heure en entier' },
   { key: 'heure', help: 'heure seule' },
@@ -23,7 +29,7 @@ export const AGENDA_PLACEHOLDERS = [
   { key: 'description', help: 'description de l’événement' },
   { key: 'createur', help: 'qui l’a créé' },
   { key: 'semaine', help: '« Toutes les semaines. » s’il se répète' },
-] as const;
+];
 
 export interface AgendaTemplate {
   title: string;
@@ -87,27 +93,41 @@ function tidy(text: string) {
     .trim();
 }
 
+/**
+ * Remplit un modèle : chaque `{mot}` connu est remplacé, un mot inconnu reste tel quel. Un titre vide
+ * après remplacement est remplacé par `fallbackTitle` (Discord refuserait le message).
+ */
+export function fillMessage(
+  template: AgendaTemplate,
+  values: Record<string, string>,
+  fallbackTitle: string,
+): { title: string; description: string } {
+  const fill = (text: string) =>
+    text.replace(/\{(\w+)\}/g, (whole, key: string) => values[key] ?? whole);
+  return {
+    title: (tidy(fill(template.title)) || fallbackTitle).slice(0, 256),
+    description: tidy(fill(template.body)).slice(0, 4000),
+  };
+}
+
 export function renderAgendaMessage(
   template: AgendaTemplate,
   input: AgendaMessageInput,
   write: TimeWriter,
 ): { title: string; description: string } {
-  const values: Record<string, string> = {
-    titre: input.title,
-    date: write.date(input.startsAt),
-    heure: write.time(input.startsAt),
-    dans: write.relative(input.startsAt),
-    description: input.description,
-    createur: input.creator,
-    semaine: input.repeatWeekly ? 'Toutes les semaines.' : '',
-  };
-  const fill = (text: string) =>
-    text.replace(/\{(\w+)\}/g, (whole, key: string) => values[key] ?? whole);
-  return {
-    // Un titre vide après remplacement : Discord refuserait le message, le titre de l'événement le remplace.
-    title: (tidy(fill(template.title)) || input.title).slice(0, 256),
-    description: tidy(fill(template.body)).slice(0, 4000),
-  };
+  return fillMessage(
+    template,
+    {
+      titre: input.title,
+      date: write.date(input.startsAt),
+      heure: write.time(input.startsAt),
+      dans: write.relative(input.startsAt),
+      description: input.description,
+      createur: input.creator,
+      semaine: input.repeatWeekly ? 'Toutes les semaines.' : '',
+    },
+    input.title,
+  );
 }
 
 /** Couleur `#RRGGBB` → entier attendu par Discord (or par défaut si illisible). */

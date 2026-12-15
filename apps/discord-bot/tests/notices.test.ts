@@ -1,47 +1,41 @@
-import type { AgendaNotice } from '@carter-family/contracts';
+import type { BotNotice } from '@carter-family/contracts';
 import { describe, expect, it, vi } from 'vitest';
 
-import { createAgendaPoller, formatNotice } from '../src/services/agenda.js';
 import { createApiClient } from '../src/services/api-client.js';
+import { createNoticePoller, formatNotice } from '../src/services/notices.js';
 
 const ROLE = '900000000000000010';
 const CHANNEL = '900000000000000020';
 const USER = '900000000000000030';
-const notice = (over: Partial<AgendaNotice> = {}): AgendaNotice => ({
-  kind: 'announce',
-  scope: 'FAMILY',
-  embed: { title: '📅 Nouvel événement : Réunion', description: 'Au QG.', color: 0xd8b46a },
+const embed = { title: '📅 Nouvel événement : Réunion', description: 'Au QG.', color: 0xd8b46a };
+const toChannel = (over: Partial<BotNotice> = {}): BotNotice => ({
+  to: { type: 'channel', id: CHANNEL },
+  embed,
   ...over,
 });
 
-describe('agenda notices posted on Discord', () => {
-  it('posts the embed written by the site, family role mentioned', () => {
-    const message = formatNotice(notice(), ROLE);
+describe('notices posted on Discord', () => {
+  it('posts the embed written by the site, with the asked role mentioned', () => {
+    const message = formatNotice(toChannel({ mentionRoleId: ROLE }));
     expect(message.content).toBe(`<@&${ROLE}>`);
     expect(message.allowedMentions.roles).toEqual([ROLE]);
-    expect(message.embeds).toEqual([notice().embed]);
+    expect(message.embeds).toEqual([embed]);
   });
 
-  it('a personal reminder mentions nobody', () => {
-    const message = formatNotice(notice({ kind: 'reminder', scope: 'PERSONAL' }), ROLE);
+  it('mentions nobody when no role is asked', () => {
+    const message = formatNotice(toChannel());
     expect(message.content).toBeUndefined();
     expect(message.allowedMentions.roles).toEqual([]);
   });
 
-  it('posts family notices in the channel and personal ones in private', async () => {
+  it('posts in the channel or in private, where the site says', async () => {
     const sendToChannel = vi.fn(async () => {});
     const sendToUser = vi.fn(async () => {});
     const onPosted = vi.fn();
-    const poller = createAgendaPoller({
+    const poller = createNoticePoller({
       api: {
-        claimAgendaNotices: async () => ({
-          channelId: CHANNEL,
-          roleId: ROLE,
-          notices: [
-            notice(),
-            notice({ kind: 'reminder', scope: 'PERSONAL', ownerDiscordUserId: USER }),
-            notice({ kind: 'reminder', scope: 'PERSONAL' }),
-          ],
+        claimBotNotices: async () => ({
+          notices: [toChannel(), { to: { type: 'user', id: USER }, embed }],
         }),
       },
       sendToChannel,
@@ -62,10 +56,8 @@ describe('agenda notices posted on Discord', () => {
       .mockRejectedValueOnce(new Error('closed'))
       .mockResolvedValue();
     const onPosted = vi.fn();
-    const poller = createAgendaPoller({
-      api: {
-        claimAgendaNotices: async () => ({ channelId: CHANNEL, notices: [notice(), notice()] }),
-      },
+    const poller = createNoticePoller({
+      api: { claimBotNotices: async () => ({ notices: [toChannel(), toChannel()] }) },
       sendToChannel,
       sendToUser: vi.fn(),
       onPosted,
@@ -78,18 +70,16 @@ describe('agenda notices posted on Discord', () => {
 
   it('asks the site with the service key and checks its answer', async () => {
     const fetch = vi.fn<typeof globalThis.fetch>(
-      async () => new Response(JSON.stringify({ channelId: CHANNEL, notices: [notice()] })),
+      async () => new Response(JSON.stringify({ notices: [toChannel()] })),
     );
     const api = createApiClient({
       baseUrl: 'http://localhost:3000',
       fetch,
       serviceCredential: 'k'.repeat(32),
     });
-    await expect(api.claimAgendaNotices()).resolves.toMatchObject({
-      notices: [{ kind: 'announce' }],
-    });
+    await expect(api.claimBotNotices()).resolves.toEqual({ notices: [toChannel()] });
     const [url, init] = fetch.mock.calls[0] ?? [];
-    expect(String(url)).toBe('http://localhost:3000/api/bot/agenda');
+    expect(String(url)).toBe('http://localhost:3000/api/bot/notices');
     expect(init?.method).toBe('POST');
   });
 });

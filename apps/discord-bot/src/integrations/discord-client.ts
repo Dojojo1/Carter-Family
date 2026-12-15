@@ -2,7 +2,7 @@ import { Client, GatewayIntentBits } from 'discord.js';
 
 import type { DiscordMember } from '@carter-family/contracts';
 
-import type { OutgoingMessage } from '../services/agenda.js';
+import type { OutgoingMessage } from '../services/notices.js';
 import type { GuildChannelLike } from '../services/channel-sync.js';
 import type { MessageLike } from '../services/registre.js';
 import type { GuildRoleLike } from '../services/role-sync.js';
@@ -78,7 +78,7 @@ export async function readMessagesAfter(
   }));
 }
 
-/** Poste un message dans un salon texte du serveur (agenda, ADR 0022). */
+/** Poste un message dans un salon texte du serveur (agenda, bilan). */
 export async function sendToGuildChannel(
   client: Client,
   guildId: string,
@@ -87,7 +87,7 @@ export async function sendToGuildChannel(
 ): Promise<void> {
   const channel = await client.channels.fetch(channelId);
   if (!channel || channel.isDMBased() || channel.guildId !== guildId || !channel.isSendable())
-    throw new Error('AGENDA_CHANNEL_UNAVAILABLE');
+    throw new Error('NOTICE_CHANNEL_UNAVAILABLE');
   await channel.send(message);
 }
 

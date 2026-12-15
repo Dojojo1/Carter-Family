@@ -10,7 +10,8 @@ Le site ne parle pas à Discord : seul le bot le fait, et il ne passe que par l'
 
 ## Décision
 
-- **Le bot vient chercher** : chaque minute, `POST /api/bot/agenda` (clé de service). Le site renvoie
+- **Le bot vient chercher** : chaque minute, `POST /api/bot/agenda` (clé de service ; devenue
+  `POST /api/bot/notices`, commune à tous les messages, avec l'ADR 0023). Le site renvoie
   les messages dus et les **marque comme remis** en les renvoyant (`Event.announcedAt`,
   `Event.remindedFor`), sous condition : un message n'est remis qu'une fois, même si deux demandes se
   croisent. Un message que Discord refuse ensuite est perdu (journalisé), jamais posté deux fois.

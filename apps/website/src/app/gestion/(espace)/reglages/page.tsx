@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { backupNow, saveSettings } from '@/app/gestion/settings-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
-import { AgendaMessageEditor } from '@/components/gestion/AgendaMessageEditor';
+import { MessageEditor, type MessageValues } from '@/components/gestion/MessageEditor';
 import { Field, Help, Select, SubNav } from '@/components/gestion/bits';
 import { PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
@@ -9,6 +9,8 @@ import { inputClass } from '@/components/gestion/styles';
 import { backupStatus } from '@/server/backup-run';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { readSettings, SETTINGS, type SettingKey } from '@/server/settings';
+import { AGENDA_MESSAGE_DEFAULTS } from '@/utils/agenda-message';
+import { REPORT_DEFAULTS } from '@/utils/weekly-report';
 
 export const metadata: Metadata = { title: 'Réglages' };
 
@@ -27,7 +29,7 @@ const GROUPS: { title: string; help: string; keys: SettingKey[] }[] = [
   },
   {
     title: 'Agenda',
-    help: 'Annonces et rappels des événements famille. Sans salon de l’agenda, ils vont dans le salon des annonces. Le texte des messages se règle dans « Messages de l’agenda ».',
+    help: 'Annonces et rappels des événements famille. Sans salon de l’agenda, ils vont dans le salon des annonces. Le texte des messages se règle dans « Messages Discord ».',
     keys: ['agendaChannelId', 'familyRoleId'],
   },
   {
@@ -37,13 +39,11 @@ const GROUPS: { title: string; help: string; keys: SettingKey[] }[] = [
   },
 ];
 const ROLE_KEYS: SettingKey[] = ['memberRoleId', 'familyRoleId'];
-const MESSAGE_KEYS = [
-  'agendaAnnounceTitle',
-  'agendaAnnounceBody',
-  'agendaReminderTitle',
-  'agendaReminderBody',
-  'agendaColor',
-] as const;
+/** Réglages de l'onglet « Messages Discord » (agenda et bilan du dimanche). */
+const MESSAGE_KEYS = Object.keys({
+  ...AGENDA_MESSAGE_DEFAULTS,
+  ...REPORT_DEFAULTS,
+}) as (keyof MessageValues)[];
 
 export default async function SettingsPage({
   searchParams,
@@ -75,7 +75,7 @@ export default async function SettingsPage({
         current={view}
         items={[
           { key: 'discord', label: 'Discord' },
-          { key: 'messages', label: 'Messages de l’agenda' },
+          { key: 'messages', label: 'Messages Discord' },
           ...(backup ? [{ key: 'sauvegarde', label: 'Sauvegarde' }] : []),
         ]}
       />
@@ -125,19 +125,14 @@ export default async function SettingsPage({
           success="Messages enregistrés."
           reset={false}
         >
-          <Section title="Messages de l’agenda">
+          <Section title="Messages Discord">
             <Help>
-              Le texte que le bot poste sur Discord. Les mots entre accolades sont remplacés pour
-              chaque événement ; une ligne qui reste vide disparaît. Un champ vidé revient au format
-              d’origine.
+              Le texte que le bot poste sur Discord. Les mots entre accolades sont remplacés au
+              moment de l’envoi ; une ligne qui reste vide disparaît, et un champ vidé revient au
+              format d’origine. **Texte** s’écrit en gras sur Discord.
             </Help>
-            <AgendaMessageEditor
-              initial={
-                Object.fromEntries(MESSAGE_KEYS.map((k) => [k, values[k]])) as Record<
-                  (typeof MESSAGE_KEYS)[number],
-                  string
-                >
-              }
+            <MessageEditor
+              initial={Object.fromEntries(MESSAGE_KEYS.map((k) => [k, values[k]])) as MessageValues}
               creator={account.username}
               role={familyRole && { name: familyRole.name, color: familyRole.color }}
             />

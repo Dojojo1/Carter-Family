@@ -23,6 +23,8 @@ export async function saveSettings(_state: FormState, formData: FormData): Promi
       return { error: `${setting.label} : identifiant Discord invalide (17 à 20 chiffres).` };
     if (setting.kind === 'text' && value.length > setting.max)
       return { error: `${setting.label} : ${setting.max} caractères au plus.` };
+    if (setting.kind === 'hour' && value && !/^(1?\d|2[0-3])$/.test(value))
+      return { error: `${setting.label} : heure invalide (0 à 23).` };
     if (setting.kind === 'color' && value && !/^#[0-9a-f]{6}$/i.test(value))
       return { error: `${setting.label} : couleur invalide (format #D8B46A).` };
     values.push([key, value || setting.default]);

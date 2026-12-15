@@ -1,9 +1,9 @@
 import 'server-only';
-import type { AgendaNotice, AgendaNoticesResponse } from '@carter-family/contracts';
+import type { BotNotice } from '@carter-family/contracts';
 import type { DatabaseConnection } from '@carter-family/database';
 import { colorNumber, discordTime, renderAgendaMessage } from '@/utils/agenda-message';
 import { dueNotices } from './agenda';
-import { readSettings } from './settings';
+import type { SettingKey } from './settings';
 
 type Prisma = DatabaseConnection['prisma'];
 
@@ -13,9 +13,9 @@ type Prisma = DatabaseConnection['prisma'];
  */
 export async function claimAgendaNotices(
   prisma: Prisma,
+  settings: Record<SettingKey, string>,
   now = new Date(),
-): Promise<AgendaNoticesResponse> {
-  const settings = await readSettings(prisma);
+): Promise<BotNotice[]> {
   const channelId = settings.agendaChannelId || settings.announceChannelId || undefined;
   const roleId = settings.familyRoleId || undefined;
   const templates = {
@@ -43,7 +43,7 @@ export async function claimAgendaNotices(
     },
   });
   const byId = new Map(events.map((event) => [event.id, event]));
-  const notices: AgendaNotice[] = [];
+  const notices: BotNotice[] = [];
   for (const due of dueNotices(events, now).slice(0, 100)) {
     const event = byId.get(due.id);
     if (!event) continue;
@@ -72,16 +72,17 @@ export async function claimAgendaNotices(
       },
       discordTime,
     );
+    const to =
+      event.scope === 'FAMILY'
+        ? channelId && { type: 'channel' as const, id: channelId }
+        : ownerDiscordUserId && { type: 'user' as const, id: ownerDiscordUserId };
+    if (!to) continue;
     notices.push({
-      kind: due.kind,
-      scope: event.scope,
-      ...(ownerDiscordUserId ? { ownerDiscordUserId } : {}),
+      to,
+      // Seuls les messages famille mentionnent le rôle ; un rappel perso part en privé, sans mention.
+      ...(event.scope === 'FAMILY' && roleId ? { mentionRoleId: roleId } : {}),
       embed: { ...message, color },
     });
   }
-  return {
-    ...(channelId ? { channelId } : {}),
-    ...(roleId ? { roleId } : {}),
-    notices,
-  };
+  return notices;
 }

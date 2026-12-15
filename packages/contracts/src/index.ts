@@ -135,13 +135,17 @@ export const registreMovementResponseSchema = z.object({
 });
 export type RegistreMovementResponse = z.infer<typeof registreMovementResponseSchema>;
 
-// Annonces et rappels d'agenda que le bot poste sur Discord (ADR 0022). Le site écrit le message
-// (modèles de Réglages) et le marque comme envoyé en le remettant : chacun n'est remis qu'une fois.
-export const agendaNoticeSchema = z.object({
-  kind: z.enum(['announce', 'reminder']),
-  scope: z.enum(['FAMILY', 'PERSONAL']),
-  /** Créateur : `PERSONAL` est rappelé en message privé à ce compte Discord. */
-  ownerDiscordUserId: discordSnowflakeSchema.optional(),
+// Messages que le bot poste sur Discord : annonces et rappels d'agenda (ADR 0022), bilan du dimanche
+// (ADR 0023). Le site écrit le message et choisit où il part ; il le marque comme envoyé en le
+// remettant au bot : chacun n'est remis qu'une fois.
+export const botNoticeSchema = z.object({
+  /** Salon du serveur, ou message privé à un membre. */
+  to: z.discriminatedUnion('type', [
+    z.object({ type: z.literal('channel'), id: discordSnowflakeSchema }),
+    z.object({ type: z.literal('user'), id: discordSnowflakeSchema }),
+  ]),
+  /** Rôle mentionné au-dessus du message : le seul qui puisse être prévenu. */
+  mentionRoleId: discordSnowflakeSchema.optional(),
   /** Encadré Discord, prêt à poster. */
   embed: z.object({
     title: z.string().min(1).max(256),
@@ -149,13 +153,9 @@ export const agendaNoticeSchema = z.object({
     color: z.number().int().min(0).max(0xffffff),
   }),
 });
-export type AgendaNotice = z.infer<typeof agendaNoticeSchema>;
+export type BotNotice = z.infer<typeof botNoticeSchema>;
 
-export const agendaNoticesResponseSchema = z.object({
-  /** Salon des événements famille ; absent : rien de famille n'est remis. */
-  channelId: discordSnowflakeSchema.optional(),
-  /** Rôle mentionné dans les messages famille. */
-  roleId: discordSnowflakeSchema.optional(),
-  notices: z.array(agendaNoticeSchema).max(100),
+export const botNoticesResponseSchema = z.object({
+  notices: z.array(botNoticeSchema).max(100),
 });
-export type AgendaNoticesResponse = z.infer<typeof agendaNoticesResponseSchema>;
+export type BotNoticesResponse = z.infer<typeof botNoticesResponseSchema>;

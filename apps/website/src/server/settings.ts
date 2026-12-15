@@ -1,5 +1,6 @@
 import type { DatabaseConnection } from '@carter-family/database';
 import { AGENDA_BODY_MAX, AGENDA_MESSAGE_DEFAULTS, AGENDA_TITLE_MAX } from '@/utils/agenda-message';
+import { REPORT_DEFAULTS } from '@/utils/weekly-report';
 
 type Prisma = DatabaseConnection['prisma'];
 
@@ -49,9 +50,27 @@ export const SETTINGS = {
     max: AGENDA_BODY_MAX,
   },
   agendaColor: {
-    label: 'Couleur de la barre',
+    label: 'Couleur des messages',
     default: AGENDA_MESSAGE_DEFAULTS.agendaColor,
     kind: 'color',
+  },
+  // Bilan du dimanche (ADR 0023), dans le salon des annonces.
+  reportTitle: {
+    label: 'Titre du bilan',
+    default: REPORT_DEFAULTS.reportTitle,
+    kind: 'text',
+    max: AGENDA_TITLE_MAX,
+  },
+  reportBody: {
+    label: 'Texte du bilan',
+    default: REPORT_DEFAULTS.reportBody,
+    kind: 'text',
+    max: AGENDA_BODY_MAX,
+  },
+  reportHour: {
+    label: 'Heure du bilan, le dimanche',
+    default: REPORT_DEFAULTS.reportHour,
+    kind: 'hour',
   },
 } as const;
 

@@ -1,5 +1,15 @@
 # Historique
 
+## 2026-12-15 — Bilan du dimanche
+
+- Le bot poste chaque dimanche (21 h par défaut) le bilan de la semaine dans le salon des annonces :
+  gains, actions, braquages, bénéfice de la compta, podium, quotas, stock à refaire
+  ([ADR 0023](decisions/0023-sunday-report.md)). Rattrapé dans les 12 h s'il a été manqué.
+- Réglages → « Messages Discord » (ex-« Messages de l'agenda ») : bloc Bilan avec ses mots à
+  insérer, son heure d'envoi et son aperçu ; mots à insérer propres à chaque message.
+- Route unique `POST /api/bot/notices` (remplace `/api/bot/agenda`) : le site écrit et adresse
+  chaque message, le bot poste. Site et bot à redéployer ensemble.
+
 ## 2026-12-15 — Messages de l'agenda modifiables, Réglages rangés
 
 - Réglages en trois onglets : **Discord** (cadres Accès au site, Agenda, Salons ; rôles choisis

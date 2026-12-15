@@ -1,29 +1,29 @@
-import type { AgendaNotice } from '@carter-family/contracts';
+import type { BotNotice } from '@carter-family/contracts';
 
 import type { ApiClient } from './api-client.js';
 
 /** Message Discord, sans dépendre de discord.js : texte, un embed et les mentions permises. */
 export interface OutgoingMessage {
   content?: string;
-  embeds: { title: string; description: string; color: number }[];
+  embeds: BotNotice['embed'][];
   allowedMentions: { roles: string[] };
 }
 
 /**
- * Message posté : l'encadré écrit par le site (modèles de Réglages), et la mention du rôle famille
- * au-dessus pour un événement famille. Seul ce rôle peut être mentionné.
+ * Message posté : l'encadré écrit par le site, et la mention du rôle demandé au-dessus. Seul ce rôle
+ * peut être prévenu : un `@everyone` écrit dans un modèle ne prévient personne.
  */
-export function formatNotice(notice: AgendaNotice, roleId?: string): OutgoingMessage {
-  const mention = notice.scope === 'FAMILY' && roleId;
+export function formatNotice(notice: BotNotice): OutgoingMessage {
+  const role = notice.mentionRoleId;
   return {
-    ...(mention ? { content: `<@&${roleId}>` } : {}),
+    ...(role ? { content: `<@&${role}>` } : {}),
     embeds: [notice.embed],
-    allowedMentions: { roles: mention ? [roleId] : [] },
+    allowedMentions: { roles: role ? [role] : [] },
   };
 }
 
-interface AgendaPollerOptions {
-  api: Pick<ApiClient, 'claimAgendaNotices'>;
+interface NoticePollerOptions {
+  api: Pick<ApiClient, 'claimBotNotices'>;
   sendToChannel: (channelId: string, message: OutgoingMessage) => Promise<void>;
   sendToUser: (userId: string, message: OutgoingMessage) => Promise<void>;
   onPosted: (count: number) => void;
@@ -32,33 +32,30 @@ interface AgendaPollerOptions {
 }
 
 /**
- * Demande au site, chaque minute, les annonces et rappels d'agenda dus et les poste (ADR 0022) :
- * famille dans le salon de l'agenda, perso en message privé au créateur.
+ * Demande au site, chaque minute, les messages à poster (agenda, bilan du dimanche) et les poste là
+ * où le site l'indique : salon du serveur ou message privé (ADR 0022, 0023).
  */
-export function createAgendaPoller({
+export function createNoticePoller({
   api,
   sendToChannel,
   sendToUser,
   onPosted,
   onError,
   intervalMs = 60_000,
-}: AgendaPollerOptions) {
+}: NoticePollerOptions) {
   let running = false;
 
   async function pollNow() {
     if (running) return;
     running = true;
     try {
-      const { channelId, roleId, notices } = await api.claimAgendaNotices();
+      const { notices } = await api.claimBotNotices();
       let posted = 0;
       for (const notice of notices) {
-        const family = notice.scope === 'FAMILY';
-        const to = family ? channelId : notice.ownerDiscordUserId;
-        if (!to) continue;
-        const send = family ? sendToChannel : sendToUser;
+        const send = notice.to.type === 'channel' ? sendToChannel : sendToUser;
         // Un message refusé (salon supprimé, messages privés fermés) n'arrête pas les suivants.
         try {
-          await send(to, formatNotice(notice, roleId));
+          await send(notice.to.id, formatNotice(notice));
           posted += 1;
         } catch (error) {
           onError(error);

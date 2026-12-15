@@ -17,11 +17,11 @@ import { registerChannelEvents } from './events/channels.js';
 import { registerMemberEvents } from './events/members.js';
 import { registerRegistreEvents } from './events/registre.js';
 import { registerRoleEvents } from './events/roles.js';
-import { createAgendaPoller } from './services/agenda.js';
 import { createBotApiClient } from './services/api.js';
 import { ApiClientError } from './services/api-client.js';
 import { createChannelSync } from './services/channel-sync.js';
 import { createMemberSync } from './services/member-sync.js';
+import { createNoticePoller } from './services/notices.js';
 import { createRegistreHistory, HISTORY_PAGE_SIZE } from './services/registre-history.js';
 import { createRegistreQueue } from './services/registre.js';
 import { createRoleSync } from './services/role-sync.js';
@@ -57,7 +57,7 @@ try {
       message,
     );
   let syncs: Sync[] = [];
-  let stopAgenda = () => {};
+  let stopNotices = () => {};
   if (token && guildId) {
     // Rôles du serveur → grades du site (ADR 0006). Le bot ne parle qu'à l'API, jamais à la base.
     const roleSync = createRoleSync({
@@ -103,19 +103,19 @@ try {
     registerMemberEvents(client, guildId, memberSync);
     registerChannelEvents(client, guildId, channelSync);
     registerRegistreEvents(client, guildId, queue);
-    // Annonces et rappels d'agenda : demandés au site chaque minute, postés ici (ADR 0022).
-    const agenda = createAgendaPoller({
+    // Messages écrits par le site (agenda, bilan du dimanche) : demandés chaque minute, postés ici.
+    const notices = createNoticePoller({
       api,
       sendToChannel: (channelId, message) =>
         sendToGuildChannel(client, guildId, channelId, message),
       sendToUser: (userId, message) => sendToMember(client, userId, message),
-      onPosted: (count) => logger.info({ count }, 'Agenda notices posted.'),
-      onError: warn('AGENDA_NOTICE_FAILED', 'An agenda notice could not be posted.'),
+      onPosted: (count) => logger.info({ count }, 'Notices posted.'),
+      onError: warn('NOTICE_FAILED', 'A notice could not be posted.'),
     });
-    stopAgenda = agenda.stop;
+    stopNotices = notices.stop;
     await client.login(token);
     logger.info({ mode: 'online' }, 'Discord bot connected.');
-    agenda.start();
+    notices.start();
   } else {
     logger.info({ mode: 'offline' }, 'Discord bot initialized without connection.');
   }
@@ -131,7 +131,7 @@ try {
     stopping = true;
     clearInterval(heartbeat);
     for (const sync of syncs) sync.stop();
-    stopAgenda();
+    stopNotices();
     void client.destroy();
     logger.info('Discord bot stopped.');
   };
