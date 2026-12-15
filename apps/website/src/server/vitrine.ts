@@ -2,7 +2,7 @@ import 'server-only';
 import type { ArchiveItem, Photo, VitrineContent } from '@/config/types';
 import { getVitrineContent } from '@/lib/vitrine';
 import { getDatabase } from './database';
-import { imageUrl } from './photo-bank';
+import { imageUrl } from '@/utils/image-url';
 import { deal, shuffle } from './random';
 
 /** Formats de la mosaïque des archives, repris dans cet ordre (les autres vignettes sont carrées). */

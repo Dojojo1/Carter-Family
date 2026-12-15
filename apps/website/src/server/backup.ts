@@ -1,13 +1,11 @@
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { Prisma as Schema, type DatabaseConnection } from '@carter-family/database';
+import { Prisma as Schema, type Database } from '@carter-family/database';
 
 /**
  * Sauvegarde de la base (ADR 0021) : toutes les tables dans un fichier JSON compressé, les images
  * à part (une par fichier, envoyées une seule fois puisqu'une image ne change jamais).
  * Même disposition sur GitHub et sur le disque : `sauvegardes/<date>.json.gz` et `images/<id>`.
  */
-
-type Prisma = DatabaseConnection['prisma'];
 
 /**
  * Toutes les tables, dans l'ordre où la restauration doit les remplir (une table après celles
@@ -66,16 +64,16 @@ interface Delegate {
   create(args: { data: Row }): Promise<unknown>;
   deleteMany(): Promise<unknown>;
 }
-const table = (prisma: Prisma, name: BackupTable) => prisma[name] as unknown as Delegate;
+const table = (prisma: Database, name: BackupTable) => prisma[name] as unknown as Delegate;
 
-async function latestMigration(prisma: Prisma) {
+async function latestMigration(prisma: Database) {
   const rows = await prisma.$queryRaw<{ migration_name: string }[]>`
     SELECT migration_name FROM _prisma_migrations
     WHERE finished_at IS NOT NULL ORDER BY finished_at DESC, migration_name DESC LIMIT 1`;
   return rows[0]?.migration_name ?? null;
 }
 
-export async function readSnapshot(prisma: Prisma): Promise<Snapshot> {
+export async function readSnapshot(prisma: Database): Promise<Snapshot> {
   const tables = {} as Snapshot['tables'];
   for (const name of BACKUP_TABLES)
     tables[name] = await table(prisma, name).findMany(
@@ -89,7 +87,7 @@ export async function readSnapshot(prisma: Prisma): Promise<Snapshot> {
   };
 }
 
-async function readImageData(prisma: Prisma, id: string) {
+async function readImageData(prisma: Database, id: string) {
   const image = await prisma.image.findUnique({ where: { id }, select: { data: true } });
   if (!image) throw new Error(`Image ${id} disparue pendant la sauvegarde.`);
   return new Uint8Array(image.data);
@@ -110,7 +108,7 @@ export function decodeSnapshot(data: Uint8Array): Snapshot {
 }
 
 /** Les fichiers d'une sauvegarde ; le contenu des images n'est lu qu'au besoin. */
-export function backupFiles(prisma: Prisma, snapshot: Snapshot) {
+export function backupFiles(prisma: Database, snapshot: Snapshot) {
   const data = encodeSnapshot(snapshot);
   return [
     { path: snapshotPath(snapshot), read: async () => data },
@@ -126,7 +124,7 @@ export function backupFiles(prisma: Prisma, snapshot: Snapshot) {
  * une seule transaction : en cas d'erreur, la base reste comme avant.
  */
 export async function restoreSnapshot(
-  prisma: Prisma,
+  prisma: Database,
   snapshot: Snapshot,
   readImage: (id: string) => Promise<Uint8Array>,
 ) {
@@ -143,15 +141,16 @@ export async function restoreSnapshot(
 
   await prisma.$transaction(
     async (tx) => {
-      for (const name of [...BACKUP_TABLES].reverse()) await table(tx as Prisma, name).deleteMany();
+      for (const name of [...BACKUP_TABLES].reverse())
+        await table(tx as Database, name).deleteMany();
       for (const name of BACKUP_TABLES) {
         const rows = snapshot.tables[name] ?? [];
         if (name === 'image') {
           for (const row of rows)
-            await table(tx as Prisma, name).create({
+            await table(tx as Database, name).create({
               data: { ...row, data: await readImage(String(row.id)) },
             });
-        } else if (rows.length) await table(tx as Prisma, name).createMany({ data: rows });
+        } else if (rows.length) await table(tx as Database, name).createMany({ data: rows });
       }
     },
     { timeout: 10 * 60_000 },

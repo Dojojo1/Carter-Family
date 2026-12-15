@@ -1,13 +1,11 @@
 import type { DiscordChannel, RegistreMovement } from '@carter-family/contracts';
-import type { DatabaseConnection } from '@carter-family/database';
+import type { Database, Transaction } from '@carter-family/database';
 import { isUniqueViolation, type ItemCategory } from './database-helpers';
 import {
   categoryFromChannel,
   isWarehouseChannel,
   warehouseNameFromChannel,
 } from './warehouse-channels';
-
-type Prisma = DatabaseConnection['prisma'];
 
 /** Effet d'un mouvement sur le stock de l'entrepôt. */
 function stockDelta(kind: 'WITHDRAW' | 'DEPOSIT' | 'ADJUST', quantity: number): number {
@@ -29,7 +27,7 @@ export function stockLevel(
 }
 
 /** Membre dont le nom RP correspond au nom écrit dans le registre (casse et espaces ignorés). */
-async function findMemberByName(prisma: Prisma, name: string) {
+async function findMemberByName(prisma: Database, name: string) {
   const members = await prisma.member.findMany({
     where: { rpName: { equals: name.trim(), mode: 'insensitive' } },
     select: { id: true },
@@ -44,7 +42,7 @@ async function findMemberByName(prisma: Prisma, name: string) {
  * où il apparaît pour la première fois, sinon dans « Divers » (ADR 0014).
  */
 export async function findOrCreateItem(
-  prisma: Prisma,
+  prisma: Database,
   name: string,
   category: ItemCategory | null,
 ) {
@@ -82,7 +80,7 @@ export function splitSerial(itemName: string): { name: string; serial: string | 
  * Coffre du salon : créé s'il n'existe pas, renommé comme le salon tant que son nom n'a pas été
  * changé sur le site, catégorie devinée tant que personne ne l'a choisie (ADR 0013, 0014).
  */
-async function ensureWarehouse(prisma: Prisma, channel: DiscordChannel) {
+async function ensureWarehouse(prisma: Database, channel: DiscordChannel) {
   const name = warehouseNameFromChannel(channel.name);
   const guessed = categoryFromChannel(channel.name);
   const existing = await prisma.warehouse.findUnique({
@@ -134,7 +132,7 @@ async function ensureWarehouse(prisma: Prisma, channel: DiscordChannel) {
  * Renvoie aussi les salons reliés à un coffre (y compris à la main) avec leur dernier message
  * enregistré : le bot rattrape ce qui a été posté depuis.
  */
-export async function syncWarehouseChannels(prisma: Prisma, channels: DiscordChannel[]) {
+export async function syncWarehouseChannels(prisma: Database, channels: DiscordChannel[]) {
   const warehouses = channels.filter((channel) => isWarehouseChannel(channel.name));
   for (const channel of warehouses) await ensureWarehouse(prisma, channel);
   const linked = await prisma.warehouse.findMany({
@@ -159,7 +157,7 @@ export async function syncWarehouseChannels(prisma: Prisma, channels: DiscordCha
 
 /** Enregistre une ligne de registre envoyée par le bot ; une seule fois par message Discord. */
 export async function recordRegistreMovement(
-  prisma: Prisma,
+  prisma: Database,
   movement: RegistreMovement,
 ): Promise<'recorded' | 'duplicate' | 'ignored'> {
   // Un salon « entrepot » inconnu devient un coffre ; les autres salons doivent être reliés à la main.
@@ -214,8 +212,6 @@ export async function recordRegistreMovement(
   return 'recorded';
 }
 
-type Transaction = Parameters<Parameters<Prisma['$transaction']>[0]>[0];
-
 /**
  * Range ou sort une arme selon un mouvement de registre, sauf si un mouvement plus récent l'a déjà
  * placée : l'ordre d'arrivée des messages n'a pas d'importance (ADR 0014).
@@ -244,7 +240,7 @@ async function placeWeapon(
 }
 
 /** Stock par entrepôt et par objet (somme des mouvements). */
-export async function stockByWarehouse(prisma: Prisma) {
+export async function stockByWarehouse(prisma: Database) {
   const groups = await prisma.movement.groupBy({
     by: ['warehouseId', 'itemId', 'kind'],
     _sum: { quantity: true },

@@ -2,7 +2,7 @@ import 'server-only';
 import { ACTION_SUGGESTIONS, HEIST_SUGGESTIONS } from '@/config/management-labels';
 import { nextOccurrence } from './agenda';
 import { QUOTAS, scores } from './quotas';
-import type { DatabaseConnection } from '@carter-family/database';
+import type { Database } from '@carter-family/database';
 import { requireDatabase, type CurrentAccount } from './session';
 import { weekRange } from './week';
 
@@ -73,7 +73,7 @@ export async function loadDashboard(account: CurrentAccount) {
 }
 
 /** La semaine de chacun : tout le monde, du plus rapporté au moins. */
-export async function loadTeamWeek(prisma: DatabaseConnection['prisma'], week = weekRange()) {
+export async function loadTeamWeek(prisma: Database, week = weekRange()) {
   const [weekScores, members, actions] = await Promise.all([
     scores(prisma, week),
     prisma.member.findMany({
@@ -131,7 +131,7 @@ export async function loadTeamWeek(prisma: DatabaseConnection['prisma'], week = 
 }
 
 /** Braquages de la semaine : chacun avec ses participants et son gain, et un total par lieu. */
-export async function loadWeekHeists(prisma: DatabaseConnection['prisma'], week = weekRange()) {
+export async function loadWeekHeists(prisma: Database, week = weekRange()) {
   const heists = await prisma.activity.findMany({
     where: { kind: 'HEIST', at: { gte: week.start, lt: week.end } },
     orderBy: { at: 'desc' },

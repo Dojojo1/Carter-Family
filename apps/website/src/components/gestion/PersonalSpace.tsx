@@ -13,6 +13,7 @@ import { PageHero } from './PageHero';
 import { Section } from './Panel';
 import { cn } from '@/utils/cn';
 import { dangerButtonClass, fileInputClass, STATUS_LABELS, textareaClass } from './styles';
+import { imageUrl } from '@/utils/image-url';
 
 /** Avatar rond : photo du membre, sinon son initiale. */
 export function Avatar({
@@ -27,7 +28,7 @@ export function Avatar({
   if (avatarId)
     return (
       <Image
-        src={`/api/images/${avatarId}`}
+        src={imageUrl(avatarId)}
         alt=""
         width={size}
         height={size}

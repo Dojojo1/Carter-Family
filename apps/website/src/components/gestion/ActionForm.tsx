@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
-import type { FormState } from '@/app/gestion/actions';
+import type { FormState } from '@/app/gestion/form-state';
 import { cn } from '@/utils/cn';
 import { Submit, useKeptForm } from './forms';
 

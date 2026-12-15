@@ -1,6 +1,6 @@
 import 'server-only';
 import type { BotNotice } from '@carter-family/contracts';
-import type { DatabaseConnection } from '@carter-family/database';
+import type { Database } from '@carter-family/database';
 import { isWeaponCategory } from '@/config/management-labels';
 import { colorNumber } from '@/utils/agenda-message';
 import { renderReport, type ReportData } from '@/utils/weekly-report';
@@ -11,14 +11,12 @@ import { reportDue } from './report-schedule';
 import type { SettingKey } from './settings';
 import { stockByWarehouse, stockLevel } from './stock';
 
-type Prisma = DatabaseConnection['prisma'];
-
 /** Réglage interne : lundi (ISO) de la dernière semaine dont le bilan est parti. */
 const SENT_KEY = 'reportSentFor';
 
 /** Chiffres de la semaine pour le bilan : les mêmes que « La semaine », la compta et le stock. */
 async function loadReportData(
-  prisma: Prisma,
+  prisma: Database,
   week: { start: Date; end: Date },
 ): Promise<ReportData> {
   const [team, actions, heists, entries, items, stock] = await Promise.all([
@@ -58,7 +56,7 @@ async function loadReportData(
 }
 
 /** Marque le bilan de cette semaine comme parti ; faux si une autre demande l'a déjà pris. */
-async function claimWeek(prisma: Prisma, weekKey: string): Promise<boolean> {
+async function claimWeek(prisma: Database, weekKey: string): Promise<boolean> {
   const sent = await prisma.setting.findUnique({ where: { key: SENT_KEY } });
   if (sent?.value === weekKey) return false;
   if (sent) {
@@ -79,7 +77,7 @@ async function claimWeek(prisma: Prisma, weekKey: string): Promise<boolean> {
 
 /** Bilan du dimanche dû maintenant (ADR 0023), remis une seule fois par semaine. */
 export async function claimWeeklyReport(
-  prisma: Prisma,
+  prisma: Database,
   settings: Record<SettingKey, string>,
   now = new Date(),
 ): Promise<BotNotice | null> {

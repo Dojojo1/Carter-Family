@@ -1,6 +1,6 @@
 import 'server-only';
 import type { BotNoticesResponse } from '@carter-family/contracts';
-import type { DatabaseConnection } from '@carter-family/database';
+import type { Database } from '@carter-family/database';
 import { claimAgendaNotices } from './agenda-notices';
 import { readSettings } from './settings';
 import { claimWarningNotices } from './warning-notices';
@@ -12,7 +12,7 @@ import { claimWeeklyReport } from './weekly-report';
  * n'est remis qu'une fois.
  */
 export async function claimBotNotices(
-  prisma: DatabaseConnection['prisma'],
+  prisma: Database,
   now = new Date(),
 ): Promise<BotNoticesResponse> {
   const settings = await readSettings(prisma);

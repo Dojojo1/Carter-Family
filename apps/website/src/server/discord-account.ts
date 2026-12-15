@@ -1,12 +1,9 @@
-import type { DatabaseConnection } from '@carter-family/database';
+import type { Database, Transaction } from '@carter-family/database';
 import type { DiscordGuildMember } from './discord-login';
 import { gradeAfterLogin, nameCandidates } from './discord-login';
 import { gradeForRoles, linkedGrades } from './discord-members';
-import type { Transaction } from './member-account';
 import { generatePassword, hashPassword } from './password';
 import { loginName } from './username';
-
-type Prisma = DatabaseConnection['prisma'];
 
 /** Premier nom RP libre (le nom de connexion en découle et doit être unique). */
 async function freeName(tx: Transaction, name: string) {
@@ -43,7 +40,7 @@ async function createDiscordLogin(
  * besoin, avec son compte) prend le grade de son rôle le plus haut. Renvoie le compte à ouvrir.
  */
 export async function signInWithDiscord(
-  prisma: Prisma,
+  prisma: Database,
   player: DiscordGuildMember,
   accessRoleId: string,
 ): Promise<{ accountId: string } | { refused: 'role' }> {

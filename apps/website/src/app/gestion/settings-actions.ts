@@ -2,7 +2,7 @@
 
 import { discordSnowflakeSchema } from '@carter-family/contracts';
 import { revalidatePath } from 'next/cache';
-import type { FormState } from '@/app/gestion/actions';
+import type { FormState } from '@/app/gestion/form-state';
 import { runBackup } from '@/server/backup-run';
 import { readBackupConfig } from '@/server/backup-github';
 import { field } from '@/server/form-data';

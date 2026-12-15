@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { saveQuotas } from '@/app/gestion/quota-actions';
+import { saveQuotas } from '@/app/gestion/grade-actions';
 import { Empty, Help, SubNav, Table } from '@/components/gestion/bits';
 import { Submit } from '@/components/gestion/forms';
 import { PageTitle } from '@/components/gestion/PageClock';

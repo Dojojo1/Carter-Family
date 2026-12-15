@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import type { FormState } from '@/app/gestion/actions';
+import type { FormState } from '@/app/gestion/form-state';
 import { isUniqueViolation } from '@/server/database-helpers';
 import { field, firstIssue, idSchema, text } from '@/server/form-data';
 import { requireAccount, requireDatabase } from '@/server/session';

@@ -1,8 +1,5 @@
 import type { DiscordRole } from '@carter-family/contracts';
-import type { DatabaseConnection, Prisma as PrismaTypes } from '@carter-family/database';
-
-type Prisma = DatabaseConnection['prisma'];
-type Transaction = PrismaTypes.TransactionClient;
+import type { Database, Transaction } from '@carter-family/database';
 
 type RankedGrade = { id: string; rank: number; rolePosition: number | null };
 
@@ -44,7 +41,7 @@ async function freeGradeName(tx: Transaction, name: string, gradeId?: string) {
  * Remplace la copie des rôles par la liste envoyée par le bot. Un rôle disparu de Discord
  * libère son grade (droits conservés) ; un grade lié reprend le nom et l'ordre de son rôle.
  */
-export async function syncDiscordRoles(prisma: Prisma, roles: DiscordRole[]) {
+export async function syncDiscordRoles(prisma: Database, roles: DiscordRole[]) {
   await prisma.$transaction(async (tx) => {
     await tx.discordRole.deleteMany({ where: { id: { notIn: roles.map((r) => r.id) } } });
     for (const { id, ...data } of roles) {
@@ -68,7 +65,7 @@ export async function syncDiscordRoles(prisma: Prisma, roles: DiscordRole[]) {
  * Rôles cochés = grades. Un rôle nouvellement coché reprend un grade du même nom créé à la main
  * (ses droits sont gardés) ou en crée un ; un rôle décoché supprime son grade.
  */
-export async function chooseGradeRoles(prisma: Prisma, roleIds: string[]) {
+export async function chooseGradeRoles(prisma: Database, roleIds: string[]) {
   await prisma.$transaction(async (tx) => {
     const roles = await tx.discordRole.findMany({ where: { id: { in: roleIds } } });
     await tx.grade.deleteMany({

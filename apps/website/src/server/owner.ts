@@ -1,9 +1,7 @@
-import type { DatabaseConnection } from '@carter-family/database';
+import type { Database, Transaction } from '@carter-family/database';
 import { hashPassword } from './password';
 import { PERMISSIONS } from './permissions';
 import { usernameSchema } from './username';
-
-type Prisma = DatabaseConnection['prisma'];
 
 const DEFAULT_GRADES = [
   { name: 'Chef', permissions: PERMISSIONS.map((p) => p.key) },
@@ -21,8 +19,22 @@ const DEFAULT_GRADES = [
   { name: 'Membre', permissions: ['members.view', 'stock.view', 'activities.declare'] },
 ];
 
+/**
+ * Un propriétaire ne peut être retiré (compte ou membre supprimé) que par un autre propriétaire,
+ * et jamais le dernier : il en reste toujours un.
+ */
+export async function isProtectedOwner(
+  tx: Transaction,
+  viewer: { isOwner: boolean },
+  target: { id: string; isOwner: boolean },
+) {
+  if (!target.isOwner) return false;
+  if (!viewer.isOwner) return true;
+  return (await tx.account.count({ where: { isOwner: true, id: { not: target.id } } })) === 0;
+}
+
 /** Grades par défaut si aucun n'existe, puis le compte propriétaire, à changer à la connexion. */
-export async function writeOwner(prisma: Prisma, username: string, password: string) {
+export async function writeOwner(prisma: Database, username: string, password: string) {
   const passwordHash = await hashPassword(password);
   // Tout ou rien : jamais de grades créés sans le compte.
   await prisma.$transaction(async (tx) => {
@@ -44,7 +56,7 @@ export async function writeOwner(prisma: Prisma, username: string, password: str
  * propriétaire tant qu'aucun n'existe. Ensuite elles sont sans effet : un compte n'est jamais écrasé.
  * Les journaux ne contiennent ni l'identifiant ni le mot de passe.
  */
-export async function bootstrapOwner(prisma: Prisma, environment: NodeJS.ProcessEnv) {
+export async function bootstrapOwner(prisma: Database, environment: NodeJS.ProcessEnv) {
   const username = usernameSchema.safeParse(environment.GESTION_OWNER ?? '');
   const password = environment.GESTION_OWNER_PASSWORD ?? '';
   if (!environment.GESTION_OWNER && !password) return 'skipped';

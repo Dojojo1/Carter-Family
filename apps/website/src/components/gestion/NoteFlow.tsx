@@ -20,8 +20,7 @@ import {
   HEIST_SUGGESTIONS,
 } from '@/config/management-labels';
 import { cn } from '@/utils/cn';
-
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+import { imageUrl } from '@/utils/image-url';
 
 /**
  * La feuille et ses messages sont posés directement dans la page : sous un cadre en verre (flou
@@ -552,7 +551,7 @@ export function NoteFlow({
                               <span className="absolute inset-0 overflow-hidden rounded-full">
                                 {p.avatarId ? (
                                   <Image
-                                    src={`${BASE}/api/images/${p.avatarId}`}
+                                    src={imageUrl(p.avatarId)}
                                     alt=""
                                     width={152}
                                     height={152}

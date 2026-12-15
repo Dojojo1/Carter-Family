@@ -12,16 +12,14 @@ import {
 } from 'react';
 import { useFormStatus } from 'react-dom';
 import {
-  changePassword,
-  createGrade,
-  createMember,
   createMemberAccount,
-  login,
   resetAccountPassword,
   setDiscordUser,
-  updateMember,
-  type FormState,
-} from '@/app/gestion/actions';
+} from '@/app/gestion/account-actions';
+import { changePassword, login } from '@/app/gestion/auth-actions';
+import type { FormState } from '@/app/gestion/form-state';
+import { createGrade } from '@/app/gestion/grade-actions';
+import { createMember, updateMember } from '@/app/gestion/member-actions';
 import { cn } from '@/utils/cn';
 import {
   ghostButtonClass,

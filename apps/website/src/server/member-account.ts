@@ -1,8 +1,9 @@
-import type { DatabaseConnection, Prisma } from '@carter-family/database';
+import type { Database, Transaction } from '@carter-family/database';
 import { generatePassword, hashPassword } from './password';
 import { loginName } from './username';
 
-export type Transaction = Prisma.TransactionClient;
+/** Le nom de connexion vient du nom RP : deux noms qui s'écrivent pareil se heurtent. */
+export const NAME_TAKEN = 'Un autre membre porte déjà ce nom (ou un nom qui s’écrit pareil).';
 
 /**
  * Crée le compte d'un membre, dans la transaction donnée : il se connecte avec son nom RP et un
@@ -32,7 +33,7 @@ export async function renameMemberLogin(tx: Transaction, member: { id: string; r
  * Au démarrage : chaque compte relié prend le nom de connexion de son personnage. Un nom déjà pris
  * par un autre compte est laissé tel quel (signalé par le nombre renvoyé).
  */
-export async function syncLoginNames(prisma: DatabaseConnection['prisma']) {
+export async function syncLoginNames(prisma: Database) {
   const accounts = await prisma.account.findMany({
     where: { memberId: { not: null } },
     select: { id: true, username: true, member: { select: { rpName: true } } },

@@ -8,8 +8,6 @@ import { cn } from '@/utils/cn';
 import { GestionAmbience } from './GestionAmbience';
 import { Icon, type IconName } from './Icon';
 
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
-
 export type NavLink = { href: string; label: string; icon: IconName; count?: number };
 
 type Props = {
@@ -94,7 +92,7 @@ export function GestionShell({ links, username, role, logout, photos, children }
           className="block px-6 pb-8 pt-7"
         >
           <Image
-            src={`${BASE}/images/gestion/logo.webp`}
+            src="/images/gestion/logo.webp"
             alt=""
             width={640}
             height={455}

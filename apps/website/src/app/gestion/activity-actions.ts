@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { ActivityKind, MoneyKind } from '@/server/database-helpers';
-import type { FormState } from '@/app/gestion/actions';
+import type { FormState } from '@/app/gestion/form-state';
 import { ACTIVITY_LABELS, HEIST_MAX_PEOPLE } from '@/config/management-labels';
 import { amountSchema, field, fields, firstIssue, idSchema, text } from '@/server/form-data';
 import { can } from '@/server/permissions';

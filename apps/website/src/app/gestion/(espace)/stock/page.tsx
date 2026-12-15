@@ -41,10 +41,10 @@ import { requireAccount, requireDatabase } from '@/server/session';
 import { stockByWarehouse, stockLevel } from '@/server/stock';
 import { formatDateTime, toParisInput } from '@/server/week';
 import { cn } from '@/utils/cn';
+import { imageUrl } from '@/utils/image-url';
 
 export const metadata: Metadata = { title: 'Stock' };
 
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 const warehouseCategoryOptions = WAREHOUSE_CATEGORIES.map((key) => ({
   value: key,
   label: CATEGORY_LABELS[key],
@@ -375,7 +375,7 @@ export default async function StockPage({
                             {w.imageId ? (
                               // eslint-disable-next-line @next/next/no-img-element -- image privée servie par l'API
                               <img
-                                src={`${BASE}/api/images/${w.imageId}`}
+                                src={imageUrl(w.imageId)}
                                 alt=""
                                 className="size-11 rounded-[0.5rem] object-cover"
                               />
@@ -407,10 +407,10 @@ export default async function StockPage({
               }
             >
               {safe.imageId && (
-                <a href={`${BASE}/api/images/${safe.imageId}`} data-zoom="coffre" className="block">
+                <a href={imageUrl(safe.imageId)} data-zoom="coffre" className="block">
                   {/* eslint-disable-next-line @next/next/no-img-element -- image privée servie par l'API */}
                   <img
-                    src={`${BASE}/api/images/${safe.imageId}`}
+                    src={imageUrl(safe.imageId)}
                     alt={`Photo du coffre ${safe.name}`}
                     className="mb-6 aspect-[21/9] w-full rounded-[0.625rem] object-cover outline outline-1 -outline-offset-1 outline-white/10"
                   />

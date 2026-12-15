@@ -3,6 +3,7 @@ import sharp from 'sharp';
 import { getDatabase } from './database';
 import { sniffImage } from './images';
 import { shuffle } from './random';
+import { imageUrl } from '@/utils/image-url';
 
 /** Banque de photos partagée par la vitrine et le fond de la gestion (ADR 0020). */
 
@@ -65,12 +66,9 @@ export async function readPhotoFiles(
   return { files: out };
 }
 
-export const imageUrl = (id: string) => `/api/images/${id}`;
-
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 /** Photos livrées avec le site : le fond de la gestion tant que la banque est vide. */
 const DEFAULT_BACKDROPS = ['etoiles', 'convoi', 'neons', 'dos-rose', 'neige', 'trio', 'dos'].map(
-  (name) => `${BASE}/images/gestion/famille-${name}.webp`,
+  (name) => `/images/gestion/famille-${name}.webp`,
 );
 
 /** Fonds de la gestion, mélangés : les photos de la banque, sinon celles livrées avec le site. */

@@ -5,7 +5,7 @@ import {
   renameGrade,
   saveGradeRoles,
   savePermissions,
-} from '@/app/gestion/actions';
+} from '@/app/gestion/grade-actions';
 import { GradeCreateForm, Submit } from '@/components/gestion/forms';
 import { PageClock, PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';

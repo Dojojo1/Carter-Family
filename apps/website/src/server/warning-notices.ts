@@ -1,11 +1,9 @@
 import 'server-only';
 import type { BotNotice } from '@carter-family/contracts';
-import type { DatabaseConnection } from '@carter-family/database';
+import type { Database } from '@carter-family/database';
 import { colorNumber, discordTime } from '@/utils/agenda-message';
 import { renderWarning } from '@/utils/warning-message';
 import type { SettingKey } from './settings';
-
-type Prisma = DatabaseConnection['prisma'];
 
 /** Un avertissement plus vieux n'est plus envoyé (bot longtemps arrêté) : il serait hors de propos. */
 const MAX_AGE = 7 * 24 * 3600_000;
@@ -15,7 +13,7 @@ const MAX_AGE = 7 * 24 * 3600_000;
  * (sinon en privé). Seulement pour un membre relié à son compte Discord ; remis une seule fois.
  */
 export async function claimWarningNotices(
-  prisma: Prisma,
+  prisma: Database,
   settings: Record<SettingKey, string>,
   now = new Date(),
 ): Promise<BotNotice[]> {

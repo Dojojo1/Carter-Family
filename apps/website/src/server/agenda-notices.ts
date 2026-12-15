@@ -1,18 +1,16 @@
 import 'server-only';
 import type { BotNotice } from '@carter-family/contracts';
-import type { DatabaseConnection } from '@carter-family/database';
+import type { Database } from '@carter-family/database';
 import { colorNumber, discordTime, renderAgendaMessage } from '@/utils/agenda-message';
 import { dueNotices } from './agenda';
 import type { SettingKey } from './settings';
-
-type Prisma = DatabaseConnection['prisma'];
 
 /**
  * Remet au bot les annonces et rappels dus, et les marque comme envoyés (ADR 0022). Chaque marque
  * est posée sous condition : deux demandes simultanées ne remettent pas deux fois le même message.
  */
 export async function claimAgendaNotices(
-  prisma: Prisma,
+  prisma: Database,
   settings: Record<SettingKey, string>,
   now = new Date(),
 ): Promise<BotNotice[]> {

@@ -1,7 +1,7 @@
 'use client';
 
 import { startTransition, useActionState, useState, type FormEvent } from 'react';
-import type { FormState } from '@/app/gestion/actions';
+import type { FormState } from '@/app/gestion/form-state';
 import { deleteWeapon, saveWeapon } from '@/app/gestion/weapon-actions';
 import { cn } from '@/utils/cn';
 import { Icon } from './Icon';

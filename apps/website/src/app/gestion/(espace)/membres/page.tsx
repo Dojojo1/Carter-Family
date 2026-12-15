@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { deleteAccount, deleteMember, setOwner } from '@/app/gestion/actions';
+import { deleteAccount, setOwner } from '@/app/gestion/account-actions';
+import { deleteMember } from '@/app/gestion/member-actions';
 import { Section } from '@/components/gestion/Panel';
 import { PageClock, PageTitle } from '@/components/gestion/PageClock';
 import { Avatar } from '@/components/gestion/PersonalSpace';

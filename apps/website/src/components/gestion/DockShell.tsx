@@ -9,7 +9,6 @@ import { GestionAmbience } from './GestionAmbience';
 import { Icon } from './Icon';
 import { AccountMenu, isActive, type NavLink } from './Sidebar';
 
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 const TIME = new Intl.DateTimeFormat('fr-FR', {
   hour: '2-digit',
   minute: '2-digit',
@@ -73,7 +72,7 @@ export function DockShell({
         <header className="grid grid-cols-[auto_1fr] items-center gap-4 px-1 md:grid-cols-[1fr_auto_1fr]">
           <Link href="/gestion" aria-label="Carter Family, accueil de la gestion">
             <Image
-              src={`${BASE}/images/gestion/logo.webp`}
+              src="/images/gestion/logo.webp"
               alt=""
               width={640}
               height={455}

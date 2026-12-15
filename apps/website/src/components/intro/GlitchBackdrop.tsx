@@ -4,8 +4,7 @@ import { useEffect, useRef } from 'react';
 
 const BURST_MS = 450;
 
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
-const SRC = `${BASE}/images/carter/intro-collage.webp`;
+const SRC = '/images/carter/intro-collage.webp';
 
 const BASE_FILTER = 'blur(5px) brightness(0.42) saturate(0.7) contrast(1.1)';
 const SHARP_FILTER = 'blur(0.5px) brightness(0.9) saturate(0.6) contrast(1.5)';

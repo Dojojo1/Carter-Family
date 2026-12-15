@@ -11,7 +11,7 @@
   },
   "scripts": {
     "build": "prisma generate && tsc -p tsconfig.json",
-    "typecheck": "prisma generate && tsc -p tsconfig.check.json",
+    "typecheck": "tsc -p tsconfig.check.json",
     "lint": "eslint .",
     "db:validate": "prisma validate",
     "db:generate": "prisma generate",

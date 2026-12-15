@@ -14,8 +14,6 @@ import { Cell, QuotaCell } from '@/components/gestion/WeekCells';
 import { WeekRing } from '@/components/gestion/WeekRing';
 import { cn } from '@/utils/cn';
 
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
-
 const dayNumber = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit' });
 const monthShort = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', month: 'short' });
 const hour = new Intl.DateTimeFormat('fr-FR', {
@@ -102,7 +100,7 @@ export default async function DashboardPage({
             </WeekRing>
             <figure className="hidden w-[17.5rem] xl:block 2xl:w-[21.25rem]">
               <Image
-                src={`${BASE}/images/carter/g03.webp`}
+                src="/images/carter/g03.webp"
                 alt="La famille réunie"
                 width={1040}
                 height={680}

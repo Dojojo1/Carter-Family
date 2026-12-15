@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import type { FormState } from '@/app/gestion/actions';
+import type { FormState } from '@/app/gestion/form-state';
 import { amountSchema, field, firstIssue, idSchema, text } from '@/server/form-data';
 import { readImageUpload } from '@/server/images';
 import { requireAccount, requireDatabase } from '@/server/session';

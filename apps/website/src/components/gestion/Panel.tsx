@@ -5,8 +5,6 @@ import { backdropPhotos } from '@/server/photo-bank';
 import { GestionAmbience } from './GestionAmbience';
 import { PageClock } from './PageClock';
 
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
-
 /**
  * Écran centré (connexion, mot de passe) : sur le marbre, une carte de verre avec le blason doré de
  * la famille, le titre et le formulaire (DA de l'ADR 0012).
@@ -19,7 +17,7 @@ export async function AuthPanel({ title, children }: { title: string; children: 
       <div className="gestion-enter w-full max-w-[25rem]">
         <section className="g-glass g-traced relative rounded-[1.125rem] px-6 pb-7 pt-7 sm:px-8">
           <Image
-            src={`${BASE}/images/gestion/logo.webp`}
+            src="/images/gestion/logo.webp"
             alt="Carter Family"
             width={640}
             height={455}

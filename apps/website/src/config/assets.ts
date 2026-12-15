@@ -19,16 +19,12 @@ export const own = (src: string, alt: string, focus = '50% 50%'): Photo => ({ sr
 /** Même photo, autre point de cadrage. */
 export const refocus = (photo: Photo, focus: string): Photo => ({ ...photo, focus });
 
-/** Préfixe de déploiement (GitHub Pages dans un sous-dossier). Vide partout ailleurs. */
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
-const url = (path: string) => `${BASE}${path}`;
-
 /** Capture de la bibliothèque : `gNN.webp` (plein format) + `tNN.webp` (vignette 4:5 pour la traversée). */
 const cap = (n: number, alt: string, focus = '50% 50%'): Photo => {
   const id = String(n).padStart(2, '0');
   return {
-    src: url(`/images/carter/g${id}.webp`),
-    thumb: url(`/images/carter/t${id}.webp`),
+    src: `/images/carter/g${id}.webp`,
+    thumb: `/images/carter/t${id}.webp`,
     alt,
     focus,
   };
@@ -65,13 +61,9 @@ export const gallery = {
 
 /** Portraits individuels recadrés dans les captures. Noms et rôles à renseigner dans content.ts. */
 export const memberPhotos: Photo[] = [
-  own(
-    url('/images/carter/m1.webp'),
-    "Portrait d'un membre, casquette et lunettes rondes",
-    '50% 0%',
-  ),
-  own(url('/images/carter/m2.webp'), "Portrait d'un membre, masque et lunettes rondes", '50% 4%'),
-  own(url('/images/carter/m3.webp'), "Portrait d'un membre, chapeau et foulard", '50% 0%'),
+  own('/images/carter/m1.webp', "Portrait d'un membre, casquette et lunettes rondes", '50% 0%'),
+  own('/images/carter/m2.webp', "Portrait d'un membre, masque et lunettes rondes", '50% 4%'),
+  own('/images/carter/m3.webp', "Portrait d'un membre, chapeau et foulard", '50% 0%'),
 ];
 
 /* ───────── Couvertures ───────── */

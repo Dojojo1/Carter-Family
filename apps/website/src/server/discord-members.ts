@@ -1,11 +1,9 @@
 import type { DiscordMember } from '@carter-family/contracts';
-import type { DatabaseConnection } from '@carter-family/database';
+import type { Database } from '@carter-family/database';
 import { gradeAfterLogin, topGrade } from './discord-login';
 
-type Prisma = DatabaseConnection['prisma'];
-
 /** Grades reliés à un rôle Discord, avec la position du rôle. */
-export async function linkedGrades(prisma: Prisma) {
+export async function linkedGrades(prisma: Database) {
   const grades = await prisma.grade.findMany({
     where: { discordRoleId: { not: null } },
     select: { id: true, discordRoleId: true, discordRole: { select: { position: true } } },
@@ -44,7 +42,7 @@ export function accessRoleId(environment: Readonly<Record<string, string | undef
  * absent du serveur), accès retiré à son compte, sauf propriétaire ; rendu s'il retrouve le rôle.
  */
 export async function syncDiscordMembers(
-  prisma: Prisma,
+  prisma: Database,
   members: readonly DiscordMember[],
   accessRole: string | null,
 ) {

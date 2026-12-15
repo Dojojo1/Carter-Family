@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import type { FormState } from '@/app/gestion/actions';
+import type { FormState } from '@/app/gestion/form-state';
 import {
   addToCategory,
   addToTunnel,
@@ -25,7 +25,8 @@ import { PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
 import { PhotoCategory } from '@/components/gestion/PhotoCategory';
 import { dangerButtonClass, fileInputClass, inputClass } from '@/components/gestion/styles';
-import { imageUrl, MAX_PHOTOS_PER_UPLOAD } from '@/server/photo-bank';
+import { MAX_PHOTOS_PER_UPLOAD } from '@/server/photo-bank';
+import { imageUrl } from '@/utils/image-url';
 import { cn } from '@/utils/cn';
 import { requireAccount, requireDatabase } from '@/server/session';
 

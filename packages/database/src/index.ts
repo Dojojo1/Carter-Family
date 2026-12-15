@@ -1,5 +1,5 @@
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from './generated/prisma/client.js';
+import { PrismaClient, type Prisma } from './generated/prisma/client.js';
 
 export type { Account, Grade, Member } from './generated/prisma/client.js';
 export {
@@ -13,6 +13,11 @@ export {
   MovementSource,
   Prisma,
 } from './generated/prisma/client.js';
+
+/** Client Prisma du site : à passer aux fonctions serveur qui lisent ou écrivent la base. */
+export type Database = PrismaClient;
+/** Client reçu dans `prisma.$transaction(async (tx) => …)`. */
+export type Transaction = Prisma.TransactionClient;
 
 export interface DatabaseConnection {
   prisma: PrismaClient;

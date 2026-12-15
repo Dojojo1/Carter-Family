@@ -15,10 +15,10 @@ import { CONTRACT_STATUS_LABELS, dollars } from '@/config/management-labels';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { formatDay } from '@/server/week';
+import { imageUrl } from '@/utils/image-url';
 
 export const metadata: Metadata = { title: 'Contrats' };
 
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 const STATUS_TONE = { ACTIVE: 'ok', DONE: 'neutral', CANCELLED: 'urgent' } as const;
 const isoDay = (at: Date | null | undefined) => (at ? at.toISOString().slice(0, 10) : '');
 
@@ -174,14 +174,14 @@ export default async function ContractsPage() {
               >
                 {c.imageId ? (
                   <a
-                    href={`${BASE}/api/images/${c.imageId}`}
+                    href={imageUrl(c.imageId)}
                     data-zoom="contrats"
                     aria-label={`Ouvrir la photo du contrat ${c.garage}`}
                     className="block"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element -- image privée servie par l'API */}
                     <img
-                      src={`${BASE}/api/images/${c.imageId}`}
+                      src={imageUrl(c.imageId)}
                       alt=""
                       loading="lazy"
                       className="aspect-[16/9] w-full object-cover transition-[filter] duration-500 hover:brightness-110"

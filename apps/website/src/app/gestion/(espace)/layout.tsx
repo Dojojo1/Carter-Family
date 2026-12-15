@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
-import { logout } from '@/app/gestion/actions';
+import { logout } from '@/app/gestion/auth-actions';
 import { DockShell } from '@/components/gestion/DockShell';
 import { GestionBoot } from '@/components/gestion/GestionBoot';
 import { PhotoZoom } from '@/components/gestion/PhotoZoom';

@@ -1,9 +1,7 @@
-import type { DatabaseConnection } from '@carter-family/database';
+import type { Database } from '@carter-family/database';
 import { AGENDA_BODY_MAX, AGENDA_MESSAGE_DEFAULTS, AGENDA_TITLE_MAX } from '@/utils/agenda-message';
 import { WARNING_DEFAULTS } from '@/utils/warning-message';
 import { REPORT_DEFAULTS } from '@/utils/weekly-report';
-
-type Prisma = DatabaseConnection['prisma'];
 
 /** Réglages modifiables dans l'onglet Réglages, avec leur valeur par défaut. */
 export const SETTINGS = {
@@ -90,7 +88,7 @@ export const SETTINGS = {
 
 export type SettingKey = keyof typeof SETTINGS;
 
-export async function readSettings(prisma: Prisma): Promise<Record<SettingKey, string>> {
+export async function readSettings(prisma: Database): Promise<Record<SettingKey, string>> {
   const stored = await prisma.setting.findMany();
   const values = Object.fromEntries(
     Object.entries(SETTINGS).map(([key, s]) => [key, s.default]),

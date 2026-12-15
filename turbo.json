@@ -5,24 +5,20 @@
     "build": {
       "dependsOn": ["^build"],
       "outputs": [".next/**", "!.next/cache/**", "dist/**"],
-      "env": ["NODE_ENV", "NEXTAUTH_URL"],
+      "env": ["NODE_ENV"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "passThroughEnv": ["NEXTAUTH_SECRET", "DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET"]
+      "passThroughEnv": ["DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET"]
     },
     "dev": {
       "cache": false,
       "persistent": true,
       "dependsOn": ["^build"],
       "passThroughEnv": [
-        "HOST",
         "PORT",
         "API_BASE_URL",
         "DATABASE_URL",
         "LOG_LEVEL",
-        "BOT_SERVICE_CREDENTIAL",
         "API_SERVICE_CREDENTIAL",
-        "NEXTAUTH_URL",
-        "NEXTAUTH_SECRET",
         "DISCORD_CLIENT_ID",
         "DISCORD_CLIENT_SECRET",
         "SESSION_SECRET",

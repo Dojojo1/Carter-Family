@@ -1,8 +1,6 @@
-import type { DatabaseConnection } from '@carter-family/database';
+import type { Database } from '@carter-family/database';
 import { isUniqueViolation } from './database-helpers';
 import { formatDay, previousWeek } from './week';
-
-type Prisma = DatabaseConnection['prisma'];
 
 export const QUOTAS = [
   { key: 'labs', field: 'quotaLabs', label: 'Labos' },
@@ -25,7 +23,7 @@ const emptyScore = (): Score => ({
 });
 
 /** Scores de chaque membre sur une période, à partir des activités déclarées. */
-export async function scores(prisma: Prisma, range: { start: Date; end: Date }) {
+export async function scores(prisma: Database, range: { start: Date; end: Date }) {
   const activities = await prisma.activity.findMany({
     where: { at: { gte: range.start, lt: range.end } },
     select: {
@@ -83,7 +81,7 @@ export function missedQuotas(score: Score, grade: GradeQuotas | null) {
  * n'a pas fait ses quotas. La toute première fois, la semaine passée est seulement marquée
  * (personne n'est averti pour une semaine où la gestion n'était pas encore utilisée).
  */
-export async function closePreviousWeek(prisma: Prisma) {
+export async function closePreviousWeek(prisma: Database) {
   const week = previousWeek();
   if (await prisma.weekClose.findUnique({ where: { weekStart: week.start } })) return;
   const firstClose = (await prisma.weekClose.count()) === 0;

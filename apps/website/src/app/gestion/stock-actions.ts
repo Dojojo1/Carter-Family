@@ -4,7 +4,7 @@ import { discordSnowflakeSchema } from '@carter-family/contracts';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { ItemCategory } from '@/server/database-helpers';
-import type { FormState } from '@/app/gestion/actions';
+import type { FormState } from '@/app/gestion/form-state';
 import { isUniqueViolation } from '@/server/database-helpers';
 import {
   field,

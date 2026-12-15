@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { MoneyKind } from '@/server/database-helpers';
-import type { FormState } from '@/app/gestion/actions';
+import type { FormState } from '@/app/gestion/form-state';
 import { amountSchema, field, firstIssue, idSchema, text } from '@/server/form-data';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { fromParisInput } from '@/server/week';
