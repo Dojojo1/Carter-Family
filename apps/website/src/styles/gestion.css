@@ -319,20 +319,35 @@ html:has(.gestion-root) {
   }
 }
 
-/* Voyant doré de l'onglet actif. */
-.g-led {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--g-gold);
-  box-shadow:
-    0 0 0 3px rgba(216, 180, 106, 0.18),
-    0 0 14px var(--g-gold);
-  animation: g-led 2.4s ease-in-out infinite;
+/* Barre latérale : bus le long du bord, une dérivation vers chaque onglet (side-traces.ts). */
+.g-side-svg .g-bus {
+  opacity: 0.55;
 }
-@keyframes g-led {
+.g-tap {
+  opacity: 0.32;
+  transition: opacity 0.25s ease-out;
+}
+.g-tap.on {
+  opacity: 1;
+}
+.g-pad {
+  fill: #fff3d0;
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 0 2px #ffb347) drop-shadow(0 0 5px rgba(255, 179, 71, 0.7));
+}
+/* Pastille de l'onglet actif : elle respire, comme un voyant. */
+.g-tap.on .g-pad {
+  animation: g-pad 2.4s ease-in-out infinite;
+}
+@keyframes g-pad {
   50% {
-    opacity: 0.4;
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .g-tap.on .g-pad {
+    animation: none;
   }
 }
 
@@ -370,9 +385,6 @@ html:has(.gestion-root) {
   filter: grayscale(0.55) sepia(0.25) contrast(1.15) brightness(0.95);
 }
 @media (prefers-reduced-motion: reduce) {
-  .g-led {
-    animation: none;
-  }
   .g-scene .g-fam {
     transition: none;
   }

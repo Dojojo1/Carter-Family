@@ -2,13 +2,15 @@
 
 import { useEffect } from 'react';
 
+import { drawSide } from './side-traces';
+
 /**
- * Pistes néon « Tron » ramifiées, tracées sous le contenu des cadres et de la barre latérale.
- * Chaque cadre est découpé en grille ; le texte, les boutons, les images et les zones qui défilent
- * y sont des obstacles (avec une marge). Trois troncs traversent le cadre, puis se divisent en
- * branches et en rameaux, en lignes droites aux coins coupés à 45°, comme un circuit imprimé.
- * Recalculé seulement quand la mise en page d'un cadre change. À l'arrivée d'un cadre, les pistes
- * poussent : les troncs d'abord, puis chaque branche depuis son point d'attache, puis les rameaux.
+ * Pistes néon « Tron », discrètes, tracées sous le contenu des cadres (la barre latérale a les
+ * siennes : side-traces.ts). Chaque cadre est découpé en grille ; le texte, les boutons, les images
+ * et les zones qui défilent y sont des obstacles (avec une marge). Deux troncs entrent par le bord
+ * et se divisent en quelques branches, en lignes droites aux coins coupés à 45°, comme un circuit
+ * imprimé. Recalculé seulement quand la mise en page d'un cadre change. À l'arrivée d'un cadre, les
+ * pistes poussent : les troncs d'abord, puis chaque branche depuis son point d'attache.
  */
 
 const CELL = 8;
@@ -17,7 +19,6 @@ const MARGIN = 10;
  * Bande le long du bord d'un cadre où les pistes ne courent pas : collées au bord, l'arrondi des
  * coins (14 px) les coupait. Une piste à 12 px du bord (centre de la première case libre) reste
  * entière jusque dans le coin, à 5 px déjà. Un tronc qui part du bord la traverse tout droit.
- * La barre latérale garde ses pistes au ras du bord.
  */
 const EDGE = 8;
 /** Distance à une séparation (trait d'en-tête, ligne de liste) le long de laquelle une piste ne court pas. */
@@ -333,11 +334,10 @@ type Trace = {
 };
 
 /**
- * Longueur de piste visée par px² de cadre : la même partout, à peu près la richesse d'origine
- * (réduite de 20 %). Un cadre chargé en reçoit moins s'il n'a pas la place. La barre latérale
- * garde toutes ses pistes.
+ * Longueur de piste visée par px² de cadre : la même partout, un simple rappel de circuit (environ
+ * un cinquième de la richesse d'origine). Un cadre chargé en reçoit moins s'il n'a pas la place.
  */
-const DENSITY = 0.016;
+const DENSITY = 0.003;
 /** Rayon dans lequel on mesure l'encombrement autour d'une piste avant d'élaguer. */
 const CROWD = 110;
 
@@ -453,6 +453,7 @@ function growIn(svg: SVGSVGElement, paths: Trace[], elapsed: number) {
 }
 
 function draw(panel: HTMLElement, elapsed: number) {
+  if (panel.matches('.g-side')) return drawSide(panel, elapsed);
   const W = panel.clientWidth;
   const H = panel.clientHeight;
   const cols = Math.max(1, Math.floor(W / CELL));
@@ -466,44 +467,38 @@ function draw(panel: HTMLElement, elapsed: number) {
     const r1 = Math.min(rows - 1, Math.floor(y1 / CELL));
     for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) blocked[r * cols + c] = 1;
   };
-  const side = panel.matches('.g-side');
   for (const o of obstacles(panel))
     mark(o.x - MARGIN, o.y - MARGIN, o.x + o.w + MARGIN, o.y + o.h + MARGIN);
-  const inset = side ? 0 : EDGE;
+  const inset = EDGE;
   // les traits d'abord libres seulement : texte et bords restent des obstacles pleins
-  if (!side) {
-    const lines = dividers(panel);
-    // barre de titre (au-dessus du trait d'en-tête) : une piste la traverse tout droit, de haut en
-    // bas, au lieu de s'y entasser à côté du titre
-    const head = lines
-      .filter((l) => l.across === 'y' && l.w >= W * 0.6 && l.y < 140)
-      .sort((a, b) => a.y - b.y)[0];
-    if (head)
-      for (let r = 0; r <= Math.min(rows - 1, Math.floor(head.y / CELL)); r++)
-        for (let c = 0; c < cols; c++) if (!blocked[r * cols + c]) blocked[r * cols + c] = 3;
-    for (const line of lines) {
-      const value = line.across === 'y' ? 3 : 4;
-      const c0 = Math.max(0, Math.floor((line.x - RAIL) / CELL));
-      const c1 = Math.min(cols - 1, Math.floor((line.x + line.w + RAIL) / CELL));
-      const r0 = Math.max(0, Math.floor((line.y - RAIL) / CELL));
-      const r1 = Math.min(rows - 1, Math.floor((line.y + line.h + RAIL) / CELL));
-      for (let r = r0; r <= r1; r++)
-        for (let c = c0; c <= c1; c++) if (!blocked[r * cols + c]) blocked[r * cols + c] = value;
-    }
+  const lines = dividers(panel);
+  // barre de titre (au-dessus du trait d'en-tête) : une piste la traverse tout droit, de haut en
+  // bas, au lieu de s'y entasser à côté du titre
+  const head = lines
+    .filter((l) => l.across === 'y' && l.w >= W * 0.6 && l.y < 140)
+    .sort((a, b) => a.y - b.y)[0];
+  if (head)
+    for (let r = 0; r <= Math.min(rows - 1, Math.floor(head.y / CELL)); r++)
+      for (let c = 0; c < cols; c++) if (!blocked[r * cols + c]) blocked[r * cols + c] = 3;
+  for (const line of lines) {
+    const value = line.across === 'y' ? 3 : 4;
+    const c0 = Math.max(0, Math.floor((line.x - RAIL) / CELL));
+    const c1 = Math.min(cols - 1, Math.floor((line.x + line.w + RAIL) / CELL));
+    const r0 = Math.max(0, Math.floor((line.y - RAIL) / CELL));
+    const r1 = Math.min(rows - 1, Math.floor((line.y + line.h + RAIL) / CELL));
+    for (let r = r0; r <= r1; r++)
+      for (let c = c0; c <= c1; c++) if (!blocked[r * cols + c]) blocked[r * cols + c] = value;
   }
-  if (inset) {
-    mark(0, 0, W, inset - 1);
-    mark(0, H - inset, W, H);
-    mark(0, 0, inset - 1, H);
-    mark(W - inset, 0, W, H);
-    closeNarrow(blocked, cols, rows, NARROW);
-  }
+  mark(0, 0, W, inset - 1);
+  mark(0, H - inset, W, H);
+  mark(0, 0, inset - 1, H);
+  mark(W - inset, 0, W, H);
+  closeNarrow(blocked, cols, rows, NARROW);
   /**
    * Point du bord en face de `pt`, si l'ancre (sx, sy) est sur un bord et que le segment reste
    * dans la bande (pas de texte traversé) ; sinon null.
    */
   const plug = (sx: number, sy: number, [px, py]: number[]): [number, number] | null => {
-    if (!inset) return null;
     const edge: [number, number] | null =
       sx <= 2
         ? [0, py!]
@@ -557,6 +552,7 @@ function draw(panel: HTMLElement, elapsed: number) {
   };
 
   const paths: Trace[] = [];
+  const trunkCount = () => paths.filter((p) => p.level === 0).length;
   const target = W * H * DENSITY;
   let drawn = 0;
   const claim = (cells: number[], value: number) => {
@@ -574,12 +570,9 @@ function draw(panel: HTMLElement, elapsed: number) {
     }
   };
 
-  // trois troncs qui traversent le cadre, puis des branches et des rameaux de plus en plus fins
+  // deux troncs qui entrent par le bord, chacun avec deux branches : juste l'idée d'un circuit
   const plant = () => {
     const rand = seeded(W * 7919 + H);
-    // cadre en hauteur (barre latérale) : les troncs descendent, avec toutes leurs branches ;
-    // ailleurs ils traversent, avec un peu moins de branches pour ne pas charger le contenu
-    const tall = H > W * 1.5;
     /** `ends` : ancres d'un tronc, pour le brancher au bord du cadre. */
     const grow = (
       start: number,
@@ -597,7 +590,7 @@ function draw(panel: HTMLElement, elapsed: number) {
         (start % cols) - (goal % cols),
         ((start / cols) | 0) - ((goal / cols) | 0),
       );
-      if (!side && cells.length > (level ? 2 : 3) * straight + 4) return;
+      if (cells.length > (level ? 2 : 3) * straight + 4) return;
       const path = corners(cells, cols);
       const head = ends && plug(ends[0], ends[1], path[0]!);
       const tail = ends && plug(ends[2], ends[3], path.at(-1)!);
@@ -605,7 +598,7 @@ function draw(panel: HTMLElement, elapsed: number) {
       if (tail) path.push(tail);
       // un tronc presque droit se lit comme un soulignement égaré (son petit coude final disparaît
       // dans le fondu) : sortie par le bord comprise, il doit couvrir un peu de place dans les deux sens
-      if (!side && level === 0) {
+      if (level === 0) {
         const xs = path.map(([x]) => x!);
         const ys = path.map(([, y]) => y!);
         const spread = Math.min(
@@ -640,8 +633,8 @@ function draw(panel: HTMLElement, elapsed: number) {
           center,
         }) - 1;
       drawn += length;
-      if (level >= 2) return;
-      const n = level === 0 ? (tall ? 9 : 7) : 3;
+      if (level >= 1) return;
+      const n = 2;
       for (let k = 0; k < n; k++) {
         const i = Math.floor(cells.length * (0.12 + (0.8 * (k + rand() * 0.7)) / n));
         const from = cells[i]!;
@@ -654,77 +647,68 @@ function draw(panel: HTMLElement, elapsed: number) {
         if (target >= 0) grow(from, target, level + 1, at + (dur * i) / cells.length, self);
       }
     };
-    const trunks = tall
-      ? ([
-          [W - 2, 1, W * 0.75, H * 0.88],
-          [1, H * 0.2, W * 0.85, H * 0.5],
-          [W - 2, H * 0.6, W * 0.2, H * 0.9],
-        ] as const)
-      : ([
-          [W - 1, H * 0.2, W * 0.06, H * 0.5],
-          [1, H * 0.85, W * 0.94, H * 0.6],
-          [W * 0.5, 1, W * 0.62, H - 2],
-        ] as const);
+    const trunks = [
+      [W - 1, H * 0.2, W * 0.55, H * 0.5],
+      [1, H * 0.85, W * 0.45, H * 0.6],
+    ] as const;
     for (const anchors of trunks) {
       const start = free(anchors[0], anchors[1]);
       const goal = start >= 0 ? free(anchors[2], anchors[3], start) : -1;
       if (start >= 0 && goal >= 0 && start !== goal) grow(start, goal, 0, 0, -1, anchors);
     }
-    // cadre encore trop vide (troncs bloqués par le contenu) : d'autres troncs entrent, eux aussi, par
+    // tronc bloqué par le contenu : un autre le remplace (deux au plus), entré lui aussi par
     // le bord du cadre, là où il reste de la place et le plus loin des pistes déjà tracées, puis
-    // filent vers l'intérieur en biais
-    if (!side) {
-      const reach = Math.floor((inset + 2 * CELL) / CELL);
-      const rim: number[] = [];
-      blocked.forEach((b, i) => {
-        const c = i % cols;
-        const r = (i / cols) | 0;
-        if (!b && (c <= reach || r <= reach || c >= cols - 1 - reach || r >= rows - 1 - reach))
-          rim.push(i);
-      });
-      for (let tries = 0; tries < 32 && drawn < target && rim.length; tries++) {
-        let start = -1;
-        let far = -1;
-        for (let k = 0; k < 24; k++) {
-          const c = rim[Math.floor(rand() * rim.length)]!;
-          if (blocked[c]) continue;
-          const x = (c % cols) * CELL;
-          const y = ((c / cols) | 0) * CELL;
-          const near = Math.min(
-            Infinity,
-            ...paths.map((p) => Math.hypot(p.center[0] - x, p.center[1] - y)),
-          );
-          if (near > far) {
-            far = near;
-            start = c;
-          }
+    // file vers l'intérieur en biais
+    const reach = Math.floor((inset + 2 * CELL) / CELL);
+    const rim: number[] = [];
+    blocked.forEach((b, i) => {
+      const c = i % cols;
+      const r = (i / cols) | 0;
+      if (!b && (c <= reach || r <= reach || c >= cols - 1 - reach || r >= rows - 1 - reach))
+        rim.push(i);
+    });
+    for (let tries = 0; tries < 32 && drawn < target && trunkCount() < 2 && rim.length; tries++) {
+      let start = -1;
+      let far = -1;
+      for (let k = 0; k < 24; k++) {
+        const c = rim[Math.floor(rand() * rim.length)]!;
+        if (blocked[c]) continue;
+        const x = (c % cols) * CELL;
+        const y = ((c / cols) | 0) * CELL;
+        const near = Math.min(
+          Infinity,
+          ...paths.map((p) => Math.hypot(p.center[0] - x, p.center[1] - y)),
+        );
+        if (near > far) {
+          far = near;
+          start = c;
         }
-        if (start < 0) break;
-        const x = (start % cols) * CELL;
-        const y = ((start / cols) | 0) * CELL;
-        // bord le plus proche : point d'entrée et direction vers l'intérieur
-        const sides = [
-          [x, 1, y, 0],
-          [W - x, W - 1, y, Math.PI],
-          [y, x, 1, Math.PI / 2],
-          [H - y, x, H - 1, -Math.PI / 2],
-        ].sort((a, b) => a[0]! - b[0]!);
-        const [, ex, ey, inward] = sides[0]!;
-        const angle = inward! + (rand() < 0.5 ? -1 : 1) * (Math.PI / 4 + (rand() - 0.5) * 0.4);
-        const len = 160 + rand() * 260;
-        const gx = x + Math.cos(angle) * len;
-        const gy = y + Math.sin(angle) * len;
-        const goal = free(gx, gy, start);
-        if (goal >= 0 && goal !== start) grow(start, goal, 0, 0, -1, [ex!, ey!, gx, gy]);
       }
+      if (start < 0) break;
+      const x = (start % cols) * CELL;
+      const y = ((start / cols) | 0) * CELL;
+      // bord le plus proche : point d'entrée et direction vers l'intérieur
+      const sides = [
+        [x, 1, y, 0],
+        [W - x, W - 1, y, Math.PI],
+        [y, x, 1, Math.PI / 2],
+        [H - y, x, H - 1, -Math.PI / 2],
+      ].sort((a, b) => a[0]! - b[0]!);
+      const [, ex, ey, inward] = sides[0]!;
+      const angle = inward! + (rand() < 0.5 ? -1 : 1) * (Math.PI / 4 + (rand() - 0.5) * 0.4);
+      const len = 160 + rand() * 260;
+      const gx = x + Math.cos(angle) * len;
+      const gy = y + Math.sin(angle) * len;
+      const goal = free(gx, gy, start);
+      if (goal >= 0 && goal !== start) grow(start, goal, 0, 0, -1, [ex!, ey!, gx, gy]);
     }
   };
   plant();
-  if (!paths.length && !side) {
+  if (!paths.length) {
     reachable = true;
     plant();
   }
-  const kept = side ? paths : thin(paths, target);
+  const kept = thin(paths, target);
 
   let svg = panel.querySelector<SVGSVGElement>(':scope > svg.g-trace-svg');
   if (!svg) {
@@ -768,7 +752,12 @@ function draw(panel: HTMLElement, elapsed: number) {
 }
 
 function signature(panel: HTMLElement) {
+  // le menu de la barre latérale qui défile ne déplace pas les obstacles (sa colonne reste bloquée),
+  // mais bien ses onglets, où vont les pistes
+  const menu = panel.matches('.g-side') ? panel.querySelector('nav')?.scrollTop : 0;
   return (
+    menu +
+    '@' +
     panel.clientWidth +
     'x' +
     panel.clientHeight +
@@ -834,11 +823,18 @@ export function CircuitTraces() {
       attributes: true,
       attributeFilter: ['open', 'class', 'hidden'],
     });
+    // le menu de la barre latérale qui défile (écran bas) déplace ses onglets : ses pistes suivent
+    const scrolled = (e: Event) => {
+      const panel = e.target instanceof Element ? e.target.closest<HTMLElement>('.g-side') : null;
+      if (panel) schedule(panel, true);
+    };
     addEventListener('resize', all);
+    addEventListener('scroll', scrolled, true);
     schedule(undefined, true);
     return () => {
       mutations.disconnect();
       removeEventListener('resize', all);
+      removeEventListener('scroll', scrolled, true);
       clearTimeout(timer);
       cancelAnimationFrame(frame);
     };

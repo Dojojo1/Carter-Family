@@ -1,5 +1,17 @@
 # Historique
 
+## 2026-12-15 — Pistes vers le menu, cadres épurés
+
+- Barre latérale : les pistes deviennent un bus le long du bord droit, d'où part une dérivation vers
+  chaque onglet, coin coupé à 45°, jusqu'à une pastille juste après le libellé. L'onglet actif est
+  allumé (sa pastille remplace l'ancien voyant et une impulsion y court) ; les autres s'allument au
+  survol. Le bus descend puis chaque dérivation pousse à l'arrivée ; sur un écran bas, les pistes
+  suivent le menu qui défile.
+- Cadres : pistes réduites au minimum, deux troncs au plus par cadre avec deux branches chacun, sans
+  rameaux.
+- Photo en grand : elle s'ouvre en grandissant depuis sa vignette et s'y referme (façon Apple),
+  avec un fond qui s'assombrit en fondu ; simple fondu si les animations sont réduites.
+
 ## 2026-12-12 — Photos en grand sur la page
 
 - Gestion : cliquer sur une photo (banque, filtre, traversée, contrat, photo d'un coffre) l'ouvre en

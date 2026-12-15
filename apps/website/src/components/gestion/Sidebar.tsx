@@ -126,7 +126,6 @@ export function GestionShell({ links, username, role, logout, photos, children }
                       className={cn('size-[1.125rem] shrink-0', active && 'text-or')}
                     />
                     <span className="truncate">{link.label}</span>
-                    {active && !link.count ? <span aria-hidden className="g-led ml-auto" /> : null}
                     {link.count ? (
                       <span className="ml-auto font-didone text-[1rem] text-danger">
                         {link.count}
