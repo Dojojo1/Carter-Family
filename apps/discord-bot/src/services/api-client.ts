@@ -6,21 +6,18 @@ import type {
   DiscordMembersSyncResponse,
   DiscordRole,
   DiscordRolesSyncResponse,
-  HealthResponse,
-  ReadinessResponse,
   RegistreMovement,
   RegistreMovementResponse,
 } from '@carter-family/contracts';
 import {
-  botNoticesResponseSchema,
   apiErrorResponseSchema,
+  botNoticesResponseSchema,
   discordChannelsSyncResponseSchema,
   discordMembersSyncResponseSchema,
   discordRolesSyncResponseSchema,
-  healthResponseSchema,
-  readinessResponseSchema,
   registreMovementResponseSchema,
 } from '@carter-family/contracts';
+import type { z } from 'zod';
 
 type ApiClientErrorCode =
   | 'INVALID_RESPONSE'
@@ -62,8 +59,6 @@ interface ApiClientOptions {
 }
 
 export interface ApiClient {
-  getHealth(signal?: AbortSignal): Promise<HealthResponse>;
-  getReadiness(signal?: AbortSignal): Promise<ReadinessResponse>;
   /** Remplace la liste des rôles du serveur connue du site (ADR 0006). */
   putDiscordRoles(roles: DiscordRole[], signal?: AbortSignal): Promise<DiscordRolesSyncResponse>;
   /** Remplace la liste des salons texte connue du site ; il en tire les coffres (ADR 0014). */
@@ -81,7 +76,7 @@ export interface ApiClient {
     movement: RegistreMovement,
     signal?: AbortSignal,
   ): Promise<RegistreMovementResponse>;
-  /** Messages à poster (agenda, bilan) ; le site les marque comme remis (ADR 0022, 0023). */
+  /** Messages à poster (agenda, bilan, avertissements) ; le site les marque comme remis. */
   claimBotNotices(signal?: AbortSignal): Promise<BotNoticesResponse>;
 }
 
@@ -105,28 +100,28 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
   }
   const fetchRequest = options.fetch ?? globalThis.fetch;
 
-  async function request(
+  /** Toutes les routes du bot : clé de service, corps JSON, réponse vérifiée par son contrat. */
+  async function send<T>(
+    schema: z.ZodType<T>,
+    method: 'PUT' | 'POST',
     path: string,
-    {
-      signal,
-      method = 'GET',
-      body,
-    }: { signal?: AbortSignal | undefined; method?: 'GET' | 'PUT' | 'POST'; body?: unknown },
-  ): Promise<unknown> {
+    body: unknown,
+    signal: AbortSignal | undefined,
+  ): Promise<T> {
     if (signal?.aborted) throw new ApiClientError('REQUEST_ABORTED');
-    const headers: Record<string, string> = { accept: 'application/json' };
-    if (body !== undefined) {
-      if (!options.serviceCredential) throw new ApiClientError('MISSING_CREDENTIAL');
-      headers['content-type'] = 'application/json';
-      headers.authorization = `Bearer ${options.serviceCredential}`;
-    }
+    if (!options.serviceCredential) throw new ApiClientError('MISSING_CREDENTIAL');
+    const headers = {
+      accept: 'application/json',
+      'content-type': 'application/json',
+      authorization: `Bearer ${options.serviceCredential}`,
+    };
     const timeout = AbortSignal.timeout(timeoutMs);
     const combinedSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
     try {
       const response = await fetchRequest(new URL(path, baseUrl), {
         method,
         headers,
-        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+        body: JSON.stringify(body),
         signal: combinedSignal,
         redirect: 'error',
       });
@@ -138,7 +133,9 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
         }
         throw new ApiClientError('REQUEST_FAILED', response.status);
       }
-      return payload;
+      const result = schema.safeParse(payload);
+      if (!result.success) throw new ApiClientError('INVALID_RESPONSE');
+      return result.data;
     } catch (error) {
       if (error instanceof ApiClientError) throw error;
       if (signal?.aborted) throw new ApiClientError('REQUEST_ABORTED');
@@ -148,50 +145,15 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
   }
 
   return {
-    async getHealth(signal) {
-      const result = healthResponseSchema.safeParse(await request('/api/health', { signal }));
-      if (!result.success) throw new ApiClientError('INVALID_RESPONSE');
-      return result.data;
-    },
-    async getReadiness(signal) {
-      const result = readinessResponseSchema.safeParse(await request('/api/ready', { signal }));
-      if (!result.success) throw new ApiClientError('INVALID_RESPONSE');
-      return result.data;
-    },
-    async putDiscordRoles(roles, signal) {
-      const result = discordRolesSyncResponseSchema.safeParse(
-        await request('/api/bot/roles', { signal, method: 'PUT', body: { roles } }),
-      );
-      if (!result.success) throw new ApiClientError('INVALID_RESPONSE');
-      return result.data;
-    },
-    async putDiscordChannels(channels, signal) {
-      const result = discordChannelsSyncResponseSchema.safeParse(
-        await request('/api/bot/channels', { signal, method: 'PUT', body: { channels } }),
-      );
-      if (!result.success) throw new ApiClientError('INVALID_RESPONSE');
-      return result.data;
-    },
-    async putDiscordMembers(members, signal) {
-      const result = discordMembersSyncResponseSchema.safeParse(
-        await request('/api/bot/members', { signal, method: 'PUT', body: { members } }),
-      );
-      if (!result.success) throw new ApiClientError('INVALID_RESPONSE');
-      return result.data;
-    },
-    async postRegistreMovement(movement, signal) {
-      const result = registreMovementResponseSchema.safeParse(
-        await request('/api/bot/movements', { signal, method: 'POST', body: movement }),
-      );
-      if (!result.success) throw new ApiClientError('INVALID_RESPONSE');
-      return result.data;
-    },
-    async claimBotNotices(signal) {
-      const result = botNoticesResponseSchema.safeParse(
-        await request('/api/bot/notices', { signal, method: 'POST', body: {} }),
-      );
-      if (!result.success) throw new ApiClientError('INVALID_RESPONSE');
-      return result.data;
-    },
+    putDiscordRoles: (roles, signal) =>
+      send(discordRolesSyncResponseSchema, 'PUT', '/api/bot/roles', { roles }, signal),
+    putDiscordChannels: (channels, signal) =>
+      send(discordChannelsSyncResponseSchema, 'PUT', '/api/bot/channels', { channels }, signal),
+    putDiscordMembers: (members, signal) =>
+      send(discordMembersSyncResponseSchema, 'PUT', '/api/bot/members', { members }, signal),
+    postRegistreMovement: (movement, signal) =>
+      send(registreMovementResponseSchema, 'POST', '/api/bot/movements', movement, signal),
+    claimBotNotices: (signal) =>
+      send(botNoticesResponseSchema, 'POST', '/api/bot/notices', {}, signal),
   };
 }

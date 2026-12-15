@@ -37,17 +37,6 @@ try {
   const client = createDiscordClient();
   const api = createBotApiClient(environment);
 
-  // Le transport est prêt mais aucun appel réseau n'est fait au démarrage.
-  // Une sonde explicite n'est permise que vers loopback pendant la phase 02.
-  if (process.argv.includes('--check-api')) {
-    const hostname = new URL(environment.API_BASE_URL).hostname;
-    if (!['localhost', '127.0.0.1', '[::1]'].includes(hostname)) {
-      throw new Error('Technical API probe requires a loopback host.');
-    }
-    const health = await api.getHealth();
-    logger.info({ status: health.status }, 'API technical probe completed.');
-  }
-
   const { DISCORD_BOT_TOKEN: token, DISCORD_GUILD_ID: guildId } = environment;
   /** Journal d'un échec : code et statut HTTP de l'API s'il y en a, sinon `fallback` ; jamais le détail. */
   const warn = (fallback: string, message: string) => (error: unknown) =>

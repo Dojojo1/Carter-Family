@@ -2,27 +2,34 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { ApiClientError, createApiClient } from '../src/services/api-client.js';
 
-const healthy = { status: 'ok', service: 'website' };
+const noNotices = { notices: [] };
+const options = { baseUrl: 'http://localhost:3000', serviceCredential: 'test-credential' };
 
 function fakeFetch(body: unknown, status = 200): typeof fetch {
   return vi.fn(async () => new Response(JSON.stringify(body), { status }));
 }
 
 describe('technical API client', () => {
-  it('validates health and calls only the health URL', async () => {
-    const fetch = fakeFetch(healthy);
-    const client = createApiClient({ baseUrl: 'http://localhost:3000', fetch });
-    await expect(client.getHealth()).resolves.toEqual(healthy);
+  it('validates the response and calls only the requested route', async () => {
+    const fetch = fakeFetch(noNotices);
+    const client = createApiClient({ ...options, fetch });
+    await expect(client.claimBotNotices()).resolves.toEqual(noNotices);
     expect(fetch).toHaveBeenCalledOnce();
-    expect(String(vi.mocked(fetch).mock.calls[0]?.[0])).toBe('http://localhost:3000/api/health');
+    expect(String(vi.mocked(fetch).mock.calls[0]?.[0])).toBe(
+      'http://localhost:3000/api/bot/notices',
+    );
+  });
+
+  it('refuses to call the website without the service credential', async () => {
+    const fetch = fakeFetch(noNotices);
+    const client = createApiClient({ baseUrl: 'http://localhost:3000', fetch });
+    await expect(client.claimBotNotices()).rejects.toMatchObject({ code: 'MISSING_CREDENTIAL' });
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it('rejects an invalid successful response', async () => {
-    const client = createApiClient({
-      baseUrl: 'http://localhost:3000',
-      fetch: fakeFetch({ ok: true }),
-    });
-    await expect(client.getHealth()).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
+    const client = createApiClient({ ...options, fetch: fakeFetch({ ok: true }) });
+    await expect(client.claimBotNotices()).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
   });
 
   it('does not expose server-provided secrets or retry errors', async () => {
@@ -30,8 +37,8 @@ describe('technical API client', () => {
       { error: { code: 'FAILED', message: 'token=private', requestId: 'id' } },
       500,
     );
-    const client = createApiClient({ baseUrl: 'http://localhost:3000', fetch });
-    await expect(client.getHealth()).rejects.toMatchObject({
+    const client = createApiClient({ ...options, fetch });
+    await expect(client.claimBotNotices()).rejects.toMatchObject({
       code: 'REQUEST_FAILED',
       status: 500,
       message: 'REQUEST_FAILED',
@@ -48,8 +55,8 @@ describe('technical API client', () => {
           });
         }),
     );
-    const client = createApiClient({ baseUrl: 'http://localhost:3000', timeoutMs: 5, fetch });
-    await expect(client.getHealth()).rejects.toMatchObject({ code: 'REQUEST_TIMEOUT' });
+    const client = createApiClient({ ...options, timeoutMs: 5, fetch });
+    await expect(client.claimBotNotices()).rejects.toMatchObject({ code: 'REQUEST_TIMEOUT' });
   });
 
   it('honors caller cancellation', async () => {
@@ -58,8 +65,8 @@ describe('technical API client', () => {
     const fetch: typeof globalThis.fetch = vi.fn(async () => {
       throw new Error('secret-url');
     });
-    const client = createApiClient({ baseUrl: 'http://localhost:3000', fetch });
-    await expect(client.getHealth(controller.signal)).rejects.toMatchObject({
+    const client = createApiClient({ ...options, fetch });
+    await expect(client.claimBotNotices(controller.signal)).rejects.toMatchObject({
       code: 'REQUEST_ABORTED',
     });
     expect(fetch).not.toHaveBeenCalled();

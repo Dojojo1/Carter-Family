@@ -1,5 +1,6 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
+import type { Database } from '@carter-family/database';
 import type { z } from 'zod';
 import { getDatabase } from './database';
 import { verifyServiceToken } from './service-token';
@@ -15,7 +16,7 @@ export function apiFailure(status: number, code: string, message: string) {
  * Vérifie une requête du bot : credential de service, taille, JSON et contrat.
  * Renvoie la donnée validée et la base, ou la réponse d'erreur à renvoyer telle quelle.
  */
-export async function readBotRequest<T extends z.ZodType>(
+async function readBotRequest<T extends z.ZodType>(
   request: Request,
   schema: T,
   maxBytes = MAX_BODY_BYTES,
@@ -41,4 +42,25 @@ export async function readBotRequest<T extends z.ZodType>(
   if (!database)
     return { failure: apiFailure(503, 'DATABASE_DISABLED', 'Database not configured.') };
   return { data: parsed.data as z.infer<T>, prisma: database.prisma };
+}
+
+/**
+ * Route réservée au bot : la requête est vérifiée, puis `handle` lit ou écrit la base et renvoie la
+ * réponse du contrat. Une erreur de base répond 503 sans détail : le bot réessaiera plus tard.
+ */
+export async function handleBotRequest<T extends z.ZodType, R>(
+  request: Request,
+  schema: T,
+  handle: (data: z.infer<T>, prisma: Database) => Promise<R>,
+  maxBytes?: number,
+): Promise<Response> {
+  const result = await readBotRequest(request, schema, maxBytes);
+  if (result.failure) return result.failure;
+  let response: R;
+  try {
+    response = await handle(result.data, result.prisma);
+  } catch {
+    return apiFailure(503, 'DATABASE_UNAVAILABLE', 'Database unavailable.');
+  }
+  return Response.json(response);
 }

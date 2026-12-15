@@ -46,7 +46,7 @@ describe('bot foundation', () => {
 
   it('prepares the shared client without any network side effect', () => {
     const api = createBotApiClient(readBotEnvironment({}));
-    expect(api.getHealth).toBeTypeOf('function');
-    expect(api.getReadiness).toBeTypeOf('function');
+    expect(api.claimBotNotices).toBeTypeOf('function');
+    expect(api.putDiscordMembers).toBeTypeOf('function');
   });
 });
