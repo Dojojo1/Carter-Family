@@ -1,5 +1,29 @@
 # Historique
 
+## 2026-12-16 — Revue de qualité du code
+
+Sans changement visible, sauf la bordure des panneaux dépliants, désormais la même partout.
+
+- Actions de la gestion rangées par domaine : `auth-actions`, `account-actions`, `grade-actions`
+  (quotas compris), `member-actions` ; l'ancien `actions.ts` fourre-tout et `quota-actions.ts`
+  disparaissent. Tous lisent les formulaires avec `server/form-data` ; `FormState` a son module ; la
+  règle « on ne retire pas le dernier propriétaire » est écrite une fois (`isProtectedOwner`).
+- `@carter-family/database` exporte les types `Database`, `Transaction`, `Item` et `Warehouse` au
+  lieu de 13 alias recopiés.
+- Préfixe `NEXT_PUBLIC_BASE_PATH` retiré (jamais défini, reste de l'époque GitHub Pages) ; une seule
+  fonction `imageUrl` pour les images en base.
+- Routes du bot : une enveloppe commune `handleBotRequest` (vérification, erreur 503). Client API du
+  bot : une seule fonction d'envoi vérifie chaque réponse ; sonde `--check-api` de la phase 02 et
+  appels santé/disponibilité inutilisés retirés.
+- Stock : `readStock` donne la quantité d'un objet dans un coffre et son total ; la page Stock
+  (827 lignes) est découpée en une vue par fichier, et les mouvements et membres ne sont lus que par
+  les vues qui les montrent.
+- `FoldPanel` remplace quatre copies du panneau en verre dépliant (Conseil, Contrats, Membres,
+  coffres).
+- `pnpm typecheck` ne plante plus au hasard : le paquet base attend sa propre génération Prisma au
+  lieu de la lancer deux fois en parallèle. Variables `NEXTAUTH_*`, `BOT_SERVICE_CREDENTIAL` et
+  `HOST` retirées de `turbo.json`.
+
 ## 2026-12-16 — Tri du site et du bot
 
 - Supprimés car jamais utilisés : le composant `SplitText` et les paquets `gsap` / `@gsap/react`

@@ -58,11 +58,11 @@ En local, `GESTION_SANS_CONNEXION=1` ouvre la gestion sans connexion (jamais en 
 Avertissement signalé au membre dans son salon perso, sinon en privé ([ADR 0024](decisions/0024-warning-notices.md)) ; photos de la vitrine modifiables dans Gestion → Photos ([ADR 0020](decisions/0020-photo-bank.md)).
 Bot connecté au serveur Discord de la famille (rôles, salons de coffres, registres, rattrapage au démarrage), déployé sur Coolify. Dépôt sur GitHub (`Dojojo1/Carter-Family`) ; site déployé par l'utilisateur sur Coolify.
 
-## Dernières vérifications (2026-12-15)
+## Dernières vérifications (2026-12-16)
 
-`pnpm build` 4/4, `typecheck` 6/6, `lint` (+ frontières), `format:check`, `test` (107), `db:validate`,
-`check:structure` et `test:e2e` (3) : tous réussis. Messages du bot (agenda, bilan, avertissement)
-vérifiés sur la base locale ; envoi réel sur Discord non testé en local.
+`pnpm build` 4/4, `typecheck` 6/6 (aussi sans cache), `lint` (+ frontières), `format:check`, `test`
+(108), `db:validate`, `check:structure` et `test:e2e` (3) : tous réussis. Les six vues de la page
+Stock vérifiées dans le navigateur après leur découpage ; envoi réel sur Discord non testé en local.
 
 ## Limites connues
 
