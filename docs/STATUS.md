@@ -55,20 +55,17 @@ membres ([ADR 0011](decisions/0011-weapons-by-serial.md)).
 Onglet Braquages : noter un braquage et récap de la semaine. Le Classement est fondu dans La semaine (rang,
 semaine passée, quotas par grade) ; l'accueil ne répète plus la comptabilité ni la liste des actions.
 En local, `GESTION_SANS_CONNEXION=1` ouvre la gestion sans connexion (jamais en production).
+Avertissement signalé au membre dans son salon perso, sinon en privé ([ADR 0024](decisions/0024-warning-notices.md)) ; photos de la vitrine modifiables dans Gestion → Photos ([ADR 0020](decisions/0020-photo-bank.md)).
 Bot connecté au serveur Discord de la famille (rôles, salons de coffres, registres, rattrapage au démarrage), déployé sur Coolify. Dépôt sur GitHub (`Dojojo1/Carter-Family`) ; site déployé par l'utilisateur sur Coolify.
 
-## Dernières vérifications (2026-12-09)
+## Dernières vérifications (2026-12-15)
 
-`pnpm build` 4/4, `typecheck`, `lint` (+ frontières), `format:check`, `test` (50), `db:validate` et
-`check:structure` : tous réussis (52 tests). `test:e2e` non relancé.
-Parcours « Mes actions » testé dans un navigateur en 1440 et 390 px (noter, confirmer, annuler). Synchronisation des rôles essayée en local avec
-`pnpm bot:roles-demo`. Parcours de la gestion testé dans un navigateur
-(connexion, refus, changement de mot de passe, membres, comptes, autorisations, déconnexion).
+`pnpm build` 4/4, `typecheck` 6/6, `lint` (+ frontières), `format:check`, `test` (107), `db:validate`,
+`check:structure` et `test:e2e` (3) : tous réussis. Messages du bot (agenda, bilan, avertissement)
+vérifiés sur la base locale ; envoi réel sur Discord non testé en local.
 
 ## Limites connues
 
-- Avertissement signalé au membre dans son salon perso (sinon en privé) par le bot (ADR 0024).
-- Photos du site vitrine : modifiables dans Gestion → Photos (ADR 0020).
 - Seules les pages Stock et Réglages ont des sous-vues pour l'instant.
 - Stock de départ : tant qu'aucun inventaire n'est saisi, le stock peut être négatif. Un coffre
   entier se recompte d'un coup depuis « Par coffre » → « Recompter ce coffre ».
