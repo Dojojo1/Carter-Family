@@ -15,28 +15,34 @@ import {
 } from '@/utils/agenda-message';
 import { cn } from '@/utils/cn';
 import {
+  renderWarning,
+  SAMPLE_WARNING,
+  WARNING_DEFAULTS,
+  WARNING_PLACEHOLDERS,
+} from '@/utils/warning-message';
+import {
   REPORT_DEFAULTS,
   REPORT_PLACEHOLDERS,
   renderReport,
   SAMPLE_REPORT,
 } from '@/utils/weekly-report';
 
-const DEFAULTS = { ...AGENDA_MESSAGE_DEFAULTS, ...REPORT_DEFAULTS };
+const DEFAULTS = { ...AGENDA_MESSAGE_DEFAULTS, ...REPORT_DEFAULTS, ...WARNING_DEFAULTS };
 type MessageKey = keyof typeof DEFAULTS;
 export type MessageValues = Record<MessageKey, string>;
 type Values = Record<MessageKey, string>;
 type TemplateKey = Exclude<MessageKey, 'agendaColor' | 'reportHour'>;
 
 interface Block {
-  id: 'announce' | 'reminder' | 'report';
+  id: 'announce' | 'reminder' | 'report' | 'warning';
   group: string;
   heading: string;
   when: string;
   title: TemplateKey;
   body: TemplateKey;
   words: readonly Placeholder[];
-  /** Le rôle famille est mentionné au-dessus du message. */
-  mention: boolean;
+  /** Mentionné au-dessus du message : le rôle famille, le membre averti, ou personne. */
+  mention: 'role' | 'member' | null;
 }
 
 const BLOCKS: Block[] = [
@@ -48,7 +54,7 @@ const BLOCKS: Block[] = [
     title: 'agendaAnnounceTitle',
     body: 'agendaAnnounceBody',
     words: AGENDA_PLACEHOLDERS,
-    mention: true,
+    mention: 'role',
   },
   {
     id: 'reminder',
@@ -58,7 +64,7 @@ const BLOCKS: Block[] = [
     title: 'agendaReminderTitle',
     body: 'agendaReminderBody',
     words: AGENDA_PLACEHOLDERS,
-    mention: true,
+    mention: 'role',
   },
   {
     id: 'report',
@@ -68,7 +74,17 @@ const BLOCKS: Block[] = [
     title: 'reportTitle',
     body: 'reportBody',
     words: REPORT_PLACEHOLDERS,
-    mention: false,
+    mention: null,
+  },
+  {
+    id: 'warning',
+    group: 'Avertissements',
+    heading: 'Avertissement',
+    when: 'Posté dès qu’un avertissement est donné (à la main ou à la clôture de la semaine), dans le salon perso du membre, qui est mentionné ; sans salon perso trouvé, en message privé.',
+    title: 'warningTitle',
+    body: 'warningBody',
+    words: WARNING_PLACEHOLDERS,
+    mention: 'member',
   },
 ];
 
@@ -108,11 +124,11 @@ function sampleEvent(creator: string) {
 function DiscordPreview({
   message,
   color,
-  role,
+  mention,
 }: {
   message: { title: string; description: string };
   color: string;
-  role: { name: string; color: string } | null;
+  mention: { name: string; color: string } | null;
 }) {
   return (
     <figure>
@@ -120,13 +136,13 @@ function DiscordPreview({
         Aperçu sur Discord
       </figcaption>
       <div className="rounded-[0.5rem] bg-[#313338] p-4 font-sans text-[0.94rem] leading-[1.375] text-[#dbdee1] [text-shadow:none]">
-        {role && (
+        {mention && (
           <p className="mb-1.5">
             <span
               className="rounded-[3px] px-0.5 font-medium"
-              style={{ color: role.color, backgroundColor: `${role.color}26` }}
+              style={{ color: mention.color, backgroundColor: `${mention.color}26` }}
             >
-              @{role.name}
+              @{mention.name}
             </span>
           </p>
         )}
@@ -198,9 +214,9 @@ export function MessageEditor({
     lastField.current = event.currentTarget;
   };
   const color = hex(colorNumber(values.agendaColor));
-  const mentioned = {
-    name: role?.name ?? 'rôle famille',
-    color: role?.color ? hex(role.color) : '#c9cdfb',
+  const mentions = {
+    role: { name: role?.name ?? 'rôle famille', color: role?.color ? hex(role.color) : '#c9cdfb' },
+    member: { name: SAMPLE_WARNING.member, color: '#c9cdfb' },
   };
 
   return (
@@ -210,7 +226,9 @@ export function MessageEditor({
         const message =
           block.id === 'report'
             ? renderReport(template, SAMPLE_REPORT)
-            : renderAgendaMessage(template, sample.input, write);
+            : block.id === 'warning'
+              ? renderWarning(template, { ...SAMPLE_WARNING, by: creator, at: sample.now }, write)
+              : renderAgendaMessage(template, sample.input, write);
         return (
           <section key={block.id} className={cn(i > 0 && 'border-t border-line pt-8')}>
             {(i === 0 || BLOCKS[i - 1]?.group !== block.group) && (
@@ -300,7 +318,7 @@ export function MessageEditor({
               <DiscordPreview
                 message={message}
                 color={color}
-                role={block.mention ? mentioned : null}
+                mention={block.mention ? mentions[block.mention] : null}
               />
             </div>
           </section>

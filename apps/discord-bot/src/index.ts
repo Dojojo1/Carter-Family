@@ -12,6 +12,7 @@ import {
   readMessagesAfter,
   sendToGuildChannel,
   sendToMember,
+  sendToPersonalChannel,
 } from './integrations/discord-client.js';
 import { registerChannelEvents } from './events/channels.js';
 import { registerMemberEvents } from './events/members.js';
@@ -103,12 +104,14 @@ try {
     registerMemberEvents(client, guildId, memberSync);
     registerChannelEvents(client, guildId, channelSync);
     registerRegistreEvents(client, guildId, queue);
-    // Messages écrits par le site (agenda, bilan du dimanche) : demandés chaque minute, postés ici.
+    // Messages écrits par le site (agenda, bilan, avertissements) : demandés chaque minute, postés ici.
     const notices = createNoticePoller({
       api,
       sendToChannel: (channelId, message) =>
         sendToGuildChannel(client, guildId, channelId, message),
       sendToUser: (userId, message) => sendToMember(client, userId, message),
+      sendToPersonal: (userId, categoryId, message) =>
+        sendToPersonalChannel(client, guildId, userId, categoryId, message),
       onPosted: (count) => logger.info({ count }, 'Notices posted.'),
       onError: warn('NOTICE_FAILED', 'A notice could not be posted.'),
     });

@@ -136,16 +136,26 @@ export const registreMovementResponseSchema = z.object({
 export type RegistreMovementResponse = z.infer<typeof registreMovementResponseSchema>;
 
 // Messages que le bot poste sur Discord : annonces et rappels d'agenda (ADR 0022), bilan du dimanche
-// (ADR 0023). Le site écrit le message et choisit où il part ; il le marque comme envoyé en le
-// remettant au bot : chacun n'est remis qu'une fois.
+// (ADR 0023), avertissements (ADR 0024). Le site écrit le message et choisit où il part ; il le
+// marque comme envoyé en le remettant au bot : chacun n'est remis qu'une fois.
 export const botNoticeSchema = z.object({
-  /** Salon du serveur, ou message privé à un membre. */
+  /**
+   * Salon du serveur, message privé à un membre, ou salon perso d'un membre : le salon de la
+   * catégorie où il a ses propres permissions, sinon un message privé (ADR 0024).
+   */
   to: z.discriminatedUnion('type', [
     z.object({ type: z.literal('channel'), id: discordSnowflakeSchema }),
     z.object({ type: z.literal('user'), id: discordSnowflakeSchema }),
+    z.object({
+      type: z.literal('personal'),
+      id: discordSnowflakeSchema,
+      categoryId: discordSnowflakeSchema.optional(),
+    }),
   ]),
-  /** Rôle mentionné au-dessus du message : le seul qui puisse être prévenu. */
+  /** Rôle mentionné au-dessus du message. Seuls ce rôle et `mentionUserId` peuvent être prévenus. */
   mentionRoleId: discordSnowflakeSchema.optional(),
+  /** Membre mentionné au-dessus du message. */
+  mentionUserId: discordSnowflakeSchema.optional(),
   /** Encadré Discord, prêt à poster. */
   embed: z.object({
     title: z.string().min(1).max(256),
@@ -156,6 +166,6 @@ export const botNoticeSchema = z.object({
 export type BotNotice = z.infer<typeof botNoticeSchema>;
 
 export const botNoticesResponseSchema = z.object({
-  notices: z.array(botNoticeSchema).max(100),
+  notices: z.array(botNoticeSchema).max(200),
 });
 export type BotNoticesResponse = z.infer<typeof botNoticesResponseSchema>;

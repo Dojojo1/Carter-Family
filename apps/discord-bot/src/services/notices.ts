@@ -6,19 +6,21 @@ import type { ApiClient } from './api-client.js';
 export interface OutgoingMessage {
   content?: string;
   embeds: BotNotice['embed'][];
-  allowedMentions: { roles: string[] };
+  allowedMentions: { roles: string[]; users: string[] };
 }
 
 /**
- * Message posté : l'encadré écrit par le site, et la mention du rôle demandé au-dessus. Seul ce rôle
- * peut être prévenu : un `@everyone` écrit dans un modèle ne prévient personne.
+ * Message posté : l'encadré écrit par le site, et les mentions demandées au-dessus (rôle, membre).
+ * Seuls ceux-là peuvent être prévenus : un `@everyone` écrit dans un modèle ne prévient personne.
  */
 export function formatNotice(notice: BotNotice): OutgoingMessage {
   const role = notice.mentionRoleId;
+  const user = notice.mentionUserId;
+  const mentions = [role && `<@&${role}>`, user && `<@${user}>`].filter(Boolean).join(' ');
   return {
-    ...(role ? { content: `<@&${role}>` } : {}),
+    ...(mentions ? { content: mentions } : {}),
     embeds: [notice.embed],
-    allowedMentions: { roles: role ? [role] : [] },
+    allowedMentions: { roles: role ? [role] : [], users: user ? [user] : [] },
   };
 }
 
@@ -26,23 +28,37 @@ interface NoticePollerOptions {
   api: Pick<ApiClient, 'claimBotNotices'>;
   sendToChannel: (channelId: string, message: OutgoingMessage) => Promise<void>;
   sendToUser: (userId: string, message: OutgoingMessage) => Promise<void>;
+  /** Salon perso du membre dans la catégorie, sinon message privé. */
+  sendToPersonal: (
+    userId: string,
+    categoryId: string | undefined,
+    message: OutgoingMessage,
+  ) => Promise<void>;
   onPosted: (count: number) => void;
   onError: (error: unknown) => void;
   intervalMs?: number;
 }
 
 /**
- * Demande au site, chaque minute, les messages à poster (agenda, bilan du dimanche) et les poste là
- * où le site l'indique : salon du serveur ou message privé (ADR 0022, 0023).
+ * Demande au site, chaque minute, les messages à poster (agenda, bilan, avertissements) et les poste
+ * là où le site l'indique : salon du serveur, message privé ou salon perso (ADR 0022 à 0024).
  */
 export function createNoticePoller({
   api,
   sendToChannel,
   sendToUser,
+  sendToPersonal,
   onPosted,
   onError,
   intervalMs = 60_000,
 }: NoticePollerOptions) {
+  const deliver = (notice: BotNotice, message: OutgoingMessage) => {
+    const { to } = notice;
+    if (to.type === 'channel') return sendToChannel(to.id, message);
+    if (to.type === 'user') return sendToUser(to.id, message);
+    return sendToPersonal(to.id, to.categoryId, message);
+  };
+
   let running = false;
 
   async function pollNow() {
@@ -52,10 +68,9 @@ export function createNoticePoller({
       const { notices } = await api.claimBotNotices();
       let posted = 0;
       for (const notice of notices) {
-        const send = notice.to.type === 'channel' ? sendToChannel : sendToUser;
         // Un message refusé (salon supprimé, messages privés fermés) n'arrête pas les suivants.
         try {
-          await send(notice.to.id, formatNotice(notice));
+          await deliver(notice, formatNotice(notice));
           posted += 1;
         } catch (error) {
           onError(error);

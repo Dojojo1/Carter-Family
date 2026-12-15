@@ -1,5 +1,14 @@
 # Historique
 
+## 2026-12-15 — Avertissement signalé sur Discord, anciennes versions retirées
+
+- Un avertissement donné dans la gestion est posté par le bot dans le salon perso du membre (trouvé
+  dans la « Catégorie des salons perso »), sinon en message privé, avec mention
+  ([ADR 0024](decisions/0024-warning-notices.md)). Texte modifiable dans Réglages → « Messages
+  Discord » (`{membre}`, `{raison}`, `{par}`, `{date}`, `{total}`). Site et bot à redéployer ensemble.
+- Retirés car plus utilisés : anciennes images de la gestion (bureau, conseil, hall, coffre, filet,
+  barre latérale), `managementBanners`, `brandArt`, `surfaceClass` et le composant `TreeNav`.
+
 ## 2026-12-15 — Bilan du dimanche
 
 - Le bot poste chaque dimanche (21 h par défaut) le bilan de la semaine dans le salon des annonces :

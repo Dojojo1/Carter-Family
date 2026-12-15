@@ -304,6 +304,8 @@ model Warning {
   automatic   Boolean  @default(false)
   createdById String?
   createdBy   Account? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  /// Membre prévenu sur Discord par le bot (salon perso ou message privé, ADR 0024).
+  notifiedAt  DateTime?
   createdAt   DateTime @default(now())
 }
 

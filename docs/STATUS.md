@@ -67,10 +67,9 @@ Parcours « Mes actions » testé dans un navigateur en 1440 et 390 px (noter, c
 
 ## Limites connues
 
-- Pas encore fait : ping
-  dans le salon perso lors d'un avertissement ; photos du site vitrine modifiables.
-- Anciennes images de la gestion (`public/images/gestion`, `managementBanners`, `brandArt`) plus utilisées :
-  à supprimer si l'utilisateur le confirme. Seule la page Stock a des sous-vues pour l'instant.
+- Avertissement signalé au membre dans son salon perso (sinon en privé) par le bot (ADR 0024).
+- Photos du site vitrine : modifiables dans Gestion → Photos (ADR 0020).
+- Seules les pages Stock et Réglages ont des sous-vues pour l'instant.
 - Stock de départ : tant qu'aucun inventaire n'est saisi, le stock peut être négatif. Un coffre
   entier se recompte d'un coup depuis « Par coffre » → « Recompter ce coffre ».
 - Bot : le format des lignes de registre n'a été testé que sur des exemples ; à vérifier sur les vrais

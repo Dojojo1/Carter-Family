@@ -82,44 +82,6 @@ export const cover = {
   hero: refocus(gallery.g11, '50% 45%'),
 };
 
-/* ───────── Gestion ─────────
- * Photos d'en-tête, fondues dans le haut de chaque page, choisies selon le sujet de la page.
- */
-export const managementBanners = {
-  /** Tableau de bord : le bureau du patron. */
-  bureau: own(
-    url('/images/gestion/bureau.webp'),
-    'Bureau de la famille, blason Carter Family au mur',
-    '50% 10%',
-  ),
-  /** Membres : la salle du conseil. */
-  conseil: own(
-    url('/images/gestion/conseil.webp'),
-    'Salle du conseil, blason Carter Family au mur',
-    '50% 8%',
-  ),
-  /** Le hall d'entrée (carte « Comptes » du tableau de bord). */
-  hall: own(
-    url('/images/gestion/hall.webp'),
-    "Hall d'entrée, blason Carter Family au-dessus de l'accueil",
-    '50% 22%',
-  ),
-  /** Le conseil des Accès : le coffre. */
-  coffre: own(
-    url('/images/gestion/coffre.webp'),
-    'Bureau du coffre, blason Carter Family au mur',
-    '50% 10%',
-  ),
-} satisfies Record<string, Photo>;
-
-/** Logo officiel de la gestion (blason, nom, « Système de gestion », filet) et filet seul, fonds transparents. */
-export const brandArt = {
-  logo: url('/images/gestion/logo.webp'),
-  divider: url('/images/gestion/filet.webp'),
-  /** Fond de la barre latérale : nature morte (whisky, cigare, couronne, sceau) calée en bas. */
-  sidebar: url('/images/gestion/barre-laterale.webp'),
-};
-
 /* ───────── Traversée d'entrée ─────────
  * Photographies traversées après le clic sur « Entrer », dans l'ordre de passage :
  * 10 emplacements au plus (7 sur mobile). Alternance de plans larges et rapprochés.

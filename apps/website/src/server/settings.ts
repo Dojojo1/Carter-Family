@@ -1,5 +1,6 @@
 import type { DatabaseConnection } from '@carter-family/database';
 import { AGENDA_BODY_MAX, AGENDA_MESSAGE_DEFAULTS, AGENDA_TITLE_MAX } from '@/utils/agenda-message';
+import { WARNING_DEFAULTS } from '@/utils/warning-message';
 import { REPORT_DEFAULTS } from '@/utils/weekly-report';
 
 type Prisma = DatabaseConnection['prisma'];
@@ -71,6 +72,19 @@ export const SETTINGS = {
     label: 'Heure du bilan, le dimanche',
     default: REPORT_DEFAULTS.reportHour,
     kind: 'hour',
+  },
+  // Avertissement (ADR 0024), dans le salon perso du membre.
+  warningTitle: {
+    label: 'Titre de l’avertissement',
+    default: WARNING_DEFAULTS.warningTitle,
+    kind: 'text',
+    max: AGENDA_TITLE_MAX,
+  },
+  warningBody: {
+    label: 'Texte de l’avertissement',
+    default: WARNING_DEFAULTS.warningBody,
+    kind: 'text',
+    max: AGENDA_BODY_MAX,
   },
 } as const;
 

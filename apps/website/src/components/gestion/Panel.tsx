@@ -43,9 +43,6 @@ export async function AuthPanel({ title, children }: { title: string; children: 
   );
 }
 
-/** Bloc encadré discret (formulaires, listes groupées). */
-export const surfaceClass = 'border border-line';
-
 /** Cadre de verre d'un bloc de page (avec pistes néon) : celui des sections. */
 export const frameClass =
   'g-glass g-traced relative min-w-0 scroll-mt-28 rounded-[0.875rem] px-5 py-6 sm:px-7';

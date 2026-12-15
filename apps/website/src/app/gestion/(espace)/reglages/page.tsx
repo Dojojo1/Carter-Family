@@ -10,6 +10,7 @@ import { backupStatus } from '@/server/backup-run';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { readSettings, SETTINGS, type SettingKey } from '@/server/settings';
 import { AGENDA_MESSAGE_DEFAULTS } from '@/utils/agenda-message';
+import { WARNING_DEFAULTS } from '@/utils/warning-message';
 import { REPORT_DEFAULTS } from '@/utils/weekly-report';
 
 export const metadata: Metadata = { title: 'Réglages' };
@@ -34,15 +35,16 @@ const GROUPS: { title: string; help: string; keys: SettingKey[] }[] = [
   },
   {
     title: 'Salons',
-    help: 'Identifiants copiés depuis Discord (mode développeur : clic droit, « Copier l’identifiant »).',
+    help: 'Identifiants copiés depuis Discord (mode développeur : clic droit, « Copier l’identifiant »). Les avertissements partent dans le salon perso du membre, cherché dans la catégorie des salons perso.',
     keys: ['announceChannelId', 'alertChannelId', 'personalCategoryId'],
   },
 ];
 const ROLE_KEYS: SettingKey[] = ['memberRoleId', 'familyRoleId'];
-/** Réglages de l'onglet « Messages Discord » (agenda et bilan du dimanche). */
+/** Réglages de l'onglet « Messages Discord » (agenda, bilan du dimanche, avertissements). */
 const MESSAGE_KEYS = Object.keys({
   ...AGENDA_MESSAGE_DEFAULTS,
   ...REPORT_DEFAULTS,
+  ...WARNING_DEFAULTS,
 }) as (keyof MessageValues)[];
 
 export default async function SettingsPage({

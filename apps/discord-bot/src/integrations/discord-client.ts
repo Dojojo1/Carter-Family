@@ -99,3 +99,31 @@ export async function sendToMember(
 ): Promise<void> {
   await (await client.users.fetch(userId)).send(message);
 }
+
+/**
+ * Salon perso d'un membre (ADR 0024) : le salon texte de la catégorie où il a ses propres
+ * permissions. Sans catégorie ou sans salon trouvé : message privé.
+ */
+export async function sendToPersonalChannel(
+  client: Client,
+  guildId: string,
+  userId: string,
+  categoryId: string | undefined,
+  message: OutgoingMessage,
+): Promise<void> {
+  if (categoryId) {
+    const channels = await (await client.guilds.fetch(guildId)).channels.fetch();
+    const own = [...channels.values()].find(
+      (channel) =>
+        channel?.parentId === categoryId &&
+        channel.isSendable() &&
+        'permissionOverwrites' in channel &&
+        channel.permissionOverwrites.cache.has(userId),
+    );
+    if (own?.isSendable()) {
+      await own.send(message);
+      return;
+    }
+  }
+  await sendToMember(client, userId, message);
+}
