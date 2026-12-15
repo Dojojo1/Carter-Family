@@ -2,11 +2,11 @@
 
 ## 2026-12-15 — Pistes vers le menu, cadres épurés
 
-- Barre latérale : les pistes deviennent un bus le long du bord droit, d'où part une dérivation vers
-  chaque onglet, coin coupé à 45°, jusqu'à une pastille juste après le libellé. L'onglet actif est
-  allumé (sa pastille remplace l'ancien voyant et une impulsion y court) ; les autres s'allument au
-  survol. Le bus descend puis chaque dérivation pousse à l'arrivée ; sur un écran bas, les pistes
-  suivent le menu qui défile.
+- Barre latérale : les pistes deviennent une nappe de circuit imprimé. Des pistes parallèles sortent
+  du trait au-dessus du compte et montent à droite des libellés, et chacune quitte la nappe à 45° pour
+  finir au bout du libellé de son onglet, sans croiser les autres. Même néon que les cadres ; la
+  piste s'allume en arrivant à l'onglet, plus fort sur l'onglet actif et au survol. Elles montent
+  ensemble à l'arrivée et suivent le menu qui défile sur un écran bas.
 - Cadres : pistes réduites au minimum, deux troncs au plus par cadre avec deux branches chacun, sans
   rameaux.
 - Photo en grand : elle s'ouvre en grandissant depuis sa vignette et s'y referme (façon Apple),

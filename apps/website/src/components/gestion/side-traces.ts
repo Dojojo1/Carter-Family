@@ -1,148 +1,160 @@
 /**
- * Pistes de la barre latérale : un bus vertical court le long du bord droit, et une dérivation en
- * part vers chaque onglet du menu, coin coupé à 45°, jusqu'à une pastille posée juste après le
- * libellé (ou contre le voyant ou le compteur de l'onglet). L'onglet actif est allumé, les autres
- * s'allument au survol. Au premier tracé, le bus descend puis chaque dérivation pousse vers son
- * libellé.
+ * Pistes néon de la barre latérale, comme une nappe de circuit imprimé : des pistes parallèles
+ * sortent du trait qui sépare le menu du compte, montent côte à côte dans la colonne libre à droite
+ * des libellés, et chacune quitte la nappe à 45° pour finir au bout du libellé de son onglet. La
+ * piste du haut est la plus à droite : aucune ne croise une autre. Même rendu que les pistes des
+ * cadres (halo flou, cœur doré pâle) ; une piste s'allume en arrivant à son onglet, plus fort sur
+ * l'onglet actif et au survol.
  */
 
 const NS = 'http://www.w3.org/2000/svg';
-/** Distance du bus au bord droit de la barre. */
-const BUS = 8;
-/** Longueur du coin à 45° où une dérivation quitte le bus. */
-const JOG = 12;
-/** Écart entre la fin du libellé (ou du voyant) et la pastille. */
-const GAP = 12;
-/** Le bus dépasse le premier et le dernier onglet de cette longueur, en fondu. */
-const OVERRUN = 36;
-const BUS_MS = 520;
-const TAP_MS = 260;
+/** Écart entre deux pistes de la nappe. */
+const STEP = 7;
+/** Coin coupé à 45° où une piste quitte la nappe. */
+const CUT = 9;
+/** Écart entre le bout du libellé le plus long et la première piste de la nappe. */
+const CLEAR = 22;
+/** Écart entre la fin d'un libellé et le bout de sa piste. */
+const GAP = 10;
+/** Bord droit de la nappe, au plus : à gauche du voyant de l'onglet actif. */
+const RIGHT = 44;
+/** Vitesse de pousse (px par ms) : toutes les pistes montent ensemble. */
+const SPEED = 0.9;
 
-type Tap = { index: number; y: number; x: number; active: boolean };
+type Lane = {
+  index: number;
+  d: string;
+  length: number;
+  start: number[];
+  end: number[];
+  on: boolean;
+};
 
-function taps(panel: HTMLElement, W: number): { list: Tap[]; top: number; bottom: number } {
+function lanes(panel: HTMLElement): Lane[] {
+  const W = panel.clientWidth;
   const box = panel.getBoundingClientRect();
   const nav = panel.querySelector('nav');
-  const list: Tap[] = [];
-  if (!nav) return { list, top: 0, bottom: 0 };
+  if (!nav) return [];
   const view = nav.getBoundingClientRect();
-  const links = nav.querySelectorAll<HTMLAnchorElement>('li > a');
-  links.forEach((a, index) => {
+  // le trait qui sépare le menu du compte, d'où sort la nappe
+  const floor =
+    Math.min(view.bottom, nav.nextElementSibling?.getBoundingClientRect().top ?? view.bottom) -
+    box.top;
+  const tabs = [...nav.querySelectorAll<HTMLAnchorElement>('li > a')].flatMap((a, index) => {
+    const label = a.querySelector('.truncate');
     const r = a.getBoundingClientRect();
-    // onglet hors de la zone visible du menu (menu qui défile sur un écran bas)
-    if (r.top < view.top - 1 || r.bottom > view.bottom + 1 || !r.height) return;
-    // le dernier élément de l'onglet (libellé, voyant ou compteur) : la pastille se pose après
-    const last = [...a.children].filter((c) => c.getBoundingClientRect().width).at(-1);
-    if (!last) return;
-    const x = last.getBoundingClientRect().right - box.left + GAP;
-    // pas la place de dériver (libellé qui va jusqu'au bus)
-    if (x > W - BUS - JOG - 8) return;
-    list.push({
-      index,
-      y: Math.round(r.top + r.height / 2 - box.top),
-      x: Math.round(x),
-      active: a.getAttribute('aria-current') === 'page',
-    });
+    // onglet que le menu a fait défiler hors de vue : pas de piste
+    if (!label || !r.height || r.top < view.top - 1 || r.bottom > view.bottom + 1) return [];
+    return [
+      {
+        index,
+        x: Math.round(label.getBoundingClientRect().right - box.left + GAP),
+        y: Math.round(r.top + r.height / 2 - box.top),
+        on: a.getAttribute('aria-current') === 'page',
+        // voyant de l'onglet actif ou compteur, rangé au bout de l'onglet
+        marker: label.nextElementSibling
+          ? Math.round(label.nextElementSibling.getBoundingClientRect().left - box.left)
+          : null,
+      },
+    ];
   });
-  return {
-    list,
-    top: Math.max(0, view.top - box.top),
-    bottom: Math.min(panel.clientHeight, view.bottom - box.top),
-  };
+  if (!tabs.length) return [];
+  const x0 = Math.max(...tabs.map((t) => t.x)) + CLEAR;
+  // la nappe reste à gauche du voyant et du compteur des onglets : trop large, elle se resserre
+  const right = Math.min(
+    W - RIGHT,
+    ...tabs.flatMap((t) => (t.marker === null ? [] : [t.marker - GAP])),
+  );
+  const step = Math.max(4, Math.min(STEP, (right - x0) / Math.max(1, tabs.length - 1)));
+  return tabs.map((t, i) => {
+    const x = Math.round(x0 + (tabs.length - 1 - i) * step);
+    const pts: [number, number][] = [
+      [x, floor],
+      [x, t.y + CUT],
+      [x - CUT, t.y],
+      [t.x, t.y],
+    ];
+    let length = 0;
+    for (let k = 1; k < pts.length; k++)
+      length += Math.hypot(pts[k]![0] - pts[k - 1]![0], pts[k]![1] - pts[k - 1]![1]);
+    return {
+      index: t.index,
+      d: 'M' + pts.map(([px, py]) => `${px} ${py}`).join('L'),
+      length,
+      start: pts[0]!,
+      end: pts.at(-1)!,
+      on: t.on,
+    };
+  });
 }
 
 export function drawSide(panel: HTMLElement, elapsed: number) {
   const W = panel.clientWidth;
   const H = panel.clientHeight;
-  const { list, top, bottom } = taps(panel, W);
+  const list = lanes(panel);
   let svg = panel.querySelector<SVGSVGElement>(':scope > svg.g-trace-svg');
   if (!svg) {
     svg = document.createElementNS(NS, 'svg');
-    svg.classList.add('g-trace-svg', 'g-side-svg');
+    svg.classList.add('g-trace-svg');
     svg.setAttribute('aria-hidden', 'true');
     panel.append(svg);
   }
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  if (!list.length) {
-    svg.innerHTML = '';
-    return;
-  }
-  const bx = W - BUS;
-  const y0 = Math.max(top, list[0]!.y - OVERRUN);
-  const y1 = Math.min(bottom, list.at(-1)!.y + OVERRUN);
-  const busD = `M${bx} ${y0}L${bx} ${y1}`;
-  // la dérivation quitte le bus sous l'onglet et remonte en biais jusqu'à sa hauteur
-  const tapD = (t: Tap) => `M${bx} ${t.y + JOG}L${bx - JOG} ${t.y}L${t.x} ${t.y}`;
-  const tapLength = (t: Tap) => Math.SQRT2 * JOG + (bx - JOG - t.x);
-  const fade = (y: number) => (((y - y0) / (y1 - y0)) * 100).toFixed(1);
-
-  const pair = (d: string, cls: string, stroke: string) =>
-    `<g class="g-trace-halo"><path class="${cls}" d="${d}" pathLength="1" stroke="${stroke}"/></g>` +
-    `<g class="g-trace-core"><path class="${cls}" d="${d}" pathLength="1" stroke="${stroke}"/></g>`;
-  // survol d'un onglet : sa dérivation s'allume (nth-child suit l'ordre des onglets)
-  const hover = list
-    .map(
-      (t) =>
-        `.g-side:has(nav li:nth-child(${t.index + 1}) > a:hover) .g-tap.t${t.index}{opacity:1}`,
-    )
-    .join('');
-
-  svg.innerHTML =
-    `<style>${hover}</style>` +
-    `<defs><linearGradient id="g-bus" gradientUnits="userSpaceOnUse" x1="0" y1="${y0}" x2="0" y2="${y1}">` +
-    `<stop offset="0" stop-color="#ffb347" stop-opacity="0"/>` +
-    `<stop offset="${fade(list[0]!.y)}%" stop-color="#ffb347"/>` +
-    `<stop offset="${fade(list.at(-1)!.y)}%" stop-color="#ffb347"/>` +
-    `<stop offset="1" stop-color="#ffb347" stop-opacity="0"/></linearGradient></defs>` +
-    `<g class="g-bus">${pair(busD, 'l0', 'url(#g-bus)')}</g>` +
+  // pâle en sortant de la nappe, pleine lumière au bout, contre le libellé
+  const grad = (l: Lane, id: string, color: string) =>
+    `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${l.start[0]}" y1="${l.start[1]}" x2="${l.end[0]}" y2="${l.end[1]}">` +
+    `<stop offset="0" stop-color="${color}" stop-opacity=".15"/><stop offset=".6" stop-color="${color}" stop-opacity=".55"/><stop offset="1" stop-color="${color}"/></linearGradient>`;
+  const paths = (prefix: string) =>
     list
       .map(
-        (t) =>
-          `<g class="g-tap t${t.index}${t.active ? ' on' : ''}">` +
-          pair(tapD(t), 'l1', '#ffb347') +
-          `<circle class="g-pad" cx="${t.x}" cy="${t.y}" r="${t.active ? 3 : 2.2}"/>` +
-          (t.active
-            ? `<g class="g-trace-pulse"><path class="l1" d="${tapD(t)}" stroke-dasharray="16 ${Math.round(tapLength(t) + 40)}">` +
-              `<animate attributeName="stroke-dashoffset" from="16" to="${-Math.round(tapLength(t))}" dur="1.6s" begin="1s" repeatCount="indefinite"/></path></g>`
-            : '') +
-          `</g>`,
+        (l) =>
+          `<path class="l1 g-lane t${l.index}${l.on ? ' on' : ''}" d="${l.d}" pathLength="1" stroke="url(#${prefix}${l.index})"/>`,
       )
       .join('');
-  grow(svg, list, y0, y1, elapsed);
+  // survol d'un onglet : sa piste s'allume (nth-child suit l'ordre des onglets)
+  const hover = list
+    .map(
+      (l) =>
+        `.g-side:has(nav li:nth-child(${l.index + 1}) > a:hover) .g-lane.t${l.index}{opacity:1}`,
+    )
+    .join('');
+  svg.innerHTML =
+    `<style>${hover}</style>` +
+    `<defs>${list.map((l) => grad(l, `gsh${l.index}`, '#ffb347') + grad(l, `gsc${l.index}`, '#fff3d0')).join('')}</defs>` +
+    `<g class="g-trace-halo">${paths('gsh')}</g>` +
+    `<g class="g-trace-core">${paths('gsc')}</g>` +
+    // une impulsion monte vers l'onglet actif, et de temps en temps vers un autre
+    `<g class="g-trace-pulse">${list
+      .filter((l, i) => l.on || i % 4 === 1)
+      .map((l, i) => {
+        const len = Math.round(l.length);
+        return (
+          `<path class="l1" d="${l.d}" stroke-dasharray="18 ${len + 40}">` +
+          `<animate attributeName="stroke-dashoffset" from="18" to="${-len}" dur="${Math.max(1.6, len / 200).toFixed(2)}s" begin="${(1 + i * 1.3).toFixed(1)}s" repeatCount="indefinite"/></path>`
+        );
+      })
+      .join('')}</g>`;
+  grow(svg, list, elapsed);
 }
 
-/** Au premier tracé : le bus descend, puis chaque dérivation pousse quand il passe à sa hauteur. */
-function grow(svg: SVGSVGElement, list: Tap[], y0: number, y1: number, elapsed: number) {
+/** Au premier tracé, les pistes montent ensemble depuis le trait du bas, puis filent vers leur onglet. */
+function grow(svg: SVGSVGElement, list: Lane[], elapsed: number) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const end = BUS_MS + TAP_MS;
+  const end = Math.max(0, ...list.map((l) => l.length / SPEED));
   if (elapsed >= end) return;
-  const draw = [
-    { strokeDasharray: '1 1', strokeDashoffset: 1 },
-    { strokeDasharray: '1 1', strokeDashoffset: 0 },
-  ];
-  const run = (el: Element, keys: Keyframe[], duration: number, at: number) =>
-    el.animate(keys, {
-      duration,
-      delay: at - elapsed,
-      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-      fill: 'backwards',
-    });
-  svg.querySelectorAll('.g-bus path').forEach((p) => run(p, draw, BUS_MS, 0));
-  svg.querySelectorAll<SVGGElement>('.g-tap').forEach((g, i) => {
-    const at = (BUS_MS * (list[i]!.y - y0)) / (y1 - y0);
-    g.querySelectorAll('.g-trace-halo path, .g-trace-core path').forEach((p) =>
-      run(p, draw, TAP_MS, at),
-    );
-    const pad = g.querySelector('.g-pad');
-    if (pad)
-      run(
-        pad,
+  for (const g of svg.querySelectorAll('.g-trace-halo, .g-trace-core'))
+    g.querySelectorAll('path').forEach((path, i) =>
+      path.animate(
         [
-          { opacity: 0, transform: 'scale(0.2)' },
-          { opacity: 1, transform: 'none' },
+          { strokeDasharray: '1 1', strokeDashoffset: 1 },
+          { strokeDasharray: '1 1', strokeDashoffset: 0 },
         ],
-        240,
-        at + TAP_MS,
-      );
+        { duration: list[i]!.length / SPEED, delay: -elapsed, easing: 'linear', fill: 'backwards' },
+      ),
+    );
+  svg.querySelector('.g-trace-pulse')?.animate([{ opacity: 0 }, { opacity: 1 }], {
+    duration: 300,
+    delay: end - elapsed,
+    fill: 'backwards',
   });
 }
