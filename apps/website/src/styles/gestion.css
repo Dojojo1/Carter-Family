@@ -319,15 +319,6 @@ html:has(.gestion-root) {
   }
 }
 
-/* Barre latérale : une piste par onglet (side-traces.ts), plus vive sur l'actif et au survol. */
-.g-lane {
-  opacity: 0.6;
-  transition: opacity 0.25s ease-out;
-}
-.g-lane.on {
-  opacity: 1;
-}
-
 /* Voyant doré de l'onglet actif. */
 .g-led {
   width: 6px;

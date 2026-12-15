@@ -1,12 +1,10 @@
 # Historique
 
-## 2026-12-15 — Pistes vers le menu, cadres épurés
+## 2026-12-15 — Pistes allégées
 
-- Barre latérale : les pistes deviennent une nappe de circuit imprimé. Des pistes parallèles sortent
-  du trait au-dessus du compte et montent à droite des libellés, et chacune quitte la nappe à 45° pour
-  finir au bout du libellé de son onglet, sans croiser les autres. Même néon que les cadres ; la
-  piste s'allume en arrivant à l'onglet, plus fort sur l'onglet actif et au survol. Elles montent
-  ensemble à l'arrivée et suivent le menu qui défile sur un écran bas.
+- Barre latérale : mêmes pistes libres qu'avant (troncs, branches, rameaux), en plus léger : six
+  branches par tronc au lieu de neuf, deux rameaux par branche au lieu de trois. Deux essais de pistes
+  reliées à chaque onglet ont été écartés.
 - Cadres : pistes réduites au minimum, deux troncs au plus par cadre avec deux branches chacun, sans
   rameaux.
 - Photo en grand : elle s'ouvre en grandissant depuis sa vignette et s'y referme (façon Apple),

@@ -29,9 +29,8 @@ Comptabilité, Mon espace, Agenda et Réglages ([ADR 0007](decisions/0007-stock-
 Gestion redessinée en style « noir » ([ADR 0008](decisions/0008-management-noir-style.md)).
 DA « Nuit × Console », noir, chrome et or ([ADR 0012](decisions/0012-chrome-gold-night.md)).
 Pistes néon « Tron » qui contournent le texte (`CircuitTraces`) et poussent à l'arrivée d'une page.
-Barre latérale : une nappe de pistes parallèles sort du trait au-dessus du compte et monte à droite
-des libellés ; chaque piste la quitte à 45° vers son onglet, plus vive sur l'actif et au survol
-(`side-traces.ts`). Cadres : un simple
+Barre latérale : troncs, branches et rameaux libres, en arrière-plan du menu (plus légers qu'à
+l'origine). Cadres : un simple
 rappel de circuit, deux troncs au plus qui entrent par un bord, avec deux branches chacun. Cadres en verre clair, photo du fond visible au travers ; date et heure rangées dans
 la barre du haut du premier cadre de chaque onglet (`PageClock`).
 Membres et comptes réunis, grade porté par le membre ([ADR 0016](decisions/0016-one-member-one-account.md)),
