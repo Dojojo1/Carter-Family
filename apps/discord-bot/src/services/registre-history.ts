@@ -11,7 +11,7 @@ export const HISTORY_PAGE_SIZE = 100;
 /** Avant le premier message possible : lire un salon depuis le début. */
 const FROM_START = '0';
 
-export type HistorySummary = Record<RegistreMovementResponse['status'], number>;
+type HistorySummary = Record<RegistreMovementResponse['status'], number>;
 type WarehouseChannel = DiscordChannelsSyncResponse['warehouseChannels'][number];
 
 interface RegistreHistoryOptions {

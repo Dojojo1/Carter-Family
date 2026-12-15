@@ -10,12 +10,12 @@ import {
 type Prisma = DatabaseConnection['prisma'];
 
 /** Effet d'un mouvement sur le stock de l'entrepôt. */
-export function stockDelta(kind: 'WITHDRAW' | 'DEPOSIT' | 'ADJUST', quantity: number): number {
+function stockDelta(kind: 'WITHDRAW' | 'DEPOSIT' | 'ADJUST', quantity: number): number {
   if (kind === 'WITHDRAW') return -quantity;
   return quantity;
 }
 
-export type StockLevel = 'urgent' | 'ok' | 'high' | null;
+type StockLevel = 'urgent' | 'ok' | 'high' | null;
 
 /** Niveau du stock total d'un objet selon ses seuils (aucun seuil : pas de niveau). */
 export function stockLevel(
@@ -29,7 +29,7 @@ export function stockLevel(
 }
 
 /** Membre dont le nom RP correspond au nom écrit dans le registre (casse et espaces ignorés). */
-export async function findMemberByName(prisma: Prisma, name: string) {
+async function findMemberByName(prisma: Prisma, name: string) {
   const members = await prisma.member.findMany({
     where: { rpName: { equals: name.trim(), mode: 'insensitive' } },
     select: { id: true },
@@ -82,7 +82,7 @@ export function splitSerial(itemName: string): { name: string; serial: string | 
  * Coffre du salon : créé s'il n'existe pas, renommé comme le salon tant que son nom n'a pas été
  * changé sur le site, catégorie devinée tant que personne ne l'a choisie (ADR 0013, 0014).
  */
-export async function ensureWarehouse(prisma: Prisma, channel: DiscordChannel) {
+async function ensureWarehouse(prisma: Prisma, channel: DiscordChannel) {
   const name = warehouseNameFromChannel(channel.name);
   const guessed = categoryFromChannel(channel.name);
   const existing = await prisma.warehouse.findUnique({

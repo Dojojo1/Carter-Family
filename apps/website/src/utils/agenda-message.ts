@@ -36,7 +36,7 @@ export interface AgendaTemplate {
   body: string;
 }
 
-export interface AgendaMessageInput {
+interface AgendaMessageInput {
   title: string;
   description: string;
   startsAt: Date;

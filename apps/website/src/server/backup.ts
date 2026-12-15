@@ -37,7 +37,7 @@ export const BACKUP_TABLES = [
   'portrait',
 ] as const;
 
-export type BackupTable = (typeof BACKUP_TABLES)[number];
+type BackupTable = (typeof BACKUP_TABLES)[number];
 
 /** Tables du schéma absentes de la sauvegarde : doit rester vide (vérifié par un test). */
 export const forgottenTables = () =>
@@ -56,7 +56,7 @@ export interface Snapshot {
 }
 
 export const SNAPSHOT_DIR = 'sauvegardes';
-export const IMAGE_DIR = 'images';
+const IMAGE_DIR = 'images';
 export const imagePath = (id: string) => `${IMAGE_DIR}/${id}`;
 
 /** Accès générique à une table : chaque délégué Prisma a les mêmes méthodes de base. */
@@ -89,7 +89,7 @@ export async function readSnapshot(prisma: Prisma): Promise<Snapshot> {
   };
 }
 
-export async function readImageData(prisma: Prisma, id: string) {
+async function readImageData(prisma: Prisma, id: string) {
   const image = await prisma.image.findUnique({ where: { id }, select: { data: true } });
   if (!image) throw new Error(`Image ${id} disparue pendant la sauvegarde.`);
   return new Uint8Array(image.data);

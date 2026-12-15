@@ -4,7 +4,7 @@ import type { DatabaseConnection, Prisma as PrismaTypes } from '@carter-family/d
 type Prisma = DatabaseConnection['prisma'];
 type Transaction = PrismaTypes.TransactionClient;
 
-export type RankedGrade = { id: string; rank: number; rolePosition: number | null };
+type RankedGrade = { id: string; rank: number; rolePosition: number | null };
 
 /**
  * Ordre des grades : ceux liés à Discord d'abord, du rôle le plus haut au plus bas,

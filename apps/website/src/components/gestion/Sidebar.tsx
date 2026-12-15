@@ -27,7 +27,7 @@ export function isActive(pathname: string, href: string) {
 }
 
 /** Couronne au trait, reprise du blason de la famille. */
-export function Crown({ className }: { className?: string }) {
+function Crown({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 30 22"

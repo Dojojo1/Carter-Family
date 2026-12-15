@@ -31,7 +31,7 @@ export interface NoticeEvent {
   remindedFor: Date | null;
 }
 
-export interface DueNotice {
+interface DueNotice {
   id: string;
   kind: 'announce' | 'reminder';
   /** Séance concernée. */

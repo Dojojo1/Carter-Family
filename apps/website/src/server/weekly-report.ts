@@ -17,7 +17,7 @@ type Prisma = DatabaseConnection['prisma'];
 const SENT_KEY = 'reportSentFor';
 
 /** Chiffres de la semaine pour le bilan : les mêmes que « La semaine », la compta et le stock. */
-export async function loadReportData(
+async function loadReportData(
   prisma: Prisma,
   week: { start: Date; end: Date },
 ): Promise<ReportData> {

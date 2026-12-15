@@ -22,7 +22,7 @@ import {
   registreMovementResponseSchema,
 } from '@carter-family/contracts';
 
-export type ApiClientErrorCode =
+type ApiClientErrorCode =
   | 'INVALID_RESPONSE'
   | 'REQUEST_FAILED'
   | 'REQUEST_TIMEOUT'
@@ -53,7 +53,7 @@ export function isTemporaryApiError(error: unknown): boolean {
   return error.status === undefined || error.status >= 500;
 }
 
-export interface ApiClientOptions {
+interface ApiClientOptions {
   baseUrl: string;
   timeoutMs?: number;
   fetch?: typeof globalThis.fetch;

@@ -30,7 +30,7 @@ export const WARNING_PLACEHOLDERS: readonly Placeholder[] = [
   { key: 'total', help: 'nombre d’avertissements du membre' },
 ];
 
-export interface WarningMessageInput {
+interface WarningMessageInput {
   member: string;
   reason: string;
   /** Nom de qui l'a donné ; null : avertissement automatique (quota). */

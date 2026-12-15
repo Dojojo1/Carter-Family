@@ -197,7 +197,7 @@ export function PasswordForm() {
 
 type GradeOption = { id: string; name: string };
 
-export type MemberValues = {
+type MemberValues = {
   id: string;
   rpName: string;
   gradeId: string | null;

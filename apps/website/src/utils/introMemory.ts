@@ -7,7 +7,7 @@ export const INTRO_KEY = 'carter-family:intro-seen';
  *  - 720 : une fois toutes les 12 heures par visiteur (recommandé en production pour ne pas l'imposer).
  * `?intro` à la fin de l'adresse la rejoue toujours.
  */
-export const INTRO_MEMORY_MINUTES = 0;
+const INTRO_MEMORY_MINUTES = 0;
 
 export function hasSeenIntro(): boolean {
   if (INTRO_MEMORY_MINUTES <= 0) return false;

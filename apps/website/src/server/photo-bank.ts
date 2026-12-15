@@ -7,11 +7,11 @@ import { shuffle } from './random';
 /** Banque de photos partagée par la vitrine et le fond de la gestion (ADR 0020). */
 
 /** Captures 4K en PNG : jusqu'à 20 Mo par photo, recompressées ensuite en WebP. */
-export const MAX_PHOTO_BYTES = 20 * 1024 * 1024;
+const MAX_PHOTO_BYTES = 20 * 1024 * 1024;
 /** Photos envoyées d'un coup : la limite des actions serveur (25 Mo) borne aussi le total. */
 export const MAX_PHOTOS_PER_UPLOAD = 12;
 
-export type ProcessedPhoto = { full: Uint8Array<ArrayBuffer>; thumb: Uint8Array<ArrayBuffer> };
+type ProcessedPhoto = { full: Uint8Array<ArrayBuffer>; thumb: Uint8Array<ArrayBuffer> };
 
 const asBytes = (buffer: Buffer) => new Uint8Array(buffer) as Uint8Array<ArrayBuffer>;
 
@@ -69,15 +69,9 @@ export const imageUrl = (id: string) => `/api/images/${id}`;
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 /** Photos livrées avec le site : le fond de la gestion tant que la banque est vide. */
-export const DEFAULT_BACKDROPS = [
-  'etoiles',
-  'convoi',
-  'neons',
-  'dos-rose',
-  'neige',
-  'trio',
-  'dos',
-].map((name) => `${BASE}/images/gestion/famille-${name}.webp`);
+const DEFAULT_BACKDROPS = ['etoiles', 'convoi', 'neons', 'dos-rose', 'neige', 'trio', 'dos'].map(
+  (name) => `${BASE}/images/gestion/famille-${name}.webp`,
+);
 
 /** Fonds de la gestion, mélangés : les photos de la banque, sinon celles livrées avec le site. */
 export async function backdropPhotos(): Promise<string[]> {

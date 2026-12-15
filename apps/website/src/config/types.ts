@@ -25,7 +25,7 @@ export type Brand = {
 
 export type SectionMeta = { id: string; n: string; label: string };
 
-export type Chapter = { n: string; title: string; text: string; photo: Photo };
+type Chapter = { n: string; title: string; text: string; photo: Photo };
 export type StoryContent = { intro: string; chapters: Chapter[] };
 
 export type Pillar = { n: string; title: string; text: string; photo: Photo };

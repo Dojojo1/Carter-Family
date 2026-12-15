@@ -13,7 +13,7 @@ const LAST_AT = 'backup.lastAt';
 const LAST_ERROR = 'backup.lastError';
 const HOUR = 3_600_000;
 
-export interface BackupStatus {
+interface BackupStatus {
   /** Dépôt visé ; null = variables absentes ou invalides. */
   repo: string | null;
   lastAt: Date | null;

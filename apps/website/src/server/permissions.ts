@@ -27,7 +27,7 @@ export function isPermission(value: string): value is Permission {
   return KEYS.has(value);
 }
 
-export interface Viewer {
+interface Viewer {
   isOwner: boolean;
   grade: { permissions: string[] } | null;
 }

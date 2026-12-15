@@ -1,7 +1,7 @@
 import pino from 'pino';
 import type { DestinationStream, LoggerOptions } from 'pino';
 
-export const loggerOptions: LoggerOptions = {
+const loggerOptions: LoggerOptions = {
   redact: {
     paths: [
       'authorization',

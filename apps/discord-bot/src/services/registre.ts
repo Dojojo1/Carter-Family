@@ -3,7 +3,7 @@ import type { RegistreMovement, RegistreMovementResponse } from '@carter-family/
 import { isTemporaryApiError, type ApiClient } from './api-client.js';
 
 /** Ce que le bot lit d'un embed Discord. */
-export interface EmbedLike {
+interface EmbedLike {
   title: string | null;
   description: string | null;
 }

@@ -9,7 +9,7 @@ import { z } from 'zod';
 
 const DISCORD_API = 'https://discord.com/api/v10';
 const TIMEOUT_MS = 10_000;
-export const DISCORD_CALLBACK_PATH = '/gestion/discord/retour';
+const DISCORD_CALLBACK_PATH = '/gestion/discord/retour';
 
 const configSchema = z.object({
   DISCORD_CLIENT_ID: discordSnowflakeSchema,
@@ -25,7 +25,7 @@ const configSchema = z.object({
   }),
 });
 
-export type DiscordLoginConfig = {
+type DiscordLoginConfig = {
   clientId: string;
   clientSecret: string;
   guildId: string;

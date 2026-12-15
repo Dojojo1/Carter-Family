@@ -1,5 +1,13 @@
 # Historique
 
+## 2026-12-16 — Tri du site et du bot
+
+- Supprimés car jamais utilisés : le composant `SplitText` et les paquets `gsap` / `@gsap/react`
+  ([ADR 0009](decisions/0009-gsap.md) retirée), le doublon `utils/Intro.ts` (même contenu que
+  `introMemory.ts`), les 16 captures `public/images/carter/a01…a16.webp` (1,7 Mo), les règles CSS
+  `.pf-cross` et `.pf-meta--bl` de l'introduction.
+- Exports retirés là où rien d'autre ne s'en sert (site et bot) : leur portée est maintenant locale.
+
 ## 2026-12-15 — Avertissement signalé sur Discord, anciennes versions retirées
 
 - Un avertissement donné dans la gestion est posté par le bot dans le salon perso du membre (trouvé

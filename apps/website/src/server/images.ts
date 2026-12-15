@@ -1,5 +1,5 @@
 /** Formats d'image acceptés, reconnus à leurs premiers octets (jamais au nom ni au type annoncé). */
-export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
 export function sniffImage(bytes: Uint8Array): 'image/png' | 'image/jpeg' | 'image/webp' | null {
   const at = (i: number) => bytes[i];
@@ -10,8 +10,7 @@ export function sniffImage(bytes: Uint8Array): 'image/png' | 'image/jpeg' | 'ima
   return null;
 }
 
-export type ImageUpload =
-  { mime: string; bytes: Uint8Array<ArrayBuffer> } | { error: string } | null;
+type ImageUpload = { mime: string; bytes: Uint8Array<ArrayBuffer> } | { error: string } | null;
 
 /** Lit un fichier image d'un formulaire : null si aucun fichier, sinon l'image vérifiée ou l'erreur. */
 export async function readImageUpload(formData: FormData, name: string): Promise<ImageUpload> {

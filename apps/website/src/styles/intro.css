@@ -147,32 +147,6 @@
     border-right-width: 2px;
     border-bottom-width: 2px;
   }
-  .pf-cross {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 14px;
-    height: 14px;
-    translate: -50% -50%;
-  }
-  .pf-cross::before,
-  .pf-cross::after {
-    content: '';
-    position: absolute;
-    background: currentColor;
-  }
-  .pf-cross::before {
-    left: 50%;
-    top: 0;
-    width: 1px;
-    height: 100%;
-  }
-  .pf-cross::after {
-    top: 50%;
-    left: 0;
-    height: 1px;
-    width: 100%;
-  }
   .pf-tag,
   .pf-meta {
     position: absolute;
@@ -193,10 +167,6 @@
   .pf-meta--tl {
     left: 0;
     top: -2.2em;
-  }
-  .pf-meta--bl {
-    left: 0;
-    bottom: -2.2em;
   }
   .pf-ghost {
     position: absolute;
