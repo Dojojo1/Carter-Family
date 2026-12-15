@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-12-15 — Recompter un coffre
+
+- Stock, « Par coffre » : « Recompter ce coffre » liste les objets du coffre (et ceux de sa
+  catégorie) avec le stock calculé ; on saisit ce qui est vraiment présent, l'écart devient une
+  correction. Trois lignes « nouvel objet » ajoutent au catalogue une drogue ou un objet inconnu,
+  dans la catégorie du coffre (nom retrouvé sans tenir compte de la casse, pas de doublon).
+
 ## 2026-12-15 — Pistes allégées
 
 - Barre latérale : mêmes pistes libres qu'avant (troncs, branches, rameaux), en plus léger : six

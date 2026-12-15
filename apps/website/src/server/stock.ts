@@ -43,7 +43,11 @@ export async function findMemberByName(prisma: Prisma, name: string) {
  * Objet du registre retrouvé par son nom ; s'il est inconnu, il est créé dans la catégorie du coffre
  * où il apparaît pour la première fois, sinon dans « Divers » (ADR 0014).
  */
-async function findOrCreateItem(prisma: Prisma, name: string, category: ItemCategory | null) {
+export async function findOrCreateItem(
+  prisma: Prisma,
+  name: string,
+  category: ItemCategory | null,
+) {
   const existing = await prisma.item.findFirst({
     where: { name: { equals: name, mode: 'insensitive' } },
     select: { id: true },

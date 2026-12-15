@@ -69,7 +69,8 @@ Parcours « Mes actions » testé dans un navigateur en 1440 et 390 px (noter, c
   dans le salon perso lors d'un avertissement ; photos du site vitrine modifiables.
 - Anciennes images de la gestion (`public/images/gestion`, `managementBanners`, `brandArt`) plus utilisées :
   à supprimer si l'utilisateur le confirme. Seule la page Stock a des sous-vues pour l'instant.
-- Stock de départ : tant qu'aucun inventaire n'est saisi, le stock peut être négatif.
+- Stock de départ : tant qu'aucun inventaire n'est saisi, le stock peut être négatif. Un coffre
+  entier se recompte d'un coup depuis « Par coffre » → « Recompter ce coffre ».
 - Bot : le format des lignes de registre n'a été testé que sur des exemples ; à vérifier sur les vrais
   logs du serveur. Au démarrage, il rattrape les registres postés depuis le dernier enregistré.
 - Base locale dans `template1` : `prisma migrate dev` échoue (copie temporaire qui hérite des tables) ;

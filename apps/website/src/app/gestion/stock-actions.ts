@@ -6,10 +6,18 @@ import { z } from 'zod';
 import { ItemCategory } from '@/server/database-helpers';
 import type { FormState } from '@/app/gestion/actions';
 import { isUniqueViolation } from '@/server/database-helpers';
-import { field, firstIssue, idSchema, optionalInt, quantitySchema, text } from '@/server/form-data';
+import {
+  field,
+  fields,
+  firstIssue,
+  idSchema,
+  optionalInt,
+  quantitySchema,
+  text,
+} from '@/server/form-data';
 import { readImageUpload } from '@/server/images';
 import { requireAccount, requireDatabase } from '@/server/session';
-import { stockByWarehouse } from '@/server/stock';
+import { findOrCreateItem, stockByWarehouse } from '@/server/stock';
 import { fromParisInput } from '@/server/week';
 
 const done = (): FormState => {
@@ -192,6 +200,68 @@ export async function setInventory(_state: FormState, formData: FormData): Promi
       at: new Date(),
     },
   });
+  return done();
+}
+
+const countSchema = z.coerce.number().int().min(0).max(1_000_000);
+/** Ligne « nouvel objet » du recomptage : jusqu'à 5 à la fois. */
+const NEW_ROWS = 5;
+
+/**
+ * Recomptage de tout un coffre : chaque quantité saisie remplace le stock calculé (l'écart devient
+ * une correction). Une case vide ne change rien. Un nom inconnu ajoute l'objet au catalogue, dans la
+ * catégorie du coffre.
+ */
+export async function recountWarehouse(_state: FormState, formData: FormData): Promise<FormState> {
+  const account = await requireAccount('stock.manage');
+  const prisma = requireDatabase();
+  const warehouse = await prisma.warehouse.findUnique({
+    where: { id: idSchema.parse(field(formData, 'warehouseId')) },
+  });
+  if (!warehouse) return { error: 'Coffre introuvable.' };
+
+  const counts = new Map<string, number>();
+  const ids = fields(formData, 'itemId').filter((id) => idSchema.safeParse(id).success);
+  const known = await prisma.item.findMany({ where: { id: { in: ids } }, select: { id: true } });
+  for (const { id } of known) {
+    const raw = field(formData, `count-${id}`);
+    if (raw.trim() === '') continue;
+    const real = countSchema.safeParse(raw);
+    if (!real.success) return { error: 'Une quantité est invalide.' };
+    counts.set(id, real.data);
+  }
+  const newNames = fields(formData, 'newName').slice(0, NEW_ROWS);
+  const newCounts = fields(formData, 'newCount');
+  const fresh: { name: string; count: number }[] = [];
+  for (const [i, rawName] of newNames.entries()) {
+    const name = text(80).safeParse(rawName);
+    if (!name.success) return { error: firstIssue(name.error) };
+    if (name.data === '') continue;
+    const real = countSchema.safeParse(newCounts[i] ?? '');
+    if (!real.success || (newCounts[i] ?? '').trim() === '')
+      return { error: `Quantité manquante pour « ${name.data} ».` };
+    fresh.push({ name: name.data, count: real.data });
+  }
+  for (const { name, count } of fresh)
+    counts.set(await findOrCreateItem(prisma, name, warehouse.category), count);
+  if (counts.size === 0) return { error: 'Aucune quantité saisie.' };
+
+  const current = (await stockByWarehouse(prisma)).get(warehouse.id);
+  const at = new Date();
+  const adjustments = [...counts]
+    .map(([itemId, real]) => ({ itemId, delta: real - (current?.get(itemId) ?? 0) }))
+    .filter(({ delta }) => delta !== 0);
+  if (adjustments.length > 0)
+    await prisma.movement.createMany({
+      data: adjustments.map(({ itemId, delta }) => ({
+        warehouseId: warehouse.id,
+        itemId,
+        actorName: account.username,
+        kind: 'ADJUST' as const,
+        quantity: delta,
+        at,
+      })),
+    });
   return done();
 }
 

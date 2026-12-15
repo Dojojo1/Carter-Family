@@ -5,6 +5,7 @@ import {
   deleteItem,
   deleteMovement,
   deleteWarehouse,
+  recountWarehouse,
   saveItem,
   saveWarehouse,
   setInventory,
@@ -157,6 +158,14 @@ export default async function StockPage({
     warehouses[0];
   const inSafe = safe
     ? objectsIn(safe.id).map((item) => ({ item, quantity: stock.get(safe.id)?.get(item.id) ?? 0 }))
+    : [];
+  // Recomptage : les objets de la catégorie du coffre, et tout ce qui s'y trouve déjà.
+  const toRecount = safe
+    ? items.filter(
+        (i) =>
+          (safe.category !== null && i.category === safe.category) ||
+          (stock.get(safe.id)?.get(i.id) ?? 0) !== 0,
+      )
     : [];
   // Stock rangé par catégorie de coffre (ADR 0013) ; les coffres sans catégorie viennent à la fin.
   const groups = [...WAREHOUSE_CATEGORIES, null].flatMap((category) => {
@@ -423,6 +432,78 @@ export default async function StockPage({
                     </tr>
                   ))}
                 </Table>
+              )}
+              {manage && (
+                <div className="mt-6" key={safe.id}>
+                  <Disclosure summary="Recompter ce coffre">
+                    <Help>
+                      Indique ce qu’il y a vraiment dans le coffre : l’écart avec le stock calculé
+                      devient une correction. Une case laissée telle quelle ne change rien. Une
+                      nouvelle ligne ajoute l’objet au catalogue
+                      {safe.category ? ` (${CATEGORY_LABELS[safe.category]})` : ' (Divers)'}.
+                    </Help>
+                    <ActionForm
+                      action={recountWarehouse}
+                      submit="Mettre à jour le coffre"
+                      success="Coffre mis à jour."
+                      variant="ghost"
+                    >
+                      <input type="hidden" name="warehouseId" value={safe.id} />
+                      {toRecount.length > 0 && (
+                        <Table head={['Objet', 'Calculé', 'Réellement présent']} minWidth={420}>
+                          {toRecount.map((item) => {
+                            const now = stock.get(safe.id)?.get(item.id) ?? 0;
+                            return (
+                              <tr key={item.id}>
+                                <th scope="row" className="text-left font-normal text-ink">
+                                  <label htmlFor={`recount-${item.id}`}>{item.name}</label>
+                                  <input type="hidden" name="itemId" value={item.id} />
+                                </th>
+                                <td className="tabular-nums text-mute">{count(now)}</td>
+                                <td className="w-40">
+                                  <input
+                                    id={`recount-${item.id}`}
+                                    name={`count-${item.id}`}
+                                    type="number"
+                                    min={0}
+                                    inputMode="numeric"
+                                    defaultValue={now}
+                                    className={inputClass}
+                                  />
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </Table>
+                      )}
+                      <p className="mb-3 mt-6 text-[0.68rem] uppercase tracking-[0.2em] text-mute">
+                        Nouvel objet dans ce coffre
+                      </p>
+                      <div className="grid gap-3">
+                        {[0, 1, 2].map((row) => (
+                          <div key={row} className="grid grid-cols-[1fr_9rem] gap-3">
+                            <input
+                              name="newName"
+                              maxLength={80}
+                              aria-label={`Nom du nouvel objet ${row + 1}`}
+                              placeholder="Nom, comme dans le registre"
+                              className={inputClass}
+                            />
+                            <input
+                              name="newCount"
+                              type="number"
+                              min={0}
+                              inputMode="numeric"
+                              aria-label={`Quantité du nouvel objet ${row + 1}`}
+                              placeholder="Quantité"
+                              className={inputClass}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    </ActionForm>
+                  </Disclosure>
+                </div>
               )}
             </Section>
           )}
