@@ -9,7 +9,7 @@ import { loadTeamWeek } from './dashboard';
 import { isUniqueViolation } from './database-helpers';
 import { reportDue } from './report-schedule';
 import type { SettingKey } from './settings';
-import { stockByWarehouse, stockLevel } from './stock';
+import { readStock, stockLevel } from './stock';
 
 /** Réglage interne : lundi (ISO) de la dernière semaine dont le bilan est parti. */
 const SENT_KEY = 'reportSentFor';
@@ -28,11 +28,8 @@ async function loadReportData(
       select: { kind: true, money: true, amount: true, cleanAmount: true },
     }),
     prisma.item.findMany({ orderBy: { name: 'asc' } }),
-    stockByWarehouse(prisma),
+    readStock(prisma),
   ]);
-  const totals = new Map<string, number>();
-  for (const byItem of stock.values())
-    for (const [itemId, qty] of byItem) totals.set(itemId, (totals.get(itemId) ?? 0) + qty);
   const withQuota = team.filter((m) => m.quota !== null);
   return {
     weekStart: week.start,
@@ -49,7 +46,7 @@ async function loadReportData(
       : null,
     urgent: items
       .filter((i) => !isWeaponCategory(i.category))
-      .map((i) => ({ item: i, total: totals.get(i.id) ?? 0 }))
+      .map((i) => ({ item: i, total: stock.total(i.id) }))
       .filter(({ item, total }) => stockLevel(total, item) === 'urgent')
       .map(({ item, total }) => ({ name: item.name, total })),
   };

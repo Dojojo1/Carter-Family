@@ -1,7 +1,7 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient, type Prisma } from './generated/prisma/client.js';
 
-export type { Account, Grade, Member } from './generated/prisma/client.js';
+export type { Account, Grade, Item, Member, Warehouse } from './generated/prisma/client.js';
 export {
   ActivityKind,
   EventScope,

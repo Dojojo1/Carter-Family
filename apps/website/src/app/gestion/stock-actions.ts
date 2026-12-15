@@ -17,7 +17,7 @@ import {
 } from '@/server/form-data';
 import { readImageUpload } from '@/server/images';
 import { requireAccount, requireDatabase } from '@/server/session';
-import { findOrCreateItem, stockByWarehouse } from '@/server/stock';
+import { findOrCreateItem, readStock } from '@/server/stock';
 import { fromParisInput } from '@/server/week';
 
 const done = (): FormState => {
@@ -187,7 +187,7 @@ export async function setInventory(_state: FormState, formData: FormData): Promi
     prisma.item.findUnique({ where: { id: field(formData, 'itemId') } }),
   ]);
   if (!warehouse || !item) return { error: 'Choisis l’entrepôt et l’objet.' };
-  const current = (await stockByWarehouse(prisma)).get(warehouse.id)?.get(item.id) ?? 0;
+  const current = (await readStock(prisma)).at(warehouse.id, item.id);
   const delta = real.data - current;
   if (delta === 0) return { ok: true };
   await prisma.movement.create({
@@ -246,10 +246,10 @@ export async function recountWarehouse(_state: FormState, formData: FormData): P
     counts.set(await findOrCreateItem(prisma, name, warehouse.category), count);
   if (counts.size === 0) return { error: 'Aucune quantité saisie.' };
 
-  const current = (await stockByWarehouse(prisma)).get(warehouse.id);
+  const stock = await readStock(prisma);
   const at = new Date();
   const adjustments = [...counts]
-    .map(([itemId, real]) => ({ itemId, delta: real - (current?.get(itemId) ?? 0) }))
+    .map(([itemId, real]) => ({ itemId, delta: real - stock.at(warehouse.id, itemId) }))
     .filter(({ delta }) => delta !== 0);
   if (adjustments.length > 0)
     await prisma.movement.createMany({

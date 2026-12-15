@@ -1,5 +1,7 @@
 import type { DiscordChannel, RegistreMovement } from '@carter-family/contracts';
 import type { Database, Transaction } from '@carter-family/database';
+
+export type { Item, Warehouse } from '@carter-family/database';
 import { isUniqueViolation, type ItemCategory } from './database-helpers';
 import {
   categoryFromChannel,
@@ -239,17 +241,28 @@ async function placeWeapon(
   if (!known) await tx.weapon.create({ data: { itemId, serial, ...place, movedAt: at } });
 }
 
-/** Stock par entrepôt et par objet (somme des mouvements). */
-export async function stockByWarehouse(prisma: Database) {
+/** Stock calculé, somme des mouvements : la quantité d'un objet dans un coffre, et son total. */
+export type Stock = {
+  at(warehouseId: string, itemId: string): number;
+  total(itemId: string): number;
+};
+
+export async function readStock(prisma: Database): Promise<Stock> {
   const groups = await prisma.movement.groupBy({
     by: ['warehouseId', 'itemId', 'kind'],
     _sum: { quantity: true },
   });
-  const stock = new Map<string, Map<string, number>>();
+  const byPlace = new Map<string, number>();
+  const totals = new Map<string, number>();
+  const add = (map: Map<string, number>, key: string, delta: number) =>
+    map.set(key, (map.get(key) ?? 0) + delta);
   for (const g of groups) {
-    const byItem = stock.get(g.warehouseId) ?? new Map<string, number>();
-    byItem.set(g.itemId, (byItem.get(g.itemId) ?? 0) + stockDelta(g.kind, g._sum.quantity ?? 0));
-    stock.set(g.warehouseId, byItem);
+    const delta = stockDelta(g.kind, g._sum.quantity ?? 0);
+    add(byPlace, `${g.warehouseId}:${g.itemId}`, delta);
+    add(totals, g.itemId, delta);
   }
-  return stock;
+  return {
+    at: (warehouseId, itemId) => byPlace.get(`${warehouseId}:${itemId}`) ?? 0,
+    total: (itemId) => totals.get(itemId) ?? 0,
+  };
 }
