@@ -20,3 +20,42 @@ export const REMINDER_CHOICES = [
   { value: 120, label: '2 h avant' },
   { value: 1440, label: 'La veille' },
 ] as const;
+
+export interface NoticeEvent {
+  id: string;
+  scope: 'FAMILY' | 'PERSONAL';
+  startsAt: Date;
+  repeatWeekly: boolean;
+  remindMinutes: number;
+  announcedAt: Date | null;
+  remindedFor: Date | null;
+}
+
+export interface DueNotice {
+  id: string;
+  kind: 'announce' | 'reminder';
+  /** Séance concernée. */
+  occurrence: Date;
+  /** Le rappel de cette séance est dû : l'annonce le remplace s'il tombe en même temps. */
+  remind: boolean;
+}
+
+/**
+ * Messages à poster maintenant (ADR 0022) : l'annonce d'un événement famille pas encore annoncé, et
+ * le rappel d'une séance entrée dans sa fenêtre de rappel et pas encore rappelée.
+ */
+export function dueNotices(events: Iterable<NoticeEvent>, now = new Date()): DueNotice[] {
+  const due: DueNotice[] = [];
+  for (const event of events) {
+    const occurrence = nextOccurrence(event.startsAt, event.repeatWeekly, now);
+    if (!occurrence) continue;
+    const announce = event.scope === 'FAMILY' && event.announcedAt === null;
+    const remind =
+      event.remindMinutes > 0 &&
+      occurrence.getTime() - event.remindMinutes * 60_000 <= now.getTime() &&
+      event.remindedFor?.getTime() !== occurrence.getTime();
+    if (announce || remind)
+      due.push({ id: event.id, kind: announce ? 'announce' : 'reminder', occurrence, remind });
+  }
+  return due;
+}

@@ -2,6 +2,7 @@ import { Client, GatewayIntentBits } from 'discord.js';
 
 import type { DiscordMember } from '@carter-family/contracts';
 
+import type { OutgoingMessage } from '../services/agenda.js';
 import type { GuildChannelLike } from '../services/channel-sync.js';
 import type { MessageLike } from '../services/registre.js';
 import type { GuildRoleLike } from '../services/role-sync.js';
@@ -75,4 +76,26 @@ export async function readMessagesAfter(
     createdAt: message.createdAt,
     embeds: message.embeds,
   }));
+}
+
+/** Poste un message dans un salon texte du serveur (agenda, ADR 0022). */
+export async function sendToGuildChannel(
+  client: Client,
+  guildId: string,
+  channelId: string,
+  message: OutgoingMessage,
+): Promise<void> {
+  const channel = await client.channels.fetch(channelId);
+  if (!channel || channel.isDMBased() || channel.guildId !== guildId || !channel.isSendable())
+    throw new Error('AGENDA_CHANNEL_UNAVAILABLE');
+  await channel.send(message);
+}
+
+/** Envoie un message privé à un membre (rappel d'un événement perso). */
+export async function sendToMember(
+  client: Client,
+  userId: string,
+  message: OutgoingMessage,
+): Promise<void> {
+  await (await client.users.fetch(userId)).send(message);
 }

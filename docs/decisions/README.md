@@ -23,3 +23,4 @@ Une fiche courte par choix structurant : contexte, décision, conséquences. Nom
 - [0019 — Le bot tient les grades et l'accès à jour](0019-bot-cuts-access.md)
 - [0020 — Une banque de photos pour la vitrine et la gestion](0020-photo-bank.md)
 - [0021 — Sauvegarde automatique vers un dépôt GitHub privé](0021-backup-to-github.md)
+- [0022 — Annonces et rappels d'agenda postés par le bot](0022-agenda-notices.md)

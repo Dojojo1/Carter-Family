@@ -1,6 +1,6 @@
 # État du projet
 
-Dernière mise à jour : 2026-12-12.
+Dernière mise à jour : 2026-12-15.
 
 ## Objectif
 
@@ -26,6 +26,7 @@ Espace de gestion : connexion par compte, grades et autorisations cochables, lis
 Plan produit validé ([PLAN.md](PLAN.md)). Faits : grades tirés des rôles Discord
 ([ADR 0006](decisions/0006-grades-from-discord-roles.md)) ; onglets Stock, Armes, Mes actions, Braquages, La semaine,
 Comptabilité, Mon espace, Agenda et Réglages ([ADR 0007](decisions/0007-stock-activities-accounting.md)).
+Le bot annonce les événements famille et envoie les rappels d'agenda ([ADR 0022](decisions/0022-agenda-notices.md)).
 Gestion redessinée en style « noir » ([ADR 0008](decisions/0008-management-noir-style.md)).
 DA « Nuit × Console », noir, chrome et or ([ADR 0012](decisions/0012-chrome-gold-night.md)).
 Pistes néon « Tron » qui contournent le texte (`CircuitTraces`) et poussent à l'arrivée d'une page.
@@ -65,7 +66,7 @@ Parcours « Mes actions » testé dans un navigateur en 1440 et 390 px (noter, c
 
 ## Limites connues
 
-- Pas encore fait : envoi des rappels d'agenda et du bilan du dimanche par le bot ; ping
+- Pas encore fait : envoi du bilan du dimanche par le bot ; ping
   dans le salon perso lors d'un avertissement ; photos du site vitrine modifiables.
 - Anciennes images de la gestion (`public/images/gestion`, `managementBanners`, `brandArt`) plus utilisées :
   à supprimer si l'utilisateur le confirme. Seule la page Stock a des sous-vues pour l'instant.

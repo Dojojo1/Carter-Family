@@ -10,11 +10,14 @@ import {
   readGuildMembers,
   readGuildRoles,
   readMessagesAfter,
+  sendToGuildChannel,
+  sendToMember,
 } from './integrations/discord-client.js';
 import { registerChannelEvents } from './events/channels.js';
 import { registerMemberEvents } from './events/members.js';
 import { registerRegistreEvents } from './events/registre.js';
 import { registerRoleEvents } from './events/roles.js';
+import { createAgendaPoller } from './services/agenda.js';
 import { createBotApiClient } from './services/api.js';
 import { ApiClientError } from './services/api-client.js';
 import { createChannelSync } from './services/channel-sync.js';
@@ -54,6 +57,7 @@ try {
       message,
     );
   let syncs: Sync[] = [];
+  let stopAgenda = () => {};
   if (token && guildId) {
     // Rôles du serveur → grades du site (ADR 0006). Le bot ne parle qu'à l'API, jamais à la base.
     const roleSync = createRoleSync({
@@ -99,8 +103,19 @@ try {
     registerMemberEvents(client, guildId, memberSync);
     registerChannelEvents(client, guildId, channelSync);
     registerRegistreEvents(client, guildId, queue);
+    // Annonces et rappels d'agenda : demandés au site chaque minute, postés ici (ADR 0022).
+    const agenda = createAgendaPoller({
+      api,
+      sendToChannel: (channelId, message) =>
+        sendToGuildChannel(client, guildId, channelId, message),
+      sendToUser: (userId, message) => sendToMember(client, userId, message),
+      onPosted: (count) => logger.info({ count }, 'Agenda notices posted.'),
+      onError: warn('AGENDA_NOTICE_FAILED', 'An agenda notice could not be posted.'),
+    });
+    stopAgenda = agenda.stop;
     await client.login(token);
     logger.info({ mode: 'online' }, 'Discord bot connected.');
+    agenda.start();
   } else {
     logger.info({ mode: 'offline' }, 'Discord bot initialized without connection.');
   }
@@ -116,6 +131,7 @@ try {
     stopping = true;
     clearInterval(heartbeat);
     for (const sync of syncs) sync.stop();
+    stopAgenda();
     void client.destroy();
     logger.info('Discord bot stopped.');
   };

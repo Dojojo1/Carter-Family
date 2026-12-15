@@ -9,6 +9,11 @@ export const SETTINGS = {
     default: '',
     kind: 'snowflake',
   },
+  agendaChannelId: {
+    label: 'Salon de l’agenda (annonces et rappels des événements famille)',
+    default: '',
+    kind: 'snowflake',
+  },
   alertChannelId: { label: 'Salon des alertes aux chefs', default: '', kind: 'snowflake' },
   announceChannelId: {
     label: 'Salon des annonces (bilan du dimanche)',

@@ -1,5 +1,13 @@
 # Historique
 
+## 2026-12-15 — Agenda sur Discord
+
+- Le bot annonce chaque nouvel événement famille dans le salon de l'agenda (rôle famille mentionné),
+  puis le rappelle au délai choisi ; un événement perso est rappelé en message privé au créateur.
+  Événements hebdomadaires rappelés chaque semaine ([ADR 0022](decisions/0022-agenda-notices.md)).
+- Réglages : nouveau « Salon de l'agenda » (à défaut, le salon des annonces est utilisé).
+- Route `POST /api/bot/agenda` (clé de service), migration `agenda_notices`.
+
 ## 2026-12-15 — Recompter un coffre
 
 - Stock, « Par coffre » : « Recompter ce coffre » liste les objets du coffre (et ceux de sa

@@ -20,10 +20,11 @@ const WHEN = new Intl.DateTimeFormat('fr-FR', {
 const GROUPS: { title: string; help: string; keys: SettingKey[] }[] = [
   {
     title: 'Discord',
-    help: 'Identifiants copiés depuis Discord (mode développeur : clic droit, « Copier l’identifiant »). Ils serviront quand le bot sera connecté.',
+    help: 'Identifiants copiés depuis Discord (mode développeur : clic droit, « Copier l’identifiant »). Sans salon de l’agenda, les événements famille vont dans le salon des annonces.',
     keys: [
       'memberRoleId',
       'familyRoleId',
+      'agendaChannelId',
       'alertChannelId',
       'announceChannelId',
       'personalCategoryId',

@@ -329,6 +329,10 @@ model Event {
   /// Rappel envoyé autant de minutes avant (0 = pas de rappel).
   remindMinutes Int        @default(60)
   repeatWeekly  Boolean    @default(false)
+  /// Annonce postée sur Discord par le bot (événements famille, ADR 0022).
+  announcedAt   DateTime?
+  /// Date de la séance déjà rappelée : un événement hebdomadaire est rappelé chaque semaine.
+  remindedFor   DateTime?
   createdAt     DateTime   @default(now())
 
   @@index([startsAt])

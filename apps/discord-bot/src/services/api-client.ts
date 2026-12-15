@@ -1,4 +1,5 @@
 import type {
+  AgendaNoticesResponse,
   DiscordChannel,
   DiscordChannelsSyncResponse,
   DiscordMember,
@@ -11,6 +12,7 @@ import type {
   RegistreMovementResponse,
 } from '@carter-family/contracts';
 import {
+  agendaNoticesResponseSchema,
   apiErrorResponseSchema,
   discordChannelsSyncResponseSchema,
   discordMembersSyncResponseSchema,
@@ -79,6 +81,8 @@ export interface ApiClient {
     movement: RegistreMovement,
     signal?: AbortSignal,
   ): Promise<RegistreMovementResponse>;
+  /** Annonces et rappels d'agenda à poster ; le site les marque comme remis (ADR 0022). */
+  claimAgendaNotices(signal?: AbortSignal): Promise<AgendaNoticesResponse>;
 }
 
 /** Transport technique : aucune politique de retry implicite. */
@@ -178,6 +182,13 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     async postRegistreMovement(movement, signal) {
       const result = registreMovementResponseSchema.safeParse(
         await request('/api/bot/movements', { signal, method: 'POST', body: movement }),
+      );
+      if (!result.success) throw new ApiClientError('INVALID_RESPONSE');
+      return result.data;
+    },
+    async claimAgendaNotices(signal) {
+      const result = agendaNoticesResponseSchema.safeParse(
+        await request('/api/bot/agenda', { signal, method: 'POST', body: {} }),
       );
       if (!result.success) throw new ApiClientError('INVALID_RESPONSE');
       return result.data;

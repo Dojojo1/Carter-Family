@@ -80,9 +80,9 @@ export default async function AgendaPage() {
 
       <Section title="Nouvel événement">
         <Help>
-          Perso : visible de toi seul, rappel dans ton salon Discord. Famille : visible de tous,
-          rappel avec la mention de la famille et la description. Les rappels partiront quand le bot
-          sera connecté.
+          Perso : visible de toi seul, rappel en message privé sur Discord. Famille : visible de
+          tous, annoncé tout de suite sur Discord avec la mention de la famille, puis rappelé avant
+          de commencer.
         </Help>
         <ActionForm action={createEvent} submit="Ajouter" success="Événement ajouté.">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
