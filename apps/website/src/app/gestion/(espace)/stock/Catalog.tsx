@@ -2,13 +2,14 @@ import { deleteItem, saveItem } from '@/app/gestion/stock-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import { Disclosure, Field, Help, options, Select } from '@/components/gestion/bits';
 import { Section } from '@/components/gestion/Panel';
-import { dangerButtonClass, inputClass } from '@/components/gestion/styles';
+import { inputClass } from '@/components/gestion/styles';
 import {
   CATEGORY_LABELS,
   isWeaponCategory,
   type ItemCategoryKey,
 } from '@/config/management-labels';
 import type { Item } from '@/server/stock';
+import { Removable, RemoveButton } from '@/components/gestion/Removable';
 
 /** Tous les objets connus, armes comprises, rangés par catégorie ; l'ajout se fait en bas. */
 export function Catalog({ items }: { items: Item[] }) {
@@ -32,15 +33,14 @@ export function Catalog({ items }: { items: Item[] }) {
             </h3>
             <ul className="flex flex-col gap-2">
               {inCategory.map((item) => (
-                <li key={item.id} className=" bg-ground/40 p-2 border border-line">
+                <Removable
+                  action={deleteItem}
+                  key={item.id}
+                  className=" bg-ground/40 p-2 border border-line"
+                >
                   <div className="flex flex-wrap items-center gap-3 px-2">
                     <span className="min-w-0 flex-1 truncate text-ink">{item.name}</span>
-                    <form action={deleteItem}>
-                      <input type="hidden" name="id" value={item.id} />
-                      <button type="submit" className={dangerButtonClass}>
-                        Supprimer
-                      </button>
-                    </form>
+                    <RemoveButton id={item.id} />
                   </div>
                   <Disclosure summary="Modifier">
                     <ActionForm
@@ -52,7 +52,7 @@ export function Catalog({ items }: { items: Item[] }) {
                       <ItemFields item={item} />
                     </ActionForm>
                   </Disclosure>
-                </li>
+                </Removable>
               ))}
             </ul>
           </div>

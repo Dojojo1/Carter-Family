@@ -1,10 +1,11 @@
 import { deleteMovement } from '@/app/gestion/stock-actions';
 import { Empty, Table } from '@/components/gestion/bits';
 import { Section } from '@/components/gestion/Panel';
-import { dangerButtonClass } from '@/components/gestion/styles';
+
 import { count, MOVEMENT_LABELS } from '@/config/management-labels';
 import { requireDatabase } from '@/server/session';
 import { formatDateTime } from '@/server/week';
+import { Removable, RemoveButton } from '@/components/gestion/Removable';
 
 const KIND_TONE = {
   WITHDRAW: 'text-danger',
@@ -29,7 +30,7 @@ export async function MovementsView({ manage }: { manage: boolean }) {
       ) : (
         <Table head={['Quand', 'Qui', 'Mouvement', 'Entrepôt', '']} minWidth={560}>
           {recent.map((m) => (
-            <tr key={m.id}>
+            <Removable as="tr" action={deleteMovement} key={m.id}>
               <td className="whitespace-nowrap tabular-nums text-mute">{formatDateTime(m.at)}</td>
               <td className="text-ink">{m.actorName}</td>
               <td>
@@ -43,20 +44,9 @@ export async function MovementsView({ manage }: { manage: boolean }) {
               </td>
               <td className="text-mute">{m.warehouse.name}</td>
               <td className="w-0">
-                {manage && (
-                  <form action={deleteMovement}>
-                    <input type="hidden" name="id" value={m.id} />
-                    <button
-                      type="submit"
-                      aria-label="Supprimer ce mouvement"
-                      className={dangerButtonClass}
-                    >
-                      Supprimer
-                    </button>
-                  </form>
-                )}
+                {manage && <RemoveButton id={m.id} ariaLabel="Supprimer ce mouvement" />}
               </td>
-            </tr>
+            </Removable>
           ))}
         </Table>
       )}

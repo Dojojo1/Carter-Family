@@ -5,12 +5,13 @@ import { ActionForm } from '@/components/gestion/ActionForm';
 import { Badge, Empty, Field, Select, Stat, StatGrid, Table } from '@/components/gestion/bits';
 import { PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
-import { dangerButtonClass, inputClass } from '@/components/gestion/styles';
+import { inputClass } from '@/components/gestion/styles';
 import { dollars, LEDGER_LABELS, MONEY_LABELS } from '@/config/management-labels';
 import { launderingRate, summarize } from '@/server/accounting';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { formatDateTime, formatDay, toParisInput, weekRange, weekStart } from '@/server/week';
+import { Removable, RemoveButton } from '@/components/gestion/Removable';
 
 export const metadata: Metadata = { title: 'Comptabilité' };
 
@@ -210,7 +211,7 @@ export default async function AccountingPage() {
         ) : (
           <Table head={['Quand', 'Type', 'Libellé', 'Montant', 'Argent', '']} minWidth={680}>
             {recent.map((e) => (
-              <tr key={e.id}>
+              <Removable as="tr" action={deleteLedgerEntry} key={e.id}>
                 <td className="whitespace-nowrap tabular-nums text-mute">{formatDateTime(e.at)}</td>
                 <td>
                   <Badge
@@ -236,17 +237,8 @@ export default async function AccountingPage() {
                 <td className="text-mute">
                   {e.kind === 'LAUNDERING' ? 'Sale → propre' : MONEY_LABELS[e.money]}
                 </td>
-                <td className="w-0">
-                  {manage && !e.activityId && (
-                    <form action={deleteLedgerEntry}>
-                      <input type="hidden" name="id" value={e.id} />
-                      <button type="submit" className={dangerButtonClass}>
-                        Supprimer
-                      </button>
-                    </form>
-                  )}
-                </td>
-              </tr>
+                <td className="w-0">{manage && !e.activityId && <RemoveButton id={e.id} />}</td>
+              </Removable>
             ))}
           </Table>
         )}

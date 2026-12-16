@@ -12,10 +12,11 @@ import {
   MemberForm,
   ResetPasswordForm,
 } from '@/components/gestion/forms';
-import { dangerButtonClass, STATUS_DOT, STATUS_LABELS } from '@/components/gestion/styles';
+import { STATUS_DOT, STATUS_LABELS } from '@/components/gestion/styles';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { FoldPanel } from '@/components/gestion/bits';
+import { Removable, RemoveButton } from '@/components/gestion/Removable';
 
 export const metadata: Metadata = { title: 'Membres' };
 
@@ -88,7 +89,8 @@ export default async function MembersPage() {
         ) : (
           <ul className="flex flex-col gap-1">
             {members.map((m) => (
-              <li
+              <Removable
+                action={deleteMember}
                 key={m.id}
                 className="transition-[background-color] duration-150 hover:bg-line/50"
               >
@@ -146,14 +148,7 @@ export default async function MembersPage() {
                   )}
                   {editable &&
                     m.id !== account.memberId &&
-                    (!m.account?.isOwner || account.isOwner) && (
-                      <form action={deleteMember}>
-                        <input type="hidden" name="id" value={m.id} />
-                        <button type="submit" className={dangerButtonClass}>
-                          Supprimer
-                        </button>
-                      </form>
-                    )}
+                    (!m.account?.isOwner || account.isOwner) && <RemoveButton id={m.id} />}
                 </div>
                 {m.note && (
                   <p className="px-3 pb-3 pl-[4.25rem] text-pretty text-sm text-mute">{m.note}</p>
@@ -191,7 +186,7 @@ export default async function MembersPage() {
                     </div>
                   </details>
                 )}
-              </li>
+              </Removable>
             ))}
           </ul>
         )}
@@ -208,7 +203,8 @@ export default async function MembersPage() {
           </p>
           <ul>
             {orphans.map((a) => (
-              <li
+              <Removable
+                action={deleteAccount}
                 key={a.id}
                 className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line py-3 last:border-0"
               >
@@ -221,14 +217,9 @@ export default async function MembersPage() {
                 </p>
                 {(!a.isOwner || account.isOwner) && <ResetPasswordForm accountId={a.id} />}
                 {a.id !== account.id && (!a.isOwner || account.isOwner) && (
-                  <form action={deleteAccount}>
-                    <input type="hidden" name="id" value={a.id} />
-                    <button type="submit" className={dangerButtonClass}>
-                      Supprimer
-                    </button>
-                  </form>
+                  <RemoveButton id={a.id} />
                 )}
-              </li>
+              </Removable>
             ))}
           </ul>
         </Section>

@@ -13,17 +13,13 @@ import {
 } from '@/components/gestion/bits';
 import { PageClock, PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
-import {
-  dangerButtonClass,
-  fileInputClass,
-  inputClass,
-  textareaClass,
-} from '@/components/gestion/styles';
+import { fileInputClass, inputClass, textareaClass } from '@/components/gestion/styles';
 import { CONTRACT_STATUS_LABELS, dollars } from '@/config/management-labels';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { formatDay } from '@/server/week';
 import { imageUrl } from '@/utils/image-url';
+import { Removable, RemoveButton } from '@/components/gestion/Removable';
 
 export const metadata: Metadata = { title: 'Contrats' };
 
@@ -170,7 +166,8 @@ export default async function ContractsPage() {
         ) : (
           <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
             {contracts.map((c) => (
-              <li
+              <Removable
+                action={deleteContract}
                 key={c.id}
                 className="flex min-w-0 flex-col overflow-hidden rounded-[0.625rem] bg-white/[0.03] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]"
               >
@@ -243,16 +240,11 @@ export default async function ContractsPage() {
                           <ContractFields contract={c} members={memberOptions} />
                         </ActionForm>
                       </Disclosure>
-                      <form action={deleteContract}>
-                        <input type="hidden" name="id" value={c.id} />
-                        <button type="submit" className={dangerButtonClass}>
-                          Supprimer
-                        </button>
-                      </form>
+                      <RemoveButton id={c.id} />
                     </div>
                   )}
                 </div>
-              </li>
+              </Removable>
             ))}
           </ul>
         )}

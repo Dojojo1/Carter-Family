@@ -1,5 +1,14 @@
 # Historique
 
+## 2026-12-16 — Gestion plus réactive
+
+- Changement d'onglet : deux cadres vides qui scintillent s'affichent dès le clic si la page met
+  plus de 0,2 s à arriver (`gestion/(espace)/loading.tsx`), au lieu d'un écran qui ne bouge pas.
+- Suppressions immédiates : la ligne disparaît dès le clic, sans attendre le serveur, et revient
+  seule si la suppression échoue (`Removable` / `RemoveButton`, avec `useOptimistic`). Pour les
+  actions, l'agenda, la compta, les contrats, les mouvements, le catalogue, les coffres, les
+  avertissements, les membres et les anciens comptes.
+
 ## 2026-12-16 — Revue de qualité du code
 
 Sans changement visible, sauf la bordure des panneaux dépliants, désormais la même partout.

@@ -12,8 +12,9 @@ import { PageTitle } from './PageClock';
 import { PageHero } from './PageHero';
 import { Section } from './Panel';
 import { cn } from '@/utils/cn';
-import { dangerButtonClass, fileInputClass, STATUS_LABELS, textareaClass } from './styles';
+import { fileInputClass, STATUS_LABELS, textareaClass } from './styles';
 import { imageUrl } from '@/utils/image-url';
+import { Removable, RemoveButton } from '@/components/gestion/Removable';
 
 /** Avatar rond : photo du membre, sinon son initiale. */
 export function Avatar({
@@ -167,7 +168,8 @@ export async function PersonalSpace({
         ) : (
           <ul className="mb-6 flex flex-col gap-2">
             {member.warnings.map((w) => (
-              <li
+              <Removable
+                action={removeWarning}
                 key={w.id}
                 className="flex flex-wrap items-center gap-3 bg-ground/40 p-3 border border-line"
               >
@@ -180,15 +182,8 @@ export async function PersonalSpace({
                       : `par ${w.createdBy?.username ?? 'compte supprimé'}`}
                   </p>
                 </div>
-                {manageWarnings && (
-                  <form action={removeWarning}>
-                    <input type="hidden" name="id" value={w.id} />
-                    <button type="submit" className={dangerButtonClass}>
-                      Enlever
-                    </button>
-                  </form>
-                )}
-              </li>
+                {manageWarnings && <RemoveButton id={w.id} label="Enlever" />}
+              </Removable>
             ))}
           </ul>
         )}

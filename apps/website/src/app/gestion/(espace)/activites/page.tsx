@@ -4,11 +4,12 @@ import { Empty, Stat, StatGrid, SubNav } from '@/components/gestion/bits';
 import { NoteFlow } from '@/components/gestion/NoteFlow';
 import { PageTitle } from '@/components/gestion/PageClock';
 import { Section, frameClass } from '@/components/gestion/Panel';
-import { dangerButtonClass } from '@/components/gestion/styles';
+
 import { ACTIVITY_LABELS, count, dollars } from '@/config/management-labels';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { formatDateTime, weekRange } from '@/server/week';
+import { Removable, RemoveButton } from '@/components/gestion/Removable';
 
 export const metadata: Metadata = { title: 'Mes actions' };
 
@@ -84,7 +85,8 @@ export default async function MyActionsPage({
             .map((p) => p.member.rpName)
             .filter((n) => n !== a.createdBy?.member?.rpName);
           return (
-            <li
+            <Removable
+              action={deleteActivity}
               key={a.id}
               className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 border-b border-line py-4"
             >
@@ -115,16 +117,9 @@ export default async function MyActionsPage({
                     {dollars(a.amount)}
                   </span>
                 )}
-                {(a.createdById === account.id || canModerate) && (
-                  <form action={deleteActivity}>
-                    <input type="hidden" name="id" value={a.id} />
-                    <button type="submit" className={dangerButtonClass}>
-                      Supprimer
-                    </button>
-                  </form>
-                )}
+                {(a.createdById === account.id || canModerate) && <RemoveButton id={a.id} />}
               </div>
-            </li>
+            </Removable>
           );
         })}
       </ul>

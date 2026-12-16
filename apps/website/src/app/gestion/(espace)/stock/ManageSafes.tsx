@@ -1,9 +1,10 @@
 import { deleteWarehouse, saveWarehouse } from '@/app/gestion/stock-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import { Badge, Disclosure, Field, FoldPanel, Help, Select } from '@/components/gestion/bits';
-import { dangerButtonClass, fileInputClass, inputClass } from '@/components/gestion/styles';
+import { fileInputClass, inputClass } from '@/components/gestion/styles';
 import { CATEGORY_LABELS, WAREHOUSE_CATEGORIES } from '@/config/management-labels';
 import type { Warehouse } from '@/server/stock';
+import { Removable, RemoveButton } from '@/components/gestion/Removable';
 
 const categoryOptions = WAREHOUSE_CATEGORIES.map((key) => ({
   value: key,
@@ -29,7 +30,8 @@ export function ManageSafes({ warehouses }: { warehouses: Warehouse[] }) {
       </Help>
       <ul className="mb-6 flex flex-col gap-2">
         {warehouses.map((w) => (
-          <li
+          <Removable
+            action={deleteWarehouse}
             key={w.id}
             className="rounded-[0.625rem] bg-white/[0.03] p-2 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]"
           >
@@ -45,12 +47,7 @@ export function ManageSafes({ warehouses }: { warehouses: Warehouse[] }) {
               ) : (
                 <Badge>Pas de salon</Badge>
               )}
-              <form action={deleteWarehouse}>
-                <input type="hidden" name="id" value={w.id} />
-                <button type="submit" className={dangerButtonClass}>
-                  Supprimer
-                </button>
-              </form>
+              <RemoveButton id={w.id} />
             </div>
             <Disclosure summary="Modifier">
               <ActionForm action={saveWarehouse} submit="Enregistrer" reset={false} variant="ghost">
@@ -58,7 +55,7 @@ export function ManageSafes({ warehouses }: { warehouses: Warehouse[] }) {
                 <WarehouseFields warehouse={w} />
               </ActionForm>
             </Disclosure>
-          </li>
+          </Removable>
         ))}
       </ul>
       <ActionForm

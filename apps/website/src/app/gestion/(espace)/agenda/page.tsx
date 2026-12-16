@@ -5,11 +5,12 @@ import { ActionForm } from '@/components/gestion/ActionForm';
 import { Badge, Empty, Field, Help, Select } from '@/components/gestion/bits';
 import { PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
-import { dangerButtonClass, inputClass, textareaClass } from '@/components/gestion/styles';
+import { inputClass, textareaClass } from '@/components/gestion/styles';
 import { nextOccurrence, REMINDER_CHOICES } from '@/server/agenda';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { formatDateTime, hoursFromNow, toParisInput } from '@/server/week';
+import { Removable, RemoveButton } from '@/components/gestion/Removable';
 
 export const metadata: Metadata = { title: 'Agenda' };
 
@@ -43,7 +44,8 @@ export default async function AgendaPage() {
         ) : (
           <ul className="flex flex-col gap-2">
             {upcoming.map((e) => (
-              <li
+              <Removable
+                action={deleteEvent}
                 key={e.id}
                 className="flex flex-wrap items-start gap-4 bg-ground/40 p-4 border border-line"
               >
@@ -66,14 +68,9 @@ export default async function AgendaPage() {
                   </p>
                 </div>
                 {(e.ownerId === account.id || (e.scope === 'FAMILY' && familyAllowed)) && (
-                  <form action={deleteEvent}>
-                    <input type="hidden" name="id" value={e.id} />
-                    <button type="submit" className={dangerButtonClass}>
-                      Supprimer
-                    </button>
-                  </form>
+                  <RemoveButton id={e.id} />
                 )}
-              </li>
+              </Removable>
             ))}
           </ul>
         )}
