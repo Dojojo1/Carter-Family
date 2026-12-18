@@ -29,6 +29,17 @@ Sauvegarde ([ADR 0021](../../docs/decisions/0021-backup-to-github.md)) : chaque 
 GitHub privé à part. `BACKUP_GITHUB_REPO` = `propriétaire/nom` ; `BACKUP_GITHUB_TOKEN` = jeton
 « fine-grained » limité à ce dépôt, permission Contents en lecture et écriture. Restauration :
 cloner ce dépôt, puis `pnpm db:restore <dossier>` sur une base neuve (migrations appliquées).
+Restauration sans rien télécharger sur un PC : sur le serveur, un conteneur temporaire sur le
+réseau de la base (`docker run --rm -it --network coolify node:26.13.1-slim bash`), puis `git`, `pnpm`,
+clone du code et du dépôt de sauvegarde (le jeton sert de mot de passe), `DATABASE_URL` interne et
+`pnpm db:restore /save` ; `exit` efface tout. Faire la restauration **avant** d'ajouter les
+variables `BACKUP_…` (sinon une sauvegarde vide part au démarrage) et avant le premier démarrage du
+bot (il ajoute les membres, et une base qui en contient est refusée). Si la sauvegarde est plus
+ancienne que le code (« Schéma différent »), revenir au commit de sa dernière migration
+(`git checkout <commit>`, `pnpm install`, `prisma migrate reset --force`), restaurer, puis revenir
+sur `main` et lancer `prisma migrate deploy`.
+Health check de Coolify : le laisser désactivé. L'image du site ne contient ni `curl` ni `wget`, le
+contrôle échouerait toujours ; vérifier à la main `SITE_URL/api/ready`.
 Avant production : rollback, rotation des secrets, limites de ressources.
 Migrations : appliquées toutes seules au démarrage du site quand `DATABASE_URL` est présente
 (`prisma migrate deploy`, [ADR 0015](../../docs/decisions/0015-migrations-on-start.md)) ; une

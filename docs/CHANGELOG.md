@@ -1,5 +1,17 @@
 # Historique
 
+## 2026-12-18 — Nouveau serveur, transitions plus fluides
+
+- Redéploiement complet sur un nouveau VPS Coolify (l'ancien a été perdu) et restauration de la
+  sauvegarde du 2026-12-13 ; marche à suivre notée dans `infrastructure/coolify/README.md`.
+- Changement d'onglet : le squelette de chargement s'affiche dès le clic, au lieu de laisser l'écran
+  vide pendant 0,2 s entre l'ancienne page et la nouvelle.
+- Pistes néon : elles remplissent un emplacement rendu avec chaque cadre (`TraceSlot`) au lieu
+  d'ajouter un élément à la page. Ajouté avant que React ait activé la page, cet élément cassait son
+  hydratation : React jetait la page et la refaisait d'un coup au premier chargement.
+- Photo de fond de la gestion à la taille de l'écran (rognée sur les bords au besoin), sans la copie
+  floue des bords ([ADR 0020](decisions/0020-photo-bank.md)).
+
 ## 2026-12-16 — Gestion plus réactive
 
 - Changement d'onglet : deux cadres vides qui scintillent s'affichent dès le clic si la page met

@@ -19,7 +19,7 @@ function pick(count: number, [shown, previous]: [number, number]) {
 
 /**
  * Décor de la gestion (ADR 0020) : une photo de la banque, tirée au hasard à chaque page et fondue
- * * sur la précédente, montrée en entier (une copie floue remplit les bords) ; et les effets
+ * * sur la précédente, à la taille de l'écran (rognée sur les bords au besoin) ; et les effets
  * qui suivent la souris (lueur du fond, reflet du métal, bord doré des panneaux `.g-glass`).
  * `photos` arrive déjà mélangé du serveur : la première page montre la première.
  */
@@ -106,9 +106,7 @@ export function GestionAmbience({ photos }: { photos: string[] }) {
               )}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- photos déjà en WebP, servies telles quelles */}
-              <img src={src} alt="" decoding="async" className="g-fam-blur" />
-              {/* eslint-disable-next-line @next/next/no-img-element -- photos déjà en WebP, servies telles quelles */}
-              <img src={src} alt="" decoding="async" className="g-fam-photo" />
+              <img src={src} alt="" decoding="async" />
             </div>
           );
         })}

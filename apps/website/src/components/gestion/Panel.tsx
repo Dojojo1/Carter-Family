@@ -4,6 +4,7 @@ import { cn } from '@/utils/cn';
 import { backdropPhotos } from '@/server/photo-bank';
 import { GestionAmbience } from './GestionAmbience';
 import { PageClock } from './PageClock';
+import { TraceSlot } from './CircuitTraces';
 
 /**
  * Écran centré (connexion, mot de passe) : sur le marbre, une carte de verre avec le blason doré de
@@ -32,6 +33,7 @@ export async function AuthPanel({ title, children }: { title: string; children: 
             className="mx-auto mt-4 block h-px w-14 bg-gradient-to-r from-transparent via-or to-transparent"
           />
           <div className="mt-7">{children}</div>
+          <TraceSlot />
         </section>
         <p className="mt-7 text-center text-[0.68rem] uppercase tracking-[0.24em] text-mute">
           Réservé à la famille
@@ -88,6 +90,7 @@ export function Section({
         )}
       </div>
       <div className={cn('pt-6', fill && 'xl:min-h-0 xl:flex-1')}>{children}</div>
+      <TraceSlot />
     </section>
   );
 }

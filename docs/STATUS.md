@@ -56,13 +56,14 @@ Onglet Braquages : noter un braquage et récap de la semaine. Le Classement est 
 semaine passée, quotas par grade) ; l'accueil ne répète plus la comptabilité ni la liste des actions.
 En local, `GESTION_SANS_CONNEXION=1` ouvre la gestion sans connexion (jamais en production).
 Avertissement signalé au membre dans son salon perso, sinon en privé ([ADR 0024](decisions/0024-warning-notices.md)) ; photos de la vitrine modifiables dans Gestion → Photos ([ADR 0020](decisions/0020-photo-bank.md)).
-Bot connecté au serveur Discord de la famille (rôles, salons de coffres, registres, rattrapage au démarrage), déployé sur Coolify. Dépôt sur GitHub (`Dojojo1/Carter-Family`) ; site déployé par l'utilisateur sur Coolify.
+Bot connecté au serveur Discord de la famille (rôles, salons de coffres, registres, rattrapage au démarrage). Dépôt sur GitHub (`Dojojo1/Carter-Family`).
+Hébergement : l'ancien serveur a été perdu le 2026-12-18 ; site, base et bot redéployés par l'utilisateur sur un nouveau VPS Coolify, avec un vrai domaine en HTTPS. Données restaurées depuis la sauvegarde GitHub du 2026-12-13 (ce qui a été saisi du 13 au 18 est perdu).
 
-## Dernières vérifications (2026-12-16)
+## Dernières vérifications (2026-12-18)
 
-`pnpm build` 4/4, `typecheck` 6/6 (aussi sans cache), `lint` (+ frontières), `format:check`, `test`
-(108), `db:validate`, `check:structure` et `test:e2e` (3) : tous réussis. Les six vues de la page
-Stock vérifiées dans le navigateur après leur découpage ; envoi réel sur Discord non testé en local.
+`pnpm build` 4/4, `typecheck` 6/6, `lint` (+ frontières), `format:check`, `test` (108),
+`check:structure` et `test:e2e` (3) : tous réussis. Changement d'onglet et photo de fond vérifiés
+dans le navigateur en 1920 × 1080, sans erreur d'hydratation ; envoi réel sur Discord non testé en local.
 
 ## Limites connues
 
@@ -78,7 +79,6 @@ Stock vérifiées dans le navigateur après leur découpage ; envoi réel sur Di
   s'appliquent au démarrage du site ([ADR 0015](decisions/0015-migrations-on-start.md)).
 - Le jeton de sauvegarde expire (au plus un an) : Réglages affiche alors l'erreur, il faudra le refaire.
 - Base locale `prisma dev` : une seule connexion, donc arrêter le site avant `pnpm gestion:owner`.
-- HTTPS non valide sur l'adresse `sslip.io` : un vrai nom de domaine est nécessaire.
 - `next start` avertit à cause de `output: standalone` (fonctionne ; les images utilisent `server.js`).
 - Plugins d'`eslint-config-next` déclarés pour ESLint ≤ 9 (fonctionnent avec ESLint 10).
 - `@types/node` 25 pour le bot en attendant une mise à jour de discord.js ([ADR 0001](decisions/0001-typescript-library-checks.md)).

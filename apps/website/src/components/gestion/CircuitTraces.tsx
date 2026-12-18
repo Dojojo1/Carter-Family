@@ -27,7 +27,6 @@ const TRACED = '.g-traced, .g-side';
 // un tableau ou un graphique est un bloc entier : une piste entre ses colonnes le rend illisible
 const OBSTACLES =
   'table,[role="img"],img,svg:not(.g-trace-svg),input,select,textarea,button,canvas,video,summary';
-const NS = 'http://www.w3.org/2000/svg';
 const DIRS = [
   [1, 0],
   [-1, 0],
@@ -726,13 +725,8 @@ function draw(panel: HTMLElement, elapsed: number) {
   }
   const kept = side ? paths : thin(paths, target);
 
-  let svg = panel.querySelector<SVGSVGElement>(':scope > svg.g-trace-svg');
-  if (!svg) {
-    svg = document.createElementNS(NS, 'svg');
-    svg.classList.add('g-trace-svg');
-    svg.setAttribute('aria-hidden', 'true');
-    panel.append(svg);
-  }
+  const svg = panel.querySelector<SVGSVGElement>(':scope > svg.g-trace-svg');
+  if (!svg) return;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const id = (svg.dataset.id ||= String(++panelCount));
   const grad = (p: Trace, name: string, color: string) =>
@@ -776,6 +770,22 @@ function signature(panel: HTMLElement) {
     obstacles(panel)
       .map((o) => `${Math.round(o.x / 4)},${Math.round(o.y / 4)},${Math.round(o.w / 4)}`)
       .join(';')
+  );
+}
+
+/**
+ * Emplacement des pistes d'un cadre `.g-traced` ou `.g-side`, rendu par React avec le cadre : les
+ * pistes le remplissent sans ajouter d'élément. Un élément ajouté à la main dans une page pas
+ * encore activée par React casse son hydratation (React jette alors la page et la refait d'un coup).
+ */
+export function TraceSlot() {
+  return (
+    <svg
+      className="g-trace-svg"
+      aria-hidden
+      suppressHydrationWarning
+      dangerouslySetInnerHTML={{ __html: '' }}
+    />
   );
 }
 

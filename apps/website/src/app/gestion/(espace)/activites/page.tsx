@@ -3,6 +3,7 @@ import { deleteActivity } from '@/app/gestion/activity-actions';
 import { Empty, Stat, StatGrid, SubNav } from '@/components/gestion/bits';
 import { NoteFlow } from '@/components/gestion/NoteFlow';
 import { PageTitle } from '@/components/gestion/PageClock';
+import { TraceSlot } from '@/components/gestion/CircuitTraces';
 import { Section, frameClass } from '@/components/gestion/Panel';
 
 import { ACTIVITY_LABELS, count, dollars } from '@/config/management-labels';
@@ -159,6 +160,7 @@ export default async function MyActionsPage({
             ? list(family, 'Les autres membres n’ont encore rien noté.')
             : list(myWeek, 'Rien pour l’instant. Touche ce que tu as fait, plus haut.')}
         </div>
+        <TraceSlot />
       </div>
     </>
   );

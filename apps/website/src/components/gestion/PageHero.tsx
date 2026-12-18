@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/utils/cn';
+import { TraceSlot } from './CircuitTraces';
 import { ConsoleClock } from './ConsoleClock';
 
 /**
@@ -73,6 +74,7 @@ export function PageHero({
         )}
       </div>
       {aside}
+      <TraceSlot />
     </header>
   );
 }

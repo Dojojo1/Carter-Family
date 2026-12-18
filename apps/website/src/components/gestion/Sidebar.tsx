@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/utils/cn';
+import { TraceSlot } from './CircuitTraces';
 import { GestionAmbience } from './GestionAmbience';
 import { Icon, type IconName } from './Icon';
 
@@ -140,6 +141,7 @@ export function GestionShell({ links, username, role, logout, photos, children }
         <div className="mx-4 border-t border-white/10 px-1 py-4">
           <AccountMenu username={username} role={role} logout={logout} up />
         </div>
+        <TraceSlot />
       </aside>
 
       <div className="min-w-0">

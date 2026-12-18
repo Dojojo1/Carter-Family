@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { cn } from '@/utils/cn';
 import { PageClock } from './PageClock';
+import { TraceSlot } from './CircuitTraces';
 import { inputClass, labelClass } from './styles';
 
 /** Petits éléments partagés par les onglets de la gestion. */
@@ -225,6 +226,7 @@ export function FoldPanel({
         {summary}
       </summary>
       <div className="border-t border-white/10 p-5">{children}</div>
+      <TraceSlot />
     </details>
   );
 }

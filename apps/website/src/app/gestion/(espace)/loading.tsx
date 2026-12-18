@@ -2,8 +2,8 @@ import { cn } from '@/utils/cn';
 
 /**
  * Affiché dès le clic sur un onglet, le temps que le serveur prépare la page : deux cadres vides
- * à la place du contenu, sans pistes néon (elles se redessineraient à l'arrivée de la page). Il n'apparaît qu'après un court instant, pour ne pas clignoter quand la
- * page arrive vite.
+ * à la place du contenu, sans pistes néon (elles se redessineraient à l'arrivée de la page). Il apparaît tout de suite :
+ * l'écran ne reste jamais vide entre deux pages.
  */
 export default function Loading() {
   return (

@@ -26,7 +26,8 @@ propres photos et que la vitrine et la gestion piochent dans la même réserve.
   traversée tire alors au hasard parmi les photos choisies, et dans toute la banque tant qu'aucune
   ne l'est.
 - **Gestion** : en fond, une photo de la banque **au hasard à chaque page** (jamais deux fois la même
-  d'affilée), en couleur, montrée en entier ; une copie floue remplit les bords, fondu d'environ 1 s.
+  d'affilée), en couleur, à la taille de l'écran (rognée sur les bords au besoin, choisi le 2026-12-18 au
+  lieu de la photo entière bordée d'une copie floue), fondu d'environ 1 s.
 - **Accès** : `/api/images/[id]` reste réservé aux comptes connectés, sauf pour les images de la
   banque et des portraits, publiques puisque la vitrine les montre.
 
