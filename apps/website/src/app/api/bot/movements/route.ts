@@ -1,6 +1,7 @@
 import 'server-only';
 import { registreMovementSchema, type RegistreMovementResponse } from '@carter-family/contracts';
 import { handleBotRequest } from '@/server/bot-request';
+import { changed } from '@/server/live';
 import { recordRegistreMovement } from '@/server/stock';
 
 export const runtime = 'nodejs';
@@ -11,8 +12,10 @@ export async function POST(request: Request) {
   return handleBotRequest(
     request,
     registreMovementSchema,
-    async (movement, prisma): Promise<RegistreMovementResponse> => ({
-      status: await recordRegistreMovement(prisma, movement),
-    }),
+    async (movement, prisma): Promise<RegistreMovementResponse> => {
+      const status = await recordRegistreMovement(prisma, movement);
+      if (status === 'recorded') changed();
+      return { status };
+    },
   );
 }

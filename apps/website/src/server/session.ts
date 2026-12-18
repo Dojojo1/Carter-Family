@@ -68,6 +68,14 @@ function withGrade<T extends LoadedAccount>({ member, ...account }: T) {
 const skipLogin = () =>
   process.env.NODE_ENV !== 'production' && process.env.GESTION_SANS_CONNEXION === '1';
 
+/**
+ * Session signée et valide, sans relire la base : pour une requête fréquente et sans enjeu
+ * (`/api/live`, ADR 0025). Les droits, eux, se vérifient avec `currentAccount`.
+ */
+export async function hasSession() {
+  return skipLogin() || readSessionToken((await cookies()).get(COOKIE)?.value, secret()) !== null;
+}
+
 /** Compte connecté, relu en base à chaque requête : un changement de droits s'applique aussitôt. */
 export async function currentAccount() {
   const accountId = readSessionToken((await cookies()).get(COOKIE)?.value, secret());

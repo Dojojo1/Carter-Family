@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { changed } from '@/server/live';
 import { z } from 'zod';
 import type { FormState } from '@/app/gestion/form-state';
 import { isUniqueViolation } from '@/server/database-helpers';
@@ -70,7 +70,7 @@ export async function saveWeapon(_state: FormState, formData: FormData): Promise
     if (isUniqueViolation(error)) return { error: 'Une arme porte déjà ce numéro de série.' };
     throw error;
   }
-  revalidatePath('/gestion/armes');
+  changed('/gestion/armes');
   return { ok: true };
 }
 
@@ -79,5 +79,5 @@ export async function deleteWeapon(formData: FormData) {
   await requireDatabase().weapon.deleteMany({
     where: { id: idSchema.parse(field(formData, 'id')) },
   });
-  revalidatePath('/gestion/armes');
+  changed('/gestion/armes');
 }

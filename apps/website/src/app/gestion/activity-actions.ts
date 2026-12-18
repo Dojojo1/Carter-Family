@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { changed } from '@/server/live';
 import { z } from 'zod';
 import { ActivityKind, MoneyKind } from '@/server/database-helpers';
 import type { FormState } from '@/app/gestion/form-state';
@@ -134,7 +134,7 @@ export async function declareActivity(_state: FormState, formData: FormData): Pr
     },
     select: { id: true },
   });
-  revalidatePath('/gestion', 'layout');
+  changed('/gestion', 'layout');
   return { ok: true, id: created.id };
 }
 
@@ -149,5 +149,5 @@ export async function deleteActivity(formData: FormData) {
   if (!activity) return;
   if (activity.createdById !== account.id && !can(account, 'accounting.manage')) return;
   await prisma.activity.delete({ where: { id: activity.id } });
-  revalidatePath('/gestion', 'layout');
+  changed('/gestion', 'layout');
 }

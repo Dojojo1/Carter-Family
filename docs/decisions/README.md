@@ -26,3 +26,4 @@ Une fiche courte par choix structurant : contexte, décision, conséquences. Nom
 - [0022 — Annonces et rappels d'agenda postés par le bot](0022-agenda-notices.md)
 - [0023 — Bilan du dimanche posté par le bot](0023-sunday-report.md)
 - [0024 — Avertissement signalé au membre sur Discord](0024-warning-notices.md)
+- [0025 — Mises à jour en direct, version légère](0025-light-live-updates.md)

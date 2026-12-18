@@ -1,7 +1,7 @@
 'use server';
 
 import { discordSnowflakeSchema } from '@carter-family/contracts';
-import { revalidatePath } from 'next/cache';
+import { changed } from '@/server/live';
 import type { FormState } from '@/app/gestion/form-state';
 import { runBackup } from '@/server/backup-run';
 import { readBackupConfig } from '@/server/backup-github';
@@ -35,7 +35,7 @@ export async function saveSettings(_state: FormState, formData: FormData): Promi
       prisma.setting.upsert({ where: { key }, create: { key, value }, update: { value } }),
     ),
   );
-  revalidatePath('/gestion', 'layout');
+  changed('/gestion', 'layout');
   return { ok: true };
 }
 
@@ -46,6 +46,6 @@ export async function backupNow(): Promise<FormState> {
   const config = readBackupConfig(process.env);
   if (!config) return { error: 'Sauvegarde non configurée.' };
   const error = await runBackup(requireDatabase(), config);
-  revalidatePath('/gestion/reglages');
+  changed('/gestion/reglages');
   return error ? { error: `Échec : ${error}.` } : { ok: true };
 }

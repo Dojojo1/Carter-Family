@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { changed } from '@/server/live';
 import { z } from 'zod';
 import { MoneyKind } from '@/server/database-helpers';
 import type { FormState } from '@/app/gestion/form-state';
@@ -36,7 +36,7 @@ export async function addLedgerEntry(_state: FormState, formData: FormData): Pro
   await requireDatabase().ledgerEntry.create({
     data: { ...parsed.data, at, createdById: account.id },
   });
-  revalidatePath('/gestion', 'layout');
+  changed('/gestion', 'layout');
   return { ok: true };
 }
 
@@ -63,7 +63,7 @@ export async function addLaundering(_state: FormState, formData: FormData): Prom
       createdById: account.id,
     },
   });
-  revalidatePath('/gestion', 'layout');
+  changed('/gestion', 'layout');
   return { ok: true };
 }
 
@@ -73,5 +73,5 @@ export async function deleteLedgerEntry(formData: FormData) {
   await requireDatabase().ledgerEntry.deleteMany({
     where: { id: idSchema.parse(field(formData, 'id')), activityId: null },
   });
-  revalidatePath('/gestion', 'layout');
+  changed('/gestion', 'layout');
 }

@@ -1,7 +1,7 @@
 'use server';
 
 import { discordSnowflakeSchema } from '@carter-family/contracts';
-import { revalidatePath } from 'next/cache';
+import { changed } from '@/server/live';
 import { z } from 'zod';
 import type { FormState } from '@/app/gestion/form-state';
 import { isUniqueViolation } from '@/server/database-helpers';
@@ -26,7 +26,7 @@ export async function savePermissions(formData: FormData) {
       }),
     ),
   );
-  revalidatePath('/gestion', 'layout');
+  changed('/gestion', 'layout');
 }
 
 /** Quotas de la semaine par grade (0 = pas de quota). */
@@ -44,7 +44,7 @@ export async function saveQuotas(formData: FormData) {
       }),
     ),
   );
-  revalidatePath('/gestion', 'layout');
+  changed('/gestion', 'layout');
 }
 
 /** Les rôles Discord cochés deviennent des grades ; les décochés cessent de l'être. */
@@ -54,7 +54,7 @@ export async function saveGradeRoles(formData: FormData) {
     (v) => discordSnowflakeSchema.safeParse(v).success,
   );
   await chooseGradeRoles(requireDatabase(), roleIds);
-  revalidatePath('/gestion', 'layout');
+  changed('/gestion', 'layout');
 }
 
 export async function createGrade(_state: FormState, formData: FormData): Promise<FormState> {
@@ -71,7 +71,7 @@ export async function createGrade(_state: FormState, formData: FormData): Promis
     if (isUniqueViolation(error)) return { error: 'Ce grade existe déjà.' };
     throw error;
   }
-  revalidatePath('/gestion/conseil');
+  changed('/gestion/conseil');
   return { ok: true };
 }
 
@@ -86,7 +86,7 @@ export async function renameGrade(formData: FormData) {
       data: { name: name.data },
     })
     .catch(() => undefined);
-  revalidatePath('/gestion', 'layout');
+  changed('/gestion', 'layout');
 }
 
 export async function moveGrade(formData: FormData) {
@@ -106,11 +106,11 @@ export async function moveGrade(formData: FormData) {
     prisma.grade.update({ where: { id: a.id }, data: { rank: b.rank } }),
     prisma.grade.update({ where: { id: b.id }, data: { rank: a.rank } }),
   ]);
-  revalidatePath('/gestion', 'layout');
+  changed('/gestion', 'layout');
 }
 
 export async function deleteGrade(formData: FormData) {
   await requireAccount('permissions.manage');
   await requireDatabase().grade.delete({ where: { id: idSchema.parse(field(formData, 'id')) } });
-  revalidatePath('/gestion', 'layout');
+  changed('/gestion', 'layout');
 }

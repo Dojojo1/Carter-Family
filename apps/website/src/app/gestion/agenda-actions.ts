@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { changed } from '@/server/live';
 import { z } from 'zod';
 import type { FormState } from '@/app/gestion/form-state';
 import { REMINDER_CHOICES } from '@/server/agenda';
@@ -34,7 +34,7 @@ export async function createEvent(_state: FormState, formData: FormData): Promis
   const startsAt = fromParisInput(field(formData, 'startsAt'));
   if (!startsAt) return { error: 'Date invalide.' };
   await requireDatabase().event.create({ data: { ...parsed.data, startsAt, ownerId: account.id } });
-  revalidatePath('/gestion', 'layout');
+  changed('/gestion', 'layout');
   return { ok: true };
 }
 
@@ -51,5 +51,5 @@ export async function deleteEvent(formData: FormData) {
     event.ownerId === account.id || (event.scope === 'FAMILY' && can(account, 'agenda.family'));
   if (!allowed) return;
   await prisma.event.delete({ where: { id: event.id } });
-  revalidatePath('/gestion', 'layout');
+  changed('/gestion', 'layout');
 }

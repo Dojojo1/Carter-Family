@@ -3,7 +3,7 @@ import {
   discordRolesSyncRequestSchema,
   type DiscordRolesSyncResponse,
 } from '@carter-family/contracts';
-import { revalidatePath } from 'next/cache';
+import { changed } from '@/server/live';
 import { handleBotRequest } from '@/server/bot-request';
 import { syncDiscordRoles } from '@/server/discord-roles';
 
@@ -17,7 +17,7 @@ export async function PUT(request: Request) {
     discordRolesSyncRequestSchema,
     async ({ roles }, prisma): Promise<DiscordRolesSyncResponse> => {
       await syncDiscordRoles(prisma, roles);
-      revalidatePath('/gestion', 'layout');
+      changed('/gestion', 'layout');
       return { status: 'ok', roles: roles.length };
     },
   );

@@ -2,7 +2,7 @@
 
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { revalidatePath } from 'next/cache';
+import { changed } from '@/server/live';
 import { z } from 'zod';
 import type { FormState } from '@/app/gestion/form-state';
 import { isUniqueViolation } from '@/server/database-helpers';
@@ -16,8 +16,8 @@ const WEBP = 'image/webp';
 
 /** La vitrine et le fond de chaque page de la gestion piochent dans la banque. */
 function refresh() {
-  revalidatePath('/');
-  revalidatePath('/gestion', 'layout');
+  changed('/');
+  changed('/gestion', 'layout');
 }
 
 async function requirePhotos() {

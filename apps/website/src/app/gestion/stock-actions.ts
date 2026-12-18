@@ -1,7 +1,7 @@
 'use server';
 
 import { discordSnowflakeSchema } from '@carter-family/contracts';
-import { revalidatePath } from 'next/cache';
+import { changed } from '@/server/live';
 import { z } from 'zod';
 import { ItemCategory } from '@/server/database-helpers';
 import type { FormState } from '@/app/gestion/form-state';
@@ -21,7 +21,7 @@ import { findOrCreateItem, readStock } from '@/server/stock';
 import { fromParisInput } from '@/server/week';
 
 const done = (): FormState => {
-  revalidatePath('/gestion', 'layout');
+  changed('/gestion', 'layout');
   return { ok: true };
 };
 
@@ -66,7 +66,7 @@ export async function saveItem(_state: FormState, formData: FormData): Promise<F
 export async function deleteItem(formData: FormData) {
   await requireAccount('stock.manage');
   await requireDatabase().item.delete({ where: { id: idSchema.parse(field(formData, 'id')) } });
-  revalidatePath('/gestion', 'layout');
+  changed('/gestion', 'layout');
 }
 
 // ───────── Entrepôts ─────────
@@ -124,7 +124,7 @@ export async function deleteWarehouse(formData: FormData) {
     where: { id: idSchema.parse(field(formData, 'id')) },
   });
   if (removed.imageId) await prisma.image.delete({ where: { id: removed.imageId } });
-  revalidatePath('/gestion', 'layout');
+  changed('/gestion', 'layout');
 }
 
 /** Seuil d'alerte d'un objet, réglé directement depuis les alertes (vide = pas d'alerte). */
@@ -268,5 +268,5 @@ export async function recountWarehouse(_state: FormState, formData: FormData): P
 export async function deleteMovement(formData: FormData) {
   await requireAccount('stock.manage');
   await requireDatabase().movement.delete({ where: { id: idSchema.parse(field(formData, 'id')) } });
-  revalidatePath('/gestion', 'layout');
+  changed('/gestion', 'layout');
 }

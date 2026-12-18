@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { changed } from '@/server/live';
 import { z } from 'zod';
 import type { FormState } from '@/app/gestion/form-state';
 import { isUniqueViolation, MemberStatus } from '@/server/database-helpers';
@@ -46,7 +46,7 @@ export async function createMember(_state: FormState, formData: FormData): Promi
       });
       return createMemberLogin(tx, created);
     });
-    revalidatePath('/gestion', 'layout');
+    changed('/gestion', 'layout');
     return { password };
   } catch (error) {
     if (isUniqueViolation(error)) return { error: NAME_TAKEN };
@@ -73,7 +73,7 @@ export async function updateMember(_state: FormState, formData: FormData): Promi
     if (isUniqueViolation(error)) return { error: NAME_TAKEN };
     throw error;
   }
-  revalidatePath('/gestion', 'layout');
+  changed('/gestion', 'layout');
   return { ok: true };
 }
 
@@ -91,7 +91,7 @@ export async function deleteMember(formData: FormData) {
     if (account) await tx.account.delete({ where: { id: account.id } });
     await tx.member.delete({ where: { id: memberId } });
   });
-  revalidatePath('/gestion', 'layout');
+  changed('/gestion', 'layout');
 }
 
 /** Photo de profil : le membre lui-même, ou un compte qui modifie les membres. */
@@ -115,7 +115,7 @@ export async function uploadAvatar(_state: FormState, formData: FormData): Promi
     await tx.member.update({ where: { id: memberId }, data: { avatarId: image.id } });
     if (member.avatarId) await tx.image.delete({ where: { id: member.avatarId } });
   });
-  revalidatePath('/gestion', 'layout');
+  changed('/gestion', 'layout');
   return { ok: true };
 }
 
@@ -127,7 +127,7 @@ export async function addWarning(_state: FormState, formData: FormData): Promise
   await requireDatabase().warning.create({
     data: { memberId, reason: reason.data, createdById: account.id },
   });
-  revalidatePath('/gestion', 'layout');
+  changed('/gestion', 'layout');
   return { ok: true };
 }
 
@@ -135,5 +135,5 @@ export async function addWarning(_state: FormState, formData: FormData): Promise
 export async function removeWarning(formData: FormData) {
   await requireAccount('warnings.manage');
   await requireDatabase().warning.delete({ where: { id: idSchema.parse(field(formData, 'id')) } });
-  revalidatePath('/gestion', 'layout');
+  changed('/gestion', 'layout');
 }

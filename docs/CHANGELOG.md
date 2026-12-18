@@ -1,5 +1,13 @@
 # Historique
 
+## 2026-12-18 — Mises à jour en direct
+
+- Ce qu'un membre fait (stock, agenda, compta, membres…) ou ce que le bot enregistre apparaît tout
+  seul chez les autres en 5 s au plus, sans recharger la page ; un texte en cours de saisie reste en
+  place ([ADR 0025](decisions/0025-light-live-updates.md)).
+- Léger : chaque page demande un simple numéro toutes les 5 s (`GET /api/live`, sans lire la
+  base), et rien quand l'onglet est caché. `changed()` (`server/live.ts`) remplace `revalidatePath`.
+
 ## 2026-12-18 — Nouveau serveur, transitions plus fluides
 
 - Redéploiement complet sur un nouveau VPS Coolify (l'ancien a été perdu) et restauration de la

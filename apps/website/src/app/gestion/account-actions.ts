@@ -1,7 +1,7 @@
 'use server';
 
 import { discordSnowflakeSchema } from '@carter-family/contracts';
-import { revalidatePath } from 'next/cache';
+import { changed } from '@/server/live';
 import type { FormState } from '@/app/gestion/form-state';
 import { isUniqueViolation } from '@/server/database-helpers';
 import { field, idSchema } from '@/server/form-data';
@@ -82,7 +82,7 @@ export async function setDiscordUser(_state: FormState, formData: FormData): Pro
       return { error: 'Ce compte Discord est déjà relié à un autre membre.' };
     throw error;
   }
-  revalidatePath('/gestion/membres');
+  changed('/gestion/membres');
   return { ok: true };
 }
 
@@ -94,7 +94,7 @@ export async function setOwner(formData: FormData) {
   const isOwner = field(formData, 'owner') === 'on';
   if (accountId === viewer.id) return;
   await requireDatabase().account.update({ where: { id: accountId }, data: { isOwner } });
-  revalidatePath('/gestion', 'layout');
+  changed('/gestion', 'layout');
 }
 
 /** Supprime un ancien compte sans personnage. Jamais soi-même, ni un propriétaire protégé. */
@@ -110,5 +110,5 @@ export async function deleteAccount(formData: FormData) {
     if (!target || (await isProtectedOwner(tx, viewer, target))) return;
     await tx.account.delete({ where: { id: accountId } });
   });
-  revalidatePath('/gestion', 'layout');
+  changed('/gestion', 'layout');
 }

@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { changed } from '@/server/live';
 import { z } from 'zod';
 import type { FormState } from '@/app/gestion/form-state';
 import { amountSchema, field, firstIssue, idSchema, text } from '@/server/form-data';
@@ -56,7 +56,7 @@ export async function saveContract(_state: FormState, formData: FormData): Promi
     await tx.contract.update({ where: { id: saved.id }, data: { imageId: image.id } });
     if (saved.imageId) await tx.image.delete({ where: { id: saved.imageId } });
   });
-  revalidatePath('/gestion', 'layout');
+  changed('/gestion', 'layout');
   return { ok: true };
 }
 
@@ -68,5 +68,5 @@ export async function deleteContract(formData: FormData) {
     });
     if (removed.imageId) await tx.image.delete({ where: { id: removed.imageId } });
   });
-  revalidatePath('/gestion', 'layout');
+  changed('/gestion', 'layout');
 }

@@ -3,7 +3,7 @@ import {
   discordMembersSyncRequestSchema,
   type DiscordMembersSyncResponse,
 } from '@carter-family/contracts';
-import { revalidatePath } from 'next/cache';
+import { changed } from '@/server/live';
 import { handleBotRequest } from '@/server/bot-request';
 import { accessRoleId, syncDiscordMembers } from '@/server/discord-members';
 
@@ -20,7 +20,7 @@ export async function PUT(request: Request) {
     discordMembersSyncRequestSchema,
     async ({ members }, prisma): Promise<DiscordMembersSyncResponse> => {
       const summary = await syncDiscordMembers(prisma, members, accessRoleId(process.env));
-      revalidatePath('/gestion', 'layout');
+      changed('/gestion', 'layout');
       return { status: 'ok', ...summary };
     },
     MAX_MEMBERS_BYTES,

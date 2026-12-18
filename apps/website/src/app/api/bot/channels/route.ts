@@ -3,7 +3,7 @@ import {
   discordChannelsSyncRequestSchema,
   type DiscordChannelsSyncResponse,
 } from '@carter-family/contracts';
-import { revalidatePath } from 'next/cache';
+import { changed } from '@/server/live';
 import { handleBotRequest } from '@/server/bot-request';
 import { syncWarehouseChannels } from '@/server/stock';
 
@@ -17,7 +17,7 @@ export async function PUT(request: Request) {
     discordChannelsSyncRequestSchema,
     async ({ channels }, prisma): Promise<DiscordChannelsSyncResponse> => {
       const synced = await syncWarehouseChannels(prisma, channels);
-      revalidatePath('/gestion', 'layout');
+      changed('/gestion', 'layout');
       return { status: 'ok', ...synced };
     },
   );
