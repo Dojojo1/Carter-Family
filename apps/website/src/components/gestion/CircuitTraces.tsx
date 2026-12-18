@@ -794,6 +794,8 @@ export function CircuitTraces() {
     const seen = new WeakMap<HTMLElement, string>();
     // arrivée de chaque cadre : la pousse se mesure depuis là
     const born = new WeakMap<HTMLElement, number>();
+    // cadres en train de changer de largeur : retracés seulement à la fin du mouvement
+    const resizing = new Set<HTMLElement>();
     // cadres à revérifier ; null = tous (premier rendu, redimensionnement, éléments ajoutés)
     let dirty: Set<HTMLElement> | null = null;
     let timer = 0;
@@ -805,8 +807,8 @@ export function CircuitTraces() {
       timer = frame = 0;
       dirty = new Set();
       for (const panel of panels) {
-        // cadre masqué (barre latérale sur téléphone) ou retiré de la page : rien à tracer
-        if (!panel.isConnected || panel.clientWidth < 40) continue;
+        // cadre masqué ou retiré de la page, ou qui change de largeur : rien à tracer pour l'instant
+        if (!panel.isConnected || panel.clientWidth < 40 || resizing.has(panel)) continue;
         const sig = signature(panel);
         if (seen.get(panel) === sig) continue;
         seen.set(panel, sig);
@@ -845,17 +847,41 @@ export function CircuitTraces() {
       attributeFilter: ['open', 'class', 'hidden'],
     });
     addEventListener('resize', all);
-    // cadre qui change de largeur en douceur (barre latérale qui se déplie) : retracé à la fin
-    const resized = (e: TransitionEvent) => {
-      if (e.propertyName === 'width' && e.target instanceof HTMLElement && e.target.matches(TRACED))
-        schedule(e.target, true);
+    // cadre qui change de largeur en douceur (barre latérale qui se déplie) : ses pistes s'effacent
+    // pendant le mouvement, puis repoussent petit à petit à la nouvelle taille
+    const resizedPanel = (e: TransitionEvent) =>
+      e.propertyName === 'width' && e.target instanceof HTMLElement && e.target.matches(TRACED)
+        ? e.target
+        : null;
+    const resizeStart = (e: TransitionEvent) => {
+      const panel = resizedPanel(e);
+      if (!panel || resizing.has(panel)) return;
+      resizing.add(panel);
+      panel
+        .querySelector(':scope > svg.g-trace-svg')
+        ?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'forwards' });
     };
-    addEventListener('transitionend', resized);
+    const resizeEnd = (e: TransitionEvent) => {
+      const panel = resizedPanel(e);
+      if (!panel || !resizing.delete(panel)) return;
+      panel
+        .querySelector(':scope > svg.g-trace-svg')
+        ?.getAnimations()
+        .forEach((animation) => animation.cancel());
+      seen.delete(panel);
+      born.set(panel, performance.now());
+      schedule(panel, true);
+    };
+    addEventListener('transitionstart', resizeStart);
+    addEventListener('transitionend', resizeEnd);
+    addEventListener('transitioncancel', resizeEnd);
     schedule(undefined, true);
     return () => {
       mutations.disconnect();
       removeEventListener('resize', all);
-      removeEventListener('transitionend', resized);
+      removeEventListener('transitionstart', resizeStart);
+      removeEventListener('transitionend', resizeEnd);
+      removeEventListener('transitioncancel', resizeEnd);
       clearTimeout(timer);
       cancelAnimationFrame(frame);
     };

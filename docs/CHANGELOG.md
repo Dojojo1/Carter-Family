@@ -6,7 +6,8 @@
   repliée sur ses icônes, au lieu de devenir un bandeau en haut ; un bouton la déplie par-dessus
   la page. Elle se replie en changeant d'onglet, avec Échap ou en touchant la page. Grand écran :
   inchangé.
-- Pistes néon retracées à la fin d'un changement de largeur ; date de l'horloge masquée sur
+- Pistes néon de la barre : elles s'effacent pendant qu'elle se déplie ou se replie, puis
+  repoussent petit à petit à la nouvelle taille (plus de pistes étirées ni de saut) ; date de l'horloge masquée sur
   téléphone (l'heure reste), pour que rien ne dépasse.
 
 ## 2026-12-18 — Mises à jour en direct
