@@ -13,9 +13,9 @@ Plateforme de la famille Carter (GTA RP) : site vitrine, espace de gestion rése
 | ----- | --------------------------------------------------------------------------------------------------------- | --------------------------- |
 | 01    | Structure du monorepo                                                                                     | ✅                          |
 | 02    | Fondations techniques : site, API, bot hors ligne, auth Discord conditionnelle, Prisma sans modèle, tests | ✅                          |
-| 03    | Contenu, direction artistique, rôles et permissions, premières fonctionnalités                            | ⏳ en attente d'instruction |
-| 04    | Bot connecté, base PostgreSQL réelle                                                                      | —                           |
-| 05    | Déploiement GitHub → VPS (Coolify)                                                                        | —                           |
+| 03    | Contenu, direction artistique, rôles et permissions, premières fonctionnalités                            | ✅                          |
+| 04    | Bot connecté, base PostgreSQL réelle                                                                      | ✅                          |
+| 05    | Déploiement GitHub → VPS (Coolify)                                                                        | ✅ (nouveau VPS 2026-12-18) |
 
 Phase 03 commencée : site vitrine importé depuis `carter-family-showcase` (page `/`, photos dans
 `apps/website/public/images/carter`). Contenus marqués « à renseigner » à compléter.

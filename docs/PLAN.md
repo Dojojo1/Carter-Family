@@ -23,7 +23,7 @@ défaut) ; réglages du bot lus depuis le site.
    avertissement automatique si un quota n'est pas atteint.
 7. **Espace perso** (fait) — profil et photo, avertissements (compteur, retrait manuel), sa semaine, rappels. Privé sauf droit « Voir les espaces perso ».
 8. **Agenda** (fait) — rendez-vous perso ou famille, rappel réglable (1 h par défaut), répétition.
-9. **Réglages et site vitrine** (réglages faits ; photos du vitrine à faire) — photos du site, salons et webhooks des entrepôts, rôles, salons
+9. **Réglages et site vitrine** (fait) — photos du site, salons et webhooks des entrepôts, rôles, salons
    d'alerte, rappels, clôture de semaine.
 10. **Connexion Discord** — création automatique du membre (surnom du serveur, avatar), salon perso.
 11. **Bot** — lecture silencieuse des registres, alertes d'écart aux
