@@ -1,5 +1,14 @@
 # Historique
 
+## 2026-12-18 — Barre latérale repliable
+
+- Écran étroit (tablette, téléphone, fenêtre réduite) : la barre latérale reste sur le côté,
+  repliée sur ses icônes, au lieu de devenir un bandeau en haut ; un bouton la déplie par-dessus
+  la page. Elle se replie en changeant d'onglet, avec Échap ou en touchant la page. Grand écran :
+  inchangé.
+- Pistes néon retracées à la fin d'un changement de largeur ; date de l'horloge masquée sur
+  téléphone (l'heure reste), pour que rien ne dépasse.
+
 ## 2026-12-18 — Mises à jour en direct
 
 - Ce qu'un membre fait (stock, agenda, compta, membres…) ou ce que le bot enregistre apparaît tout

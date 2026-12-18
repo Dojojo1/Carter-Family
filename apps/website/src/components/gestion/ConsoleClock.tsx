@@ -41,7 +41,9 @@ export function ConsoleClock({ className }: { className?: string }) {
     >
       {now && (
         <>
-          <span className="text-[0.68rem] uppercase tracking-[0.18em]">{DAY.format(now)}</span>
+          <span className="text-[0.68rem] uppercase tracking-[0.18em] max-sm:hidden">
+            {DAY.format(now)}
+          </span>
           <span className="text-[1.25rem] tracking-[0.06em] text-ink">{TIME.format(now)}</span>
         </>
       )}

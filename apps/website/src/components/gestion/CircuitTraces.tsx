@@ -845,10 +845,17 @@ export function CircuitTraces() {
       attributeFilter: ['open', 'class', 'hidden'],
     });
     addEventListener('resize', all);
+    // cadre qui change de largeur en douceur (barre latérale qui se déplie) : retracé à la fin
+    const resized = (e: TransitionEvent) => {
+      if (e.propertyName === 'width' && e.target instanceof HTMLElement && e.target.matches(TRACED))
+        schedule(e.target, true);
+    };
+    addEventListener('transitionend', resized);
     schedule(undefined, true);
     return () => {
       mutations.disconnect();
       removeEventListener('resize', all);
+      removeEventListener('transitionend', resized);
       clearTimeout(timer);
       cancelAnimationFrame(frame);
     };

@@ -81,7 +81,7 @@ export function Section({
           {title}
         </h2>
         {(action || clock) && (
-          <div className="flex items-baseline gap-6">
+          <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
             {action && (
               <div className="text-[0.72rem] uppercase tracking-[0.18em] text-mute">{action}</div>
             )}

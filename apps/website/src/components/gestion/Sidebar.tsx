@@ -25,72 +25,57 @@ export function isActive(pathname: string, href: string) {
   return href === '/gestion' ? pathname === href : pathname.startsWith(href);
 }
 
-/** Couronne au trait, reprise du blason de la famille. */
-function Crown({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 30 22"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.2"
-      strokeLinejoin="round"
-      aria-hidden
-      className={className}
-    >
-      <path d="M2 19 L4 6 L10 11.5 L15 2 L20 11.5 L26 6 L28 19 Z" />
-      <path d="M3 19 H27" />
-    </svg>
-  );
-}
-
-/** Nom de la famille : couronne, « CARTER » espacé, « family » en italique. */
-export function Wordmark({ size = 'md' }: { size?: 'md' | 'lg' }) {
-  return (
-    <span className="flex items-center gap-3 whitespace-nowrap text-or">
-      <Crown className={size === 'lg' ? 'h-6 w-8' : 'h-5 w-7'} />
-      <span
-        className={cn(
-          'g-metal font-didone tracking-[0.42em]',
-          size === 'lg' ? 'text-[1.9rem]' : 'text-[1.35rem]',
-        )}
-      >
-        CARTER
-      </span>
-      <span
-        className={cn(
-          'g-gold -ml-1.5 font-didone italic',
-          size === 'lg' ? 'text-xl' : 'text-[1.05rem]',
-        )}
-      >
-        family
-      </span>
-    </span>
-  );
-}
-
 /**
- * Coque de la gestion. Ordinateur : barre latérale fixe (nom, onglets, compte en bas).
- * Téléphone : barre du haut avec le nom et le compte, puis la rangée d'onglets défilante.
+ * Coque de la gestion : barre latérale à gauche (logo, onglets, compte en bas). Grand écran :
+ * dépliée. Écran plus étroit : repliée sur ses icônes, un bouton la déplie par-dessus la page ;
+ * elle se replie en changeant d'onglet, avec Échap ou en touchant la page.
  */
 export function GestionShell({ links, username, role, logout, photos, children }: Props) {
   const pathname = usePathname();
-  const strip = useRef<HTMLUListElement>(null);
+  // ouverte pour une page donnée : changer d'onglet la replie d'elle-même
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === pathname;
+  const setOpen = (next: boolean) => setOpenOn(next ? pathname : null);
+  // repliée sur écran étroit : les textes passent en lecture d'écran seulement
+  const folded = !open && 'max-lg:sr-only';
 
-  // Sur téléphone, l'onglet actif est ramené dans la zone visible de la rangée.
   useEffect(() => {
-    strip.current
-      ?.querySelector('[aria-current="page"]')
-      ?.scrollIntoView({ block: 'nearest', inline: 'center' });
-  }, [pathname]);
+    if (!open) return;
+    const close = (e: KeyboardEvent) => e.key === 'Escape' && setOpenOn(null);
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [open]);
 
   return (
-    <div className="gestion-root min-h-dvh antialiased lg:grid lg:grid-cols-[18.75rem_minmax(0,1fr)]">
+    <div className="gestion-root grid min-h-dvh grid-cols-[4.5rem_minmax(0,1fr)] antialiased lg:grid-cols-[18.75rem_minmax(0,1fr)]">
       <GestionAmbience photos={photos} />
-      <aside className="g-side sticky top-0 hidden h-dvh flex-col bg-[rgba(16,15,17,0.52)] backdrop-blur-[1.375rem] backdrop-saturate-[1.4] lg:flex">
+      {open && (
+        <button
+          type="button"
+          aria-label="Replier le menu"
+          onClick={() => setOpen(false)}
+          className="fixed inset-0 z-30 bg-black/50 lg:hidden"
+        />
+      )}
+      <aside
+        className={cn(
+          'g-side sticky top-0 z-40 flex h-dvh flex-col bg-[rgba(16,15,17,0.52)] backdrop-blur-[1.375rem] backdrop-saturate-[1.4] transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:w-auto',
+          open ? 'w-[18.75rem] bg-[rgba(16,15,17,0.88)]' : 'w-[4.5rem]',
+        )}
+      >
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+          aria-label={open ? 'Replier le menu' : 'Déplier le menu'}
+          className="mx-auto mt-4 grid size-11 shrink-0 place-items-center rounded-[0.625rem] text-mute transition-[color,background-color] duration-200 hover:bg-white/[0.06] hover:text-ink lg:hidden"
+        >
+          <Icon name={open ? 'close' : 'menu'} className="size-5" />
+        </button>
         <Link
           href="/gestion"
           aria-label="Carter Family, accueil de la gestion"
-          className="block px-6 pb-8 pt-7"
+          className={cn('block px-6 pb-8 pt-7', !open && 'max-lg:hidden')}
         >
           <Image
             src="/images/gestion/logo.webp"
@@ -103,7 +88,10 @@ export function GestionShell({ links, username, role, logout, photos, children }
         </Link>
         <nav
           aria-label="Gestion"
-          className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 [scrollbar-width:none]"
+          className={cn(
+            'min-h-0 flex-1 overflow-y-auto pb-4 [scrollbar-width:none]',
+            open ? 'px-4' : 'px-3 max-lg:pt-3 lg:px-4',
+          )}
         >
           <ul className="flex flex-col gap-0.5">
             {links.map((link) => {
@@ -112,9 +100,11 @@ export function GestionShell({ links, username, role, logout, photos, children }
                 <li key={link.href}>
                   <Link
                     href={link.href}
+                    title={link.label}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'flex h-11 items-center gap-3.5 rounded-[0.625rem] px-4 text-[0.95rem] transition-[color,background-color,box-shadow] duration-200',
+                      'relative flex h-11 items-center gap-3.5 rounded-[0.625rem] px-4 text-[0.95rem] transition-[color,background-color,box-shadow] duration-200',
+                      !open && 'max-lg:justify-center max-lg:px-0',
                       active
                         ? 'bg-white/[0.07] text-ink shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]'
                         : 'text-[#b6b0a8] hover:bg-white/[0.04] hover:text-ink',
@@ -124,10 +114,18 @@ export function GestionShell({ links, username, role, logout, photos, children }
                       name={link.icon}
                       className={cn('size-[1.125rem] shrink-0', active && 'text-or')}
                     />
-                    <span className="truncate">{link.label}</span>
-                    {active && !link.count ? <span aria-hidden className="g-led ml-auto" /> : null}
+                    <span className={cn('truncate', folded)}>{link.label}</span>
+                    {active && !link.count ? (
+                      <span aria-hidden className={cn('g-led ml-auto', !open && 'max-lg:hidden')} />
+                    ) : null}
                     {link.count ? (
-                      <span className="ml-auto font-didone text-[1rem] text-danger">
+                      <span
+                        className={cn(
+                          'ml-auto font-didone text-[1rem] text-danger',
+                          !open &&
+                            'max-lg:absolute max-lg:right-1.5 max-lg:top-1 max-lg:text-[0.75rem]',
+                        )}
+                      >
                         {link.count}
                         <span className="sr-only"> à traiter</span>
                       </span>
@@ -138,57 +136,20 @@ export function GestionShell({ links, username, role, logout, photos, children }
             })}
           </ul>
         </nav>
-        <div className="mx-4 border-t border-white/10 px-1 py-4">
-          <AccountMenu username={username} role={role} logout={logout} up />
+        <div
+          className={cn(
+            'mx-4 border-t border-white/10 px-1 py-4',
+            !open && 'max-lg:mx-3 max-lg:px-0',
+          )}
+        >
+          <AccountMenu username={username} role={role} logout={logout} up folded={!open} />
         </div>
         <TraceSlot />
       </aside>
 
-      <div className="min-w-0">
-        <header className="g-glass relative border-b border-line lg:hidden">
-          <div className="flex h-[4.5rem] items-center justify-between gap-4 px-5 sm:px-8">
-            <Link href="/gestion" aria-label="Carter Family, accueil de la gestion">
-              <Wordmark />
-            </Link>
-            <AccountMenu username={username} role={role} logout={logout} />
-          </div>
-          <nav aria-label="Gestion" className="px-5 sm:px-8">
-            <ul
-              ref={strip}
-              className="-mb-px flex gap-7 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
-              {links.map((link) => {
-                const active = isActive(pathname, link.href);
-                return (
-                  <li key={link.href} className="shrink-0">
-                    <Link
-                      href={link.href}
-                      aria-current={active ? 'page' : undefined}
-                      className={cn(
-                        'relative flex h-12 items-center gap-1.5 border-b text-[0.74rem] uppercase tracking-[0.16em] transition-[color,border-color] duration-200',
-                        active
-                          ? 'border-or text-or'
-                          : 'border-transparent text-mute hover:text-ink',
-                      )}
-                    >
-                      {link.label}
-                      {link.count ? (
-                        <span className="-mt-2 text-[0.68rem] font-semibold text-danger">
-                          {link.count}
-                          <span className="sr-only"> à traiter</span>
-                        </span>
-                      ) : null}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-        </header>
-        <main className="mx-auto flex max-w-[102.5rem] flex-col gap-5 px-4 pb-6 pt-4 sm:px-6 lg:min-h-dvh lg:px-8 lg:pt-5">
-          {children}
-        </main>
-      </div>
+      <main className="mx-auto flex min-h-dvh w-full min-w-0 max-w-[102.5rem] flex-col gap-5 px-4 pb-6 pt-4 sm:px-6 lg:px-8 lg:pt-5">
+        {children}
+      </main>
     </div>
   );
 }
@@ -198,7 +159,12 @@ export function AccountMenu({
   role,
   logout,
   up = false,
-}: Omit<Props, 'links' | 'children' | 'photos'> & { up?: boolean }) {
+  folded = false,
+}: Omit<Props, 'links' | 'children' | 'photos'> & {
+  up?: boolean;
+  /** Barre latérale repliée sur écran étroit : seulement l'initiale. */
+  folded?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -232,13 +198,18 @@ export function AccountMenu({
         className={cn(
           'flex items-center gap-3 py-2 text-[0.85rem] transition-[opacity] duration-150 hover:opacity-80',
           up && 'w-full',
+          folded && 'max-lg:justify-center',
         )}
       >
         <span className="grid size-9 shrink-0 place-items-center rounded-full border border-line font-didone text-base uppercase">
           {username.slice(0, 1)}
         </span>
         <span
-          className={cn('hidden min-w-0 text-left sm:block', up ? 'truncate' : 'whitespace-nowrap')}
+          className={cn(
+            'hidden min-w-0 text-left sm:block',
+            up ? 'truncate' : 'whitespace-nowrap',
+            folded && 'max-lg:hidden',
+          )}
         >
           {username} <span className="text-mute">· {role}</span>
         </span>
@@ -247,6 +218,7 @@ export function AccountMenu({
           className={cn(
             'size-4 shrink-0 text-mute transition-transform duration-200',
             up && 'ml-auto',
+            folded && 'max-lg:hidden',
             open !== up && 'rotate-180',
           )}
         />
