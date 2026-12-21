@@ -59,6 +59,7 @@ Avertissement signalé au membre dans son salon perso, sinon en privé ([ADR 002
 Bot connecté au serveur Discord de la famille (rôles, salons de coffres, registres, rattrapage au démarrage). Dépôt sur GitHub (`Dojojo1/Carter-Family`).
 Hébergement : l'ancien serveur a été perdu le 2026-12-18 ; site, base et bot redéployés par l'utilisateur sur un nouveau VPS Coolify, avec un vrai domaine en HTTPS. Données restaurées depuis la sauvegarde GitHub du 2026-12-13 (ce qui a été saisi du 13 au 18 est perdu).
 
+Les propriétaires peuvent noter des actions pour un membre ([ADR 0026](decisions/0026-owner-notes-for-members.md)).
 Mises à jour en direct, version légère : les pages de la gestion se mettent à jour toutes seules ([ADR 0025](decisions/0025-light-live-updates.md)).
 
 ## Dernières vérifications (2026-12-18)

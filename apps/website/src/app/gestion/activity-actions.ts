@@ -1,11 +1,14 @@
 'use server';
 
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
 import { changed } from '@/server/live';
 import { z } from 'zod';
 import { ActivityKind, MoneyKind } from '@/server/database-helpers';
 import type { FormState } from '@/app/gestion/form-state';
 import { ACTIVITY_LABELS, HEIST_MAX_PEOPLE } from '@/config/management-labels';
 import { amountSchema, field, fields, firstIssue, idSchema, text } from '@/server/form-data';
+import { NOTING_FOR_COOKIE, NOTING_FOR_SECONDS, notingFor } from '@/server/noting-for';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { fromParisInput } from '@/server/week';
@@ -71,16 +74,15 @@ export async function declareActivity(_state: FormState, formData: FormData): Pr
   if (at.getTime() > Date.now() + 3600 * 1000) return { error: 'La date est dans le futur.' };
 
   const prisma = requireDatabase();
-  // Le membre qui note fait partie de l'action ; les objets sans membre sont les siens.
+  // Le membre qui a fait l'action en fait partie (celui qui note, ou celui pour qui un
+  // propriétaire note, ADR 0026) ; les objets sans membre sont les siens.
+  const doerId = (await notingFor(prisma, account))?.id ?? account.memberId;
   const participantIds = [
-    ...new Set([
-      ...(account.memberId ? [account.memberId] : []),
-      ...fields(formData, 'participants'),
-    ]),
+    ...new Set([...(doerId ? [doerId] : []), ...fields(formData, 'participants')]),
   ].slice(0, 50);
   const read = readLines(formData);
   if ('error' in read) return { error: read.error };
-  const lines = read.lines.map((l) => ({ ...l, memberId: l.memberId ?? account.memberId ?? null }));
+  const lines = read.lines.map((l) => ({ ...l, memberId: l.memberId ?? doerId ?? null }));
   // Toutes les références doivent exister : jamais d'identifiant venu du navigateur sans contrôle.
   const [members, items] = await Promise.all([
     prisma.member.findMany({
@@ -150,4 +152,27 @@ export async function deleteActivity(formData: FormData) {
   if (activity.createdById !== account.id && !can(account, 'accounting.manage')) return;
   await prisma.activity.delete({ where: { id: activity.id } });
   changed('/gestion', 'layout');
+}
+
+/**
+ * Propriétaires (ADR 0026) : choisir pour qui noter les actions, ou revenir à soi (membre vide).
+ * Le choix reste actif 12 h ; on revient ensuite sur Mes actions ou Braquages.
+ */
+export async function chooseNotingFor(formData: FormData) {
+  const account = await requireAccount();
+  if (!account.isOwner) return;
+  const member = idSchema.safeParse(field(formData, 'member'));
+  const jar = await cookies();
+  const self = field(formData, 'self') === '1' || !member.success;
+  if (self || member.data === account.memberId)
+    jar.delete({ name: NOTING_FOR_COOKIE, path: '/gestion' });
+  else
+    jar.set(NOTING_FOR_COOKIE, member.data, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      path: '/gestion',
+      maxAge: NOTING_FOR_SECONDS,
+    });
+  redirect(field(formData, 'to') === 'braquages' ? '/gestion/braquages' : '/gestion/activites');
 }

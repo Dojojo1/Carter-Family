@@ -1,5 +1,13 @@
 # Historique
 
+## 2026-12-22 — Noter pour un membre
+
+- Propriétaires : « Je note pour… » en haut de Mes actions et de Braquages, et un bouton « Noter
+  pour … » sur chaque membre. Le choix reste actif (12 h) : toutes les actions notées ensuite
+  comptent pour ce membre, sa semaine est affichée, un bandeau doré le rappelle et « Revenir à moi »
+  l'arrête ([ADR 0026](decisions/0026-owner-notes-for-members.md)).
+- Liste des actions : au nom du membre qui l'a faite (plus celui qui l'a saisie).
+
 ## 2026-12-18 — Barre latérale repliable
 
 - Écran étroit (tablette, téléphone, fenêtre réduite) : la barre latérale reste sur le côté,

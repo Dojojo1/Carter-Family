@@ -1,3 +1,4 @@
+import { NoteForButton } from './NotingFor';
 import Image from 'next/image';
 import { addWarning, removeWarning, uploadAvatar } from '@/app/gestion/member-actions';
 import { count, dollars } from '@/config/management-labels';
@@ -100,6 +101,11 @@ export async function PersonalSpace({
         <PageHero title={member.rpName} showTitle>
           {member.grade?.name ?? 'Sans grade'} · {STATUS_LABELS[member.status]} · arrivé le{' '}
           {formatDay(member.joinedAt)}
+          {viewer.isOwner && member.status !== 'LEFT' && (
+            <span className="mt-3 block">
+              <NoteForButton memberId={member.id} name={member.rpName} />
+            </span>
+          )}
         </PageHero>
       )}
 

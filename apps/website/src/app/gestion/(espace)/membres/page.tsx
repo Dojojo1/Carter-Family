@@ -17,6 +17,7 @@ import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { FoldPanel } from '@/components/gestion/bits';
 import { Removable, RemoveButton } from '@/components/gestion/Removable';
+import { NoteForButton } from '@/components/gestion/NotingFor';
 
 export const metadata: Metadata = { title: 'Membres' };
 
@@ -141,6 +142,9 @@ export default async function MembersPage() {
                       )}
                     </p>
                   </div>
+                  {account.isOwner && m.id !== account.memberId && m.status !== 'LEFT' && (
+                    <NoteForButton memberId={m.id} name={m.rpName} />
+                  )}
                   {m.account?.isOwner && (
                     <span className="text-[0.66rem] uppercase tracking-[0.18em] text-accent">
                       Propriétaire
