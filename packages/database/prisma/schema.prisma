@@ -291,6 +291,8 @@ model LedgerEntry {
   money       MoneyKind  @default(DIRTY)
   /// Blanchiment : argent propre reçu.
   cleanAmount Int?
+  /// Blanchiment en cours : le sale est parti, le propre n'est pas encore revenu.
+  pending     Boolean    @default(false)
   activityId  String?    @unique
   activity    Activity?  @relation(fields: [activityId], references: [id], onDelete: Cascade)
   createdById String?

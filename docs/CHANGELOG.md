@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-12-22 — Blanchiment au taux, en cours puis validé
+
+- Blanchiment : on note l'argent sale donné et le taux rendu (%) ; l'argent propre se calcule et
+  s'affiche tout seul ([ADR 0029](decisions/0029-pending-laundering.md)).
+- Sans « Déjà reçu », le blanchiment est « En cours » : l'argent sale sort de la caisse, l'argent
+  propre n'entre qu'avec « Valider » (et le coût compte alors en sortie).
+
 ## 2026-12-22 — Comptabilité en sous-onglets
 
 - Comptabilité découpée en quatre sous-onglets : Résumé (chiffres de la semaine, caisse et

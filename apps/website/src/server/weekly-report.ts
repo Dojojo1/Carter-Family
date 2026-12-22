@@ -25,7 +25,7 @@ async function loadReportData(
     prisma.activity.count({ where: { kind: 'HEIST', at: { gte: week.start, lt: week.end } } }),
     prisma.ledgerEntry.findMany({
       where: { at: { gte: week.start, lt: week.end } },
-      select: { kind: true, money: true, amount: true, cleanAmount: true },
+      select: { kind: true, money: true, amount: true, cleanAmount: true, pending: true },
     }),
     prisma.item.findMany({ orderBy: { name: 'asc' } }),
     readStock(prisma),

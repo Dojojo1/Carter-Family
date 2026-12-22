@@ -3,11 +3,13 @@ type Entry = {
   money: 'CLEAN' | 'DIRTY';
   amount: number;
   cleanAmount: number | null;
+  pending: boolean;
 };
 
 /**
  * Totaux d'une liste d'écritures. Un blanchiment n'est ni une entrée ni une sortie : il change de
- * l'argent sale en propre ; la différence est son coût, comptée en sortie.
+ * l'argent sale en propre ; la différence est son coût, comptée en sortie. En cours, seul le sale
+ * est parti : le propre et le coût comptent à la validation.
  */
 export function summarize(entries: Entry[]) {
   let income = 0;
@@ -23,6 +25,8 @@ export function summarize(entries: Entry[]) {
       expense += e.amount;
       if (e.money === 'CLEAN') clean -= e.amount;
       else dirty -= e.amount;
+    } else if (e.pending) {
+      dirty -= e.amount;
     } else {
       const received = e.cleanAmount ?? 0;
       dirty -= e.amount;

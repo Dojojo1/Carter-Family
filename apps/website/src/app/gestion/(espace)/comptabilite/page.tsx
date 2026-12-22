@@ -1,5 +1,11 @@
 import type { Metadata } from 'next';
-import { addLaundering, addLedgerEntry, deleteLedgerEntry } from '@/app/gestion/accounting-actions';
+import {
+  addLaundering,
+  addLedgerEntry,
+  deleteLedgerEntry,
+  validateLaundering,
+} from '@/app/gestion/accounting-actions';
+import { LaunderingFields } from '@/components/gestion/LaunderingFields';
 import { DateTimeField } from '@/components/gestion/DateTimeField';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import {
@@ -14,7 +20,7 @@ import {
 } from '@/components/gestion/bits';
 import { PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
-import { inputClass } from '@/components/gestion/styles';
+import { inputClass, linkClass } from '@/components/gestion/styles';
 import { dollars, LEDGER_LABELS, MONEY_LABELS } from '@/config/management-labels';
 import { launderingRate, summarize } from '@/server/accounting';
 import { can } from '@/server/permissions';
@@ -48,6 +54,7 @@ type Entry = {
   money: 'CLEAN' | 'DIRTY';
   amount: number;
   cleanAmount: number | null;
+  pending: boolean;
   label: string;
   at: Date;
   activityId: string | null;
@@ -64,12 +71,17 @@ function EntryTable({ entries, manage }: { entries: Entry[]; manage: boolean }) 
             <Badge tone={e.kind === 'INCOME' ? 'ok' : e.kind === 'EXPENSE' ? 'urgent' : 'gold'}>
               {LEDGER_LABELS[e.kind]}
             </Badge>
+            {e.pending && (
+              <span className="mt-1 block text-xs uppercase tracking-[0.18em] text-or">
+                En cours
+              </span>
+            )}
           </td>
           <td>
             {e.label}
             <span className="block text-xs text-mute">
               {e.kind === 'LAUNDERING' &&
-                `${dollars(e.cleanAmount ?? 0)} propre reçu · taux ${launderingRate(e.amount, e.cleanAmount ?? 0)} % · `}
+                `${dollars(e.cleanAmount ?? 0)} propre ${e.pending ? 'attendu' : 'reçu'} · taux ${launderingRate(e.amount, e.cleanAmount ?? 0)} % · `}
               {e.activityId
                 ? 'Depuis une activité'
                 : `Par ${e.createdBy?.username ?? 'compte supprimé'}`}
@@ -82,7 +94,21 @@ function EntryTable({ entries, manage }: { entries: Entry[]; manage: boolean }) 
           <td className="text-mute">
             {e.kind === 'LAUNDERING' ? 'Sale → propre' : MONEY_LABELS[e.money]}
           </td>
-          <td className="w-0">{manage && !e.activityId && <RemoveButton id={e.id} />}</td>
+          <td className="w-0">
+            {manage && (
+              <div className="flex items-center justify-end gap-6">
+                {e.pending && (
+                  <form action={validateLaundering}>
+                    <input type="hidden" name="id" value={e.id} />
+                    <button type="submit" className={linkClass}>
+                      Valider
+                    </button>
+                  </form>
+                )}
+                {!e.activityId && <RemoveButton id={e.id} />}
+              </div>
+            )}
+          </td>
         </Removable>
       ))}
     </Table>
@@ -104,7 +130,7 @@ export default async function AccountingPage({
 
   const [all, recent] = await Promise.all([
     prisma.ledgerEntry.findMany({
-      select: { kind: true, money: true, amount: true, cleanAmount: true, at: true },
+      select: { kind: true, money: true, amount: true, cleanAmount: true, pending: true, at: true },
     }),
     prisma.ledgerEntry.findMany({
       where: { at: { gte: historyStart } },
@@ -279,18 +305,7 @@ export default async function AccountingPage({
                 success="Blanchiment ajouté."
               >
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="Argent sale donné ($)">
-                    <input name="amount" type="number" min={1} required className={inputClass} />
-                  </Field>
-                  <Field label="Argent propre reçu ($)">
-                    <input
-                      name="cleanAmount"
-                      type="number"
-                      min={0}
-                      required
-                      className={inputClass}
-                    />
-                  </Field>
+                  <LaunderingFields />
                   <Field label="Où / avec qui">
                     <input
                       name="label"
@@ -302,6 +317,14 @@ export default async function AccountingPage({
                   <Field label="Quand">
                     <DateTimeField name="at" required defaultValue={toParisInput(new Date())} />
                   </Field>
+                  <label className="flex h-11 w-fit cursor-pointer items-center gap-3 text-sm text-ink">
+                    <input
+                      name="received"
+                      type="checkbox"
+                      className="size-[1.125rem] accent-accent"
+                    />
+                    Déjà reçu
+                  </label>
                 </div>
               </ActionForm>
             </Section>

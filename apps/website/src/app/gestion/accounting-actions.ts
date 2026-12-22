@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { MoneyKind } from '@/server/database-helpers';
 import type { FormState } from '@/app/gestion/form-state';
 import { amountSchema, field, firstIssue, idSchema, text } from '@/server/form-data';
+import { cleanFromRate } from '@/utils/laundering';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { fromParisInput } from '@/server/week';
 
@@ -40,15 +41,16 @@ export async function addLedgerEntry(_state: FormState, formData: FormData): Pro
   return { ok: true };
 }
 
-/** Blanchiment : argent sale donné, argent propre reçu ; le taux se calcule tout seul. */
+/**
+ * Blanchiment : argent sale donné et taux rendu ; le propre se calcule tout seul. Sans « Déjà
+ * reçu », il reste en cours jusqu'à sa validation.
+ */
 export async function addLaundering(_state: FormState, formData: FormData): Promise<FormState> {
   const account = await requireAccount('accounting.manage');
   const dirty = positive.safeParse(field(formData, 'amount'));
-  const clean = amountSchema.safeParse(field(formData, 'cleanAmount'));
+  const rate = z.coerce.number().int().min(1).max(100).safeParse(field(formData, 'rate'));
   if (!dirty.success) return { error: 'Argent sale donné : montant obligatoire.' };
-  if (!clean.success) return { error: 'Argent propre reçu : montant invalide.' };
-  if (clean.data > dirty.data)
-    return { error: 'On ne reçoit pas plus de propre que de sale donné.' };
+  if (!rate.success) return { error: 'Taux : un nombre entre 1 et 100.' };
   const at = readDate(formData);
   if (!at) return { error: 'Date invalide.' };
   const label = text(120).parse(field(formData, 'label')) || 'Blanchiment';
@@ -57,7 +59,8 @@ export async function addLaundering(_state: FormState, formData: FormData): Prom
       kind: 'LAUNDERING',
       label,
       amount: dirty.data,
-      cleanAmount: clean.data,
+      cleanAmount: cleanFromRate(dirty.data, rate.data),
+      pending: field(formData, 'received') !== 'on',
       money: 'DIRTY',
       at,
       createdById: account.id,
@@ -65,6 +68,16 @@ export async function addLaundering(_state: FormState, formData: FormData): Prom
   });
   changed('/gestion', 'layout');
   return { ok: true };
+}
+
+/** L'argent propre d'un blanchiment en cours est arrivé : il entre dans la compta. */
+export async function validateLaundering(formData: FormData) {
+  await requireAccount('accounting.manage');
+  await requireDatabase().ledgerEntry.updateMany({
+    where: { id: idSchema.parse(field(formData, 'id')), kind: 'LAUNDERING', pending: true },
+    data: { pending: false },
+  });
+  changed('/gestion', 'layout');
 }
 
 /** Les écritures nées d'une activité se suppriment avec l'activité, pas ici. */

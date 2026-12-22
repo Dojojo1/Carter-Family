@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { sniffImage } from '../src/server/images';
 import { generatePassword, hashPassword, verifyPassword } from '../src/server/password';
 import { launderingRate, summarize } from '../src/server/accounting';
+import { cleanFromRate } from '../src/utils/laundering';
 import { orderGrades } from '../src/server/discord-roles';
 import { can } from '../src/server/permissions';
 import { createSessionToken, readSessionToken } from '../src/server/session-token';
@@ -72,9 +73,9 @@ describe('grade order', () => {
 describe('accounting', () => {
   it('counts income, expenses and laundering cost', () => {
     const totals = summarize([
-      { kind: 'INCOME', money: 'DIRTY', amount: 10_000, cleanAmount: null },
-      { kind: 'EXPENSE', money: 'CLEAN', amount: 1_000, cleanAmount: null },
-      { kind: 'LAUNDERING', money: 'DIRTY', amount: 4_000, cleanAmount: 2_920 },
+      { kind: 'INCOME', money: 'DIRTY', amount: 10_000, cleanAmount: null, pending: false },
+      { kind: 'EXPENSE', money: 'CLEAN', amount: 1_000, cleanAmount: null, pending: false },
+      { kind: 'LAUNDERING', money: 'DIRTY', amount: 4_000, cleanAmount: 2_920, pending: false },
     ]);
     expect(totals).toEqual({
       income: 10_000,
@@ -84,6 +85,16 @@ describe('accounting', () => {
       dirty: 6_000,
     });
     expect(launderingRate(4_000, 2_920)).toBe(73);
+  });
+
+  it('takes only the dirty money out while a laundering is pending', () => {
+    const totals = summarize([
+      { kind: 'INCOME', money: 'DIRTY', amount: 10_000, cleanAmount: null, pending: false },
+      { kind: 'LAUNDERING', money: 'DIRTY', amount: 4_000, cleanAmount: 2_800, pending: true },
+    ]);
+    expect(totals).toEqual({ income: 10_000, expense: 0, profit: 10_000, clean: 0, dirty: 6_000 });
+    expect(cleanFromRate(4_000, 70)).toBe(2_800);
+    expect(cleanFromRate(333, 73)).toBe(243);
   });
 });
 
