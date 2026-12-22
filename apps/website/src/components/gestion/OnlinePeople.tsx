@@ -6,18 +6,49 @@ import { cn } from '@/utils/cn';
 import { imageUrl } from '@/utils/image-url';
 
 const EVERY_MS = 15_000;
+/** Hauteur de l'onglet (size-6) et sa place quand la page n'a pas d'horloge. */
+const TAB_PX = 24;
+const FALLBACK_TOP_PX = 16;
+
+/** Le haut de l'onglet pour qu'il soit centré sur l'horloge de la page (Accueil ou autres). */
+function topAtClock() {
+  const clock = document.querySelector('[data-console-clock]');
+  const box = clock?.getBoundingClientRect();
+  if (!box || box.height === 0) return FALLBACK_TOP_PX;
+  return Math.round(box.top + window.scrollY + box.height / 2 - TAB_PX / 2);
+}
 
 type Person = { id: string; name: string; avatarId: string | null };
 
 /**
  * Qui est sur la gestion en ce moment (ADR 0031) : un petit onglet collé au bord droit de l'écran
- * (point vert) ; au clic, la liste se déplie à côté (photo et nom). Relue toutes les
- * 15 s, seulement quand l'onglet du navigateur est visible.
+ * (point vert), à la hauteur de l'horloge de la page ; au clic, la liste se déplie à côté (photo et
+ * nom). Relue toutes les 15 s, seulement quand l'onglet du navigateur est visible.
  */
 export function OnlinePeople() {
   const [people, setPeople] = useState<Person[] | null>(null);
   const [open, setOpen] = useState(false);
+  const [top, setTop] = useState(FALLBACK_TOP_PX);
   const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // l'horloge arrive avec la page (parfois après son chargement) : on se recale à chaque
+    // changement du contenu, une fois par image au plus
+    let frame = 0;
+    const place = () => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => setTop(topAtClock()));
+    };
+    place();
+    const watcher = new MutationObserver(place);
+    watcher.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('resize', place);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      watcher.disconnect();
+      window.removeEventListener('resize', place);
+    };
+  }, []);
 
   useEffect(() => {
     let busy = false;
@@ -67,10 +98,11 @@ export function OnlinePeople() {
     // tout glisse vers la gauche.
     <div
       ref={root}
+      style={{ top }}
       className={cn(
-        'fixed right-0 top-4 z-40 flex items-start',
+        'fixed right-0 z-40 flex items-start',
         'transition-[translate] duration-300 ease-[cubic-bezier(.32,.72,0,1)] motion-reduce:transition-none',
-        open ? 'translate-x-0' : 'translate-x-64',
+        open ? 'translate-x-0' : 'translate-x-[calc(16rem-1px)]',
       )}
     >
       <button
@@ -80,8 +112,8 @@ export function OnlinePeople() {
         aria-controls="online-people"
         aria-label={`${people.length} en ligne`}
         className={cn(
-          'grid size-6 shrink-0 place-items-center rounded-l-md border border-r-0 bg-raised transition-[border-color] duration-150',
-          open ? 'border-white/25' : 'border-white/10 hover:border-white/25',
+          'relative z-10 -mr-px grid size-6 shrink-0 place-items-center rounded-l-md border border-r-0 bg-raised transition-[border-color] duration-150',
+          open ? 'border-line' : 'border-white/10 hover:border-white/25',
         )}
       >
         <span className="size-1.5 rounded-full bg-ok" />

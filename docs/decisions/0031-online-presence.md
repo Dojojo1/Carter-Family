@@ -14,7 +14,7 @@ L'utilisateur veut voir, d'un clic, qui est sur la gestion en ce moment.
   rien : il sort de la liste.
 - `GET /api/live/online` (session valide) rend les noms (nom RP, sinon nom de compte) et les
   photos ; les comptes coupés par Discord sont exclus.
-- Un petit onglet (point vert) collé au bord droit de l'écran, à la hauteur de l'horloge, sur toutes
+- Un petit onglet (point vert) collé au bord droit de l'écran, calé sur l'horloge de la page, sur toutes
   les pages de la gestion : au clic, la liste (photo et nom) glisse hors du bord avec lui, comme un
   tiroir. Il la
   relit toutes les 15 s, onglet du navigateur visible seulement.

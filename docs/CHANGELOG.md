@@ -15,9 +15,9 @@
 
 ## 2026-12-22 — Qui est en ligne
 
-- Petit onglet collé au bord droit de l'écran, à la hauteur de l'horloge (un petit carré avec un point vert) : au clic, la liste des
-  membres présents sur la gestion glisse hors du bord, avec photo et nom, mise à jour toute seule
-  ([ADR 0031](decisions/0031-online-presence.md)).
+- Petit carré avec un point vert collé au bord droit de l'écran, calé sur l'horloge de la page
+  (Accueil compris) : au clic, la liste des membres présents sur la gestion glisse hors du bord, sans
+  séparation avec l'onglet, avec photo et nom, mise à jour toute seule ([ADR 0031](decisions/0031-online-presence.md)).
 
 ## 2026-12-22 — Rémunération des membres
 

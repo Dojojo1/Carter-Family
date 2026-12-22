@@ -38,6 +38,7 @@ export function ConsoleClock({ className }: { className?: string }) {
     <div
       className={cn('flex h-8 items-baseline gap-4 font-console text-mute', className)}
       aria-hidden
+      data-console-clock
     >
       {now && (
         <>
