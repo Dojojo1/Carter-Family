@@ -8,6 +8,7 @@ import { cn } from '@/utils/cn';
 import { TraceSlot } from './CircuitTraces';
 import { GestionAmbience } from './GestionAmbience';
 import { Icon, type IconName } from './Icon';
+import { OnlinePeople } from './OnlinePeople';
 
 export type NavLink = { href: string; label: string; icon: IconName; count?: number };
 
@@ -142,6 +143,7 @@ export function GestionShell({ links, username, role, logout, photos, children }
             !open && 'max-lg:mx-3 max-lg:px-0',
           )}
         >
+          <OnlinePeople up folded={!open} />
           <AccountMenu username={username} role={role} logout={logout} up folded={!open} />
         </div>
         <TraceSlot />

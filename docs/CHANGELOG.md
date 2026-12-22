@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-12-22 — Qui est en ligne
+
+- Bouton « N en ligne » au-dessus du compte, dans la barre latérale : il déplie la liste des
+  membres présents sur la gestion en ce moment, mise à jour toute seule
+  ([ADR 0031](decisions/0031-online-presence.md)).
+
 ## 2026-12-22 — Rémunération des membres
 
 - Réglages > Rémunération : un pourcentage par type (vente de drogue, transac, braquage, action)
