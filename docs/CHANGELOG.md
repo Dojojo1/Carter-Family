@@ -8,8 +8,8 @@
 ## 2026-12-22 — Qui est en ligne
 
 - Petit carré en haut à droite de chaque page, à côté de la date (point vert et nombre) : il
-  déplie la liste des membres présents sur la gestion en ce moment, avec photo et nom, mise à
-  jour toute seule ([ADR 0031](decisions/0031-online-presence.md)).
+  ouvre un cadre sur le côté avec les membres présents sur la gestion en ce moment (photo et
+  nom), mis à jour tout seul ([ADR 0031](decisions/0031-online-presence.md)).
 
 ## 2026-12-22 — Rémunération des membres
 
