@@ -11,6 +11,12 @@
   le pavé à l'écran ; Retour arrière efface, Entrée continue.
 - Catalogue : changer la catégorie d'un objet ne referme plus sa fiche ; elle suit l'objet dans
   sa nouvelle catégorie et reste à l'écran (vaut pour toutes les fiches « Modifier »).
+- Objets inconnus lus dans un registre : rangés tout seuls d'après leur nom (comme les objets du même
+  début déjà rangés, sinon par mot-clé), avant la catégorie du coffre ; bouton « Ranger
+  automatiquement » dans Divers pour ceux déjà là ([ADR 0014](decisions/0014-warehouses-from-discord.md)).
+- Noms sans accents : un registre qui écrit « Heroine » retrouve « Héroïne » (objets et membres),
+  et la recherche d'objet de « Noter une action » ignore accents et majuscules (« hero » trouve
+  « Héroïne »).
 
 ## 2026-12-18 — Barre latérale repliable
 

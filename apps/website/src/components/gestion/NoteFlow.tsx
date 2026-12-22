@@ -21,6 +21,7 @@ import {
 } from '@/config/management-labels';
 import { cn } from '@/utils/cn';
 import { imageUrl } from '@/utils/image-url';
+import { matchesSearch } from '@/utils/plain-text';
 
 /**
  * La feuille et ses messages sont posés directement dans la page : sous un cadre en verre (flou
@@ -187,7 +188,7 @@ export function NoteFlow({
   const nameOf = new Map(items.map((i) => [i.id, i.name]));
   const shown = items
     .filter((i) => kind !== null && ITEMS_FOR[kind].includes(i.category))
-    .filter((i) => i.name.toLowerCase().includes(find.trim().toLowerCase()))
+    .filter((i) => matchesSearch(i.name, find))
     .sort((a, b) => (qty[b.id] ?? 0) - (qty[a.id] ?? 0));
   const setItem = (id: string, value: number) =>
     setQty((all) => ({ ...all, [id]: Math.max(0, Math.min(99_999, value)) }));

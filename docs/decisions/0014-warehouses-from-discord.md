@@ -18,8 +18,14 @@ dans « Divers ».
   catégorie devinée (ADR 0013). Une ligne de registre venue d'un tel salon crée aussi le coffre.
 - Un salon renommé renomme son coffre, sauf si le nom a été changé sur le site
   (`Warehouse.nameFromDiscord`). Un salon supprimé ne supprime rien : l'historique reste.
-- Un objet jamais vu prend la catégorie du coffre où il apparaît pour la première fois ; sans
-  catégorie de coffre, « Divers ». Le choix fait ensuite dans le Catalogue n'est jamais écrasé.
+- Un objet jamais vu prend la catégorie devinée d'après son nom : celle des objets déjà rangés qui
+  commencent par le même mot, sinon un mot-clé connu (cocaïne, munition, pistolet…) ; à défaut, celle
+  du coffre où il apparaît pour la première fois ; sinon « Divers ». Le nom passe avant le coffre : une
+  munition posée dans un coffre d'armes reste une munition. Le choix fait ensuite dans le Catalogue
+  n'est jamais écrasé ; « Ranger automatiquement » applique la même devinette aux objets de Divers
+  (2026-12-22).
+- Un nom de registre retrouve un objet ou un membre existant sans tenir compte des majuscules ni des
+  accents (« Heroine » = « Héroïne ») : pas de doublon pour une faute d'accent.
 - Rattrapage : le site renvoie au bot les salons reliés à un coffre avec, pour chacun, le dernier
   message de registre déjà enregistré (tiré des mouvements, sans colonne de plus). À chaque démarrage,
   le bot lit seulement les messages postés après celui-ci (tout le salon pour un nouveau coffre), du

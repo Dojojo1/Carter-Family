@@ -17,6 +17,7 @@ import {
 } from '@/server/form-data';
 import { readImageUpload } from '@/server/images';
 import { requireAccount, requireDatabase } from '@/server/session';
+import { guessItemCategory } from '@/server/item-category';
 import { findOrCreateItem, readStock } from '@/server/stock';
 import { fromParisInput } from '@/server/week';
 
@@ -60,6 +61,23 @@ export async function saveItem(_state: FormState, formData: FormData): Promise<F
     if (isUniqueViolation(error)) return { error: 'Un objet porte déjà ce nom.' };
     throw error;
   }
+  return done();
+}
+
+/** Range les objets de « Divers » dont la catégorie se devine ; les autres y restent. */
+export async function sortMiscItems(): Promise<FormState> {
+  await requireAccount('stock.manage');
+  const prisma = requireDatabase();
+  const known = await prisma.item.findMany({ select: { id: true, name: true, category: true } });
+  const moves = known
+    .filter((item) => item.category === 'MISC')
+    .flatMap((item) => {
+      const category = guessItemCategory(item.name, known);
+      return category ? [prisma.item.update({ where: { id: item.id }, data: { category } })] : [];
+    });
+  if (moves.length === 0)
+    return { error: 'Aucun objet de Divers ne se devine : range-les à la main.' };
+  await prisma.$transaction(moves);
   return done();
 }
 

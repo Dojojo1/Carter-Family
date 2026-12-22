@@ -1,4 +1,4 @@
-import { deleteItem, saveItem } from '@/app/gestion/stock-actions';
+import { deleteItem, saveItem, sortMiscItems } from '@/app/gestion/stock-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import { Disclosure, Field, Help, options, Select } from '@/components/gestion/bits';
 import { Section } from '@/components/gestion/Panel';
@@ -18,7 +18,10 @@ export function Catalog({ items }: { items: Item[] }) {
       title="Catalogue"
       action={<span className="text-xs tabular-nums text-mute">{items.length}</span>}
     >
-      <Help>Un objet inconnu lu dans un registre est ajouté tout seul dans « Divers ».</Help>
+      <Help>
+        Un objet inconnu lu dans un registre est rangé tout seul d’après son nom ; sinon dans la
+        catégorie de son coffre, ou « Divers ».
+      </Help>
       {/* Une seule liste, titres compris : un objet qui change de catégorie est déplacé par React
           au lieu d'être recréé, donc son « Modifier » reste ouvert. */}
       <ul className="mb-8 flex flex-col gap-2">
@@ -35,6 +38,24 @@ export function Catalog({ items }: { items: Item[] }) {
                 </span>
               </h3>
             </li>,
+            ...(category === 'MISC'
+              ? [
+                  <li key="misc-sort" className="mb-2">
+                    <ActionForm
+                      action={sortMiscItems}
+                      submit="Ranger automatiquement"
+                      success="Rangés ; ceux qui restent sont à ranger à la main."
+                      variant="ghost"
+                      inline
+                    >
+                      <Help>
+                        Range chaque objet d’après son nom : comme les objets du même début déjà
+                        rangés, sinon par mot-clé (cocaïne, munition, pistolet…).
+                      </Help>
+                    </ActionForm>
+                  </li>,
+                ]
+              : []),
             ...inCategory.map((item) => (
               <Removable
                 action={deleteItem}

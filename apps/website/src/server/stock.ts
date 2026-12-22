@@ -3,6 +3,8 @@ import type { Database, Transaction } from '@carter-family/database';
 
 export type { Item, Warehouse } from '@carter-family/database';
 import { isUniqueViolation, type ItemCategory } from './database-helpers';
+import { guessItemCategory } from './item-category';
+import { plainText } from '../utils/plain-text';
 import {
   categoryFromChannel,
   isWarehouseChannel,
@@ -28,35 +30,40 @@ export function stockLevel(
   return 'ok';
 }
 
-/** Membre dont le nom RP correspond au nom écrit dans le registre (casse et espaces ignorés). */
+/** Membre dont le nom RP correspond au nom écrit dans le registre (casse, accents et espaces ignorés). */
 async function findMemberByName(prisma: Database, name: string) {
-  const members = await prisma.member.findMany({
-    where: { rpName: { equals: name.trim(), mode: 'insensitive' } },
-    select: { id: true },
-    take: 2,
-  });
+  const wanted = plainName(name);
+  const members = (await prisma.member.findMany({ select: { id: true, rpName: true } })).filter(
+    (m) => plainName(m.rpName) === wanted,
+  );
   // Deux membres du même nom : on ne devine pas.
   return members.length === 1 ? (members[0]?.id ?? null) : null;
 }
 
+const plainName = (name: string) => plainText(name).replace(/\s+/g, ' ').trim();
+
 /**
- * Objet du registre retrouvé par son nom ; s'il est inconnu, il est créé dans la catégorie du coffre
- * où il apparaît pour la première fois, sinon dans « Divers » (ADR 0014).
+ * Objet du registre retrouvé par son nom, casse puis accents ignorés (« Heroine » retrouve
+ * « Héroïne ») ; s'il est inconnu, il est créé dans la catégorie devinée d'après son nom, sinon
+ * celle du coffre où il apparaît, sinon « Divers » (ADR 0014).
  */
 export async function findOrCreateItem(
   prisma: Database,
   name: string,
   category: ItemCategory | null,
 ) {
-  const existing = await prisma.item.findFirst({
+  const exact = await prisma.item.findFirst({
     where: { name: { equals: name, mode: 'insensitive' } },
     select: { id: true },
   });
-  if (existing) return existing.id;
+  if (exact) return exact.id;
+  const all = await prisma.item.findMany({ select: { id: true, name: true, category: true } });
+  const close = all.find((i) => plainName(i.name) === plainName(name));
+  if (close) return close.id;
   try {
     return (
       await prisma.item.create({
-        data: { name, category: category ?? 'MISC' },
+        data: { name, category: guessItemCategory(name, all) ?? category ?? 'MISC' },
         select: { id: true },
       })
     ).id;

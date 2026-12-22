@@ -1,4 +1,5 @@
 import type { ItemCategory } from './database-helpers';
+import { plainText } from '../utils/plain-text';
 
 // Règles de nommage des salons de coffres Discord (ADR 0013, 0014) : du texte seulement, sans base.
 
@@ -18,22 +19,16 @@ const CHANNEL_CATEGORIES: Record<string, ItemCategory> = {
   argent: 'MONEY',
 };
 
-const plainName = (name: string) =>
-  name
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
-
 /** Devine la catégorie d'un coffre d'après le nom de son salon ; émojis et accents ignorés. */
 export function categoryFromChannel(channelName: string | undefined): ItemCategory | null {
   if (!channelName) return null;
-  const word = /entrepots?[-_ ]([a-z]+)/.exec(plainName(channelName))?.[1];
+  const word = /entrepots?[-_ ]([a-z]+)/.exec(plainText(channelName))?.[1];
   return (word && CHANNEL_CATEGORIES[word]) || null;
 }
 
 /** Un salon est un coffre quand son nom contient « entrepot » (émojis et accents ignorés). */
 export function isWarehouseChannel(channelName: string): boolean {
-  return plainName(channelName).includes('entrepot');
+  return plainText(channelName).includes('entrepot');
 }
 
 /** Nom lisible d'un coffre tiré de son salon : « 📦・entrepot-drogue-01 » → « Entrepôt drogue 01 ». */

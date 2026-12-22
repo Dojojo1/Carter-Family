@@ -1,0 +1,90 @@
+import type { ItemCategory } from './database-helpers';
+import { plainText } from '../utils/plain-text';
+
+// Catégorie d'un objet devinée d'après son nom (ADR 0014) : du texte seulement, sans base.
+
+/**
+ * Débuts de mots typiques de chaque catégorie, du plus précis au plus large : « Munition Pistolet »
+ * est une munition et « Champi Mexicana » une récolte, d'où l'ordre. Trois lettres ou moins : mot
+ * entier seulement (« mac » ne doit pas prendre « machette »).
+ */
+const KEYWORDS: [ItemCategory, string[]][] = [
+  ['AMMO', ['munition', 'balle', 'chargeur', 'cartouche']],
+  ['MONEY', ['argent', 'billet', 'cash']],
+  [
+    'RAW_MATERIALS',
+    ['champi', 'psilocybe', 'amanita', 'graine', 'fertilisant', 'feuille', 'bouture', 'plant'],
+  ],
+  [
+    'DRUGS',
+    [
+      'cocaine',
+      'coke',
+      'crack',
+      'heroine',
+      'meth',
+      'ecstasy',
+      'mdma',
+      'salvia',
+      'lean',
+      'weed',
+      'cannabis',
+      'opium',
+      'pochon',
+      'joint',
+      'lsd',
+      'ketamine',
+      'tranq',
+      'mexicana',
+      'sporex',
+    ],
+  ],
+  ['PISTOLS', ['pistolet', 'glock', 'beretta', 'berreta', 'colt', 'revolver', 'calibre', 'deagle']],
+  ['RIFLES', ['smg', 'uzi', 'mac', 'tec9', 'mp5', 'mp5k', 'carabine']],
+  ['HEAVY_WEAPONS', ['ak', 'fusil', 'pompe', 'spas', 'sniper', 'rpg']],
+  [
+    'MELEE_WEAPONS',
+    ['couteau', 'batte', 'machette', 'hache', 'poing', 'crant', 'matraque', 'katana', 'pied'],
+  ],
+  ['HEIST_GEAR', ['perceuse', 'carte', 'plaque', 'serflex', 'crochet', 'thermite']],
+];
+
+const words = (name: string) =>
+  plainText(name)
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+
+/** Catégorie la plus fréquente, si une seule l'emporte. */
+function majority(categories: ItemCategory[]): ItemCategory | null {
+  const counts = new Map<ItemCategory, number>();
+  for (const c of categories) counts.set(c, (counts.get(c) ?? 0) + 1);
+  const ranked = [...counts].sort((a, b) => b[1] - a[1]);
+  if (!ranked[0] || ranked[0][1] === ranked[1]?.[1]) return null;
+  return ranked[0][0];
+}
+
+/**
+ * Catégorie probable d'un objet inconnu. D'abord celle des objets déjà rangés qui commencent par le
+ * même mot (« Glock 19 » rejoint « Glock 17 ») : le Catalogue fait loi. Sinon un mot-clé connu.
+ * Rien de sûr : null.
+ */
+export function guessItemCategory(
+  name: string,
+  known: { name: string; category: ItemCategory }[],
+): ItemCategory | null {
+  const nameWords = words(name);
+  const first = nameWords[0];
+  if (!first) return null;
+  if (first.length >= 3) {
+    const learned = majority(
+      known
+        .filter((k) => k.category !== 'MISC' && words(k.name)[0] === first)
+        .map((k) => k.category),
+    );
+    if (learned) return learned;
+  }
+  for (const [category, starts] of KEYWORDS)
+    if (nameWords.some((w) => starts.some((s) => (s.length <= 3 ? w === s : w.startsWith(s)))))
+      return category;
+  return null;
+}
