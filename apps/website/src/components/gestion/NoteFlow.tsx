@@ -113,6 +113,10 @@ export function NoteFlow({
   const [qty, setQty] = useState<Record<string, number>>({});
   const [find, setFind] = useState('');
   const [amount, setAmount] = useState('');
+  const continueButton = useRef<HTMLButtonElement>(null);
+  /** Une touche du pavé du montant : un chiffre, « 00 » ou « del ». */
+  const press = (k: string) =>
+    setAmount((a) => (k === 'del' ? a.slice(0, -1) : (a + k).replace(/^0+/, '').slice(0, 7)));
   const [money, setMoney] = useState<'DIRTY' | 'CLEAN'>('DIRTY');
   const [withIds, setWithIds] = useState<string[]>([]);
   const [label, setLabel] = useState('');
@@ -151,6 +155,25 @@ export function NoteFlow({
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
   }, [open]);
+
+  // Montant : les chiffres du clavier (rangée du haut, en AZERTY aussi, ou pavé numérique)
+  // remplissent le pavé à l'écran ; Retour arrière efface, Entrée continue.
+  useEffect(() => {
+    if (!open || step !== 2) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select')) return;
+      const digit = /^(?:Digit|Numpad)(\d)$/.exec(e.code)?.[1];
+      if (digit) press(digit);
+      else if (e.key === 'Backspace' || e.key === 'Delete') press('del');
+      else if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement))
+        continueButton.current?.click();
+      else return;
+      e.preventDefault();
+    };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, [open, step]);
 
   // Le message « Annuler » disparaît seul après quelques secondes.
   useEffect(() => {
@@ -488,11 +511,7 @@ export function NoteFlow({
                         key={k}
                         type="button"
                         aria-label={k === 'del' ? 'Effacer' : undefined}
-                        onClick={() =>
-                          setAmount((a) =>
-                            k === 'del' ? a.slice(0, -1) : (a + k).replace(/^0+/, '').slice(0, 7),
-                          )
-                        }
+                        onClick={() => press(k)}
                         className="grid h-[3.625rem] place-items-center rounded-2xl bg-ground/60 text-[1.6rem] transition-[background-color] duration-100 hover:bg-ground active:bg-line"
                       >
                         {k === 'del' ? (
@@ -660,6 +679,7 @@ export function NoteFlow({
               {step > 0 && (
                 <div className="flex-none px-5 pt-3 pb-[calc(1.125rem+env(safe-area-inset-bottom))] sm:px-7 sm:pb-6">
                   <button
+                    ref={continueButton}
                     type="button"
                     onClick={next}
                     disabled={pending || (step === 1 && pickAction && !label)}

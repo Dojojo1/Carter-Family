@@ -7,6 +7,8 @@
   comptent pour ce membre, sa semaine est affichée, un bandeau doré le rappelle et « Revenir à moi »
   l'arrête ([ADR 0026](decisions/0026-owner-notes-for-members.md)).
 - Liste des actions : au nom du membre qui l'a faite (plus celui qui l'a saisie).
+- Montant d'une action : les chiffres du clavier (rangée du haut ou pavé numérique) remplissent
+  le pavé à l'écran ; Retour arrière efface, Entrée continue.
 
 ## 2026-12-18 — Barre latérale repliable
 
