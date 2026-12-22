@@ -789,23 +789,35 @@ export function TraceSlot() {
   );
 }
 
-/** Images par seconde des impulsions : assez pour un mouvement fluide, deux fois moins de rendu. */
-const PULSE_FPS = 30;
+/** Images par seconde visées pour les impulsions : fluide, sans suivre un écran 144 Hz. */
+const PULSE_FPS = 60;
 
 /**
  * Les impulsions sont des animations SVG que le navigateur redessine à chaque image de l'écran
  * (jusqu'à 144 par seconde), avec le flou des cadres au-dessus. On les met en pause et on les fait
- * avancer nous-mêmes, PULSE_FPS fois par seconde. Renvoie de quoi arrêter.
+ * avancer nous-mêmes une image d'écran sur N, N choisi pour approcher PULSE_FPS (une sur deux à
+ * 144 Hz, soit 72) : un pas régulier, sans à-coups. Renvoie de quoi arrêter.
  */
 function drivePulses() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
   // origine de l'horloge de chaque dessin, prise à sa mise en pause
   const origin = new WeakMap<SVGSVGElement, number>();
-  let last = 0;
+  // cadence de l'écran, mesurée sur les premières images
+  const gaps: number[] = [];
+  let stride = 1;
+  let count = 0;
+  let previous = 0;
   let frame = requestAnimationFrame(function step(now) {
     frame = requestAnimationFrame(step);
-    if (now - last < 1000 / PULSE_FPS - 2) return;
-    last = now;
+    if (gaps.length < 30) {
+      if (previous) gaps.push(now - previous);
+      previous = now;
+      if (gaps.length === 30) {
+        const gap = gaps.sort((x, y) => x - y)[15]!;
+        stride = Math.max(1, Math.round(1000 / gap / PULSE_FPS));
+      }
+    }
+    if (count++ % stride) return;
     const seconds = now / 1000;
     for (const svg of document.querySelectorAll<SVGSVGElement>('svg.g-trace-svg')) {
       let start = origin.get(svg);

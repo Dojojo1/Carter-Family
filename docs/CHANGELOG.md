@@ -1,10 +1,11 @@
 # Historique
 
-## 2026-12-22 — Effets de la gestion à 30 images par seconde
+## 2026-12-22 — Effets de la gestion à 60 images par seconde
 
-- Les lumières des pistes dorées, le voyant du menu et l'anneau « Actions notées » avancent à 30
-  images par seconde au lieu de suivre l'écran (jusqu'à 144) : deux à cinq fois moins de rendu pour
-  la carte graphique, sans changement visible.
+- Les lumières des pistes dorées, le voyant du menu et l'anneau « Actions notées » avancent à 60
+  images par seconde environ au lieu de suivre l'écran : les lumières avancent une image d'écran sur
+  deux à 144 Hz (72 par seconde, pas régulier), deux fois moins de rendu pour la carte graphique.
+  Essayé à 30 : saccadé.
 
 ## 2026-12-22 — Chemins surveillés par Coolify
 
