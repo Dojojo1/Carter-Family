@@ -52,6 +52,7 @@ Comptabilité en sous-onglets : Résumé, Ajouter, Blanchiment, Journal ; blanch
 puis validé ([ADR 0029](decisions/0029-pending-laundering.md)).
 Rémunération des membres en % réglable, payée depuis la Comptabilité ([ADR 0030](decisions/0030-member-pay.md)).
 Carré « en ligne » en haut à droite : qui est sur la gestion en ce moment, avec photo ([ADR 0031](decisions/0031-online-presence.md)).
+Icône d'onglet : l'emblème du logo (couronne, CF, lauriers).
 Un événement supprimé efface ses messages Discord ([ADR 0028](decisions/0028-delete-event-messages.md)).
 Revue de qualité du 2026-12-22 (site ; bot inchangé depuis la précédente) : doublons retirés, mêmes comportements.
 Coffres créés et renommés depuis les salons Discord `entrepot-…` ; objets inconnus rangés d'après leur nom, noms
