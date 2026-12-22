@@ -84,6 +84,11 @@ export const SETTINGS = {
     kind: 'text',
     max: AGENDA_BODY_MAX,
   },
+  // Rémunération des membres (ADR 0030), en pour cent du bénéfice.
+  payDrugSale: { label: 'Vente de drogue', default: '0', kind: 'percent' },
+  payTransaction: { label: 'Transac (vente)', default: '0', kind: 'percent' },
+  payHeist: { label: 'Braquage', default: '0', kind: 'percent' },
+  payAction: { label: 'Action', default: '0', kind: 'percent' },
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS;

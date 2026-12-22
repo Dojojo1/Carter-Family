@@ -28,6 +28,7 @@ export const BACKUP_TABLES = [
   'activityParticipant',
   'activityLine',
   'ledgerEntry',
+  'memberPay',
   'warning',
   'weekClose',
   'event',

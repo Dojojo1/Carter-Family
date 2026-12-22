@@ -2,12 +2,13 @@
 
 import { changed } from '@/server/live';
 import { z } from 'zod';
-import { MoneyKind } from '@/server/database-helpers';
+import { isUniqueViolation, MoneyKind } from '@/server/database-helpers';
 import type { FormState } from '@/app/gestion/form-state';
 import { amountSchema, field, firstIssue, idSchema, text } from '@/server/form-data';
 import { cleanFromRate } from '@/utils/laundering';
 import { requireAccount, requireDatabase } from '@/server/session';
-import { fromParisInput } from '@/server/week';
+import { weekPay } from '@/server/pay';
+import { formatDay, fromParisInput, weekRange } from '@/server/week';
 
 const positive = amountSchema.refine((v) => v > 0, 'Montant obligatoire.');
 
@@ -77,6 +78,48 @@ export async function validateLaundering(formData: FormData) {
     where: { id: idSchema.parse(field(formData, 'id')), kind: 'LAUNDERING', pending: true },
     data: { pending: false },
   });
+  changed('/gestion', 'layout');
+}
+
+/**
+ * Rémunération payée (ADR 0030) : le montant est recalculé ici, jamais pris du navigateur ; il sort
+ * en argent sale. Supprimer l'écriture dans le Journal annule le paiement.
+ */
+export async function payMember(formData: FormData) {
+  const account = await requireAccount('accounting.manage');
+  const memberId = idSchema.parse(field(formData, 'memberId'));
+  const asked = new Date(field(formData, 'week'));
+  if (Number.isNaN(asked.getTime())) return;
+  const week = weekRange(asked);
+  if (week.start.getTime() !== asked.getTime() || week.start > new Date()) return;
+  const prisma = requireDatabase();
+  const [member, pay] = await Promise.all([
+    prisma.member.findUnique({ where: { id: memberId }, select: { rpName: true } }),
+    weekPay(prisma, week),
+  ]);
+  const amount = pay.get(memberId) ?? 0;
+  if (!member || amount <= 0) return;
+  try {
+    await prisma.memberPay.create({
+      data: {
+        member: { connect: { id: memberId } },
+        weekStart: week.start,
+        amount,
+        ledgerEntry: {
+          create: {
+            kind: 'EXPENSE',
+            money: 'DIRTY',
+            at: new Date(),
+            label: `Rémunération · ${member.rpName} · semaine du ${formatDay(week.start)}`,
+            amount,
+            createdBy: { connect: { id: account.id } },
+          },
+        },
+      },
+    });
+  } catch (error) {
+    if (!isUniqueViolation(error)) throw error; // déjà payé (double clic)
+  }
   changed('/gestion', 'layout');
 }
 

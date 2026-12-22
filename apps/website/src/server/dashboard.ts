@@ -2,6 +2,7 @@ import 'server-only';
 import { ACTION_SUGGESTIONS, HEIST_SUGGESTIONS } from '@/config/management-labels';
 import { nextOccurrence } from './agenda';
 import { QUOTAS, scores } from './quotas';
+import { weekPay } from './pay';
 import type { Database } from '@carter-family/database';
 import { requireDatabase, type CurrentAccount } from './session';
 import { weekRange } from './week';
@@ -74,7 +75,7 @@ export async function loadDashboard(account: CurrentAccount) {
 
 /** La semaine de chacun : tout le monde, du plus rapporté au moins. */
 export async function loadTeamWeek(prisma: Database, week = weekRange()) {
-  const [weekScores, members, actions] = await Promise.all([
+  const [weekScores, members, actions, pay] = await Promise.all([
     scores(prisma, week),
     prisma.member.findMany({
       where: { status: { not: 'LEFT' } },
@@ -84,6 +85,7 @@ export async function loadTeamWeek(prisma: Database, week = weekRange()) {
       where: { kind: 'ACTION', at: { gte: week.start, lt: week.end } },
       select: { label: true, participants: { select: { memberId: true } } },
     }),
+    weekPay(prisma, week),
   ]);
   // Actions comptées par nom (ATM, Go Fast…) ; un nom hors liste va dans « Autres ».
   const byAction = new Map<string, number[]>();
@@ -108,6 +110,7 @@ export async function loadTeamWeek(prisma: Database, week = weekRange()) {
         avatarId: m.avatarId,
         grade: m.grade?.name ?? null,
         gains: s?.gains ?? 0,
+        pay: pay.get(m.id) ?? 0,
         labs: s?.labs ?? 0,
         harvest: s?.harvest ?? 0,
         drugSales: s?.drugSales ?? 0,

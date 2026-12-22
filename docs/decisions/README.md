@@ -31,3 +31,4 @@ Une fiche courte par choix structurant : contexte, décision, conséquences. Nom
 - [0027 — Groupes, zones et contrats drogue](0027-crews-zones-drug-contracts.md)
 - [0028 — Effacer les messages Discord d'un événement supprimé](0028-delete-event-messages.md)
 - [0029 — Blanchiment au taux, en cours puis validé](0029-pending-laundering.md)
+- [0030 — Rémunération des membres en pourcentage](0030-member-pay.md)

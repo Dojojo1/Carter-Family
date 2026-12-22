@@ -50,6 +50,7 @@ Contrats garage, catégories et photos des coffres ([ADR 0013](decisions/0013-wa
 Contrats drogue, groupes et zones partagés, groupe obligatoire sur les transacs ([ADR 0027](decisions/0027-crews-zones-drug-contracts.md)).
 Comptabilité en sous-onglets : Résumé, Ajouter, Blanchiment, Journal ; blanchiment au taux, en cours
 puis validé ([ADR 0029](decisions/0029-pending-laundering.md)).
+Rémunération des membres en % réglable, payée depuis la Comptabilité ([ADR 0030](decisions/0030-member-pay.md)).
 Un événement supprimé efface ses messages Discord ([ADR 0028](decisions/0028-delete-event-messages.md)).
 Revue de qualité du 2026-12-22 (site ; bot inchangé depuis la précédente) : doublons retirés, mêmes comportements.
 Coffres créés et renommés depuis les salons Discord `entrepot-…` ; objets inconnus rangés d'après leur nom, noms

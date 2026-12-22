@@ -1,5 +1,16 @@
 # Historique
 
+## 2026-12-22 — Rémunération des membres
+
+- Réglages > Rémunération : un pourcentage par type (vente de drogue, transac, braquage, action)
+  et le prix d'achat moyen de chaque objet ([ADR 0030](decisions/0030-member-pay.md)).
+- Prix d'achat moyen calculé tout seul à partir des transacs « On récupère » d'un seul objet (sinon
+  le prix moyen du Stock). Une vente rémunère sur le bénéfice, un braquage ou une action sur le
+  gain ; la part est partagée entre les participants.
+- Rémunération de la semaine affichée dans La semaine (colonne), Mon espace et Comptabilité >
+  Rémunération (semaine passée et en cours). « Payer » la sort en argent sale dans la compta ;
+  supprimer l'écriture dans le Journal annule le paiement.
+
 ## 2026-12-22 — Blanchiment au taux, en cours puis validé
 
 - Blanchiment : on note l'argent sale donné et le taux rendu (%) ; l'argent propre se calcule et

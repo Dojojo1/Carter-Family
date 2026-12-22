@@ -19,4 +19,4 @@ Souvent l'argent propre ne revient qu'après deux ou trois jours : la compta le 
 ## Conséquences
 
 Une colonne de plus (valeur par défaut `false` : les blanchiments déjà notés restent comptés comme
-reçus, les anciennes sauvegardes se restaurent). La migration s'applique au démarrage du site.
+reçus). La migration s'applique au démarrage du site.

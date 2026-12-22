@@ -93,6 +93,7 @@ model Member {
   weaponsOwned   Weapon[]              @relation("WeaponOwner")
   contracts      Contract[]
   drugContracts  DrugContract[]
+  pays           MemberPay[]
   createdAt      DateTime              @default(now())
   updatedAt      DateTime              @updatedAt
 }
@@ -298,8 +299,25 @@ model LedgerEntry {
   createdById String?
   createdBy   Account?   @relation(fields: [createdById], references: [id], onDelete: SetNull)
   createdAt   DateTime   @default(now())
+  /// Paiement d'une rémunération (ADR 0030) : supprimer l'écriture annule le paiement.
+  memberPay   MemberPay?
 
   @@index([at])
+}
+
+/// Rémunération d'un membre pour une semaine, payée (ADR 0030).
+model MemberPay {
+  id            String      @id @default(cuid())
+  memberId      String
+  member        Member      @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  /// Lundi 0 h (heure de Paris) de la semaine payée.
+  weekStart     DateTime
+  amount        Int
+  ledgerEntryId String      @unique
+  ledgerEntry   LedgerEntry @relation(fields: [ledgerEntryId], references: [id], onDelete: Cascade)
+  createdAt     DateTime    @default(now())
+
+  @@unique([memberId, weekStart])
 }
 
 model Warning {

@@ -5,9 +5,10 @@ import { addWarning, removeWarning } from '@/app/gestion/member-actions';
 import { count, dollars } from '@/config/management-labels';
 import { can } from '@/server/permissions';
 import { missedQuotas, QUOTAS, scores } from '@/server/quotas';
+import { weekPay } from '@/server/pay';
 import type { CurrentAccount } from '@/server/session';
 import { requireDatabase } from '@/server/session';
-import { formatDateTime, formatDay, weekRange } from '@/server/week';
+import { formatDateTime, formatDay, previousWeek, weekRange } from '@/server/week';
 import { ActionForm } from './ActionForm';
 import { Badge, Empty, Field, Stat, StatGrid } from './bits';
 import { PageTitle } from './PageClock';
@@ -57,6 +58,12 @@ export function Avatar({
 }
 
 /** Espace perso d'un membre : visible par lui-même et par les comptes autorisés. */
+/** Rémunération d'une semaine (ADR 0030) : payée, à payer ou rien. */
+function PayState({ due, paid }: { due: number; paid: number | null }) {
+  if (paid !== null) return <span className="text-ok">{dollars(paid)} payé</span>;
+  return <>{dollars(due)}</>;
+}
+
 export async function PersonalSpace({
   memberId,
   viewer,
@@ -66,7 +73,8 @@ export async function PersonalSpace({
 }) {
   const prisma = requireDatabase();
   const week = weekRange();
-  const [member, weekScores] = await Promise.all([
+  const lastWeek = previousWeek();
+  const [member, weekScores, payNow, payLast, paid] = await Promise.all([
     prisma.member.findUnique({
       where: { id: memberId },
       include: {
@@ -79,6 +87,12 @@ export async function PersonalSpace({
       },
     }),
     scores(prisma, week),
+    weekPay(prisma, week),
+    weekPay(prisma, lastWeek),
+    prisma.memberPay.findMany({
+      where: { memberId, weekStart: { in: [week.start, lastWeek.start] } },
+      select: { weekStart: true, amount: true },
+    }),
   ]);
   if (!member) return <Empty>Ce membre n’existe plus.</Empty>;
 
@@ -92,6 +106,8 @@ export async function PersonalSpace({
     gains: 0,
   };
   const missed = missedQuotas(score, member.grade);
+  const paidFor = (w: { start: Date }) =>
+    paid.find((p) => p.weekStart.getTime() === w.start.getTime())?.amount ?? null;
   const manageWarnings = can(viewer, 'warnings.manage');
 
   return (
@@ -145,6 +161,11 @@ export async function PersonalSpace({
         )}
       <p className="-mt-2 text-sm text-mute">
         Gains de la semaine : {dollars(score.gains)} · braquages : {score.heists}
+      </p>
+      <p className="-mt-2 text-sm text-mute">
+        Rémunération de la semaine :{' '}
+        <PayState due={payNow.get(member.id) ?? 0} paid={paidFor(week)} /> · semaine passée :{' '}
+        <PayState due={payLast.get(member.id) ?? 0} paid={paidFor(lastWeek)} />
       </p>
 
       <WeekActions

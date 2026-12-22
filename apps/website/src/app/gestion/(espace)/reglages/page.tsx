@@ -9,6 +9,8 @@ import { PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
 import { inputClass } from '@/components/gestion/styles';
 import { backupStatus } from '@/server/backup-run';
+import { dollars } from '@/config/management-labels';
+import { loadCostTable } from '@/server/pay';
 import { can } from '@/server/permissions';
 import { QUOTAS } from '@/server/quotas';
 import { requireAccount, requireDatabase } from '@/server/session';
@@ -44,6 +46,7 @@ const GROUPS: { title: string; help: string; keys: SettingKey[] }[] = [
   },
 ];
 const ROLE_KEYS: SettingKey[] = ['memberRoleId', 'familyRoleId'];
+const PAY_KEYS: SettingKey[] = ['payDrugSale', 'payTransaction', 'payHeist', 'payAction'];
 /** Réglages de l'onglet « Messages Discord » (agenda, bilan du dimanche, avertissements). */
 const MESSAGE_KEYS = Object.keys({
   ...AGENDA_MESSAGE_DEFAULTS,
@@ -71,11 +74,13 @@ export default async function SettingsPage({
   const views = [
     'discord',
     'messages',
+    'remuneration',
     ...(manageQuotas ? ['quotas'] : []),
     ...(backup ? ['sauvegarde'] : []),
   ];
   const asked = (await searchParams).vue;
   const view = views.find((v) => v === asked) ?? 'discord';
+  const costs = view === 'remuneration' ? await loadCostTable(prisma) : [];
   const familyRole = roles.find((r) => r.id === values.familyRoleId) ?? null;
 
   return (
@@ -89,6 +94,7 @@ export default async function SettingsPage({
         items={[
           { key: 'discord', label: 'Discord' },
           { key: 'messages', label: 'Messages Discord' },
+          { key: 'remuneration', label: 'Rémunération' },
           ...(manageQuotas ? [{ key: 'quotas', label: 'Quotas' }] : []),
           ...(backup ? [{ key: 'sauvegarde', label: 'Sauvegarde' }] : []),
         ]}
@@ -130,6 +136,53 @@ export default async function SettingsPage({
             </Section>
           ))}
         </ActionForm>
+      )}
+
+      {view === 'remuneration' && (
+        <>
+          <ActionForm action={saveSettings} submit="Enregistrer" reset={false}>
+            <Section title="Part des membres">
+              <Help>
+                Pour une vente : sur le bénéfice (somme reçue moins le prix d’achat). Pour un
+                braquage ou une action : sur le gain. Partagé entre les participants.
+              </Help>
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                {PAY_KEYS.map((key) => (
+                  <Field key={key} label={`${SETTINGS[key].label} (%)`}>
+                    <input
+                      name={key}
+                      type="number"
+                      min={0}
+                      max={100}
+                      defaultValue={values[key]}
+                      className={inputClass}
+                    />
+                  </Field>
+                ))}
+              </div>
+            </Section>
+          </ActionForm>
+          <Section title="Prix d’achat">
+            <Help>
+              Moyenne des transacs « On récupère » d’un seul objet ; sans achat, le prix moyen du
+              Stock.
+            </Help>
+            {costs.length === 0 ? (
+              <Empty>Aucun prix connu.</Empty>
+            ) : (
+              <Table head={['Objet', 'Prix à l’unité']} minWidth={360}>
+                {costs.map((c) => (
+                  <tr key={c.name}>
+                    <th scope="row" className="text-left font-normal text-ink">
+                      {c.name}
+                    </th>
+                    <td className="tabular-nums">{dollars(Math.round(c.cost))}</td>
+                  </tr>
+                ))}
+              </Table>
+            )}
+          </Section>
+        </>
       )}
 
       {view === 'quotas' && (

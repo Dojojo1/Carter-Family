@@ -25,6 +25,8 @@ export async function saveSettings(_state: FormState, formData: FormData): Promi
       return { error: `${setting.label} : ${setting.max} caractères au plus.` };
     if (setting.kind === 'hour' && value && !/^(1?\d|2[0-3])$/.test(value))
       return { error: `${setting.label} : heure invalide (0 à 23).` };
+    if (setting.kind === 'percent' && value && !/^(100|[1-9]?\d)$/.test(value))
+      return { error: `${setting.label} : pourcentage invalide (0 à 100).` };
     if (setting.kind === 'color' && value && !/^#[0-9a-f]{6}$/i.test(value))
       return { error: `${setting.label} : couleur invalide (format #D8B46A).` };
     values.push([key, value || setting.default]);

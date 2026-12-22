@@ -3,6 +3,7 @@ import {
   addLaundering,
   addLedgerEntry,
   deleteLedgerEntry,
+  payMember,
   validateLaundering,
 } from '@/app/gestion/accounting-actions';
 import { LaunderingFields } from '@/components/gestion/LaunderingFields';
@@ -23,9 +24,17 @@ import { Section } from '@/components/gestion/Panel';
 import { inputClass, linkClass } from '@/components/gestion/styles';
 import { dollars, LEDGER_LABELS, MONEY_LABELS } from '@/config/management-labels';
 import { launderingRate, summarize } from '@/server/accounting';
+import { weekPay } from '@/server/pay';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
-import { formatDateTime, formatDay, toParisInput, weekRange, weekStart } from '@/server/week';
+import {
+  formatDateTime,
+  formatDay,
+  previousWeek,
+  toParisInput,
+  weekRange,
+  weekStart,
+} from '@/server/week';
 import { Removable, RemoveButton } from '@/components/gestion/Removable';
 
 export const metadata: Metadata = { title: 'Comptabilité' };
@@ -115,6 +124,98 @@ function EntryTable({ entries, manage }: { entries: Entry[]; manage: boolean }) 
   );
 }
 
+type PayRow = { id: string; name: string; due: number; paid: number | null };
+
+/** Rémunération d'une semaine : ce que chacun touche, payé ou à payer (ADR 0030). */
+function PayWeek({
+  title,
+  week,
+  rows,
+  manage,
+}: {
+  title: string;
+  week: Date;
+  rows: PayRow[];
+  manage: boolean;
+}) {
+  const unpaid = rows.filter((r) => r.paid === null).reduce((sum, r) => sum + r.due, 0);
+  return (
+    <Section
+      title={title}
+      action={
+        <span className="text-[0.82rem] text-mute">
+          {unpaid > 0 ? `${dollars(unpaid)} à payer` : rows.length ? 'Tout est payé' : ''}
+        </span>
+      }
+    >
+      {rows.length === 0 ? (
+        <Empty>Aucune rémunération.</Empty>
+      ) : (
+        <Table head={['Membre', 'Rémunération', '']} minWidth={480}>
+          {rows.map((r) => (
+            <tr key={r.id}>
+              <th scope="row" className="text-left text-ink">
+                {r.name}
+              </th>
+              <td className="tabular-nums">{dollars(r.paid ?? r.due)}</td>
+              <td className="w-0 whitespace-nowrap text-right">
+                {r.paid !== null ? (
+                  <span className="text-xs uppercase tracking-[0.18em] text-ok">Payé</span>
+                ) : (
+                  manage && (
+                    <form action={payMember}>
+                      <input type="hidden" name="memberId" value={r.id} />
+                      <input type="hidden" name="week" value={week.toISOString()} />
+                      <button type="submit" className={linkClass}>
+                        Payer
+                      </button>
+                    </form>
+                  )
+                )}
+              </td>
+            </tr>
+          ))}
+        </Table>
+      )}
+    </Section>
+  );
+}
+
+async function loadPayWeeks() {
+  const prisma = requireDatabase();
+  const weeks = [previousWeek(), weekRange()];
+  const [pays, paid, members] = await Promise.all([
+    Promise.all(weeks.map((w) => weekPay(prisma, w))),
+    prisma.memberPay.findMany({
+      where: { weekStart: { in: weeks.map((w) => w.start) } },
+      select: { memberId: true, weekStart: true, amount: true },
+    }),
+    prisma.member.findMany({ select: { id: true, rpName: true } }),
+  ]);
+  const names = new Map(members.map((m) => [m.id, m.rpName]));
+  return weeks.map((w, i) => {
+    const due = pays[i]!;
+    const paidHere = new Map(
+      paid
+        .filter((p) => p.weekStart.getTime() === w.start.getTime())
+        .map((p) => [p.memberId, p.amount]),
+    );
+    const ids = new Set([
+      ...[...due].filter(([, v]) => v > 0).map(([id]) => id),
+      ...paidHere.keys(),
+    ]);
+    const rows: PayRow[] = [...ids]
+      .map((id) => ({
+        id,
+        name: names.get(id) ?? 'Membre supprimé',
+        due: due.get(id) ?? 0,
+        paid: paidHere.get(id) ?? null,
+      }))
+      .sort((a, b) => (b.paid ?? b.due) - (a.paid ?? a.due) || a.name.localeCompare(b.name, 'fr'));
+    return { start: w.start, rows };
+  });
+}
+
 export default async function AccountingPage({
   searchParams,
 }: {
@@ -157,9 +258,16 @@ export default async function AccountingPage({
   const peak = Math.max(1, ...history.map((h) => Math.abs(h.profit)));
   const launderings = recent.filter((e) => e.kind === 'LAUNDERING');
 
-  const views = ['resume', ...(manage ? ['ajouter'] : []), 'blanchiment', 'journal'];
+  const views = [
+    'resume',
+    ...(manage ? ['ajouter'] : []),
+    'blanchiment',
+    'remuneration',
+    'journal',
+  ];
   const asked = (await searchParams).vue;
   const view = views.find((v) => v === asked) ?? 'resume';
+  const payWeeks = view === 'remuneration' ? await loadPayWeeks() : null;
 
   return (
     <>
@@ -173,6 +281,7 @@ export default async function AccountingPage({
           { key: 'resume', label: 'Résumé' },
           ...(manage ? [{ key: 'ajouter', label: 'Ajouter' }] : []),
           { key: 'blanchiment', label: 'Blanchiment' },
+          { key: 'remuneration', label: 'Rémunération' },
           { key: 'journal', label: 'Journal' },
         ]}
       />
@@ -234,6 +343,23 @@ export default async function AccountingPage({
               ))}
             </div>
           </Section>
+        </>
+      )}
+
+      {payWeeks && (
+        <>
+          <PayWeek
+            title={`Semaine passée, du ${formatDay(payWeeks[0]!.start)}`}
+            week={payWeeks[0]!.start}
+            rows={payWeeks[0]!.rows}
+            manage={manage}
+          />
+          <PayWeek
+            title={`Cette semaine, du ${formatDay(payWeeks[1]!.start)}`}
+            week={payWeeks[1]!.start}
+            rows={payWeeks[1]!.rows}
+            manage={manage}
+          />
         </>
       )}
 

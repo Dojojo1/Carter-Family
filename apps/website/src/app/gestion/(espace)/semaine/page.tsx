@@ -51,7 +51,7 @@ export default async function WeekPage({
           <Empty>Aucun membre pour l’instant.</Empty>
         ) : (
           <Table
-            minWidth={showOthers ? 1120 : 1020}
+            minWidth={showOthers ? 1240 : 1140}
             head={[
               '#',
               'Membre',
@@ -62,6 +62,7 @@ export default async function WeekPage({
               'Vente de drogue',
               'Braquage',
               'Gains',
+              'Rémunération',
             ]}
           >
             {team.map((m, i) => (
@@ -92,6 +93,7 @@ export default async function WeekPage({
                 <QuotaCell value={m.drugSales} target={m.targets.drugSales} />
                 <Cell value={m.heists} />
                 <Cell value={m.gains} money />
+                <Cell value={m.pay} money />
               </tr>
             ))}
             <tr className="[&>*]:border-t [&>*]:border-ink/40 [&>*]:font-medium">
@@ -111,6 +113,7 @@ export default async function WeekPage({
               <Cell value={sum((m) => m.drugSales)} />
               <Cell value={sum((m) => m.heists)} />
               <Cell value={sum((m) => m.gains)} money />
+              <Cell value={sum((m) => m.pay)} money />
             </tr>
           </Table>
         )}
