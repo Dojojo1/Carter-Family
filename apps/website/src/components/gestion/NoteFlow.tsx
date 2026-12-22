@@ -126,6 +126,8 @@ export function NoteFlow({
   const [withIds, setWithIds] = useState<string[]>([]);
   const [label, setLabel] = useState('');
   const [crew, setCrew] = useState('');
+  /** Transac : on récupère (la drogue rentre, l'argent part) au lieu de vendre. */
+  const [purchase, setPurchase] = useState(false);
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
@@ -146,6 +148,7 @@ export function NoteFlow({
     setWithIds([]);
     setLabel('');
     setCrew('');
+    setPurchase(false);
     setNote('');
     setError('');
     setOpen(true);
@@ -209,12 +212,13 @@ export function NoteFlow({
     fd.set('note', note);
     fd.set('amount', String(total));
     fd.set('money', money);
+    fd.set('purchase', kind === 'TRANSACTION' && purchase ? '1' : '0');
     for (const id of withIds) fd.append('participants', id);
     for (const [id, q] of chosen) {
       fd.append('lineItem', id);
       fd.append('lineMember', '');
       fd.append('lineQty', String(q));
-      fd.append('lineProduced', KINDS[kind].produces ? '1' : '0');
+      fd.append('lineProduced', KINDS[kind].produces || bought ? '1' : '0');
     }
     setError('');
     startTransition(async () => {
@@ -245,6 +249,8 @@ export function NoteFlow({
   const pickAction = choices !== null;
   /** Une transac se fait toujours avec un groupe. */
   const askCrew = kind === 'TRANSACTION';
+  /** Transac où l'on récupère : les objets rentrent, l'argent sort. */
+  const bought = askCrew && purchase;
   const missingCrew = askCrew && !crew.trim();
   /** Braquage : quatre participants au plus, celui qui note compris. */
   const maxOthers = kind === 'HEIST' ? HEIST_MAX_PEOPLE - 1 : Infinity;
@@ -389,6 +395,41 @@ export function NoteFlow({
                     <>
                       {askCrew && (
                         <div className="mb-7">
+                          <div
+                            role="group"
+                            aria-label="Sens de la transac"
+                            className="mb-7 grid grid-cols-2 gap-1.5 rounded-2xl bg-ground/60 p-1.5 shadow-[inset_0_0_0_1px_var(--color-line)]"
+                          >
+                            {(
+                              [
+                                [false, 'On vend', 'la drogue part, l’argent rentre'],
+                                [true, 'On récupère', 'la drogue rentre, l’argent part'],
+                              ] as const
+                            ).map(([value, title, sub]) => (
+                              <button
+                                key={title}
+                                type="button"
+                                aria-pressed={purchase === value}
+                                onClick={() => setPurchase(value)}
+                                className={cn(
+                                  'rounded-xl px-4 py-3 text-left transition-[background-color,color] duration-150',
+                                  purchase === value
+                                    ? 'bg-ink text-ground'
+                                    : 'text-ink hover:bg-white/[0.04]',
+                                )}
+                              >
+                                <span className="block text-[1rem] font-medium">{title}</span>
+                                <span
+                                  className={cn(
+                                    'block text-[0.8rem]',
+                                    purchase === value ? 'text-ground/70' : 'text-mute',
+                                  )}
+                                >
+                                  {sub}
+                                </span>
+                              </button>
+                            ))}
+                          </div>
                           <Question hint="Tape son nom ou touche un groupe déjà connu.">
                             Avec quel groupe&nbsp;?
                           </Question>
@@ -415,12 +456,16 @@ export function NoteFlow({
                         hint={
                           meta?.produces
                             ? 'Ce qui est sorti du labo ou de la récolte.'
-                            : 'Ce que tu as vendu, donné ou utilisé.'
+                            : bought
+                              ? 'Ce que vous avez récupéré auprès du groupe.'
+                              : 'Ce que tu as vendu, donné ou utilisé.'
                         }
                       >
                         {meta?.produces
                           ? 'Qu’est-ce que tu as produit ?'
-                          : 'Qu’est-ce qui est parti ?'}
+                          : bought
+                            ? 'Qu’est-ce qui est rentré ?'
+                            : 'Qu’est-ce qui est parti ?'}
                       </Question>
                       <label className="mt-5 flex h-11 items-center gap-2 rounded-xl bg-ground/60 px-3.5 text-mute shadow-[inset_0_0_0_1px_var(--color-line)]">
                         <Glyph
@@ -495,7 +540,9 @@ export function NoteFlow({
                 </Step>
 
                 <Step index={2} step={step}>
-                  <Question hint="Laisse 0 si rien.">Combien ça a rapporté&nbsp;?</Question>
+                  <Question hint="Laisse 0 si rien.">
+                    {bought ? 'Combien ça a coûté' : 'Combien ça a rapporté'}&nbsp;?
+                  </Question>
                   <div className="mt-7 text-center">
                     <output
                       aria-live="polite"
@@ -650,7 +697,7 @@ export function NoteFlow({
                     <Recap
                       path={meta?.path ?? ''}
                       title={kind ? ACTIVITY_LABELS[kind] : ''}
-                      sub={meta?.sub ?? ''}
+                      sub={askCrew ? (bought ? 'on récupère' : 'on vend') : (meta?.sub ?? '')}
                       onEdit={() => setStep(0)}
                     />
                     <Recap
@@ -671,7 +718,9 @@ export function NoteFlow({
                             : 'action'
                           : meta?.produces
                             ? 'produit'
-                            : 'parti'
+                            : bought
+                              ? 'rentré'
+                              : 'parti'
                       }
                       onEdit={() => setStep(1)}
                     />
@@ -686,7 +735,7 @@ export function NoteFlow({
                     <Recap
                       path="M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"
                       title={`${count(total)} $`}
-                      sub={money === 'DIRTY' ? 'argent sale' : 'argent propre'}
+                      sub={`${bought ? 'payé en ' : ''}${money === 'DIRTY' ? 'argent sale' : 'argent propre'}`}
                       onEdit={() => setStep(2)}
                     />
                     <Recap

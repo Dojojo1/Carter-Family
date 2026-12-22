@@ -1,12 +1,16 @@
 import type { Metadata } from 'next';
+import { saveQuotas } from '@/app/gestion/grade-actions';
 import { backupNow, saveSettings } from '@/app/gestion/settings-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import { MessageEditor, type MessageValues } from '@/components/gestion/MessageEditor';
-import { Field, Help, Select, SubNav } from '@/components/gestion/bits';
+import { Empty, Field, Help, Select, SubNav, Table } from '@/components/gestion/bits';
+import { Submit } from '@/components/gestion/forms';
 import { PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
 import { inputClass } from '@/components/gestion/styles';
 import { backupStatus } from '@/server/backup-run';
+import { can } from '@/server/permissions';
+import { QUOTAS } from '@/server/quotas';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { readSettings, SETTINGS, type SettingKey } from '@/server/settings';
 import { AGENDA_MESSAGE_DEFAULTS } from '@/utils/agenda-message';
@@ -54,15 +58,22 @@ export default async function SettingsPage({
 }) {
   const account = await requireAccount('settings.manage');
   const prisma = requireDatabase();
-  const [values, backup, roles] = await Promise.all([
+  const manageQuotas = can(account, 'permissions.manage');
+  const [values, backup, roles, grades] = await Promise.all([
     readSettings(prisma),
     account.isOwner ? backupStatus(prisma) : null,
     prisma.discordRole.findMany({
       orderBy: { position: 'desc' },
       select: { id: true, name: true, color: true },
     }),
+    manageQuotas ? prisma.grade.findMany({ orderBy: { rank: 'asc' } }) : [],
   ]);
-  const views = ['discord', 'messages', ...(backup ? ['sauvegarde'] : [])];
+  const views = [
+    'discord',
+    'messages',
+    ...(manageQuotas ? ['quotas'] : []),
+    ...(backup ? ['sauvegarde'] : []),
+  ];
   const asked = (await searchParams).vue;
   const view = views.find((v) => v === asked) ?? 'discord';
   const familyRole = roles.find((r) => r.id === values.familyRoleId) ?? null;
@@ -78,6 +89,7 @@ export default async function SettingsPage({
         items={[
           { key: 'discord', label: 'Discord' },
           { key: 'messages', label: 'Messages Discord' },
+          ...(manageQuotas ? [{ key: 'quotas', label: 'Quotas' }] : []),
           ...(backup ? [{ key: 'sauvegarde', label: 'Sauvegarde' }] : []),
         ]}
       />
@@ -118,6 +130,45 @@ export default async function SettingsPage({
             </Section>
           ))}
         </ActionForm>
+      )}
+
+      {view === 'quotas' && (
+        <Section title="Quotas par grade">
+          <Help>
+            Objectif de la semaine pour chaque grade (0 = pas de quota). Le dimanche à minuit, un
+            avertissement est posé tout seul à chaque membre actif qui ne les a pas faits.
+          </Help>
+          {grades.length === 0 ? (
+            <Empty>Ajoute d’abord des grades dans « Le conseil des Accès ».</Empty>
+          ) : (
+            <form action={saveQuotas} className="flex flex-col gap-5">
+              <Table head={['Grade', ...QUOTAS.map((q) => q.label)]}>
+                {grades.map((g) => (
+                  <tr key={g.id}>
+                    <th scope="row" className="text-left font-normal text-ink">
+                      {g.name}
+                    </th>
+                    {QUOTAS.map((q) => (
+                      <td key={q.key}>
+                        <input
+                          name={`${q.field}:${g.id}`}
+                          type="number"
+                          min={0}
+                          defaultValue={g[q.field]}
+                          aria-label={`${g.name} : ${q.label}`}
+                          className={`${inputClass} h-10 w-28`}
+                        />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </Table>
+              <div>
+                <Submit>Enregistrer les quotas</Submit>
+              </div>
+            </form>
+          )}
+        </Section>
       )}
 
       {view === 'messages' && (

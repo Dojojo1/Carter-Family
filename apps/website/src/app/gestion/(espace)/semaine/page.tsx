@@ -1,15 +1,10 @@
 import type { Metadata } from 'next';
-import { saveQuotas } from '@/app/gestion/grade-actions';
-import { Empty, Help, SubNav, Table } from '@/components/gestion/bits';
-import { Submit } from '@/components/gestion/forms';
+import { Empty, SubNav, Table } from '@/components/gestion/bits';
 import { PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
 import { Cell, QuotaCell } from '@/components/gestion/WeekCells';
-import { inputClass } from '@/components/gestion/styles';
 import { ACTION_SUGGESTIONS, count } from '@/config/management-labels';
 import { loadTeamWeek } from '@/server/dashboard';
-import { can } from '@/server/permissions';
-import { QUOTAS } from '@/server/quotas';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { formatDay, previousWeek, weekRange } from '@/server/week';
 import { cn } from '@/utils/cn';
@@ -21,15 +16,11 @@ export default async function WeekPage({
 }: {
   searchParams: Promise<{ vue?: string }>;
 }) {
-  const account = await requireAccount();
+  await requireAccount();
   const past = (await searchParams).vue === 'passee';
   const week = past ? previousWeek() : weekRange();
   const prisma = requireDatabase();
-  const manageQuotas = can(account, 'permissions.manage');
-  const [team, grades] = await Promise.all([
-    loadTeamWeek(prisma, week),
-    manageQuotas ? prisma.grade.findMany({ orderBy: { rank: 'asc' } }) : [],
-  ]);
+  const team = await loadTeamWeek(prisma, week);
   const showOthers = team.some((m) => m.otherActions > 0);
   const sum = (pick: (m: (typeof team)[number]) => number) =>
     team.reduce((total, m) => total + pick(m), 0);
@@ -124,45 +115,6 @@ export default async function WeekPage({
           </Table>
         )}
       </Section>
-
-      {manageQuotas && (
-        <Section title="Quotas par grade">
-          <Help>
-            Objectif de la semaine pour chaque grade (0 = pas de quota). Le dimanche à minuit, un
-            avertissement est posé tout seul à chaque membre actif qui ne les a pas faits.
-          </Help>
-          {grades.length === 0 ? (
-            <Empty>Ajoute d’abord des grades dans « Le conseil des Accès ».</Empty>
-          ) : (
-            <form action={saveQuotas} className="flex flex-col gap-5">
-              <Table head={['Grade', ...QUOTAS.map((q) => q.label)]}>
-                {grades.map((g) => (
-                  <tr key={g.id}>
-                    <th scope="row" className="text-left font-normal text-ink">
-                      {g.name}
-                    </th>
-                    {QUOTAS.map((q) => (
-                      <td key={q.key}>
-                        <input
-                          name={`${q.field}:${g.id}`}
-                          type="number"
-                          min={0}
-                          defaultValue={g[q.field]}
-                          aria-label={`${g.name} : ${q.label}`}
-                          className={`${inputClass} h-10 w-28`}
-                        />
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </Table>
-              <div>
-                <Submit>Enregistrer les quotas</Submit>
-              </div>
-            </form>
-          )}
-        </Section>
-      )}
     </>
   );
 }

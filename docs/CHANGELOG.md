@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-12-22 — Transac : on vend ou on récupère, quotas dans Réglages
+
+- Transac : choix « On vend » (la drogue part, l'argent rentre) ou « On récupère » (la drogue
+  rentre, l'argent part, noté en sortie dans la comptabilité). Les questions et le récapitulatif
+  suivent ce choix.
+- Quotas par grade : déplacés de La semaine vers Réglages, onglet « Quotas » (même droit qu'avant).
+
 ## 2026-12-22 — Mes actions : un seul cadre et le stock de drogue
 
 - Mes actions : les deux chiffres de la semaine et « Qu'est-ce que tu as fait ? » dans un seul cadre.
