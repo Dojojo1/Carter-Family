@@ -111,40 +111,42 @@ export async function declareActivity(_state: FormState, formData: FormData): Pr
   if (participantIds.length === 0 && lines.length === 0)
     return { error: 'Ajoute au moins un participant ou un objet.' };
 
-  const crew =
-    activity.kind === 'TRANSACTION' ? await findOrCreateNamed(prisma, 'crew', crewName.data) : null;
-  const label = crew?.name ?? activity.label;
   const purchase = activity.kind === 'TRANSACTION' && activity.purchase;
-  const title = [ACTIVITY_LABELS[activity.kind], purchase ? 'achat' : null, label || null]
-    .filter(Boolean)
-    .join(' · ');
-
-  const created = await prisma.activity.create({
-    data: {
-      kind: activity.kind,
-      at,
-      label,
-      crewId: crew?.id ?? null,
-      note: activity.note,
-      amount: activity.amount,
-      createdById: account.id,
-      participants: { create: participantIds.map((memberId) => ({ memberId })) },
-      // Un achat fait rentrer les objets.
-      lines: { create: lines.map((l) => ({ ...l, produced: l.produced || purchase })) },
-      ...(activity.amount > 0 && {
-        ledger: {
-          create: {
-            kind: purchase ? 'EXPENSE' : 'INCOME',
-            at,
-            label: title,
-            amount: activity.amount,
-            money: activity.money,
-            createdById: account.id,
+  // Le groupe et l'action s'enregistrent ensemble : pas de groupe créé pour une action refusée.
+  const created = await prisma.$transaction(async (tx) => {
+    const crew =
+      activity.kind === 'TRANSACTION' ? await findOrCreateNamed(tx, 'crew', crewName.data) : null;
+    const label = crew?.name ?? activity.label;
+    const title = [ACTIVITY_LABELS[activity.kind], purchase ? 'achat' : null, label || null]
+      .filter(Boolean)
+      .join(' · ');
+    return tx.activity.create({
+      data: {
+        kind: activity.kind,
+        at,
+        label,
+        crewId: crew?.id ?? null,
+        note: activity.note,
+        amount: activity.amount,
+        createdById: account.id,
+        participants: { create: participantIds.map((memberId) => ({ memberId })) },
+        // Un achat fait rentrer les objets.
+        lines: { create: lines.map((l) => ({ ...l, produced: l.produced || purchase })) },
+        ...(activity.amount > 0 && {
+          ledger: {
+            create: {
+              kind: purchase ? 'EXPENSE' : 'INCOME',
+              at,
+              label: title,
+              amount: activity.amount,
+              money: activity.money,
+              createdById: account.id,
+            },
           },
-        },
-      }),
-    },
-    select: { id: true },
+        }),
+      },
+      select: { id: true },
+    });
   });
   changed('/gestion', 'layout');
   return { ok: true, id: created.id };

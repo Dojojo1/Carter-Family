@@ -1,5 +1,18 @@
 # Historique
 
+## 2026-12-22 — Revue de qualité (groupes, contrats, noter pour)
+
+Même comportement, code plus simple :
+
+- Un seul `plainName` (sans accents, majuscules ni espaces en trop) pour les membres, les objets,
+  les groupes, les zones et les noms de connexion ; le module des groupes n'a plus de conversion de type.
+- Contrats garage et drogue : leurs champs communs (membre, montant, dates, statut, notes) sont lus et
+  contrôlés une seule fois ; les trois onglets partagent les mêmes morceaux de fiche.
+- Transac : le groupe et l'action s'enregistrent dans la même transaction (plus de groupe créé pour
+  une action refusée).
+- Mes actions et Braquages : « Je note pour » préparé par une seule fonction, avec une seule lecture
+  des membres.
+
 ## 2026-12-22 — Groupes, zones et contrats drogue
 
 - Contrats : trois onglets, Garage (inchangé), Drogue et Groupes

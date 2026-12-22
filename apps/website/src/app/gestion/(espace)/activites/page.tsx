@@ -6,9 +6,8 @@ import { NotingForBar } from '@/components/gestion/NotingFor';
 import { PageTitle } from '@/components/gestion/PageClock';
 import { TraceSlot } from '@/components/gestion/CircuitTraces';
 import { Section, frameClass } from '@/components/gestion/Panel';
-
 import { ACTIVITY_LABELS, count, dollars } from '@/config/management-labels';
-import { notingFor } from '@/server/noting-for';
+import { loadNoting } from '@/server/noting-for';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { formatDateTime, weekRange } from '@/server/week';
@@ -43,8 +42,8 @@ export default async function MyActionsPage({
   );
   const canModerate = can(account, 'accounting.manage');
   // Un propriétaire peut noter pour un autre membre (ADR 0026) : la page devient alors la sienne.
-  const other = await notingFor(prisma, account);
-  const doerId = other?.id ?? account.memberId;
+  const noting = await loadNoting(prisma, account);
+  const { other, doerId, current } = noting;
   const doerAccountId = other ? (other.account?.id ?? null) : account.id;
   // Ses actions : celles où il est compté, et celles notées sans participant par son compte.
   const mine = {
@@ -54,24 +53,8 @@ export default async function MyActionsPage({
     ],
   };
 
-  const [me, people, members, items, crews, myWeek, family] = await Promise.all([
+  const [me, items, crews, myWeek, family] = await Promise.all([
     doerId ? prisma.member.findUnique({ where: { id: doerId }, select: { rpName: true } }) : null,
-    prisma.member.findMany({
-      where: { status: { not: 'LEFT' }, ...(doerId && { id: { not: doerId } }) },
-      orderBy: { rpName: 'asc' },
-      select: { id: true, rpName: true, avatarId: true },
-    }),
-    // les membres pour qui un propriétaire peut noter
-    account.isOwner
-      ? prisma.member.findMany({
-          where: {
-            status: { not: 'LEFT' },
-            ...(account.memberId && { id: { not: account.memberId } }),
-          },
-          orderBy: { rpName: 'asc' },
-          select: { id: true, rpName: true },
-        })
-      : [],
     prisma.item.findMany({
       orderBy: { name: 'asc' },
       select: { id: true, name: true, category: true },
@@ -88,7 +71,6 @@ export default async function MyActionsPage({
   ]);
   const brought = myWeek.reduce((s, a) => s + (a.kind === 'TRANSACTION' ? 0 : a.amount), 0);
   const name = me?.rpName ?? account.username;
-  const current = other && { id: other.id, name: other.rpName };
 
   const list = (rows: typeof family, empty: string) =>
     rows.length === 0 ? (
@@ -150,12 +132,8 @@ export default async function MyActionsPage({
   return (
     <>
       <PageTitle title={`Mes actions, ${name}`} />
-      {account.isOwner && members.length > 0 && (
-        <NotingForBar
-          members={members.map((m) => ({ id: m.id, name: m.rpName }))}
-          current={current}
-          back="activites"
-        />
+      {noting.choices.length > 0 && (
+        <NotingForBar members={noting.choices} current={current} back="activites" />
       )}
 
       <StatGrid clock>
@@ -176,7 +154,7 @@ export default async function MyActionsPage({
             kinds={kinds}
             items={items}
             crews={crews.map((c) => c.name)}
-            people={people.map((p) => ({ id: p.id, name: p.rpName, avatarId: p.avatarId }))}
+            people={noting.people}
           />
         </Section>
       )}

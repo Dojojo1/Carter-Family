@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { plainText } from '../utils/plain-text';
+import { plainName } from '../utils/plain-text';
 
 export const USERNAME_RULE = 'Nom de connexion : 2 à 80 caractères.';
 
@@ -8,7 +8,7 @@ export const USERNAME_RULE = 'Nom de connexion : 2 à 80 caractères.';
  * retirés. « Léon  Carter » et « leon carter » donnent le même compte.
  */
 export function loginName(name: string) {
-  return plainText(name).replace(/\s+/g, ' ').trim();
+  return plainName(name);
 }
 
 export const usernameSchema = z

@@ -13,12 +13,19 @@ import {
 import { Section } from '@/components/gestion/Panel';
 import { fileInputClass, inputClass, textareaClass } from '@/components/gestion/styles';
 import { CONTRACT_STATUS_LABELS, dollars } from '@/config/management-labels';
-import { formatDay } from '@/server/week';
 import { imageUrl } from '@/utils/image-url';
 import { Removable, RemoveButton } from '@/components/gestion/Removable';
-
-export const STATUS_TONE = { ACTIVE: 'ok', DONE: 'neutral', CANCELLED: 'urgent' } as const;
-export const isoDay = (at: Date | null | undefined) => (at ? at.toISOString().slice(0, 10) : '');
+import {
+  CardFooter,
+  cardClass,
+  cardGridClass,
+  Fact,
+  isoDay,
+  Notes,
+  period,
+  STATUS_TONE,
+  Tally,
+} from './parts';
 
 type ContractValues = {
   id: string;
@@ -129,26 +136,19 @@ export function GarageContracts({
         </FoldPanel>
       )}
 
-      <Section
-        title="Contrats garage"
-        action={
-          <span className="tabular-nums">
-            {active} en cours · {contracts.length} au total
-          </span>
-        }
-      >
+      <Section title="Contrats garage" action={<Tally active={active} total={contracts.length} />}>
         {contracts.length === 0 ? (
           <Empty>
             Aucun contrat pour l’instant.
-            {manage && ' Ajoute le premier avec « Ajouter un contrat », plus haut.'}
+            {manage && ' Ajoute le premier avec « Ajouter un contrat garage », plus haut.'}
           </Empty>
         ) : (
-          <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+          <ul className={cardGridClass}>
             {contracts.map((c) => (
               <Removable
                 action={deleteContract}
                 key={c.id}
-                className="flex min-w-0 flex-col overflow-hidden rounded-[0.625rem] bg-white/[0.03] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]"
+                className={cardClass('overflow-hidden')}
               >
                 {c.imageId ? (
                   <a
@@ -178,37 +178,15 @@ export function GarageContracts({
                     <Badge tone={STATUS_TONE[c.status]}>{CONTRACT_STATUS_LABELS[c.status]}</Badge>
                   </div>
                   <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-[0.85rem]">
-                    <div>
-                      <dt className="text-[0.68rem] uppercase tracking-[0.16em] text-mute">
-                        Suivi par
-                      </dt>
-                      <dd className="text-ink">{c.member?.rpName ?? '—'}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-[0.68rem] uppercase tracking-[0.16em] text-mute">
-                        Montant
-                      </dt>
-                      <dd className="tabular-nums text-ink">
-                        {c.amount ? dollars(c.amount) : '—'}
-                      </dd>
-                    </div>
-                    <div className="col-span-2">
-                      <dt className="text-[0.68rem] uppercase tracking-[0.16em] text-mute">
-                        Période
-                      </dt>
-                      <dd className="text-ink">
-                        Du {formatDay(c.startsOn)}
-                        {c.endsOn ? ` au ${formatDay(c.endsOn)}` : ', sans fin fixée'}
-                      </dd>
-                    </div>
+                    <Fact label="Suivi par">{c.member?.rpName ?? '—'}</Fact>
+                    <Fact label="Montant">{c.amount ? dollars(c.amount) : '—'}</Fact>
+                    <Fact label="Période" wide>
+                      {period(c.startsOn, c.endsOn)}
+                    </Fact>
                   </dl>
-                  {c.notes && (
-                    <p className="whitespace-pre-line text-pretty text-[0.9rem] leading-relaxed text-[#cfcac0]">
-                      {c.notes}
-                    </p>
-                  )}
+                  <Notes>{c.notes}</Notes>
                   {manage && (
-                    <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2">
+                    <CardFooter>
                       <Disclosure summary="Modifier">
                         <ActionForm
                           action={saveContract}
@@ -220,7 +198,7 @@ export function GarageContracts({
                         </ActionForm>
                       </Disclosure>
                       <RemoveButton id={c.id} />
-                    </div>
+                    </CardFooter>
                   )}
                 </div>
               </Removable>

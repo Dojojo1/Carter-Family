@@ -4,7 +4,7 @@ import type { Database, Transaction } from '@carter-family/database';
 export type { Item, Warehouse } from '@carter-family/database';
 import { isUniqueViolation, type ItemCategory } from './database-helpers';
 import { guessItemCategory } from './item-category';
-import { plainText } from '../utils/plain-text';
+import { plainName } from '../utils/plain-text';
 import {
   categoryFromChannel,
   isWarehouseChannel,
@@ -40,8 +40,6 @@ async function findMemberByName(prisma: Database, name: string) {
   return members.length === 1 ? (members[0]?.id ?? null) : null;
 }
 
-const plainName = (name: string) => plainText(name).replace(/\s+/g, ' ').trim();
-
 /**
  * Objet du registre retrouvé par son nom, casse puis accents ignorés (« Heroine » retrouve
  * « Héroïne ») ; s'il est inconnu, il est créé dans la catégorie devinée d'après son nom, sinon
@@ -58,7 +56,8 @@ export async function findOrCreateItem(
   });
   if (exact) return exact.id;
   const all = await prisma.item.findMany({ select: { id: true, name: true, category: true } });
-  const close = all.find((i) => plainName(i.name) === plainName(name));
+  const wanted = plainName(name);
+  const close = all.find((i) => plainName(i.name) === wanted);
   if (close) return close.id;
   try {
     return (
