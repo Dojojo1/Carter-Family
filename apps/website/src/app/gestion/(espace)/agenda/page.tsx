@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { createEvent, deleteEvent } from '@/app/gestion/agenda-actions';
 import { DateTimeField } from '@/components/gestion/DateTimeField';
 import { ActionForm } from '@/components/gestion/ActionForm';
-import { Badge, Empty, Field, Help, Select } from '@/components/gestion/bits';
+import { Badge, Empty, Field, Select } from '@/components/gestion/bits';
 import { PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
 import { inputClass, textareaClass } from '@/components/gestion/styles';
@@ -77,11 +77,6 @@ export default async function AgendaPage() {
       </Section>
 
       <Section title="Nouvel événement">
-        <Help>
-          Perso : visible de toi seul, rappel en message privé sur Discord. Famille : visible de
-          tous, annoncé tout de suite sur Discord avec la mention de la famille, puis rappelé avant
-          de commencer.
-        </Help>
         <ActionForm action={createEvent} submit="Ajouter" success="Événement ajouté.">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Field label="Titre" className="lg:col-span-2">

@@ -4,6 +4,7 @@
 
 - Stock de drogue : la cocaïne et la Mexicana ont un pochon zippé (fermeture rouge, poudre ou
   feuille dedans) ; logos plus grands.
+- Agenda : le texte d'explication au-dessus du formulaire est retiré.
 - Agenda : seule la case et son texte cochent « Répéter chaque semaine » (avant, un clic dans le
   vide à droite la cochait sans qu'on le voie).
 
