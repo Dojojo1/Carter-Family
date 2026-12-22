@@ -48,38 +48,32 @@ migration qui échoue arrête le démarrage, visible dans les journaux du déplo
 ## Chemins surveillés (« Watch paths »)
 
 Pour qu'un push ne redéploie que ce qui a changé, chaque application liste ses chemins
-(un par ligne). Un changement de documentation seule ne redéploie rien.
+(un par ligne). Un changement de documentation seule ne redéploie rien ; un changement dans
+`packages/`, le Dockerfile ou les fichiers racine redéploie les deux.
 
 Site :
 
 ```text
 apps/website/**
-packages/contracts/**
-packages/database/**
-packages/config-typescript/**
-packages/config-eslint/**
-infrastructure/docker/Dockerfile
-infrastructure/docker/website-start.sh
+packages/**
+infrastructure/docker/**
 package.json
 pnpm-lock.yaml
 pnpm-workspace.yaml
 turbo.json
-tsconfig.json
-.dockerignore
 ```
 
 Bot :
 
 ```text
 apps/discord-bot/**
-packages/contracts/**
-packages/config-typescript/**
-packages/config-eslint/**
-infrastructure/docker/Dockerfile
+packages/**
+infrastructure/docker/**
 package.json
 pnpm-lock.yaml
 pnpm-workspace.yaml
 turbo.json
-tsconfig.json
-.dockerignore
 ```
+
+Tout nouveau dossier ou fichier racine utilisé par la construction (Dockerfile, `turbo`, `pnpm`)
+doit être ajouté ici **et** dans Coolify, sinon sa modification ne redéploie rien.

@@ -5,6 +5,8 @@
 - Liste des chemins à surveiller pour le site et pour le bot dans
   [infrastructure/coolify/README.md](../infrastructure/coolify/README.md) : un push ne redéploie
   que l'application concernée.
+- Version courte (dossiers parents), appliquée dans Coolify ; règle ajoutée aux consignes pour la
+  tenir à jour quand un dossier de construction est ajouté.
 
 ## 2026-12-22 — Logo dans l'onglet du navigateur
 

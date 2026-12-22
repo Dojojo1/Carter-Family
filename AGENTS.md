@@ -39,4 +39,6 @@ apex et thermo-nuclear-code-quality-review ne se lancent que sur demande explici
 Lancer `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` et, si pertinent,
 `pnpm test:e2e`, `pnpm db:validate`, `pnpm check:structure`. Ne jamais annoncer un contrôle non exécuté.
 Mettre à jour [docs/STATUS.md](docs/STATUS.md) et [docs/CHANGELOG.md](docs/CHANGELOG.md).
+Nouveau dossier ou fichier racine utilisé par la construction : mettre à jour les chemins surveillés
+([infrastructure/coolify/README.md](infrastructure/coolify/README.md)) et dire à l'utilisateur quoi changer dans Coolify.
 Résumer modifications, vérifications et limites.
