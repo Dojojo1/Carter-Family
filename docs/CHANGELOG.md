@@ -3,7 +3,7 @@
 ## 2026-12-22 — Logo dans l'onglet du navigateur
 
 - L'icône de l'onglet (et de l'écran d'accueil sur téléphone) est l'emblème du logo : couronne,
-  « CF » et lauriers, sur fond noir arrondi. L'icône provisoire est retirée.
+  « CF » et lauriers, sans fond et en pleine taille. L'icône provisoire est retirée.
 
 ## 2026-12-22 — Qui est en ligne
 
