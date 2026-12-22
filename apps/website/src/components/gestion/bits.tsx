@@ -43,9 +43,20 @@ export function StatGrid({ children, clock = false }: { children: ReactNode; clo
           <PageClock />
         </div>
       )}
-      <div className="g-stats grid grid-cols-2 lg:grid-cols-4">{children}</div>
+      <StatRow>{children}</StatRow>
     </div>
   );
+}
+
+/** Rangée de chiffres sans cadre, pour la poser en tête d'un cadre existant. */
+export function StatRow({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string | undefined;
+}) {
+  return <div className={cn('g-stats grid grid-cols-2 lg:grid-cols-4', className)}>{children}</div>;
 }
 
 const BADGE = {

@@ -1,5 +1,14 @@
 # Historique
 
+## 2026-12-22 — Mes actions : un seul cadre et le stock de drogue
+
+- Mes actions : les deux chiffres de la semaine et « Qu'est-ce que tu as fait ? » dans un seul cadre.
+- La liste « Ma semaine / Le reste de la famille » laisse place au stock de drogue restant (tous
+  entrepôts, ce qui reste d'abord), avec un petit logo selon la drogue ; visible avec « Voir le
+  stock ».
+- La liste des actions de la semaine, avec « Supprimer », passe dans Mon espace (et la fiche de
+  chaque membre).
+
 ## 2026-12-22 — Photos : petite fenêtre d'ajout, aperçu de la photo de profil
 
 - Photos : le grand cadre « Ajouter des photos » devient un bouton dans l'en-tête de la banque. Il

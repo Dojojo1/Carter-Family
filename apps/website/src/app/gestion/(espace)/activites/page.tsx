@@ -1,35 +1,25 @@
 import type { Metadata } from 'next';
-import { deleteActivity } from '@/app/gestion/activity-actions';
-import { Empty, Stat, StatGrid, SubNav } from '@/components/gestion/bits';
+import { Empty, Stat, StatRow } from '@/components/gestion/bits';
+import { DrugIcon } from '@/components/gestion/DrugIcon';
 import { NoteFlow } from '@/components/gestion/NoteFlow';
 import { NotingForBar } from '@/components/gestion/NotingFor';
 import { PageTitle } from '@/components/gestion/PageClock';
-import { TraceSlot } from '@/components/gestion/CircuitTraces';
-import { Section, frameClass } from '@/components/gestion/Panel';
+import { Section } from '@/components/gestion/Panel';
 import { ACTIVITY_LABELS, count, dollars } from '@/config/management-labels';
 import { loadNoting } from '@/server/noting-for';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
-import { formatDateTime, weekRange } from '@/server/week';
-import { Removable, RemoveButton } from '@/components/gestion/Removable';
+import { readStock, stockLevel } from '@/server/stock';
+import { weekRange } from '@/server/week';
+import { cn } from '@/utils/cn';
 
 export const metadata: Metadata = { title: 'Mes actions' };
 
 type Kind = keyof typeof ACTIVITY_LABELS;
 
-const include = {
-  participants: { include: { member: { select: { rpName: true } } } },
-  lines: { include: { item: { select: { name: true } } } },
-  createdBy: { select: { username: true, member: { select: { id: true, rpName: true } } } },
-} as const;
-
-export default async function MyActionsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ vue?: string }>;
-}) {
+/** Noter ce qu'on a fait, voir sa semaine en deux chiffres et ce qui reste en drogue. */
+export default async function MyActionsPage() {
   const account = await requireAccount();
-  const showFamily = (await searchParams).vue === 'famille';
   const prisma = requireDatabase();
   const week = weekRange();
   // Les braquages se notent dans leur propre onglet.
@@ -40,7 +30,7 @@ export default async function MyActionsPage({
         ? can(account, 'transactions.declare')
         : can(account, 'activities.declare'),
   );
-  const canModerate = can(account, 'accounting.manage');
+  const seeStock = can(account, 'stock.view');
   // Un propriétaire peut noter pour un autre membre (ADR 0026) : la page devient alors la sienne.
   const noting = await loadNoting(prisma, account);
   const { other, doerId, current } = noting;
@@ -53,81 +43,29 @@ export default async function MyActionsPage({
     ],
   };
 
-  const [me, items, crews, myWeek, family] = await Promise.all([
+  const [me, items, crews, myWeek, stock] = await Promise.all([
     doerId ? prisma.member.findUnique({ where: { id: doerId }, select: { rpName: true } }) : null,
     prisma.item.findMany({
       orderBy: { name: 'asc' },
-      select: { id: true, name: true, category: true },
+      select: { id: true, name: true, category: true, urgentBelow: true, okUpTo: true },
     }),
     // Groupes connus pour les transacs, les plus utilisés d'abord (ADR 0027).
     prisma.crew.findMany({ orderBy: { activities: { _count: 'desc' } }, select: { name: true } }),
     prisma.activity.findMany({
       where: { ...mine, at: { gte: week.start, lt: week.end } },
-      orderBy: { at: 'desc' },
-      include,
+      select: { kind: true, amount: true },
     }),
-    // Le reste de la famille : sans mes actions, déjà dans « Ma semaine ».
-    prisma.activity.findMany({ where: { NOT: mine }, orderBy: { at: 'desc' }, take: 30, include }),
+    seeStock ? readStock(prisma) : null,
   ]);
   const brought = myWeek.reduce((s, a) => s + (a.kind === 'TRANSACTION' ? 0 : a.amount), 0);
   const name = me?.rpName ?? account.username;
-
-  const list = (rows: typeof family, empty: string) =>
-    rows.length === 0 ? (
-      <Empty>{empty}</Empty>
-    ) : (
-      <ul>
-        {rows.map((a) => {
-          // en tête, le membre qui a fait l'action : celui qui l'a notée s'il en fait partie,
-          // sinon le premier compté (action notée pour lui par un propriétaire)
-          const lead =
-            a.participants.find((p) => p.memberId === a.createdBy?.member?.id) ?? a.participants[0];
-          const author =
-            lead?.member.rpName ??
-            a.createdBy?.member?.rpName ??
-            a.createdBy?.username ??
-            'Compte supprimé';
-          const others = a.participants.filter((p) => p !== lead).map((p) => p.member.rpName);
-          return (
-            <Removable
-              action={deleteActivity}
-              key={a.id}
-              className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 border-b border-line py-4"
-            >
-              <div className="min-w-0">
-                <p className="text-[1.02rem]">
-                  {author}{' '}
-                  <span className="text-mute">
-                    · {ACTIVITY_LABELS[a.kind]}
-                    {a.label && ` · ${a.label}`}
-                  </span>
-                </p>
-                <p className="mt-0.5 text-[0.85rem] text-mute">
-                  {[
-                    a.lines
-                      .map((l) => `${l.produced ? '+' : '−'}${count(l.quantity)} ${l.item.name}`)
-                      .join(', '),
-                    others.length ? `avec ${others.join(', ')}` : '',
-                    formatDateTime(a.at),
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </p>
-                {a.note && <p className="mt-1 text-[0.85rem] italic text-mute">{a.note}</p>}
-              </div>
-              <div className="flex flex-col items-end">
-                {a.amount > 0 && (
-                  <span className="font-didone text-[1.5rem] leading-none tabular-nums">
-                    {dollars(a.amount)}
-                  </span>
-                )}
-                {(a.createdById === account.id || canModerate) && <RemoveButton id={a.id} />}
-              </div>
-            </Removable>
-          );
-        })}
-      </ul>
-    );
+  const drugs = stock
+    ? items
+        .filter((i) => i.category === 'DRUGS')
+        .map((i) => ({ ...i, total: stock.total(i.id), level: stockLevel(stock.total(i.id), i) }))
+        // ce qui reste d'abord, du plus gros stock au plus petit ; les drogues épuisées ensuite
+        .sort((a, b) => Math.max(b.total, 0) - Math.max(a.total, 0) || a.name.localeCompare(b.name))
+    : [];
 
   return (
     <>
@@ -136,50 +74,71 @@ export default async function MyActionsPage({
         <NotingForBar members={noting.choices} current={current} back="activites" />
       )}
 
-      <StatGrid clock>
-        <Stat label="Rapporté" value={dollars(brought)} note="Cette semaine, hors transacs" />
-        <Stat label="Actions" value={count(myWeek.length)} note="Notées cette semaine" />
-      </StatGrid>
-
-      {kinds.length > 0 && (
-        <Section
-          id="noter"
-          title={
-            current
+      <Section
+        id="noter"
+        clock
+        title={
+          kinds.length === 0
+            ? 'Ma semaine'
+            : current
               ? `Qu’est-ce que ${current.name} a fait\u00a0?`
               : 'Qu’est-ce que tu as fait\u00a0?'
-          }
-        >
+        }
+      >
+        <StatRow className={kinds.length > 0 ? 'mb-7' : undefined}>
+          <Stat label="Rapporté" value={dollars(brought)} note="Cette semaine, hors transacs" />
+          <Stat label="Actions" value={count(myWeek.length)} note="Notées cette semaine" />
+        </StatRow>
+        {kinds.length > 0 && (
           <NoteFlow
             kinds={kinds}
             items={items}
             crews={crews.map((c) => c.name)}
             people={noting.people}
           />
+        )}
+      </Section>
+
+      {seeStock && (
+        <Section title="Stock de drogue" action="Tous entrepôts">
+          {drugs.length === 0 ? (
+            <Empty>Aucune drogue dans le Catalogue.</Empty>
+          ) : (
+            <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+              {drugs.map((d) => (
+                <li
+                  key={d.id}
+                  className="flex min-w-0 items-center gap-4 rounded-[0.875rem] bg-white/[0.03] p-4 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]"
+                >
+                  <span
+                    className={cn(
+                      'grid size-11 shrink-0 place-items-center rounded-xl',
+                      d.total > 0 ? 'bg-or/[0.08] text-or' : 'bg-white/[0.04] text-mute',
+                    )}
+                  >
+                    <DrugIcon name={d.name} className="size-6" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-[0.95rem] text-ink">{d.name}</p>
+                    <p
+                      className={cn(
+                        'font-didone text-[1.5rem] leading-tight tabular-nums',
+                        d.level === 'urgent'
+                          ? 'g-alert text-danger'
+                          : d.total > 0
+                            ? 'g-metal'
+                            : 'text-mute',
+                      )}
+                    >
+                      {count(d.total)}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </Section>
       )}
-
-      <div id="liste" className={frameClass}>
-        <SubNav
-          base="/gestion/activites"
-          hash="#liste"
-          current={showFamily ? 'famille' : 'moi'}
-          items={[
-            {
-              key: 'moi',
-              label: current ? `Semaine de ${current.name}` : 'Ma semaine',
-              count: myWeek.length,
-            },
-            { key: 'famille', label: 'Le reste de la famille' },
-          ]}
-        />
-        <div className="mt-2">
-          {showFamily
-            ? list(family, 'Les autres membres n’ont encore rien noté.')
-            : list(myWeek, 'Rien pour l’instant. Touche ce que tu as fait, plus haut.')}
-        </div>
-        <TraceSlot />
-      </div>
     </>
   );
 }

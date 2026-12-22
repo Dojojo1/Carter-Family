@@ -13,6 +13,7 @@ import { Badge, Empty, Field, Stat, StatGrid } from './bits';
 import { PageTitle } from './PageClock';
 import { PageHero } from './PageHero';
 import { Section } from './Panel';
+import { WeekActions } from './WeekActions';
 import { cn } from '@/utils/cn';
 import { STATUS_LABELS, textareaClass } from './styles';
 import { imageUrl } from '@/utils/image-url';
@@ -70,6 +71,7 @@ export async function PersonalSpace({
       where: { id: memberId },
       include: {
         grade: true,
+        account: { select: { id: true } },
         warnings: {
           orderBy: { createdAt: 'desc' },
           include: { createdBy: { select: { username: true } } },
@@ -144,6 +146,13 @@ export async function PersonalSpace({
       <p className="-mt-2 text-sm text-mute">
         Gains de la semaine : {dollars(score.gains)} · braquages : {score.heists}
       </p>
+
+      <WeekActions
+        memberId={member.id}
+        accountId={member.account?.id ?? null}
+        viewer={viewer}
+        own={own}
+      />
 
       <Section
         title="Avertissements"
