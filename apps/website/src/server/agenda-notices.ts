@@ -3,6 +3,7 @@ import type { BotNotice } from '@carter-family/contracts';
 import type { Database } from '@carter-family/database';
 import { colorNumber, discordTime, renderAgendaMessage } from '@/utils/agenda-message';
 import { dueNotices } from './agenda';
+import { eventRef } from './event-messages';
 import type { SettingKey } from './settings';
 
 /**
@@ -76,6 +77,7 @@ export async function claimAgendaNotices(
         : ownerDiscordUserId && { type: 'user' as const, id: ownerDiscordUserId };
     if (!to) continue;
     notices.push({
+      ref: eventRef(event.id),
       to,
       // Seuls les messages famille mentionnent le rôle ; un rappel perso part en privé, sans mention.
       ...(event.scope === 'FAMILY' && roleId ? { mentionRoleId: roleId } : {}),

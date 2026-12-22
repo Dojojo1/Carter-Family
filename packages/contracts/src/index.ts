@@ -138,7 +138,19 @@ export type RegistreMovementResponse = z.infer<typeof registreMovementResponseSc
 // Messages que le bot poste sur Discord : annonces et rappels d'agenda (ADR 0022), bilan du dimanche
 // (ADR 0023), avertissements (ADR 0024). Le site écrit le message et choisit où il part ; il le
 // marque comme envoyé en le remettant au bot : chacun n'est remis qu'une fois.
+/** Message posté par le bot : son salon (ou sa conversation privée) et son identifiant. */
+export const discordMessageSchema = z.object({
+  channelId: discordSnowflakeSchema,
+  messageId: discordSnowflakeSchema,
+});
+export type DiscordMessage = z.infer<typeof discordMessageSchema>;
+
+/** Repère du site sur un message (« event:<id> ») : le bot le rend une fois le message posté. */
+const noticeRefSchema = z.string().min(1).max(64);
+
 export const botNoticeSchema = z.object({
+  /** Présent quand le site veut pouvoir effacer le message plus tard (ADR 0028). */
+  ref: noticeRefSchema.optional(),
   /**
    * Salon du serveur, message privé à un membre, ou salon perso d'un membre : le salon de la
    * catégorie où il a ses propres permissions, sinon un message privé (ADR 0024).
@@ -167,5 +179,21 @@ export type BotNotice = z.infer<typeof botNoticeSchema>;
 
 export const botNoticesResponseSchema = z.object({
   notices: z.array(botNoticeSchema).max(200),
+  /** Messages à effacer : ceux d'un événement supprimé (ADR 0028). */
+  deletions: z.array(discordMessageSchema).max(100).default([]),
 });
 export type BotNoticesResponse = z.infer<typeof botNoticesResponseSchema>;
+
+/** Messages postés pour un repère : le site les retient pour pouvoir les effacer (ADR 0028). */
+export const botPostedNoticesRequestSchema = z.object({
+  posted: z
+    .array(discordMessageSchema.extend({ ref: noticeRefSchema }))
+    .min(1)
+    .max(200),
+});
+export type BotPostedNoticesRequest = z.infer<typeof botPostedNoticesRequestSchema>;
+
+export const botPostedNoticesResponseSchema = z.object({
+  recorded: z.number().int().min(0),
+});
+export type BotPostedNoticesResponse = z.infer<typeof botPostedNoticesResponseSchema>;

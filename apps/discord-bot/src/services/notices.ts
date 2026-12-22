@@ -1,4 +1,4 @@
-import type { BotNotice } from '@carter-family/contracts';
+import type { BotNotice, BotPostedNoticesRequest, DiscordMessage } from '@carter-family/contracts';
 
 import type { ApiClient } from './api-client.js';
 
@@ -25,15 +25,17 @@ export function formatNotice(notice: BotNotice): OutgoingMessage {
 }
 
 interface NoticePollerOptions {
-  api: Pick<ApiClient, 'claimBotNotices'>;
-  sendToChannel: (channelId: string, message: OutgoingMessage) => Promise<void>;
-  sendToUser: (userId: string, message: OutgoingMessage) => Promise<void>;
+  api: Pick<ApiClient, 'claimBotNotices' | 'reportPostedNotices'>;
+  sendToChannel: (channelId: string, message: OutgoingMessage) => Promise<DiscordMessage>;
+  sendToUser: (userId: string, message: OutgoingMessage) => Promise<DiscordMessage>;
   /** Salon perso du membre dans la catégorie, sinon message privé. */
   sendToPersonal: (
     userId: string,
     categoryId: string | undefined,
     message: OutgoingMessage,
-  ) => Promise<void>;
+  ) => Promise<DiscordMessage>;
+  /** Efface un message déjà posté (événement supprimé sur le site, ADR 0028). */
+  deleteMessage: (message: DiscordMessage) => Promise<void>;
   onPosted: (count: number) => void;
   onError: (error: unknown) => void;
   intervalMs?: number;
@@ -41,13 +43,15 @@ interface NoticePollerOptions {
 
 /**
  * Demande au site, chaque minute, les messages à poster (agenda, bilan, avertissements) et les poste
- * là où le site l'indique : salon du serveur, message privé ou salon perso (ADR 0022 à 0024).
+ * là où le site l'indique : salon du serveur, message privé ou salon perso (ADR 0022 à 0024). Il lui
+ * rend les messages postés sous un repère et efface ceux qu'il demande d'effacer (ADR 0028).
  */
 export function createNoticePoller({
   api,
   sendToChannel,
   sendToUser,
   sendToPersonal,
+  deleteMessage,
   onPosted,
   onError,
   intervalMs = 60_000,
@@ -65,18 +69,22 @@ export function createNoticePoller({
     if (running) return;
     running = true;
     try {
-      const { notices } = await api.claimBotNotices();
+      const { notices, deletions } = await api.claimBotNotices();
       let posted = 0;
+      const tracked: BotPostedNoticesRequest['posted'] = [];
       for (const notice of notices) {
         // Un message refusé (salon supprimé, messages privés fermés) n'arrête pas les suivants.
         try {
-          await deliver(notice, formatNotice(notice));
+          const message = await deliver(notice, formatNotice(notice));
           posted += 1;
+          if (notice.ref) tracked.push({ ref: notice.ref, ...message });
         } catch (error) {
           onError(error);
         }
       }
       if (posted > 0) onPosted(posted);
+      if (tracked.length > 0) await api.reportPostedNotices(tracked).catch(onError);
+      for (const message of deletions) await deleteMessage(message).catch(onError);
     } catch (error) {
       onError(error);
     } finally {

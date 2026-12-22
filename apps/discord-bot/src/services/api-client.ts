@@ -1,5 +1,7 @@
 import type {
   BotNoticesResponse,
+  BotPostedNoticesRequest,
+  BotPostedNoticesResponse,
   DiscordChannel,
   DiscordChannelsSyncResponse,
   DiscordMember,
@@ -12,6 +14,7 @@ import type {
 import {
   apiErrorResponseSchema,
   botNoticesResponseSchema,
+  botPostedNoticesResponseSchema,
   discordChannelsSyncResponseSchema,
   discordMembersSyncResponseSchema,
   discordRolesSyncResponseSchema,
@@ -78,6 +81,11 @@ export interface ApiClient {
   ): Promise<RegistreMovementResponse>;
   /** Messages à poster (agenda, bilan, avertissements) ; le site les marque comme remis. */
   claimBotNotices(signal?: AbortSignal): Promise<BotNoticesResponse>;
+  /** Messages postés pour un repère du site, qui pourra demander de les effacer (ADR 0028). */
+  reportPostedNotices(
+    posted: BotPostedNoticesRequest['posted'],
+    signal?: AbortSignal,
+  ): Promise<BotPostedNoticesResponse>;
 }
 
 /** Transport technique : aucune politique de retry implicite. */
@@ -155,5 +163,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       send(registreMovementResponseSchema, 'POST', '/api/bot/movements', movement, signal),
     claimBotNotices: (signal) =>
       send(botNoticesResponseSchema, 'POST', '/api/bot/notices', {}, signal),
+    reportPostedNotices: (posted, signal) =>
+      send(botPostedNoticesResponseSchema, 'POST', '/api/bot/notices/posted', { posted }, signal),
   };
 }

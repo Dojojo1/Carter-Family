@@ -326,23 +326,37 @@ enum EventScope {
 }
 
 model Event {
-  id            String     @id @default(cuid())
+  id            String         @id @default(cuid())
   title         String
-  description   String     @default("")
+  description   String         @default("")
   startsAt      DateTime
   scope         EventScope
   ownerId       String
-  owner         Account    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  owner         Account        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   /// Rappel envoyé autant de minutes avant (0 = pas de rappel).
-  remindMinutes Int        @default(60)
-  repeatWeekly  Boolean    @default(false)
+  remindMinutes Int            @default(60)
+  repeatWeekly  Boolean        @default(false)
   /// Annonce postée sur Discord par le bot (événements famille, ADR 0022).
   announcedAt   DateTime?
   /// Date de la séance déjà rappelée : un événement hebdomadaire est rappelé chaque semaine.
   remindedFor   DateTime?
-  createdAt     DateTime   @default(now())
+  createdAt     DateTime       @default(now())
+  messages      EventMessage[]
 
   @@index([startsAt])
+}
+
+/// Message Discord posté pour un événement (annonce, rappel). Sans événement : à effacer (ADR 0028).
+model EventMessage {
+  id        String   @id @default(cuid())
+  /// Vidé quand l'événement est supprimé : le bot efface alors le message.
+  eventId   String?
+  event     Event?   @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  channelId String
+  messageId String   @unique
+  createdAt DateTime @default(now())
+
+  @@index([eventId])
 }
 
 /// Réglages simples (identifiants Discord…).

@@ -1,5 +1,13 @@
 # Historique
 
+## 2026-12-22 — Événement supprimé : ses messages Discord aussi
+
+- Supprimer un événement de l'agenda efface son annonce et ses rappels sur Discord, dans la minute
+  ([ADR 0028](decisions/0028-delete-event-messages.md)). Le bot rend au site les messages qu'il
+  poste (`POST /api/bot/notices/posted`) ; le site les retient (table `EventMessage`) et lui
+  demande de les effacer (`deletions` dans `POST /api/bot/notices`). Ne vaut que pour les messages
+  postés après la mise à jour.
+
 ## 2026-12-22 — Pochons, case « Répéter chaque semaine »
 
 - Stock de drogue : la cocaïne et la Mexicana ont un pochon zippé (fermeture rouge, poudre ou

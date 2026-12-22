@@ -31,6 +31,7 @@ export const BACKUP_TABLES = [
   'warning',
   'weekClose',
   'event',
+  'eventMessage',
   'setting',
   'contract',
   'drugContract',

@@ -1,6 +1,6 @@
-import { Client, GatewayIntentBits } from 'discord.js';
+import { Client, DiscordAPIError, GatewayIntentBits, type Message } from 'discord.js';
 
-import type { DiscordMember } from '@carter-family/contracts';
+import type { DiscordMember, DiscordMessage } from '@carter-family/contracts';
 
 import type { OutgoingMessage } from '../services/notices.js';
 import type { GuildChannelLike } from '../services/channel-sync.js';
@@ -84,20 +84,25 @@ export async function sendToGuildChannel(
   guildId: string,
   channelId: string,
   message: OutgoingMessage,
-): Promise<void> {
+): Promise<DiscordMessage> {
   const channel = await client.channels.fetch(channelId);
   if (!channel || channel.isDMBased() || channel.guildId !== guildId || !channel.isSendable())
     throw new Error('NOTICE_CHANNEL_UNAVAILABLE');
-  await channel.send(message);
+  return posted(await channel.send(message));
 }
+
+const posted = (message: Message): DiscordMessage => ({
+  channelId: message.channelId,
+  messageId: message.id,
+});
 
 /** Envoie un message privé à un membre (rappel d'un événement perso). */
 export async function sendToMember(
   client: Client,
   userId: string,
   message: OutgoingMessage,
-): Promise<void> {
-  await (await client.users.fetch(userId)).send(message);
+): Promise<DiscordMessage> {
+  return posted(await (await client.users.fetch(userId)).send(message));
 }
 
 /**
@@ -110,7 +115,7 @@ export async function sendToPersonalChannel(
   userId: string,
   categoryId: string | undefined,
   message: OutgoingMessage,
-): Promise<void> {
+): Promise<DiscordMessage> {
   if (categoryId) {
     const channels = await (await client.guilds.fetch(guildId)).channels.fetch();
     const own = [...channels.values()].find(
@@ -120,10 +125,24 @@ export async function sendToPersonalChannel(
         'permissionOverwrites' in channel &&
         channel.permissionOverwrites.cache.has(userId),
     );
-    if (own?.isSendable()) {
-      await own.send(message);
-      return;
-    }
+    if (own?.isSendable()) return posted(await own.send(message));
   }
-  await sendToMember(client, userId, message);
+  return sendToMember(client, userId, message);
+}
+
+// Message ou salon déjà disparu : il n'y a plus rien à effacer.
+const ALREADY_GONE = new Set([10003, 10008]);
+
+/** Efface un message posté par le bot (événement supprimé, ADR 0028). */
+export async function deleteBotMessage(
+  client: Client,
+  { channelId, messageId }: DiscordMessage,
+): Promise<void> {
+  try {
+    const channel = await client.channels.fetch(channelId);
+    if (channel?.isTextBased()) await channel.messages.delete(messageId);
+  } catch (error) {
+    if (error instanceof DiscordAPIError && ALREADY_GONE.has(Number(error.code))) return;
+    throw error;
+  }
 }

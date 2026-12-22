@@ -1,4 +1,4 @@
-import type { BotNotice } from '@carter-family/contracts';
+import type { BotNotice, BotNoticesResponse } from '@carter-family/contracts';
 import { describe, expect, it, vi } from 'vitest';
 
 import { createApiClient } from '../src/services/api-client.js';
@@ -39,52 +39,68 @@ describe('notices posted on Discord', () => {
     expect(message.allowedMentions).toEqual({ roles: [], users: [] });
   });
 
-  it('posts in the channel, in private or in the personal channel, where the site says', async () => {
-    const sendToChannel = vi.fn(async () => {});
-    const sendToUser = vi.fn(async () => {});
-    const sendToPersonal = vi.fn(async () => {});
-    const onPosted = vi.fn();
-    const poller = createNoticePoller({
+  const POSTED = { channelId: CHANNEL, messageId: '900000000000000060' };
+  const sent = () => vi.fn(async () => POSTED);
+  const poller = (
+    claimed: Partial<BotNoticesResponse>,
+    over: Partial<Parameters<typeof createNoticePoller>[0]> = {},
+  ) => {
+    const options = {
       api: {
-        claimBotNotices: async () => ({
-          notices: [
-            toChannel(),
-            { to: { type: 'user', id: USER }, embed },
-            { to: { type: 'personal', id: USER, categoryId: CATEGORY }, embed },
-          ],
-        }),
+        claimBotNotices: async () => ({ notices: [], deletions: [], ...claimed }),
+        reportPostedNotices: vi.fn(async () => ({ recorded: 1 })),
       },
-      sendToChannel,
-      sendToUser,
-      sendToPersonal,
-      onPosted,
+      sendToChannel: sent(),
+      sendToUser: sent(),
+      sendToPersonal: sent(),
+      deleteMessage: vi.fn(async () => {}),
+      onPosted: vi.fn(),
       onError: vi.fn(),
+      ...over,
+    };
+    return { options, poller: createNoticePoller(options) };
+  };
+
+  it('posts in the channel, in private or in the personal channel, where the site says', async () => {
+    const { options, poller: p } = poller({
+      notices: [
+        toChannel(),
+        { to: { type: 'user', id: USER }, embed },
+        { to: { type: 'personal', id: USER, categoryId: CATEGORY }, embed },
+      ],
     });
-    await poller.pollNow();
-    expect(sendToChannel).toHaveBeenCalledWith(CHANNEL, expect.anything());
-    expect(sendToUser).toHaveBeenCalledWith(USER, expect.anything());
-    expect(sendToPersonal).toHaveBeenCalledWith(USER, CATEGORY, expect.anything());
-    expect(onPosted).toHaveBeenCalledWith(3);
+    await p.pollNow();
+    expect(options.sendToChannel).toHaveBeenCalledWith(CHANNEL, expect.anything());
+    expect(options.sendToUser).toHaveBeenCalledWith(USER, expect.anything());
+    expect(options.sendToPersonal).toHaveBeenCalledWith(USER, CATEGORY, expect.anything());
+    expect(options.onPosted).toHaveBeenCalledWith(3);
+    // Sans repère, rien à rendre au site.
+    expect(options.api.reportPostedNotices).not.toHaveBeenCalled();
   });
 
   it('one refused message does not stop the others', async () => {
-    const onError = vi.fn();
     const sendToChannel = vi
-      .fn<(id: string) => Promise<void>>()
+      .fn<(id: string) => Promise<typeof POSTED>>()
       .mockRejectedValueOnce(new Error('closed'))
-      .mockResolvedValue();
-    const onPosted = vi.fn();
-    const poller = createNoticePoller({
-      api: { claimBotNotices: async () => ({ notices: [toChannel(), toChannel()] }) },
-      sendToChannel,
-      sendToUser: vi.fn(),
-      sendToPersonal: vi.fn(),
-      onPosted,
-      onError,
+      .mockResolvedValue(POSTED);
+    const { options, poller: p } = poller(
+      { notices: [toChannel(), toChannel()] },
+      { sendToChannel },
+    );
+    await p.pollNow();
+    expect(options.onError).toHaveBeenCalledTimes(1);
+    expect(options.onPosted).toHaveBeenCalledWith(1);
+  });
+
+  it('gives back the messages posted under a site ref, and deletes the ones asked', async () => {
+    const gone = { channelId: CHANNEL, messageId: '900000000000000070' };
+    const { options, poller: p } = poller({
+      notices: [toChannel({ ref: 'event:abc' }), toChannel()],
+      deletions: [gone],
     });
-    await poller.pollNow();
-    expect(onError).toHaveBeenCalledTimes(1);
-    expect(onPosted).toHaveBeenCalledWith(1);
+    await p.pollNow();
+    expect(options.api.reportPostedNotices).toHaveBeenCalledWith([{ ref: 'event:abc', ...POSTED }]);
+    expect(options.deleteMessage).toHaveBeenCalledWith(gone);
   });
 
   it('asks the site with the service key and checks its answer', async () => {
@@ -96,7 +112,11 @@ describe('notices posted on Discord', () => {
       fetch,
       serviceCredential: 'k'.repeat(32),
     });
-    await expect(api.claimBotNotices()).resolves.toEqual({ notices: [toChannel()] });
+    // Un site sans effacements répond quand même un contrat complet.
+    await expect(api.claimBotNotices()).resolves.toEqual({
+      notices: [toChannel()],
+      deletions: [],
+    });
     const [url, init] = fetch.mock.calls[0] ?? [];
     expect(String(url)).toBe('http://localhost:3000/api/bot/notices');
     expect(init?.method).toBe('POST');

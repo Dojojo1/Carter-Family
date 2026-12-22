@@ -6,6 +6,7 @@ import { createLogger } from './utils/logger.js';
 import { readBotEnvironment } from './config/environment.js';
 import {
   createDiscordClient,
+  deleteBotMessage,
   readGuildChannels,
   readGuildMembers,
   readGuildRoles,
@@ -101,6 +102,7 @@ try {
       sendToUser: (userId, message) => sendToMember(client, userId, message),
       sendToPersonal: (userId, categoryId, message) =>
         sendToPersonalChannel(client, guildId, userId, categoryId, message),
+      deleteMessage: (message) => deleteBotMessage(client, message),
       onPosted: (count) => logger.info({ count }, 'Notices posted.'),
       onError: warn('NOTICE_FAILED', 'A notice could not be posted.'),
     });
