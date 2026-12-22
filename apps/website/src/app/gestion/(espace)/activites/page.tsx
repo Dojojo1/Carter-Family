@@ -54,7 +54,7 @@ export default async function MyActionsPage({
     ],
   };
 
-  const [me, people, members, items, myWeek, family] = await Promise.all([
+  const [me, people, members, items, crews, myWeek, family] = await Promise.all([
     doerId ? prisma.member.findUnique({ where: { id: doerId }, select: { rpName: true } }) : null,
     prisma.member.findMany({
       where: { status: { not: 'LEFT' }, ...(doerId && { id: { not: doerId } }) },
@@ -76,6 +76,8 @@ export default async function MyActionsPage({
       orderBy: { name: 'asc' },
       select: { id: true, name: true, category: true },
     }),
+    // Groupes connus pour les transacs, les plus utilisés d'abord (ADR 0027).
+    prisma.crew.findMany({ orderBy: { activities: { _count: 'desc' } }, select: { name: true } }),
     prisma.activity.findMany({
       where: { ...mine, at: { gte: week.start, lt: week.end } },
       orderBy: { at: 'desc' },
@@ -173,6 +175,7 @@ export default async function MyActionsPage({
           <NoteFlow
             kinds={kinds}
             items={items}
+            crews={crews.map((c) => c.name)}
             people={people.map((p) => ({ id: p.id, name: p.rpName, avatarId: p.avatarId }))}
           />
         </Section>

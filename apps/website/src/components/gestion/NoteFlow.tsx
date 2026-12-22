@@ -22,6 +22,7 @@ import {
 import { cn } from '@/utils/cn';
 import { imageUrl } from '@/utils/image-url';
 import { matchesSearch } from '@/utils/plain-text';
+import { Suggestions } from './NameSuggest';
 
 /**
  * La feuille et ses messages sont posés directement dans la page : sous un cadre en verre (flou
@@ -102,10 +103,13 @@ export function NoteFlow({
   kinds,
   items,
   people,
+  crews = [],
 }: {
   kinds: Kind[];
   items: Item[];
   people: Person[];
+  /** Groupes connus, proposés pour une transac (ADR 0027). */
+  crews?: string[];
 }) {
   const body = usePageBody();
   const [open, setOpen] = useState(false);
@@ -121,6 +125,7 @@ export function NoteFlow({
   const [money, setMoney] = useState<'DIRTY' | 'CLEAN'>('DIRTY');
   const [withIds, setWithIds] = useState<string[]>([]);
   const [label, setLabel] = useState('');
+  const [crew, setCrew] = useState('');
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
@@ -140,6 +145,7 @@ export function NoteFlow({
     setMoney('DIRTY');
     setWithIds([]);
     setLabel('');
+    setCrew('');
     setNote('');
     setError('');
     setOpen(true);
@@ -199,6 +205,7 @@ export function NoteFlow({
     const fd = new FormData();
     fd.set('kind', kind);
     fd.set('label', label);
+    fd.set('crew', crew.trim());
     fd.set('note', note);
     fd.set('amount', String(total));
     fd.set('money', money);
@@ -236,6 +243,9 @@ export function NoteFlow({
   const choices =
     kind === 'ACTION' ? ACTION_SUGGESTIONS : kind === 'HEIST' ? HEIST_SUGGESTIONS : null;
   const pickAction = choices !== null;
+  /** Une transac se fait toujours avec un groupe. */
+  const askCrew = kind === 'TRANSACTION';
+  const missingCrew = askCrew && !crew.trim();
   /** Braquage : quatre participants au plus, celui qui note compris. */
   const maxOthers = kind === 'HEIST' ? HEIST_MAX_PEOPLE - 1 : Infinity;
   const next = () => (step < STEPS - 1 ? setStep(step + 1) : save());
@@ -246,11 +256,13 @@ export function NoteFlow({
         ? label
           ? 'Continuer'
           : 'Choisis dans la liste'
-        : step === 1 && chosen.length === 0
-          ? 'Aucun objet, continuer'
-          : step === 3 && withIds.length === 0
-            ? 'Personne d’autre, continuer'
-            : 'Continuer';
+        : step === 1 && missingCrew
+          ? 'Indique le groupe'
+          : step === 1 && chosen.length === 0
+            ? 'Aucun objet, continuer'
+            : step === 3 && withIds.length === 0
+              ? 'Personne d’autre, continuer'
+              : 'Continuer';
 
   return (
     <>
@@ -375,6 +387,30 @@ export function NoteFlow({
                     </>
                   ) : (
                     <>
+                      {askCrew && (
+                        <div className="mb-7">
+                          <Question hint="Tape son nom ou touche un groupe déjà connu.">
+                            Avec quel groupe&nbsp;?
+                          </Question>
+                          <label className="mt-5 block">
+                            <span className="sr-only">Nom du groupe</span>
+                            <input
+                              value={crew}
+                              onChange={(e) => setCrew(e.target.value)}
+                              maxLength={60}
+                              autoComplete="off"
+                              placeholder="Nom du groupe"
+                              className="h-12 w-full rounded-xl bg-ground/60 px-4 text-[1.05rem] text-ink shadow-[inset_0_0_0_1px_var(--color-line)] outline-none placeholder:text-mute focus:shadow-[inset_0_0_0_1px_var(--color-mute)]"
+                            />
+                          </label>
+                          <Suggestions
+                            names={crews}
+                            value={crew}
+                            onPick={setCrew}
+                            className="mt-3"
+                          />
+                        </div>
+                      )}
                       <Question
                         hint={
                           meta?.produces
@@ -639,6 +675,14 @@ export function NoteFlow({
                       }
                       onEdit={() => setStep(1)}
                     />
+                    {askCrew && (
+                      <Recap
+                        path="M17 20a5 5 0 0 0-10 0M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM20 18a4 4 0 0 0-3-3.9M4 18a4 4 0 0 1 3-3.9"
+                        title={crew.trim() || 'À indiquer'}
+                        sub="groupe"
+                        onEdit={() => setStep(1)}
+                      />
+                    )}
                     <Recap
                       path="M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"
                       title={`${count(total)} $`}
@@ -683,7 +727,7 @@ export function NoteFlow({
                     ref={continueButton}
                     type="button"
                     onClick={next}
-                    disabled={pending || (step === 1 && pickAction && !label)}
+                    disabled={pending || (step === 1 && ((pickAction && !label) || missingCrew))}
                     aria-busy={pending}
                     className="h-14 w-full rounded-2xl bg-ink text-[1.05rem] font-medium text-ground transition-[background-color,scale,opacity] duration-200 hover:bg-white active:scale-[0.98] disabled:opacity-60"
                   >

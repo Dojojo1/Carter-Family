@@ -47,6 +47,7 @@ Sauvegarde automatique chaque jour vers 7 h vers un dépôt GitHub privé à par
 restauration `pnpm db:restore` ([ADR 0021](decisions/0021-backup-to-github.md)) ; active en ligne
 depuis le 2026-12-12 (première sauvegarde reçue dans le dépôt privé).
 Contrats garage, catégories et photos des coffres ([ADR 0013](decisions/0013-warehouse-categories-contracts.md)).
+Contrats drogue, groupes et zones partagés, groupe obligatoire sur les transacs ([ADR 0027](decisions/0027-crews-zones-drug-contracts.md)).
 Coffres créés et renommés depuis les salons Discord `entrepot-…` ; objets inconnus rangés d'après leur nom, noms
 comparés sans accents ([ADR 0014](decisions/0014-warehouses-from-discord.md)).
 Justifications retirées entièrement (plus de règle par objet ni de calcul d'écart) : chacun note ses actions

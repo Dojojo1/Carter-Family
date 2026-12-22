@@ -18,6 +18,8 @@ export const BACKUP_TABLES = [
   'galleryCategory',
   'member',
   'account',
+  'crew',
+  'zone',
   'item',
   'warehouse',
   'weapon',
@@ -31,6 +33,7 @@ export const BACKUP_TABLES = [
   'event',
   'setting',
   'contract',
+  'drugContract',
   'sitePhoto',
   'portrait',
 ] as const;

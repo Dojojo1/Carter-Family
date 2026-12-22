@@ -92,6 +92,7 @@ model Member {
   weaponsHeld    Weapon[]              @relation("WeaponHolder")
   weaponsOwned   Weapon[]              @relation("WeaponOwner")
   contracts      Contract[]
+  drugContracts  DrugContract[]
   createdAt      DateTime              @default(now())
   updatedAt      DateTime              @updatedAt
 }
@@ -238,9 +239,13 @@ model Activity {
   participants ActivityParticipant[]
   lines        ActivityLine[]
   ledger       LedgerEntry?
+  /// Groupe avec qui la transac a été faite (ADR 0027).
+  crewId       String?
+  crew         Crew?                 @relation(fields: [crewId], references: [id], onDelete: SetNull)
   createdAt    DateTime              @default(now())
 
   @@index([at])
+  @@index([crewId])
 }
 
 model ActivityParticipant {
@@ -296,17 +301,17 @@ model LedgerEntry {
 }
 
 model Warning {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   memberId    String
-  member      Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  member      Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
   reason      String
   /// Posé tout seul à la clôture de la semaine (quota non atteint).
-  automatic   Boolean  @default(false)
+  automatic   Boolean   @default(false)
   createdById String?
-  createdBy   Account? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdBy   Account?  @relation(fields: [createdById], references: [id], onDelete: SetNull)
   /// Membre prévenu sur Discord par le bot (salon perso ou message privé, ADR 0024).
   notifiedAt  DateTime?
-  createdAt   DateTime @default(now())
+  createdAt   DateTime  @default(now())
 }
 
 /// Semaine déjà clôturée (avertissements de quota posés une seule fois).
@@ -369,6 +374,52 @@ model Contract {
   image     Image?         @relation(fields: [imageId], references: [id], onDelete: SetNull)
   createdAt DateTime       @default(now())
   updatedAt DateTime       @updatedAt
+}
+
+/// Groupe avec qui la famille traite : transacs, zones louées (ADR 0027).
+model Crew {
+  id            String         @id @default(cuid())
+  name          String         @unique
+  activities    Activity[]
+  drugContracts DrugContract[]
+  createdAt     DateTime       @default(now())
+}
+
+/// Zone de vente que la famille loue (ADR 0027).
+model Zone {
+  id            String         @id @default(cuid())
+  name          String         @unique
+  drugContracts DrugContract[]
+  createdAt     DateTime       @default(now())
+}
+
+enum PriceKind {
+  WEEKLY
+  TOTAL
+}
+
+/// Zone louée à un groupe (ADR 0027).
+model DrugContract {
+  id        String         @id @default(cuid())
+  crewId    String
+  crew      Crew           @relation(fields: [crewId], references: [id], onDelete: Restrict)
+  zoneId    String
+  zone      Zone           @relation(fields: [zoneId], references: [id], onDelete: Restrict)
+  /// Membre qui suit le contrat.
+  memberId  String?
+  member    Member?        @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  priceKind PriceKind      @default(WEEKLY)
+  /// Montant en dollars (0 = non précisé).
+  amount    Int            @default(0)
+  startsOn  DateTime       @db.Date
+  endsOn    DateTime?      @db.Date
+  status    ContractStatus @default(ACTIVE)
+  notes     String         @default("")
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@index([crewId])
+  @@index([zoneId])
 }
 
 /// Filtre de la galerie de la vitrine (ADR 0020).

@@ -14,6 +14,9 @@ export const CATEGORY_LABELS = {
   MISC: 'Divers',
 } as const;
 
+/** Prix d'un contrat drogue (ADR 0027). */
+export const PRICE_KIND_LABELS = { WEEKLY: 'Par semaine', TOTAL: 'Au total' } as const;
+
 export const CONTRACT_STATUS_LABELS = {
   ACTIVE: 'En cours',
   DONE: 'Terminé',

@@ -9,6 +9,7 @@ import type { FormState } from '@/app/gestion/form-state';
 import { ACTIVITY_LABELS, HEIST_MAX_PEOPLE } from '@/config/management-labels';
 import { amountSchema, field, fields, firstIssue, idSchema, text } from '@/server/form-data';
 import { NOTING_FOR_COOKIE, NOTING_FOR_SECONDS, notingFor } from '@/server/noting-for';
+import { findOrCreateNamed } from '@/server/crews';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { fromParisInput } from '@/server/week';
@@ -66,6 +67,11 @@ export async function declareActivity(_state: FormState, formData: FormData): Pr
       ? can(account, 'transactions.declare')
       : can(account, 'activities.declare');
   if (!allowed) return { error: 'Ton grade ne peut pas déclarer ce type d’activité.' };
+  // Une transac se fait toujours avec un groupe, retrouvé ou créé à son nom (ADR 0027).
+  const crewName = text(60).safeParse(field(formData, 'crew'));
+  if (!crewName.success) return { error: firstIssue(crewName.error) };
+  if (activity.kind === 'TRANSACTION' && !crewName.data)
+    return { error: 'Indique avec quel groupe.' };
 
   // Sans date fournie, l'action date de maintenant.
   const atInput = field(formData, 'at');
@@ -105,8 +111,11 @@ export async function declareActivity(_state: FormState, formData: FormData): Pr
   if (participantIds.length === 0 && lines.length === 0)
     return { error: 'Ajoute au moins un participant ou un objet.' };
 
+  const crew =
+    activity.kind === 'TRANSACTION' ? await findOrCreateNamed(prisma, 'crew', crewName.data) : null;
+  const label = crew?.name ?? activity.label;
   const purchase = activity.kind === 'TRANSACTION' && activity.purchase;
-  const title = [ACTIVITY_LABELS[activity.kind], purchase ? 'achat' : null, activity.label || null]
+  const title = [ACTIVITY_LABELS[activity.kind], purchase ? 'achat' : null, label || null]
     .filter(Boolean)
     .join(' · ');
 
@@ -114,7 +123,8 @@ export async function declareActivity(_state: FormState, formData: FormData): Pr
     data: {
       kind: activity.kind,
       at,
-      label: activity.label,
+      label,
+      crewId: crew?.id ?? null,
       note: activity.note,
       amount: activity.amount,
       createdById: account.id,

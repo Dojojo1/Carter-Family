@@ -1,5 +1,17 @@
 # Historique
 
+## 2026-12-22 — Groupes, zones et contrats drogue
+
+- Contrats : trois onglets, Garage (inchangé), Drogue et Groupes
+  ([ADR 0027](decisions/0027-crews-zones-drug-contracts.md)).
+- Contrat drogue : groupe, zone louée, prix par semaine ou au total, dates, membre qui suit, statut,
+  notes. Groupes et zones déjà connus proposés en boutons pendant la frappe ; un nouveau nom
+  s'enregistre tout seul, pour tout le monde.
+- Transac : « Avec quel groupe ? » obligatoire, avec les groupes connus (les plus utilisés d'abord).
+- Groupes : une fiche par groupe (zones louées, transacs, argent, dernière transac) et la liste des
+  zones. Ceux qui gèrent les contrats peuvent renommer, fusionner un doublon (tout suit) ou supprimer
+  un nom inutilisé.
+
 ## 2026-12-22 — Noter pour un membre
 
 - Propriétaires : « Je note pour… » en haut de Mes actions et de Braquages, et un bouton « Noter

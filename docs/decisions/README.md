@@ -28,3 +28,4 @@ Une fiche courte par choix structurant : contexte, décision, conséquences. Nom
 - [0024 — Avertissement signalé au membre sur Discord](0024-warning-notices.md)
 - [0025 — Mises à jour en direct, version légère](0025-light-live-updates.md)
 - [0026 — Un propriétaire note des actions pour un membre](0026-owner-notes-for-members.md)
+- [0027 — Groupes, zones et contrats drogue](0027-crews-zones-drug-contracts.md)
