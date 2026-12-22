@@ -789,6 +789,37 @@ export function TraceSlot() {
   );
 }
 
+/** Images par seconde des impulsions : assez pour un mouvement fluide, deux fois moins de rendu. */
+const PULSE_FPS = 30;
+
+/**
+ * Les impulsions sont des animations SVG que le navigateur redessine à chaque image de l'écran
+ * (jusqu'à 144 par seconde), avec le flou des cadres au-dessus. On les met en pause et on les fait
+ * avancer nous-mêmes, PULSE_FPS fois par seconde. Renvoie de quoi arrêter.
+ */
+function drivePulses() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
+  // origine de l'horloge de chaque dessin, prise à sa mise en pause
+  const origin = new WeakMap<SVGSVGElement, number>();
+  let last = 0;
+  let frame = requestAnimationFrame(function step(now) {
+    frame = requestAnimationFrame(step);
+    if (now - last < 1000 / PULSE_FPS - 2) return;
+    last = now;
+    const seconds = now / 1000;
+    for (const svg of document.querySelectorAll<SVGSVGElement>('svg.g-trace-svg')) {
+      let start = origin.get(svg);
+      if (start === undefined) {
+        svg.pauseAnimations();
+        start = seconds - svg.getCurrentTime();
+        origin.set(svg, start);
+      }
+      svg.setCurrentTime(seconds - start);
+    }
+  });
+  return () => cancelAnimationFrame(frame);
+}
+
 export function CircuitTraces() {
   useEffect(() => {
     const seen = new WeakMap<HTMLElement, string>();
@@ -876,7 +907,9 @@ export function CircuitTraces() {
     addEventListener('transitionend', resizeEnd);
     addEventListener('transitioncancel', resizeEnd);
     schedule(undefined, true);
+    const stopPulses = drivePulses();
     return () => {
+      stopPulses();
       mutations.disconnect();
       removeEventListener('resize', all);
       removeEventListener('transitionstart', resizeStart);

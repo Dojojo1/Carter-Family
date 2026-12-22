@@ -347,7 +347,8 @@ html:has(.gestion-root) {
   box-shadow:
     0 0 0 3px rgba(216, 180, 106, 0.18),
     0 0 14px var(--g-gold);
-  animation: g-led 2.4s ease-in-out infinite;
+  /* 30 images par seconde : 2,4 s = 72 pas */
+  animation: g-led 2.4s steps(72) infinite;
 }
 @keyframes g-led {
   50% {
@@ -451,7 +452,8 @@ html:has(.gestion-root) {
 }
 .g-ring-spark {
   filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px rgba(255, 190, 100, 1));
-  animation: g-ring-spark 3.5s cubic-bezier(0.45, 0, 0.55, 1) 2s infinite;
+  /* 30 images par seconde : 3,5 s = 105 pas */
+  animation: g-ring-spark 3.5s steps(105) 2s infinite;
 }
 @keyframes g-ring-spark {
   from {
@@ -475,7 +477,8 @@ html:has(.gestion-root) {
 }
 .g-ring-spin {
   transform-origin: 200px 200px;
-  animation: g-ring-spin 40s linear infinite;
+  /* 30 images par seconde : 40 s = 1200 pas */
+  animation: g-ring-spin 40s steps(1200) infinite;
 }
 @keyframes g-ring-spin {
   to {
