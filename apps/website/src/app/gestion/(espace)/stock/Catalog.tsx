@@ -19,45 +19,42 @@ export function Catalog({ items }: { items: Item[] }) {
       action={<span className="text-xs tabular-nums text-mute">{items.length}</span>}
     >
       <Help>Un objet inconnu lu dans un registre est ajouté tout seul dans « Divers ».</Help>
-      {(Object.keys(CATEGORY_LABELS) as ItemCategoryKey[]).map((category) => {
-        const inCategory = items.filter((i) => i.category === category);
-        if (inCategory.length === 0) return null;
-        return (
-          <div key={category} className="mb-8">
-            <h3 className="mb-3 flex items-baseline justify-between border-b border-line pb-2 font-didone text-[1.3rem]">
-              {CATEGORY_LABELS[category]}
-              <span className="font-gestion text-xs tabular-nums text-mute">
-                {inCategory.length}
-                {isWeaponCategory(category) && ' · suivies dans Armes'}
-              </span>
-            </h3>
-            <ul className="flex flex-col gap-2">
-              {inCategory.map((item) => (
-                <Removable
-                  action={deleteItem}
-                  key={item.id}
-                  className=" bg-ground/40 p-2 border border-line"
-                >
-                  <div className="flex flex-wrap items-center gap-3 px-2">
-                    <span className="min-w-0 flex-1 truncate text-ink">{item.name}</span>
-                    <RemoveButton id={item.id} />
-                  </div>
-                  <Disclosure summary="Modifier">
-                    <ActionForm
-                      action={saveItem}
-                      submit="Enregistrer"
-                      reset={false}
-                      variant="ghost"
-                    >
-                      <ItemFields item={item} />
-                    </ActionForm>
-                  </Disclosure>
-                </Removable>
-              ))}
-            </ul>
-          </div>
-        );
-      })}
+      {/* Une seule liste, titres compris : un objet qui change de catégorie est déplacé par React
+          au lieu d'être recréé, donc son « Modifier » reste ouvert. */}
+      <ul className="mb-8 flex flex-col gap-2">
+        {(Object.keys(CATEGORY_LABELS) as ItemCategoryKey[]).flatMap((category) => {
+          const inCategory = items.filter((i) => i.category === category);
+          if (inCategory.length === 0) return [];
+          return [
+            <li key={category} className="mt-6 first:mt-0">
+              <h3 className="mb-1 flex items-baseline justify-between border-b border-line pb-2 font-didone text-[1.3rem]">
+                {CATEGORY_LABELS[category]}
+                <span className="font-gestion text-xs tabular-nums text-mute">
+                  {inCategory.length}
+                  {isWeaponCategory(category) && ' · suivies dans Armes'}
+                </span>
+              </h3>
+            </li>,
+            ...inCategory.map((item) => (
+              <Removable
+                action={deleteItem}
+                key={item.id}
+                className=" bg-ground/40 p-2 border border-line"
+              >
+                <div className="flex flex-wrap items-center gap-3 px-2">
+                  <span className="min-w-0 flex-1 truncate text-ink">{item.name}</span>
+                  <RemoveButton id={item.id} />
+                </div>
+                <Disclosure summary="Modifier">
+                  <ActionForm action={saveItem} submit="Enregistrer" reset={false} variant="ghost">
+                    <ItemFields item={item} />
+                  </ActionForm>
+                </Disclosure>
+              </Removable>
+            )),
+          ];
+        })}
+      </ul>
       <ActionForm
         action={saveItem}
         submit="Ajouter l’objet"

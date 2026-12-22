@@ -35,7 +35,14 @@ export function ActionForm({
   const [state, onSubmit, pending] = useKeptForm(action);
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => {
-    if (state?.ok && reset) form.current?.reset();
+    if (!state?.ok) return;
+    if (reset) form.current?.reset();
+    // Une fiche modifiée peut changer de place (autre catégorie, autre tri) : la garder à l'écran.
+    else
+      (form.current?.closest('li') ?? form.current)?.scrollIntoView({
+        block: 'nearest',
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      });
   }, [state, reset]);
   return (
     <form

@@ -9,6 +9,8 @@
 - Liste des actions : au nom du membre qui l'a faite (plus celui qui l'a saisie).
 - Montant d'une action : les chiffres du clavier (rangée du haut ou pavé numérique) remplissent
   le pavé à l'écran ; Retour arrière efface, Entrée continue.
+- Catalogue : changer la catégorie d'un objet ne referme plus sa fiche ; elle suit l'objet dans
+  sa nouvelle catégorie et reste à l'écran (vaut pour toutes les fiches « Modifier »).
 
 ## 2026-12-18 — Barre latérale repliable
 
