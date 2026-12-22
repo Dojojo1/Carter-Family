@@ -1,19 +1,23 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/utils/cn';
-import { Icon } from './Icon';
+import { imageUrl } from '@/utils/image-url';
 
 const EVERY_MS = 15_000;
 
-type Person = { id: string; name: string };
+type Person = { id: string; name: string; avatarId: string | null };
+
+/** Dernière liste lue : une page qui s'ouvre l'affiche tout de suite, sans attendre. */
+let lastKnown: Person[] | null = null;
 
 /**
- * Qui est sur la gestion en ce moment (ADR 0031) : un bouton « N en ligne » qui déplie la liste.
- * Relu toutes les 15 s, seulement quand l'onglet est visible.
+ * Qui est sur la gestion en ce moment (ADR 0031) : un petit carré, point vert et nombre, qui
+ * déplie la liste (photo et nom). Relue toutes les 15 s, seulement quand l'onglet est visible.
  */
-export function OnlinePeople({ up = false, folded = false }: { up?: boolean; folded?: boolean }) {
-  const [people, setPeople] = useState<Person[] | null>(null);
+export function OnlinePeople() {
+  const [people, setPeople] = useState<Person[] | null>(lastKnown);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -24,7 +28,7 @@ export function OnlinePeople({ up = false, folded = false }: { up?: boolean; fol
       busy = true;
       try {
         const response = await fetch('/api/live/online', { cache: 'no-store' });
-        if (response.ok) setPeople((await response.json()) as Person[]);
+        if (response.ok) setPeople((lastKnown = (await response.json()) as Person[]));
       } catch {
         // hors ligne : on réessaie au prochain tour
       } finally {
@@ -34,7 +38,7 @@ export function OnlinePeople({ up = false, folded = false }: { up?: boolean; fol
     const timer = window.setInterval(load, EVERY_MS);
     document.addEventListener('visibilitychange', load);
     // première lecture un peu après l'arrivée : la page vient de se signaler en ligne
-    const first = window.setTimeout(load, 1500);
+    const first = window.setTimeout(load, lastKnown ? 0 : 1500);
     return () => {
       window.clearInterval(timer);
       window.clearTimeout(first);
@@ -59,47 +63,54 @@ export function OnlinePeople({ up = false, folded = false }: { up?: boolean; fol
   }, [open]);
 
   if (people === null) return null;
-  const label = `${people.length} en ligne`;
 
   return (
-    <div ref={ref} className={cn('relative', up && 'w-full')}>
+    <div ref={ref} className="relative">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        aria-label={label}
+        aria-label={`${people.length} en ligne`}
         className={cn(
-          'flex h-9 items-center gap-2.5 text-[0.72rem] uppercase tracking-[0.16em] text-mute transition-[color] duration-150 hover:text-ink',
-          up && 'w-full',
-          folded && 'max-lg:justify-center',
+          'flex h-8 items-center gap-2 rounded-lg border px-2.5 font-console text-[0.8rem] tabular-nums transition-[border-color,color] duration-150',
+          open ? 'border-white/25 text-ink' : 'border-white/10 text-mute hover:text-ink',
         )}
       >
         <span className="size-2 shrink-0 rounded-full bg-ok" />
-        <span className={cn('tabular-nums', folded && 'max-lg:hidden')}>{label}</span>
-        <Icon
-          name="chevron"
-          className={cn(
-            'size-3.5 shrink-0 transition-transform duration-200',
-            up && 'ml-auto',
-            folded && 'max-lg:hidden',
-            open !== up && 'rotate-180',
-          )}
-        />
+        {people.length}
       </button>
       <div
         className={cn(
-          'absolute z-40 w-60 border border-line bg-ground py-2 shadow-[0_1.5rem_3rem_-0.75rem_rgba(0,0,0,0.8)] transition-[opacity,translate] duration-150 ease-out',
-          up ? 'bottom-full left-0 mb-2' : 'right-0 top-full mt-2',
+          'absolute right-0 top-full z-40 mt-2 w-64 rounded-xl border border-line bg-ground py-2 shadow-[0_1.5rem_3rem_-0.75rem_rgba(0,0,0,0.8)] transition-[opacity,translate] duration-150 ease-out',
           open ? 'opacity-100' : 'pointer-events-none -translate-y-1 opacity-0',
         )}
       >
+        <p className="px-4 pb-2 pt-1 text-[0.68rem] uppercase tracking-[0.18em] text-mute">
+          En ligne
+        </p>
         {people.length === 0 ? (
           <p className="px-4 py-2 text-sm text-mute">Personne pour l’instant.</p>
         ) : (
-          <ul className="max-h-72 overflow-y-auto">
+          <ul className="max-h-80 overflow-y-auto">
             {people.map((p) => (
-              <li key={p.id} className="flex items-center gap-3 px-4 py-2 text-sm text-ink">
-                <span className="size-1.5 shrink-0 rounded-full bg-ok" />
+              <li key={p.id} className="flex items-center gap-3 px-4 py-1.5 text-sm text-ink">
+                <span className="relative shrink-0">
+                  {p.avatarId ? (
+                    <Image
+                      src={imageUrl(p.avatarId)}
+                      alt=""
+                      width={32}
+                      height={32}
+                      unoptimized
+                      className="size-8 rounded-full object-cover outline outline-1 -outline-offset-1 outline-white/10"
+                    />
+                  ) : (
+                    <span className="grid size-8 place-items-center rounded-full bg-line/50 font-didone text-[0.85rem] uppercase text-accent">
+                      {p.name.slice(0, 1)}
+                    </span>
+                  )}
+                  <span className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full border-2 border-ground bg-ok" />
+                </span>
                 <span className="truncate">{p.name}</span>
               </li>
             ))}

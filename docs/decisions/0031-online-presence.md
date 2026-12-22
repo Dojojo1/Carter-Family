@@ -12,10 +12,11 @@ L'utilisateur veut voir, d'un clic, qui est sur la gestion en ce moment.
   note en mémoire le compte de la session (signature seule, sans lire la base) et l'heure.
 - Est **en ligne** un compte vu dans les 20 dernières secondes. Un onglet caché ne demande plus
   rien : il sort de la liste.
-- `GET /api/live/online` (session valide) rend les noms : nom RP, sinon nom de compte ; les comptes
-  coupés par Discord sont exclus.
-- Un bouton « N en ligne » au-dessus du compte (barre latérale ; en haut avec le dock) déplie la
-  liste ; il la relit toutes les 15 s, onglet visible seulement.
+- `GET /api/live/online` (session valide) rend les noms (nom RP, sinon nom de compte) et les
+  photos ; les comptes coupés par Discord sont exclus.
+- Un petit carré (point vert et nombre) à gauche de la date, en haut à droite du premier cadre de
+  chaque page (dans l'en-tête avec le dock), déplie la liste avec photo et nom ; il la relit
+  toutes les 15 s, onglet visible seulement.
 
 ## Conséquences
 

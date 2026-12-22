@@ -2,9 +2,9 @@
 
 ## 2026-12-22 — Qui est en ligne
 
-- Bouton « N en ligne » au-dessus du compte, dans la barre latérale : il déplie la liste des
-  membres présents sur la gestion en ce moment, mise à jour toute seule
-  ([ADR 0031](decisions/0031-online-presence.md)).
+- Petit carré en haut à droite de chaque page, à côté de la date (point vert et nombre) : il
+  déplie la liste des membres présents sur la gestion en ce moment, avec photo et nom, mise à
+  jour toute seule ([ADR 0031](decisions/0031-online-presence.md)).
 
 ## 2026-12-22 — Rémunération des membres
 

@@ -68,6 +68,8 @@ function withGrade<T extends LoadedAccount>({ member, ...account }: T) {
 const skipLogin = () =>
   process.env.NODE_ENV !== 'production' && process.env.GESTION_SANS_CONNEXION === '1';
 
+let localOwnerId: string | null = null;
+
 /**
  * Compte de la session, par sa signature seule (sans lire la base), pour la présence (ADR 0031).
  * En local sans connexion, le compte propriétaire utilisé à la place.
@@ -75,7 +77,9 @@ const skipLogin = () =>
 export async function sessionAccountId(): Promise<string | null> {
   const accountId = readSessionToken((await cookies()).get(COOKIE)?.value, secret());
   if (accountId || !skipLogin()) return accountId;
-  return (await currentAccount())?.id ?? null;
+  // retenu : la base locale n'accepte qu'une connexion, pas une lecture toutes les 5 s
+  localOwnerId ??= (await currentAccount())?.id ?? null;
+  return localOwnerId;
 }
 
 /** Compte connecté, relu en base à chaque requête : un changement de droits s'applique aussitôt. */
