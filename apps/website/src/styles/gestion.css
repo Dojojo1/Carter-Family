@@ -237,6 +237,8 @@ html:has(.gestion-root) {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  /* l'ombre des cadres de verre se dessinerait par-dessus le dégradé et le griserait */
+  text-shadow: none;
 }
 .g-metal i,
 .g-gold {
