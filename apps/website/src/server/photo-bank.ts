@@ -8,9 +8,15 @@ import { imageUrl } from '@/utils/image-url';
 /** Banque de photos partagée par la vitrine et le fond de la gestion (ADR 0020). */
 
 /** Captures 4K en PNG : jusqu'à 20 Mo par photo, recompressées ensuite en WebP. */
-const MAX_PHOTO_BYTES = 20 * 1024 * 1024;
+export const MAX_PHOTO_MB = 20;
+const MAX_PHOTO_BYTES = MAX_PHOTO_MB * 1024 * 1024;
 /** Photos envoyées d'un coup : la limite des actions serveur (25 Mo) borne aussi le total. */
 export const MAX_PHOTOS_PER_UPLOAD = 12;
+/**
+ * Photos d'une fournée de la fenêtre d'ajout, envoyées une par une : 20 captures d'une dizaine de
+ * Mo, c'est une à trois minutes avec une connexion courante.
+ */
+export const MAX_PHOTOS_PER_BATCH = 20;
 
 type ProcessedPhoto = { full: Uint8Array<ArrayBuffer>; thumb: Uint8Array<ArrayBuffer> };
 

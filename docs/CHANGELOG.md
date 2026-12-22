@@ -5,6 +5,9 @@
 - Photos : le grand cadre « Ajouter des photos » devient un bouton dans l'en-tête de la banque. Il
   ouvre une petite fenêtre où l'on colle une image (Ctrl+V), la glisse ou choisit des fichiers ;
   les photos s'affichent en vignettes (retirables) avant l'envoi, avec le filtre de la galerie.
+- Fenêtre d'ajout : plusieurs images collées d'un coup (fichiers copiés ensemble dans l'Explorateur),
+  jusqu'à 20 photos par fournée (20 Mo chacune) envoyées une par une avec l'avancement ; en cas
+  d'échec, celles déjà parties restent et le reste peut être renvoyé.
 - Profil : la photo choisie s'affiche aussitôt à la place de l'actuelle, avant « Changer la photo ».
 - Fiche d'un membre : le bouton « Noter pour … » n'est plus dans un paragraphe (erreur d'hydratation).
 

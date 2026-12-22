@@ -26,7 +26,7 @@ import { Section } from '@/components/gestion/Panel';
 import { PhotoAddDialog } from '@/components/gestion/PhotoAddDialog';
 import { PhotoCategory } from '@/components/gestion/PhotoCategory';
 import { dangerButtonClass, fileInputClass, inputClass } from '@/components/gestion/styles';
-import { MAX_PHOTOS_PER_UPLOAD } from '@/server/photo-bank';
+import { MAX_PHOTO_MB, MAX_PHOTOS_PER_BATCH, MAX_PHOTOS_PER_UPLOAD } from '@/server/photo-bank';
 import { imageUrl } from '@/utils/image-url';
 import { cn } from '@/utils/cn';
 import { requireAccount, requireDatabase } from '@/server/session';
@@ -274,7 +274,7 @@ export default async function PhotosPage({
           <Section
             title="La banque"
             action={
-              <PhotoAddDialog max={MAX_PHOTOS_PER_UPLOAD}>
+              <PhotoAddDialog max={MAX_PHOTOS_PER_BATCH} maxMb={MAX_PHOTO_MB}>
                 <Field label="Filtre de la galerie">
                   <Select name="categoryId" options={categoryOptions} placeholder="Sans filtre" />
                 </Field>
