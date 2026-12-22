@@ -3,8 +3,8 @@
 ## 2026-12-22 — Comptabilité en sous-onglets
 
 - Comptabilité découpée en quatre sous-onglets : Résumé (chiffres de la semaine, caisse et
-  graphique), Écritures (la liste), Ajouter (entrée ou dépense, avec le droit de gestion) et
-  Blanchiment (formulaire et liste des blanchiments des 8 dernières semaines).
+  graphique), Ajouter (entrée ou dépense, avec le droit de gestion), Blanchiment (formulaire et
+  liste des blanchiments des 8 dernières semaines) et, tout à droite, Journal (toutes les écritures).
 
 ## 2026-12-22 — Événement supprimé : ses messages Discord aussi
 

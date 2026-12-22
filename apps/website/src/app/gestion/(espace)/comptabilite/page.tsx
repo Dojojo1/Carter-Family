@@ -131,7 +131,7 @@ export default async function AccountingPage({
   const peak = Math.max(1, ...history.map((h) => Math.abs(h.profit)));
   const launderings = recent.filter((e) => e.kind === 'LAUNDERING');
 
-  const views = ['resume', 'ecritures', ...(manage ? ['ajouter'] : []), 'blanchiment'];
+  const views = ['resume', ...(manage ? ['ajouter'] : []), 'blanchiment', 'journal'];
   const asked = (await searchParams).vue;
   const view = views.find((v) => v === asked) ?? 'resume';
 
@@ -145,9 +145,9 @@ export default async function AccountingPage({
         current={view}
         items={[
           { key: 'resume', label: 'Résumé' },
-          { key: 'ecritures', label: 'Écritures' },
           ...(manage ? [{ key: 'ajouter', label: 'Ajouter' }] : []),
           { key: 'blanchiment', label: 'Blanchiment' },
+          { key: 'journal', label: 'Journal' },
         ]}
       />
 
@@ -211,8 +211,8 @@ export default async function AccountingPage({
         </>
       )}
 
-      {view === 'ecritures' && (
-        <Section title="Écritures des 8 dernières semaines">
+      {view === 'journal' && (
+        <Section title="Journal des 8 dernières semaines">
           {recent.length === 0 ? (
             <Empty>
               Aucune écriture. Les gains déclarés dans Activités apparaîtront ici tout seuls.
