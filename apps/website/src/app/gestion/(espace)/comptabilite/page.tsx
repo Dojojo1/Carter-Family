@@ -2,7 +2,16 @@ import type { Metadata } from 'next';
 import { addLaundering, addLedgerEntry, deleteLedgerEntry } from '@/app/gestion/accounting-actions';
 import { DateTimeField } from '@/components/gestion/DateTimeField';
 import { ActionForm } from '@/components/gestion/ActionForm';
-import { Badge, Empty, Field, Select, Stat, StatGrid, Table } from '@/components/gestion/bits';
+import {
+  Badge,
+  Empty,
+  Field,
+  Select,
+  Stat,
+  StatGrid,
+  SubNav,
+  Table,
+} from '@/components/gestion/bits';
 import { PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
 import { inputClass } from '@/components/gestion/styles';
@@ -33,7 +42,58 @@ function trend(current: number, previous: number) {
   return `${change >= 0 ? '▲' : '▼'} ${Math.abs(change)} % vs semaine passée`;
 }
 
-export default async function AccountingPage() {
+type Entry = {
+  id: string;
+  kind: 'INCOME' | 'EXPENSE' | 'LAUNDERING';
+  money: 'CLEAN' | 'DIRTY';
+  amount: number;
+  cleanAmount: number | null;
+  label: string;
+  at: Date;
+  activityId: string | null;
+  createdBy: { username: string } | null;
+};
+
+function EntryTable({ entries, manage }: { entries: Entry[]; manage: boolean }) {
+  return (
+    <Table head={['Quand', 'Type', 'Libellé', 'Montant', 'Argent', '']} minWidth={680}>
+      {entries.map((e) => (
+        <Removable as="tr" action={deleteLedgerEntry} key={e.id}>
+          <td className="whitespace-nowrap tabular-nums text-mute">{formatDateTime(e.at)}</td>
+          <td>
+            <Badge tone={e.kind === 'INCOME' ? 'ok' : e.kind === 'EXPENSE' ? 'urgent' : 'gold'}>
+              {LEDGER_LABELS[e.kind]}
+            </Badge>
+          </td>
+          <td>
+            {e.label}
+            <span className="block text-xs text-mute">
+              {e.kind === 'LAUNDERING' &&
+                `${dollars(e.cleanAmount ?? 0)} propre reçu · taux ${launderingRate(e.amount, e.cleanAmount ?? 0)} % · `}
+              {e.activityId
+                ? 'Depuis une activité'
+                : `Par ${e.createdBy?.username ?? 'compte supprimé'}`}
+            </span>
+          </td>
+          <td className="tabular-nums">
+            {e.kind === 'EXPENSE' ? '−' : e.kind === 'INCOME' ? '+' : ''}
+            {dollars(e.amount)}
+          </td>
+          <td className="text-mute">
+            {e.kind === 'LAUNDERING' ? 'Sale → propre' : MONEY_LABELS[e.money]}
+          </td>
+          <td className="w-0">{manage && !e.activityId && <RemoveButton id={e.id} />}</td>
+        </Removable>
+      ))}
+    </Table>
+  );
+}
+
+export default async function AccountingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ vue?: string }>;
+}) {
   const account = await requireAccount('accounting.view');
   const manage = can(account, 'accounting.manage');
   const prisma = requireDatabase();
@@ -69,180 +129,192 @@ export default async function AccountingPage() {
     cursor = new Date(range.start.getTime() - 12 * 3600 * 1000);
   }
   const peak = Math.max(1, ...history.map((h) => Math.abs(h.profit)));
+  const launderings = recent.filter((e) => e.kind === 'LAUNDERING');
+
+  const views = ['resume', 'ecritures', ...(manage ? ['ajouter'] : []), 'blanchiment'];
+  const asked = (await searchParams).vue;
+  const view = views.find((v) => v === asked) ?? 'resume';
 
   return (
     <>
       <PageTitle title="Comptabilité" />
 
-      <StatGrid clock>
-        <Stat
-          label="Entrées (semaine)"
-          value={dollars(thisWeek.income)}
-          note={trend(thisWeek.income, lastWeek.income)}
-        />
-        <Stat
-          label="Sorties (semaine)"
-          value={dollars(thisWeek.expense)}
-          note={trend(thisWeek.expense, lastWeek.expense)}
-        />
-        <Stat
-          label="Bénéfice (semaine)"
-          value={dollars(thisWeek.profit)}
-          tone={thisWeek.profit >= 0 ? 'good' : 'bad'}
-          note={trend(thisWeek.profit, lastWeek.profit)}
-        />
-        <Stat
-          label="Caisse"
-          value={dollars(total.clean + total.dirty)}
-          note={`${dollars(total.clean)} propre · ${dollars(total.dirty)} sale`}
-        />
-      </StatGrid>
+      <SubNav
+        clock
+        base="/gestion/comptabilite"
+        current={view}
+        items={[
+          { key: 'resume', label: 'Résumé' },
+          { key: 'ecritures', label: 'Écritures' },
+          ...(manage ? [{ key: 'ajouter', label: 'Ajouter' }] : []),
+          { key: 'blanchiment', label: 'Blanchiment' },
+        ]}
+      />
 
-      <Section title="Bénéfice des 8 dernières semaines">
-        <div
-          className="flex h-48 items-end gap-2 sm:gap-4"
-          role="img"
-          aria-label="Bénéfice par semaine"
-        >
-          {history.map((h) => (
+      {view === 'resume' && (
+        <>
+          <StatGrid>
+            <Stat
+              label="Entrées (semaine)"
+              value={dollars(thisWeek.income)}
+              note={trend(thisWeek.income, lastWeek.income)}
+            />
+            <Stat
+              label="Sorties (semaine)"
+              value={dollars(thisWeek.expense)}
+              note={trend(thisWeek.expense, lastWeek.expense)}
+            />
+            <Stat
+              label="Bénéfice (semaine)"
+              value={dollars(thisWeek.profit)}
+              tone={thisWeek.profit >= 0 ? 'good' : 'bad'}
+              note={trend(thisWeek.profit, lastWeek.profit)}
+            />
+            <Stat
+              label="Caisse"
+              value={dollars(total.clean + total.dirty)}
+              note={`${dollars(total.clean)} propre · ${dollars(total.dirty)} sale`}
+            />
+          </StatGrid>
+
+          <Section title="Bénéfice des 8 dernières semaines">
             <div
-              key={h.start.toISOString()}
-              className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2"
+              className="flex h-48 items-end gap-2 sm:gap-4"
+              role="img"
+              aria-label="Bénéfice par semaine"
             >
-              {h.profit !== 0 && (
-                <span className="whitespace-nowrap text-[0.7rem] tabular-nums text-mute">
-                  <span className="sm:hidden">{SHORT_DOLLARS.format(h.profit)} $</span>
-                  <span className="max-sm:hidden">{dollars(h.profit)}</span>
-                </span>
-              )}
-              <div
-                className={h.profit >= 0 ? 'w-full max-w-14 bg-ok' : 'w-full max-w-14 bg-c-drugs'}
-                style={{ height: `${Math.max(2, (Math.abs(h.profit) / peak) * 75)}%` }}
-              />
-              <span className="whitespace-nowrap text-[0.7rem] tabular-nums text-mute">
-                <span className="sm:hidden">{SHORT_DAY.format(h.start)}</span>
-                <span className="max-sm:hidden">{formatDay(h.start)}</span>
-              </span>
+              {history.map((h) => (
+                <div
+                  key={h.start.toISOString()}
+                  className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2"
+                >
+                  {h.profit !== 0 && (
+                    <span className="whitespace-nowrap text-[0.7rem] tabular-nums text-mute">
+                      <span className="sm:hidden">{SHORT_DOLLARS.format(h.profit)} $</span>
+                      <span className="max-sm:hidden">{dollars(h.profit)}</span>
+                    </span>
+                  )}
+                  <div
+                    className={
+                      h.profit >= 0 ? 'w-full max-w-14 bg-ok' : 'w-full max-w-14 bg-c-drugs'
+                    }
+                    style={{ height: `${Math.max(2, (Math.abs(h.profit) / peak) * 75)}%` }}
+                  />
+                  <span className="whitespace-nowrap text-[0.7rem] tabular-nums text-mute">
+                    <span className="sm:hidden">{SHORT_DAY.format(h.start)}</span>
+                    <span className="max-sm:hidden">{formatDay(h.start)}</span>
+                  </span>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </Section>
+          </Section>
+        </>
+      )}
 
-      {manage && (
-        <Section title="Ajouter">
-          <div className="grid gap-8 xl:grid-cols-2">
-            <ActionForm
-              action={addLedgerEntry}
-              title="Entrée ou dépense"
-              submit="Ajouter l’écriture"
-              success="Écriture ajoutée."
-            >
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Type">
-                  <Select
-                    name="kind"
-                    options={[
-                      { value: 'EXPENSE', label: 'Sortie (dépense)' },
-                      { value: 'INCOME', label: 'Entrée' },
-                    ]}
-                  />
-                </Field>
-                <Field label="Argent">
-                  <Select
-                    name="money"
-                    options={[
-                      { value: 'DIRTY', label: 'Sale' },
-                      { value: 'CLEAN', label: 'Propre' },
-                    ]}
-                  />
-                </Field>
-                <Field label="Libellé">
-                  <input
-                    name="label"
-                    required
-                    maxLength={120}
-                    placeholder="Achat de graines, don…"
-                    className={inputClass}
-                  />
-                </Field>
-                <Field label="Montant ($)">
-                  <input name="amount" type="number" min={1} required className={inputClass} />
-                </Field>
-                <Field label="Quand">
-                  <DateTimeField name="at" required defaultValue={toParisInput(new Date())} />
-                </Field>
-              </div>
-            </ActionForm>
-            <ActionForm
-              action={addLaundering}
-              title="Blanchiment"
-              submit="Ajouter le blanchiment"
-              success="Blanchiment ajouté."
-            >
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Argent sale donné ($)">
-                  <input name="amount" type="number" min={1} required className={inputClass} />
-                </Field>
-                <Field label="Argent propre reçu ($)">
-                  <input name="cleanAmount" type="number" min={0} required className={inputClass} />
-                </Field>
-                <Field label="Où / avec qui">
-                  <input
-                    name="label"
-                    maxLength={120}
-                    placeholder="Facultatif"
-                    className={inputClass}
-                  />
-                </Field>
-                <Field label="Quand">
-                  <DateTimeField name="at" required defaultValue={toParisInput(new Date())} />
-                </Field>
-              </div>
-            </ActionForm>
-          </div>
+      {view === 'ecritures' && (
+        <Section title="Écritures des 8 dernières semaines">
+          {recent.length === 0 ? (
+            <Empty>
+              Aucune écriture. Les gains déclarés dans Activités apparaîtront ici tout seuls.
+            </Empty>
+          ) : (
+            <EntryTable entries={recent} manage={manage} />
+          )}
         </Section>
       )}
 
-      <Section title="Écritures">
-        {recent.length === 0 ? (
-          <Empty>
-            Aucune écriture. Les gains déclarés dans Activités apparaîtront ici tout seuls.
-          </Empty>
-        ) : (
-          <Table head={['Quand', 'Type', 'Libellé', 'Montant', 'Argent', '']} minWidth={680}>
-            {recent.map((e) => (
-              <Removable as="tr" action={deleteLedgerEntry} key={e.id}>
-                <td className="whitespace-nowrap tabular-nums text-mute">{formatDateTime(e.at)}</td>
-                <td>
-                  <Badge
-                    tone={e.kind === 'INCOME' ? 'ok' : e.kind === 'EXPENSE' ? 'urgent' : 'gold'}
-                  >
-                    {LEDGER_LABELS[e.kind]}
-                  </Badge>
-                </td>
-                <td>
-                  {e.label}
-                  <span className="block text-xs text-mute">
-                    {e.kind === 'LAUNDERING' &&
-                      `${dollars(e.cleanAmount ?? 0)} propre reçu · taux ${launderingRate(e.amount, e.cleanAmount ?? 0)} % · `}
-                    {e.activityId
-                      ? 'Depuis une activité'
-                      : `Par ${e.createdBy?.username ?? 'compte supprimé'}`}
-                  </span>
-                </td>
-                <td className="tabular-nums">
-                  {e.kind === 'EXPENSE' ? '−' : e.kind === 'INCOME' ? '+' : ''}
-                  {dollars(e.amount)}
-                </td>
-                <td className="text-mute">
-                  {e.kind === 'LAUNDERING' ? 'Sale → propre' : MONEY_LABELS[e.money]}
-                </td>
-                <td className="w-0">{manage && !e.activityId && <RemoveButton id={e.id} />}</td>
-              </Removable>
-            ))}
-          </Table>
-        )}
-      </Section>
+      {view === 'ajouter' && (
+        <Section title="Entrée ou dépense">
+          <ActionForm
+            action={addLedgerEntry}
+            submit="Ajouter l’écriture"
+            success="Écriture ajoutée."
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Type">
+                <Select
+                  name="kind"
+                  options={[
+                    { value: 'EXPENSE', label: 'Sortie (dépense)' },
+                    { value: 'INCOME', label: 'Entrée' },
+                  ]}
+                />
+              </Field>
+              <Field label="Argent">
+                <Select
+                  name="money"
+                  options={[
+                    { value: 'DIRTY', label: 'Sale' },
+                    { value: 'CLEAN', label: 'Propre' },
+                  ]}
+                />
+              </Field>
+              <Field label="Libellé">
+                <input
+                  name="label"
+                  required
+                  maxLength={120}
+                  placeholder="Achat de graines, don…"
+                  className={inputClass}
+                />
+              </Field>
+              <Field label="Montant ($)">
+                <input name="amount" type="number" min={1} required className={inputClass} />
+              </Field>
+              <Field label="Quand">
+                <DateTimeField name="at" required defaultValue={toParisInput(new Date())} />
+              </Field>
+            </div>
+          </ActionForm>
+        </Section>
+      )}
+
+      {view === 'blanchiment' && (
+        <>
+          {manage && (
+            <Section title="Ajouter un blanchiment">
+              <ActionForm
+                action={addLaundering}
+                submit="Ajouter le blanchiment"
+                success="Blanchiment ajouté."
+              >
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Argent sale donné ($)">
+                    <input name="amount" type="number" min={1} required className={inputClass} />
+                  </Field>
+                  <Field label="Argent propre reçu ($)">
+                    <input
+                      name="cleanAmount"
+                      type="number"
+                      min={0}
+                      required
+                      className={inputClass}
+                    />
+                  </Field>
+                  <Field label="Où / avec qui">
+                    <input
+                      name="label"
+                      maxLength={120}
+                      placeholder="Facultatif"
+                      className={inputClass}
+                    />
+                  </Field>
+                  <Field label="Quand">
+                    <DateTimeField name="at" required defaultValue={toParisInput(new Date())} />
+                  </Field>
+                </div>
+              </ActionForm>
+            </Section>
+          )}
+          <Section title="Blanchiments des 8 dernières semaines">
+            {launderings.length === 0 ? (
+              <Empty>Aucun blanchiment.</Empty>
+            ) : (
+              <EntryTable entries={launderings} manage={manage} />
+            )}
+          </Section>
+        </>
+      )}
     </>
   );
 }
