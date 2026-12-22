@@ -340,11 +340,6 @@ export default async function PhotosPage({
 
       {view === 'traversee' && (
         <>
-          <Help>
-            Les photos du tunnel qui s’ouvre après « Entrer » sur la vitrine : 12 au plus à chaque
-            visite (7 sur téléphone), tirées au hasard parmi celles choisies ici. Tant qu’aucune
-            n’est choisie, elles sont tirées dans toute la banque. Une photo garde son filtre.
-          </Help>
           <PhotoSet
             name="Traversée"
             photos={photos}

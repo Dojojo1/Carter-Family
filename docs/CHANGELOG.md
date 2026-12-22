@@ -8,6 +8,7 @@
 - Fenêtre d'ajout : plusieurs images collées d'un coup (fichiers copiés ensemble dans l'Explorateur),
   jusqu'à 20 photos par fournée (20 Mo chacune) envoyées une par une avec l'avancement ; en cas
   d'échec, celles déjà parties restent et le reste peut être renvoyé.
+- Photos, onglet Traversée : le texte d'explication en haut est retiré.
 - Profil : la photo choisie s'affiche aussitôt à la place de l'actuelle, avant « Changer la photo ».
 - Fiche d'un membre : le bouton « Noter pour … » n'est plus dans un paragraphe (erreur d'hydratation).
 
