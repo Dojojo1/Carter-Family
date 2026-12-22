@@ -44,3 +44,42 @@ Avant production : rollback, rotation des secrets, limites de ressources.
 Migrations : appliquées toutes seules au démarrage du site quand `DATABASE_URL` est présente
 (`prisma migrate deploy`, [ADR 0015](../../docs/decisions/0015-migrations-on-start.md)) ; une
 migration qui échoue arrête le démarrage, visible dans les journaux du déploiement.
+
+## Chemins surveillés (« Watch paths »)
+
+Pour qu'un push ne redéploie que ce qui a changé, chaque application liste ses chemins
+(un par ligne). Un changement de documentation seule ne redéploie rien.
+
+Site :
+
+```text
+apps/website/**
+packages/contracts/**
+packages/database/**
+packages/config-typescript/**
+packages/config-eslint/**
+infrastructure/docker/Dockerfile
+infrastructure/docker/website-start.sh
+package.json
+pnpm-lock.yaml
+pnpm-workspace.yaml
+turbo.json
+tsconfig.json
+.dockerignore
+```
+
+Bot :
+
+```text
+apps/discord-bot/**
+packages/contracts/**
+packages/config-typescript/**
+packages/config-eslint/**
+infrastructure/docker/Dockerfile
+package.json
+pnpm-lock.yaml
+pnpm-workspace.yaml
+turbo.json
+tsconfig.json
+.dockerignore
+```

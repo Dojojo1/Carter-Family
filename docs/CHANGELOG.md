@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-12-22 — Chemins surveillés par Coolify
+
+- Liste des chemins à surveiller pour le site et pour le bot dans
+  [infrastructure/coolify/README.md](../infrastructure/coolify/README.md) : un push ne redéploie
+  que l'application concernée.
+
 ## 2026-12-22 — Logo dans l'onglet du navigateur
 
 - L'icône de l'onglet (et de l'écran d'accueil sur téléphone) est l'emblème du logo : couronne,
