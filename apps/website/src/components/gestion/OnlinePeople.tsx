@@ -68,7 +68,7 @@ export function OnlinePeople() {
     <div
       ref={root}
       className={cn(
-        'fixed right-0 top-3.5 z-40 flex items-start',
+        'fixed right-0 top-4 z-40 flex items-start',
         'transition-[translate] duration-300 ease-[cubic-bezier(.32,.72,0,1)] motion-reduce:transition-none',
         open ? 'translate-x-0' : 'translate-x-64',
       )}
@@ -80,7 +80,7 @@ export function OnlinePeople() {
         aria-controls="online-people"
         aria-label={`${people.length} en ligne`}
         className={cn(
-          'grid h-7 w-5 shrink-0 place-items-center rounded-l-lg border border-r-0 bg-raised transition-[border-color] duration-150',
+          'grid size-6 shrink-0 place-items-center rounded-l-md border border-r-0 bg-raised transition-[border-color] duration-150',
           open ? 'border-white/25' : 'border-white/10 hover:border-white/25',
         )}
       >
