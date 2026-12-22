@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { logout } from '@/app/gestion/auth-actions';
 import { DockShell } from '@/components/gestion/DockShell';
 import { GestionBoot } from '@/components/gestion/GestionBoot';
+import { OnlinePeople } from '@/components/gestion/OnlinePeople';
 import { LiveRefresh } from '@/components/gestion/LiveRefresh';
 import { PhotoZoom } from '@/components/gestion/PhotoZoom';
 import { GestionShell, type NavLink } from '@/components/gestion/Sidebar';
@@ -85,8 +86,9 @@ export default async function ManagementLayout({ children }: { children: ReactNo
       {jar.has(BOOT_COOKIE) && <GestionBoot cookie={BOOT_COOKIE} />}
       {shell}
       <PhotoZoom />
-      {/* Mises à jour en direct (ADR 0025). */}
+      {/* Mises à jour en direct (ADR 0025) et qui est en ligne, au bord droit (ADR 0031). */}
       <LiveRefresh />
+      <OnlinePeople />
     </>
   );
 }

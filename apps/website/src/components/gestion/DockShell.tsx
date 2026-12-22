@@ -7,7 +7,6 @@ import { usePathname } from 'next/navigation';
 import { cn } from '@/utils/cn';
 import { GestionAmbience } from './GestionAmbience';
 import { Icon } from './Icon';
-import { OnlinePeople } from './OnlinePeople';
 import { AccountMenu, isActive, type NavLink } from './Sidebar';
 
 const TIME = new Intl.DateTimeFormat('fr-FR', {
@@ -82,8 +81,7 @@ export function DockShell({
             />
           </Link>
           <TopClock weekEnd={weekEnd} />
-          <div className="flex items-center justify-end gap-5">
-            <OnlinePeople />
+          <div className="flex justify-end">
             <AccountMenu username={username} role={role} logout={logout} />
           </div>
         </header>

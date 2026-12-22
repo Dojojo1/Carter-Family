@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { cn } from '@/utils/cn';
 import { TraceSlot } from './CircuitTraces';
 import { ConsoleClock } from './ConsoleClock';
-import { OnlinePeople } from './OnlinePeople';
 
 /**
  * En-tête de page : phrase d'aide, actions et horloge. Le grand titre Bodoni n'est affiché que sur
@@ -36,10 +35,7 @@ export function PageHero({
         compact ? 'gap-6 py-6 sm:py-6 xl:items-center' : 'gap-6 py-6 sm:py-7',
       )}
     >
-      <div className="g-hero-clock -mt-3 flex items-center gap-4 sm:absolute sm:right-9 sm:top-6 sm:mt-0">
-        <OnlinePeople />
-        <ConsoleClock />
-      </div>
+      <ConsoleClock className="g-hero-clock -mt-3 sm:absolute sm:right-9 sm:top-6 sm:mt-0" />
       <div className="min-w-0">
         <h1
           className={cn(
