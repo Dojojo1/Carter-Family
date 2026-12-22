@@ -50,7 +50,7 @@ export function PageHero({
           {badge}
         </h1>
         {children && (
-          <p
+          <div
             className={cn(
               compact && 'mt-4',
               !compact && showTitle && 'mt-6',
@@ -59,7 +59,7 @@ export function PageHero({
             )}
           >
             {children}
-          </p>
+          </div>
         )}
         {action && (
           <div

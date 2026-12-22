@@ -1,5 +1,13 @@
 # Historique
 
+## 2026-12-22 — Photos : petite fenêtre d'ajout, aperçu de la photo de profil
+
+- Photos : le grand cadre « Ajouter des photos » devient un bouton dans l'en-tête de la banque. Il
+  ouvre une petite fenêtre où l'on colle une image (Ctrl+V), la glisse ou choisit des fichiers ;
+  les photos s'affichent en vignettes (retirables) avant l'envoi, avec le filtre de la galerie.
+- Profil : la photo choisie s'affiche aussitôt à la place de l'actuelle, avant « Changer la photo ».
+- Fiche d'un membre : le bouton « Noter pour … » n'est plus dans un paragraphe (erreur d'hydratation).
+
 ## 2026-12-22 — Revue de qualité (groupes, contrats, noter pour)
 
 Même comportement, code plus simple :

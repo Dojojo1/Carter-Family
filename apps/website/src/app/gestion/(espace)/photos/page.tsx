@@ -23,6 +23,7 @@ import { ActionForm } from '@/components/gestion/ActionForm';
 import { Disclosure, Empty, Field, Help, Select, SubNav } from '@/components/gestion/bits';
 import { PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
+import { PhotoAddDialog } from '@/components/gestion/PhotoAddDialog';
 import { PhotoCategory } from '@/components/gestion/PhotoCategory';
 import { dangerButtonClass, fileInputClass, inputClass } from '@/components/gestion/styles';
 import { MAX_PHOTOS_PER_UPLOAD } from '@/server/photo-bank';
@@ -270,33 +271,16 @@ export default async function PhotosPage({
 
       {view === 'banque' && (
         <>
-          <Section title="Ajouter des photos">
-            <Help>
-              Format paysage 16:9, idéalement 3840 × 2160 (2560 × 1440 au moins), envoyées en
-              fichier et non par une messagerie qui les compresse. PNG, JPEG ou WebP :{' '}
-              {MAX_PHOTOS_PER_UPLOAD} photos et 25 Mo au plus par envoi. Elles sont recompressées
-              sur le serveur.
-            </Help>
-            <ActionForm action={uploadPhotos} submit="Ajouter" success="Photos ajoutées." inline>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Photos">
-                  <input
-                    name="photos"
-                    type="file"
-                    accept={ACCEPT}
-                    multiple
-                    required
-                    className={fileInputClass}
-                  />
-                </Field>
+          <Section
+            title="La banque"
+            action={
+              <PhotoAddDialog max={MAX_PHOTOS_PER_UPLOAD}>
                 <Field label="Filtre de la galerie">
                   <Select name="categoryId" options={categoryOptions} placeholder="Sans filtre" />
                 </Field>
-              </div>
-            </ActionForm>
-          </Section>
-
-          <Section title="La banque">
+              </PhotoAddDialog>
+            }
+          >
             {photos.length === 0 ? (
               <>
                 <Empty>

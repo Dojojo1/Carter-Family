@@ -1,6 +1,7 @@
 import { NoteForButton } from './NotingFor';
+import { AvatarUpload } from './AvatarUpload';
 import Image from 'next/image';
-import { addWarning, removeWarning, uploadAvatar } from '@/app/gestion/member-actions';
+import { addWarning, removeWarning } from '@/app/gestion/member-actions';
 import { count, dollars } from '@/config/management-labels';
 import { can } from '@/server/permissions';
 import { missedQuotas, QUOTAS, scores } from '@/server/quotas';
@@ -13,7 +14,7 @@ import { PageTitle } from './PageClock';
 import { PageHero } from './PageHero';
 import { Section } from './Panel';
 import { cn } from '@/utils/cn';
-import { fileInputClass, STATUS_LABELS, textareaClass } from './styles';
+import { STATUS_LABELS, textareaClass } from './styles';
 import { imageUrl } from '@/utils/image-url';
 import { Removable, RemoveButton } from '@/components/gestion/Removable';
 
@@ -110,30 +111,15 @@ export async function PersonalSpace({
       )}
 
       <Section title="Profil" clock={own}>
-        <div className="flex flex-wrap items-center gap-6">
+        {own || can(viewer, 'members.edit') ? (
+          <AvatarUpload
+            memberId={member.id}
+            size={96}
+            avatar={<Avatar name={member.rpName} avatarId={member.avatarId} size={96} />}
+          />
+        ) : (
           <Avatar name={member.rpName} avatarId={member.avatarId} size={96} />
-          {(own || can(viewer, 'members.edit')) && (
-            <ActionForm
-              action={uploadAvatar}
-              submit="Changer la photo"
-              success="Photo changée."
-              variant="ghost"
-              inline
-              className="min-w-0 flex-1"
-            >
-              <input type="hidden" name="memberId" value={member.id} />
-              <Field label="Nouvelle photo (PNG, JPEG ou WebP, 10 Mo au plus)">
-                <input
-                  name="photo"
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  required
-                  className={fileInputClass}
-                />
-              </Field>
-            </ActionForm>
-          )}
-        </div>
+        )}
       </Section>
 
       <StatGrid>
