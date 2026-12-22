@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-12-22 — Textes plus lisibles
+
+- Le gris des textes secondaires est éclairci (#8f8b84 → #b4afa7) : lisible sur les photos du fond,
+  toujours en retrait du blanc.
+- Les titres argentés et dorés (« Profil », chiffres…) ne sont plus grisés par l'ombre des cadres de
+  verre, qui se dessinait par-dessus leur dégradé.
+
 ## 2026-12-22 — Effets de la gestion à 60 images par seconde
 
 - Les lumières des pistes dorées, le voyant du menu et l'anneau « Actions notées » avancent à 60
