@@ -117,7 +117,7 @@ export default async function AgendaPage() {
                 options={REMINDER_CHOICES.map((c) => ({ value: String(c.value), label: c.label }))}
               />
             </Field>
-            <label className="flex h-11 cursor-pointer items-center gap-3 self-end text-sm text-ink">
+            <label className="flex h-11 w-fit cursor-pointer items-center gap-3 self-end text-sm text-ink">
               <input
                 name="repeatWeekly"
                 type="checkbox"

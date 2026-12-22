@@ -112,11 +112,11 @@ export default async function MyActionsPage() {
                 >
                   <span
                     className={cn(
-                      'grid size-11 shrink-0 place-items-center rounded-xl',
+                      'grid size-12 shrink-0 place-items-center rounded-xl',
                       d.total > 0 ? 'bg-or/[0.08] text-or' : 'bg-white/[0.04] text-mute',
                     )}
                   >
-                    <DrugIcon name={d.name} className="size-6" />
+                    <DrugIcon name={d.name} className="size-8" />
                   </span>
                   <div className="min-w-0">
                     <p className="truncate text-[0.95rem] text-ink">{d.name}</p>

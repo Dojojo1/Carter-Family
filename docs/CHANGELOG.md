@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-12-22 — Pochons, case « Répéter chaque semaine »
+
+- Stock de drogue : la cocaïne et la Mexicana ont un pochon zippé (fermeture rouge, poudre ou
+  feuille dedans) ; logos plus grands.
+- Agenda : seule la case et son texte cochent « Répéter chaque semaine » (avant, un clic dans le
+  vide à droite la cochait sans qu'on le voie).
+
 ## 2026-12-22 — Transac : on vend ou on récupère, quotas dans Réglages
 
 - Transac : choix « On vend » (la drogue part, l'argent rentre) ou « On récupère » (la drogue
