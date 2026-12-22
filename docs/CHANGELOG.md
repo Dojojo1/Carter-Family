@@ -15,7 +15,7 @@
 
 ## 2026-12-22 — Qui est en ligne
 
-- Petit onglet collé au bord droit de l'écran (point vert et nombre) : au clic, la liste des
+- Petit onglet collé au bord droit de l'écran, à la hauteur de l'horloge (un point vert) : au clic, la liste des
   membres présents sur la gestion glisse hors du bord, avec photo et nom, mise à jour toute seule
   ([ADR 0031](decisions/0031-online-presence.md)).
 

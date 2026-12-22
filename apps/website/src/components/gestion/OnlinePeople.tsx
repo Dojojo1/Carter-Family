@@ -11,7 +11,7 @@ type Person = { id: string; name: string; avatarId: string | null };
 
 /**
  * Qui est sur la gestion en ce moment (ADR 0031) : un petit onglet collé au bord droit de l'écran
- * (point vert et nombre) ; au clic, la liste se déplie à côté (photo et nom). Relue toutes les
+ * (point vert) ; au clic, la liste se déplie à côté (photo et nom). Relue toutes les
  * 15 s, seulement quand l'onglet du navigateur est visible.
  */
 export function OnlinePeople() {
@@ -63,12 +63,12 @@ export function OnlinePeople() {
   if (people === null) return null;
 
   return (
-    // Onglet et liste forment un tiroir : fermé, seule l'onglet dépasse du bord droit ; ouvert, le
+    // Onglet et liste forment un tiroir : fermé, seul l'onglet dépasse du bord droit ; ouvert, le
     // tout glisse vers la gauche.
     <div
       ref={root}
       className={cn(
-        'fixed right-0 top-1/2 z-40 flex -translate-y-1/2 items-start',
+        'fixed right-0 top-3.5 z-40 flex items-start',
         'transition-[translate] duration-300 ease-[cubic-bezier(.32,.72,0,1)] motion-reduce:transition-none',
         open ? 'translate-x-0' : 'translate-x-64',
       )}
@@ -80,12 +80,11 @@ export function OnlinePeople() {
         aria-controls="online-people"
         aria-label={`${people.length} en ligne`}
         className={cn(
-          'flex h-10 shrink-0 items-center gap-2 rounded-l-xl border border-r-0 bg-raised pl-3 pr-2.5 font-console text-[0.8rem] tabular-nums transition-[border-color,color] duration-150',
-          open ? 'border-white/25 text-ink' : 'border-white/10 text-mute hover:text-ink',
+          'grid h-7 w-5 shrink-0 place-items-center rounded-l-lg border border-r-0 bg-raised transition-[border-color] duration-150',
+          open ? 'border-white/25' : 'border-white/10 hover:border-white/25',
         )}
       >
-        <span className="size-2 shrink-0 rounded-full bg-ok" />
-        {people.length}
+        <span className="size-1.5 rounded-full bg-ok" />
       </button>
       <div
         id="online-people"
