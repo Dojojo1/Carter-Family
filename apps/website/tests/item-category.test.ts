@@ -48,6 +48,8 @@ describe('weapon models', () => {
     expect(sameItemName('Glock / Pistolet de combats', 'glock')).toBe(true);
     expect(sameItemName('Glock / Pistolet de combats', 'Pistolet')).toBe(false);
     expect(sameItemName('Glock / Pistolet de combats', 'Glock 17')).toBe(false);
+    expect(sameItemName('Pistolet 17 / Glock 17', 'Pistolet 17')).toBe(true);
+    expect(sameItemName('Pistolet 17 / Glock 17', 'Pistolet')).toBe(false);
     expect(sameItemName('AK47', 'AK-47')).toBe(true);
     expect(sameItemName('Spas 12', 'Spas 12 Scié')).toBe(false);
   });

@@ -13,7 +13,7 @@ export const WEAPON_MODELS: readonly { name: string; category: ItemCategoryKey }
     'P88',
     'M9A3 / Berreta',
     'Glock / Pistolet de combats',
-    'Glock 17',
+    'Pistolet 17 / Glock 17',
     'Pistolet en céramique',
     'Calibre 50',
     'Berreta (Pistolet MK2)',

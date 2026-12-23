@@ -7,7 +7,7 @@
   automatiques. Le rangement automatique et les nouveaux objets des registres la suivent.
 - Un « / » dans un nom d'objet sépare les noms d'un même modèle : un registre qui écrit
   « Pistolet de combat » rejoint « Glock / Pistolet de combats » (accents, tirets et pluriel ignorés).
-  « Pistolet » tout court reste un autre modèle.
+  « Pistolet » tout court reste un autre modèle. De même « Pistolet 17 / Glock 17 ».
 
 ## 2026-12-23 — Armes blanches mieux reconnues
 
