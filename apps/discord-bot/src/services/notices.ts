@@ -8,12 +8,29 @@ export interface ButtonRow {
   components: { type: 2; style: 1 | 2 | 3 | 4; custom_id: string; label: string }[];
 }
 
-/** Message Discord, sans dépendre de discord.js : texte, encadrés, boutons et mentions permises. */
+type Embed = NonNullable<BotNotice['embed']>;
+
+/** Fichier joint (carte d'arrivée ou de départ). */
+export interface OutgoingFile {
+  attachment: Buffer;
+  name: string;
+}
+
+/**
+ * Message Discord, sans dépendre de discord.js : texte, encadrés, boutons, images jointes et
+ * mentions permises.
+ */
 export interface OutgoingMessage {
   content?: string;
-  embeds: (BotNotice['embed'] & { fields?: { name: string; value: string }[] })[];
+  embeds: (Embed & { fields?: { name: string; value: string }[] })[];
   components?: ButtonRow[];
+  files?: OutgoingFile[];
   allowedMentions: { roles: string[]; users: string[] };
+}
+
+/** Image envoyée par le site (base64) → fichier joint au message. */
+export function attachedFile(image: { name: string; data: string }): OutgoingFile {
+  return { attachment: Buffer.from(image.data, 'base64'), name: image.name };
 }
 
 /**
@@ -24,9 +41,11 @@ export function formatNotice(notice: BotNotice): OutgoingMessage {
   const role = notice.mentionRoleId;
   const user = notice.mentionUserId;
   const mentions = [role && `<@&${role}>`, user && `<@${user}>`].filter(Boolean).join(' ');
+  const content = [mentions, notice.content].filter(Boolean).join('\n');
   return {
-    ...(mentions ? { content: mentions } : {}),
-    embeds: [notice.embed],
+    ...(content ? { content } : {}),
+    embeds: notice.embed ? [notice.embed] : [],
+    ...(notice.image ? { files: [attachedFile(notice.image)] } : {}),
     // Bouton « Candidater » sous le message de recrutement (ADR 0035).
     ...(notice.button
       ? {

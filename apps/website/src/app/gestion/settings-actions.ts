@@ -85,12 +85,13 @@ export async function sendGreetingTest(): Promise<FormState> {
   const member = account.memberId
     ? await prisma.member.findUnique({
         where: { id: account.memberId },
-        select: { rpName: true, discordUserId: true },
+        select: { rpName: true, discordUserId: true, avatarId: true },
       })
     : null;
   await requestGreetingTest(prisma, {
     name: member?.rpName ?? account.username,
     discordUserId: member?.discordUserId ?? null,
+    avatarId: member?.avatarId ?? null,
   });
   return { ok: true };
 }

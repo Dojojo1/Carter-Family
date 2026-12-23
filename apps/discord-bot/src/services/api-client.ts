@@ -129,6 +129,8 @@ export interface ApiClient {
 
 /** L'envoi des photos d'un ticket fermé peut peser des dizaines de Mo. */
 const CLOSE_TIMEOUT_MS = 30_000;
+/** Le site dessine les cartes d'arrivée et de départ (aussi celles de test, remises avec les messages). */
+const DRAWING_TIMEOUT_MS = 15_000;
 
 /** Transport technique : aucune politique de retry implicite. */
 export function createApiClient(options: ApiClientOptions): ApiClient {
@@ -205,7 +207,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     postRegistreMovement: (movement, signal) =>
       send(registreMovementResponseSchema, 'POST', '/api/bot/movements', movement, signal),
     claimBotNotices: (signal) =>
-      send(botNoticesResponseSchema, 'POST', '/api/bot/notices', {}, signal),
+      send(botNoticesResponseSchema, 'POST', '/api/bot/notices', {}, signal, DRAWING_TIMEOUT_MS),
     reportPostedNotices: (posted, signal) =>
       send(botPostedNoticesResponseSchema, 'POST', '/api/bot/notices/posted', { posted }, signal),
     getRecruitmentForm: (signal) =>
@@ -232,6 +234,13 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
         CLOSE_TIMEOUT_MS,
       ),
     getGreeting: (request, signal) =>
-      send(greetingResponseSchema, 'POST', '/api/bot/greetings', request, signal),
+      send(
+        greetingResponseSchema,
+        'POST',
+        '/api/bot/greetings',
+        request,
+        signal,
+        DRAWING_TIMEOUT_MS,
+      ),
   };
 }

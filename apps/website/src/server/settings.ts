@@ -134,6 +134,18 @@ export const SETTINGS = {
     kind: 'text',
     max: AGENDA_BODY_MAX,
   },
+  welcomeCardTitle: {
+    label: 'Grand titre de la carte',
+    default: RECRUITMENT_DEFAULTS.welcomeCardTitle,
+    kind: 'text',
+    max: 30,
+  },
+  welcomeCardText: {
+    label: 'Ligne sous le titre',
+    default: RECRUITMENT_DEFAULTS.welcomeCardText,
+    kind: 'text',
+    max: 60,
+  },
   goodbyeChannelId: { label: 'Salon des départs', default: '', kind: 'snowflake' },
   goodbyeTitle: {
     label: 'Titre du message de départ',
@@ -146,6 +158,24 @@ export const SETTINGS = {
     default: RECRUITMENT_DEFAULTS.goodbyeBody,
     kind: 'text',
     max: AGENDA_BODY_MAX,
+  },
+  goodbyeCardTitle: {
+    label: 'Grand titre de la carte',
+    default: RECRUITMENT_DEFAULTS.goodbyeCardTitle,
+    kind: 'text',
+    max: 30,
+  },
+  goodbyeCardText: {
+    label: 'Ligne sous le titre',
+    default: RECRUITMENT_DEFAULTS.goodbyeCardText,
+    kind: 'text',
+    max: 60,
+  },
+  greetingCardFooter: {
+    label: 'Bas des cartes (en doré)',
+    default: RECRUITMENT_DEFAULTS.greetingCardFooter,
+    kind: 'text',
+    max: 60,
   },
 } as const;
 

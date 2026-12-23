@@ -148,6 +148,12 @@ export type DiscordMessage = z.infer<typeof discordMessageSchema>;
 /** Repère du site sur un message (« event:<id> ») : le bot le rend une fois le message posté. */
 const noticeRefSchema = z.string().min(1).max(64);
 
+/** Image PNG jointe à un message (carte d'arrivée ou de départ), en base64 : 8 Mo au plus. */
+const attachedImageSchema = z.object({
+  name: z.string().regex(/^[a-z0-9-]{1,40}\.png$/),
+  data: z.string().min(1).max(11_200_000),
+});
+
 export const botNoticeSchema = z.object({
   /** Présent quand le site veut pouvoir effacer le message plus tard (ADR 0028). */
   ref: noticeRefSchema.optional(),
@@ -168,12 +174,18 @@ export const botNoticeSchema = z.object({
   mentionRoleId: discordSnowflakeSchema.optional(),
   /** Membre mentionné au-dessus du message. */
   mentionUserId: discordSnowflakeSchema.optional(),
-  /** Encadré Discord, prêt à poster. */
-  embed: z.object({
-    title: z.string().min(1).max(256),
-    description: z.string().max(4000),
-    color: z.number().int().min(0).max(0xffffff),
-  }),
+  /** Texte au-dessus de l'encadré (message d'arrivée ou de départ, ADR 0035). */
+  content: z.string().min(1).max(2000).optional(),
+  /** Encadré Discord, prêt à poster. Absent : le texte et l'image suffisent. */
+  embed: z
+    .object({
+      title: z.string().min(1).max(256),
+      description: z.string().max(4000),
+      color: z.number().int().min(0).max(0xffffff),
+    })
+    .optional(),
+  /** Image jointe (carte d'arrivée ou de départ), en base64. */
+  image: attachedImageSchema.optional(),
   /** Bouton sous le message : seul celui qui ouvre un ticket de recrutement existe (ADR 0035). */
   button: z
     .object({
@@ -332,6 +344,13 @@ export const greetingRequestSchema = z.object({
   kind: z.enum(['join', 'leave']),
   userId: discordSnowflakeSchema,
   userName: z.string().min(1).max(100),
+  /** Avatar Discord de la personne, pour la carte (256 px suffisent). */
+  avatar: z
+    .object({
+      mime: z.enum(['image/png', 'image/jpeg', 'image/webp']),
+      data: z.string().min(1).max(1_400_000),
+    })
+    .optional(),
 });
 export type GreetingRequest = z.infer<typeof greetingRequestSchema>;
 
@@ -340,7 +359,8 @@ export const greetingResponseSchema = z.object({
     .object({
       channelId: discordSnowflakeSchema,
       mentionUserId: discordSnowflakeSchema.optional(),
-      embed: embedSchema,
+      content: z.string().min(1).max(2000),
+      image: attachedImageSchema.optional(),
     })
     .nullable(),
 });

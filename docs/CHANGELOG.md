@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-12-23 — Messages d'arrivée et de départ avec une carte
+
+- Comme l'ancien bot : un titre en gras, le texte, puis une image « Bienvenue » ou « Au revoir »
+  avec l'avatar de la personne sur une photo de la famille prise au hasard dans la banque.
+- Réglables dans Réglages > Recrutement : grand titre et ligne de chaque carte, ligne dorée du bas.
+  Le bouton « Envoyer un test » envoie aussi les cartes.
+
 ## 2026-12-23 — Texte et couleur du bouton de recrutement
 
 - Réglages > Recrutement : texte du bouton et couleur (bleu, gris, vert ou rouge : les seules

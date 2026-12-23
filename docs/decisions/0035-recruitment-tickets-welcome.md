@@ -25,7 +25,10 @@ un vrai formulaire, des tickets archivés sur le site et l'identifiant Discord d
   archive tout avec l'identifiant Discord ; une nouvelle candidature du même compte affiche les
   précédentes.
 - **Bienvenue et au revoir** : à l'arrivée ou au départ d'un membre, le bot demande le message au
-  site (salon, titre, texte réglés dans Réglages) et le poste aussitôt.
+  site (salon, titre, texte réglés dans Réglages) et le poste aussitôt. Sous le texte, une carte
+  en image dessinée par le site avec `sharp` (déjà utilisé pour les photos) : photo de la banque,
+  avatar Discord envoyé par le bot, titres choisis, et les polices du site livrées en TTF dans
+  `apps/website/public/fonts` (le moteur d'image ne lit pas le format compressé WOFF2).
 - **Réglages** (Réglages > Recrutement) : salon du bouton (« Publier le bouton » le fait poster),
   catégorie des tickets, rôles Discord qui voient les tickets, salons et textes d'accueil.
   Page **Recrutement** de la gestion (droit « Voir les candidatures ») : tickets ouverts et archives.

@@ -82,12 +82,22 @@ describe('closing a ticket', () => {
 });
 
 describe('welcome and goodbye', () => {
-  it('pings only the person who arrived', () => {
-    const embed = { title: 'Bienvenue', description: 'Salut', color: 0, fields: [] };
-    expect(greetingMessage({ channelId: '1', mentionUserId: '42', embed })).toMatchObject({
-      content: '<@42>',
+  it('pings only the person who arrived and joins the card', () => {
+    const image = { name: 'bienvenue.png', data: Buffer.from('png').toString('base64') };
+    const message = greetingMessage({
+      channelId: '1',
+      mentionUserId: '42',
+      content: 'Salut',
+      image,
+    });
+    expect(message).toMatchObject({
+      content: 'Salut',
       allowedMentions: { roles: [], users: ['42'] },
     });
-    expect(greetingMessage({ channelId: '1', embed }).allowedMentions.users).toEqual([]);
+    expect(message.files?.[0]?.name).toBe('bienvenue.png');
+    expect(message.files?.[0]?.attachment.toString()).toBe('png');
+    expect(greetingMessage({ channelId: '1', content: 'Au revoir' }).allowedMentions.users).toEqual(
+      [],
+    );
   });
 });

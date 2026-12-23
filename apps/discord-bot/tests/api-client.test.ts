@@ -56,7 +56,7 @@ describe('technical API client', () => {
         }),
     );
     const client = createApiClient({ ...options, timeoutMs: 5, fetch });
-    await expect(client.claimBotNotices()).rejects.toMatchObject({ code: 'REQUEST_TIMEOUT' });
+    await expect(client.getRecruitmentForm()).rejects.toMatchObject({ code: 'REQUEST_TIMEOUT' });
   });
 
   it('honors caller cancellation', async () => {

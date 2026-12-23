@@ -7,10 +7,15 @@ export const RECRUITMENT_DEFAULTS = {
   recruitButtonStyle: '1',
   recruitPanelBody:
     'Tu veux rejoindre la famille ? Clique sur le bouton et remplis le formulaire : un salon privé s’ouvre ensuite avec les recruteurs.',
-  welcomeTitle: '👋 Bienvenue',
-  welcomeBody: 'Bienvenue {membre} sur le serveur de la Famille Carter !',
-  goodbyeTitle: 'Au revoir',
+  welcomeTitle: 'Ho ! Un nouveau membre !',
+  welcomeBody: '{membre}\n𝕷𝖆 𝖋𝖆𝖒𝖎𝖑𝖑𝖊 𝕮𝖆𝖗𝖙𝖊𝖗 𝖙𝖊 𝖘𝖔𝖚𝖍𝖆𝖎𝖙𝖊 𝖑𝖆 𝖇𝖎𝖊𝖓𝖛𝖊𝖓𝖚𝖊 🐐',
+  welcomeCardTitle: 'Bienvenue',
+  welcomeCardText: 'sur le serveur Discord',
+  goodbyeTitle: 'Un membre nous quitte',
   goodbyeBody: '{nom} a quitté le serveur.',
+  goodbyeCardTitle: 'Au revoir',
+  goodbyeCardText: 'a quitté le serveur',
+  greetingCardFooter: 'Carter Family',
 } as const;
 
 /** Couleurs de bouton permises par Discord, avec leur numéro. */

@@ -61,9 +61,24 @@ const MESSAGE_KEYS = Object.keys({
   ...WARNING_DEFAULTS,
 }) as (keyof MessageValues)[];
 /** Arrivées et départs : un salon, un titre, un texte chacun (ADR 0035). */
-const GREETING_GROUPS: { title: string; keys: [SettingKey, SettingKey, SettingKey] }[] = [
-  { title: 'Arrivées', keys: ['welcomeChannelId', 'welcomeTitle', 'welcomeBody'] },
-  { title: 'Départs', keys: ['goodbyeChannelId', 'goodbyeTitle', 'goodbyeBody'] },
+const GREETING_GROUPS: {
+  title: string;
+  channel: SettingKey;
+  message: [SettingKey, SettingKey];
+  card: [SettingKey, SettingKey];
+}[] = [
+  {
+    title: 'Arrivées',
+    channel: 'welcomeChannelId',
+    message: ['welcomeTitle', 'welcomeBody'],
+    card: ['welcomeCardTitle', 'welcomeCardText'],
+  },
+  {
+    title: 'Départs',
+    channel: 'goodbyeChannelId',
+    message: ['goodbyeTitle', 'goodbyeBody'],
+    card: ['goodbyeCardTitle', 'goodbyeCardText'],
+  },
 ];
 
 export default async function SettingsPage({
@@ -232,7 +247,7 @@ export default async function SettingsPage({
                 </ul>
               )}
             </Section>
-            {GREETING_GROUPS.map(({ title, keys: [channel, titleKey, body] }) => (
+            {GREETING_GROUPS.map(({ title, channel, message: [titleKey, body], card }) => (
               <Section key={title} title={title}>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label={SETTINGS[channel].label}>
@@ -244,7 +259,7 @@ export default async function SettingsPage({
                       className={inputClass}
                     />
                   </Field>
-                  <Field label={SETTINGS[titleKey].label}>
+                  <Field label={`${SETTINGS[titleKey].label} (en gras)`}>
                     <input
                       name={titleKey}
                       defaultValue={values[titleKey]}
@@ -261,9 +276,34 @@ export default async function SettingsPage({
                       className={textareaClass}
                     />
                   </Field>
+                  {card.map((key) => (
+                    <Field key={key} label={SETTINGS[key].label}>
+                      <input
+                        name={key}
+                        defaultValue={values[key]}
+                        maxLength={60}
+                        className={inputClass}
+                      />
+                    </Field>
+                  ))}
                 </div>
               </Section>
             ))}
+            <Section title="Cartes">
+              <Help>
+                Sous chaque message, une image : une photo de la banque au hasard, l’avatar de la
+                personne, le grand titre et la ligne choisis plus haut, puis cette ligne dorée (de
+                la couleur des messages).
+              </Help>
+              <Field label={SETTINGS.greetingCardFooter.label}>
+                <input
+                  name="greetingCardFooter"
+                  defaultValue={values.greetingCardFooter}
+                  maxLength={SETTINGS.greetingCardFooter.max}
+                  className={inputClass}
+                />
+              </Field>
+            </Section>
             <Help>{GREETING_PLACEHOLDERS.map((p) => `{${p.key}} : ${p.help}`).join(' · ')}</Help>
           </ActionForm>
           <Section title="Tester l’arrivée et le départ">
