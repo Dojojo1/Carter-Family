@@ -36,3 +36,10 @@ export const WEAPON_MODELS: readonly { name: string; category: ItemCategoryKey }
     (name) => ({ name, category: 'RIFLES' as const }),
   ),
 ];
+
+/**
+ * Noms que le jeu donne à plusieurs modèles dans les registres (« Pistolet » pour un Colt comme
+ * pour un Berreta) : seul le numéro de série dit lequel. Une arme arrivée sous un de ces noms est
+ * « à préciser » dans Armes.
+ */
+export const GENERIC_WEAPON_NAMES: readonly string[] = ['Pistolet'];

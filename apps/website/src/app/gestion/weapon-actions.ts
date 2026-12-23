@@ -6,6 +6,10 @@ import type { FormState } from '@/app/gestion/form-state';
 import { isUniqueViolation } from '@/server/database-helpers';
 import { field, firstIssue, idSchema, text } from '@/server/form-data';
 import { requireAccount, requireDatabase } from '@/server/session';
+import { WEAPON_CATEGORIES } from '@/config/management-labels';
+import { WEAPON_MODELS } from '@/config/weapon-models';
+import { isGenericWeaponName } from '@/server/item-category';
+import { findOrCreateItem } from '@/server/stock';
 
 /** Où est l'arme : `w:<id>` dans un coffre, `out` sortie. */
 const weaponSchema = z.object({
@@ -80,4 +84,29 @@ export async function deleteWeapon(formData: FormData) {
     where: { id: idSchema.parse(field(formData, 'id')) },
   });
   changed('/gestion/armes');
+}
+
+/**
+ * Donne son vrai modèle à une arme arrivée des registres sous un nom générique (« Pistolet ») :
+ * un modèle du Catalogue ou de la liste de la famille, créé au besoin. Les registres la déplacent
+ * ensuite sans toucher à son modèle.
+ */
+export async function setWeaponModel(_state: FormState, formData: FormData): Promise<FormState> {
+  await requireAccount('stock.manage');
+  const id = idSchema.parse(field(formData, 'id'));
+  const name = z.string().trim().max(80).parse(field(formData, 'model'));
+  if (!name || isGenericWeaponName(name)) return { error: 'Choisis le modèle.' };
+  const prisma = requireDatabase();
+  const weaponItems = await prisma.item.findMany({
+    where: { category: { in: [...WEAPON_CATEGORIES] } },
+    select: { name: true },
+  });
+  const known =
+    weaponItems.some((i) => i.name === name) || WEAPON_MODELS.some((m) => m.name === name);
+  if (!known) return { error: 'Modèle inconnu.' };
+  const itemId = await findOrCreateItem(prisma, name, null);
+  const { count } = await prisma.weapon.updateMany({ where: { id }, data: { itemId } });
+  if (count === 0) return { error: 'Cette arme n’existe plus.' };
+  changed('/gestion/armes');
+  return { ok: true };
 }

@@ -1,5 +1,5 @@
 import type { ItemCategory } from './database-helpers';
-import { WEAPON_MODELS } from '../config/weapon-models';
+import { GENERIC_WEAPON_NAMES, WEAPON_MODELS } from '../config/weapon-models';
 import { plainText } from '../utils/plain-text';
 
 // Catégorie d'un objet devinée d'après son nom (ADR 0014) : du texte seulement, sans base.
@@ -97,6 +97,10 @@ export function sameItemName(a: string, b: string) {
   const forms = nameForms(a);
   return nameForms(b).some((f) => forms.includes(f));
 }
+
+/** Nom donné par le jeu à plusieurs modèles d'armes : le modèle reste à préciser. */
+export const isGenericWeaponName = (name: string) =>
+  GENERIC_WEAPON_NAMES.some((generic) => sameItemName(generic, name));
 
 /**
  * Catégorie probable d'un objet inconnu. D'abord celle d'un modèle d'arme de la famille

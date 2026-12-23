@@ -1,5 +1,13 @@
 # Historique
 
+## 2026-12-23 — Armes : modèle à préciser
+
+- Le jeu écrit « Pistolet » dans les registres pour plusieurs modèles (Colt, Berreta…) : seul le
+  numéro de série les distingue. Armes affiche en haut un cadre « Modèle à préciser » avec ces armes
+  (gérants du stock) : on choisit le vrai modèle dans un menu (Catalogue et liste de la famille,
+  créé au besoin), une seule fois par arme. Les registres la déplacent ensuite sans changer son
+  modèle. Noms génériques dans `config/weapon-models.ts`.
+
 ## 2026-12-23 — Modèles d'armes de la famille
 
 - Liste des modèles d'armes de la famille dans le site (`config/weapon-models.ts`), chacun dans sa

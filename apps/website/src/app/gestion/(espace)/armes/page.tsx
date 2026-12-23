@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { saveWeapon } from '@/app/gestion/weapon-actions';
+import { saveWeapon, setWeaponModel } from '@/app/gestion/weapon-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import { Empty, Field, Select, SubNav } from '@/components/gestion/bits';
 import { PageTitle } from '@/components/gestion/PageClock';
@@ -13,6 +13,8 @@ import {
   type ItemCategoryKey,
   WEAPON_CATEGORIES,
 } from '@/config/management-labels';
+import { WEAPON_MODELS } from '@/config/weapon-models';
+import { isGenericWeaponName, sameItemName } from '@/server/item-category';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { cn } from '@/utils/cn';
@@ -146,6 +148,24 @@ export default async function WeaponsPage({
     { value: 'out', label: 'Sortie' },
   ];
   const memberOptions = members.map((m) => ({ value: m.id, label: m.rpName }));
+  // Armes arrivées des registres sous un nom que le jeu donne à plusieurs modèles (« Pistolet ») :
+  // à préciser une fois, d'après le numéro de série. Choix : les modèles du Catalogue et ceux de la
+  // liste de la famille pas encore créés.
+  const toSpecify = weapons
+    .filter((w) => isGenericWeaponName(w.item.name))
+    .sort((a, b) => (a.serial ?? '~').localeCompare(b.serial ?? '~'));
+  const realModels = [
+    ...items
+      .filter((i) => !isGenericWeaponName(i.name))
+      .map((i) => ({ name: i.name, category: i.category })),
+    ...WEAPON_MODELS.filter((m) => !items.some((i) => sameItemName(i.name, m.name))),
+  ];
+  const modelChoices = WEAPON_CATEGORIES.flatMap((category: ItemCategoryKey) =>
+    realModels
+      .filter((m) => m.category === category)
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((m) => ({ value: m.name, label: `${m.name} · ${CATEGORY_LABELS[category]}` })),
+  );
 
   // Un groupe par type (catégorie), chaque modèle à l'intérieur ; un modèle lu dans un registre
   // hors catégorie d'arme va dans « Autres ».
@@ -251,6 +271,43 @@ export default async function WeaponsPage({
                   ))}
                 </dl>
               </div>
+
+              {manage && toSpecify.length > 0 && (
+                <Section
+                  title="Modèle à préciser"
+                  action={<span className="tabular-nums">{toSpecify.length}</span>}
+                >
+                  <ul>
+                    {toSpecify.map((w) => (
+                      <li
+                        key={w.id}
+                        className="grid items-center gap-x-6 gap-y-2 border-b border-line py-3 sm:grid-cols-[10rem_12rem_1fr]"
+                      >
+                        <span className="font-mono">{w.serial ?? 'sans numéro'}</span>
+                        <span className={w.warehouse ? 'text-mute' : 'text-danger'}>
+                          {w.warehouse?.name ?? 'Sortie'}
+                        </span>
+                        <ActionForm
+                          action={setWeaponModel}
+                          submit="Valider"
+                          success="Modèle enregistré."
+                          variant="ghost"
+                          inline
+                        >
+                          <input type="hidden" name="id" value={w.id} />
+                          <Select
+                            name="model"
+                            required
+                            placeholder={`${w.item.name} : lequel ?`}
+                            options={modelChoices}
+                            className="sm:min-w-[18rem]"
+                          />
+                        </ActionForm>
+                      </li>
+                    ))}
+                  </ul>
+                </Section>
+              )}
 
               {shown && (
                 <Section

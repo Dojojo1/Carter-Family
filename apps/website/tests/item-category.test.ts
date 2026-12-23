@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { guessItemCategory, sameItemName } from '../src/server/item-category';
+import { guessItemCategory, isGenericWeaponName, sameItemName } from '../src/server/item-category';
 import { matchesSearch } from '../src/utils/plain-text';
 
 describe('guessItemCategory', () => {
@@ -52,6 +52,13 @@ describe('weapon models', () => {
     expect(sameItemName('Pistolet 17 / Glock 17', 'Pistolet')).toBe(false);
     expect(sameItemName('AK47', 'AK-47')).toBe(true);
     expect(sameItemName('Spas 12', 'Spas 12 Scié')).toBe(false);
+  });
+
+  it('flags the names the game gives to several models', () => {
+    expect(isGenericWeaponName('Pistolet')).toBe(true);
+    expect(isGenericWeaponName('pistolets')).toBe(true);
+    expect(isGenericWeaponName('Pistolet de combat')).toBe(false);
+    expect(isGenericWeaponName('Colt')).toBe(false);
   });
 
   it('files each model of the family list in its category', () => {
