@@ -23,6 +23,9 @@ describe('guessItemCategory', () => {
     expect(guessItemCategory('Psilocybe Vert', [])).toBe('RAW_MATERIALS');
     expect(guessItemCategory('MAC-10', [])).toBe('RIFLES');
     expect(guessItemCategory('Machette', [])).toBe('MELEE_WEAPONS');
+    expect(guessItemCategory("Cran d'arrêt violet", [])).toBe('MELEE_WEAPONS');
+    expect(guessItemCategory('Marteau', [])).toBe('MELEE_WEAPONS');
+    expect(guessItemCategory('Pistolet de combat', [])).toBe('PISTOLS');
     expect(guessItemCategory('AK-47', [])).toBe('HEAVY_WEAPONS');
     expect(guessItemCategory('Argent Sale', [])).toBe('MONEY');
     expect(guessItemCategory('Bouteille eau', [])).toBeNull();

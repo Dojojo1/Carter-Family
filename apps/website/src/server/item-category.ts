@@ -44,7 +44,19 @@ const KEYWORDS: [ItemCategory, string[]][] = [
   ['HEAVY_WEAPONS', ['ak', 'fusil', 'pompe', 'spas', 'sniper', 'rpg']],
   [
     'MELEE_WEAPONS',
-    ['couteau', 'batte', 'machette', 'hache', 'poing', 'crant', 'matraque', 'katana', 'pied'],
+    [
+      'couteau',
+      'batte',
+      'machette',
+      'hache',
+      'poing',
+      'crant',
+      'cran',
+      'matraque',
+      'katana',
+      'pied',
+      'marteau',
+    ],
   ],
   ['HEIST_GEAR', ['perceuse', 'carte', 'plaque', 'serflex', 'crochet', 'thermite']],
 ];

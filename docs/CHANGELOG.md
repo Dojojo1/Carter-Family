@@ -1,5 +1,10 @@
 # Historique
 
+## 2026-12-23 — Armes blanches mieux reconnues
+
+- « Cran d'arrêt… » et « Marteau » sont reconnus comme armes blanches par le rangement automatique
+  (Stock > Catalogue > Divers > « Ranger automatiquement ») et pour les nouveaux objets des registres.
+
 ## 2026-12-22 — Textes plus lisibles
 
 - Le gris des textes secondaires est éclairci (#8f8b84 → #b4afa7) : lisible sur les photos du fond,
