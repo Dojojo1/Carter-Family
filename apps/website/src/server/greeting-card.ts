@@ -34,7 +34,27 @@ export interface GreetingCardInput {
 const escape = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** Une ligne de texte en PNG transparent, coupée à `maxWidth`. */
+async function renderText(
+  text: string,
+  font: { file: string; family: string },
+  weight: string,
+  size: number,
+  color: string,
+) {
+  return sharp({
+    text: {
+      text: `<span foreground="${color}">${escape(text)}</span>`,
+      font: `${font.family} ${weight} ${size}`,
+      fontfile: font.file,
+      rgba: true,
+      dpi: 72,
+    },
+  })
+    .png()
+    .toBuffer({ resolveWithObject: true });
+}
+
+/** Une ligne de texte en PNG transparent : trop longue, elle rapetisse pour tenir dans `maxWidth`. */
 async function textLine(
   text: string,
   font: { file: string; family: string },
@@ -43,19 +63,17 @@ async function textLine(
   color: string,
   maxWidth: number,
 ) {
-  const { data, info } = await sharp({
-    text: {
-      text: `<span foreground="${color}">${escape(text)}</span>`,
-      font: `${font.family} ${weight} ${size}`,
-      fontfile: font.file,
-      rgba: true,
-      width: maxWidth,
-      dpi: 72,
-      wrap: 'none',
-    },
-  })
-    .png()
-    .toBuffer({ resolveWithObject: true });
+  let current = size;
+  let { data, info } = await renderText(text, font, weight, current, color);
+  // deux essais suffisent : la largeur suit presque exactement la taille de la police
+  for (let tries = 0; tries < 2 && info.width > maxWidth; tries += 1) {
+    current = Math.max(10, Math.floor((current * maxWidth) / info.width) - 1);
+    ({ data, info } = await renderText(text, font, weight, current, color));
+  }
+  if (info.width > maxWidth)
+    data = await sharp(data)
+      .extract({ left: 0, top: 0, width: maxWidth, height: info.height })
+      .toBuffer();
   return { input: data, width: Math.min(info.width, maxWidth), height: info.height };
 }
 

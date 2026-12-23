@@ -138,7 +138,7 @@ export const SETTINGS = {
     label: 'Grand titre de la carte',
     default: RECRUITMENT_DEFAULTS.welcomeCardTitle,
     kind: 'text',
-    max: 30,
+    max: 60,
   },
   welcomeCardText: {
     label: 'Ligne sous le titre',
@@ -163,7 +163,7 @@ export const SETTINGS = {
     label: 'Grand titre de la carte',
     default: RECRUITMENT_DEFAULTS.goodbyeCardTitle,
     kind: 'text',
-    max: 30,
+    max: 60,
   },
   goodbyeCardText: {
     label: 'Ligne sous le titre',

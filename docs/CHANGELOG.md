@@ -1,5 +1,10 @@
 # Historique
 
+## 2026-12-23 — Cartes : textes plus longs
+
+- Grand titre des cartes jusqu'à 60 caractères (au lieu de 30) ; un texte trop long pour la carte
+  rapetisse tout seul au lieu d'être coupé.
+
 ## 2026-12-23 — Messages d'arrivée et de départ avec une carte
 
 - Comme l'ancien bot : un titre en gras, le texte, puis une image « Bienvenue » ou « Au revoir »
