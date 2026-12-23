@@ -47,30 +47,40 @@ export function SafesView({
               </p>
               <ul className="flex flex-wrap gap-2">
                 {safes.map((w) => (
-                  <li key={w.id}>
-                    <Link
-                      href={`/gestion/stock?vue=coffres&coffre=${w.id}`}
-                      scroll={false}
-                      aria-current={w.id === safe?.id ? 'page' : undefined}
-                      className={cn(
-                        'flex h-14 items-center gap-3 rounded-[0.75rem] py-1.5 pl-1.5 pr-4 text-sm transition-[color,background-color,box-shadow] duration-200',
-                        w.id === safe?.id
-                          ? 'bg-white/10 text-ink shadow-[inset_0_0_0_1px_rgba(216,180,106,0.6)]'
-                          : 'bg-white/[0.03] text-mute shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] hover:bg-white/[0.06] hover:text-ink',
-                      )}
-                    >
-                      {w.imageId ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- image privée servie par l'API
+                  <li
+                    key={w.id}
+                    className={cn(
+                      'flex h-14 items-center rounded-[0.75rem] text-sm transition-[color,background-color,box-shadow] duration-200',
+                      w.id === safe?.id
+                        ? 'bg-white/10 text-ink shadow-[inset_0_0_0_1px_rgba(216,180,106,0.6)]'
+                        : 'bg-white/[0.03] text-mute shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] hover:bg-white/[0.06] hover:text-ink',
+                    )}
+                  >
+                    {w.imageId ? (
+                      <a
+                        href={imageUrl(w.imageId)}
+                        data-zoom="coffres"
+                        aria-label={`Agrandir la photo du coffre ${w.name}`}
+                        className="ml-1.5 shrink-0"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element -- image privée servie par l'API */}
                         <img
                           src={imageUrl(w.imageId)}
                           alt=""
                           className="size-11 rounded-[0.5rem] object-cover"
                         />
-                      ) : (
-                        <span className="grid size-11 place-items-center rounded-[0.5rem] bg-white/[0.04] font-didone text-lg text-mute">
-                          {w.name.slice(0, 1)}
-                        </span>
-                      )}
+                      </a>
+                    ) : (
+                      <span className="ml-1.5 grid size-11 shrink-0 place-items-center rounded-[0.5rem] bg-white/[0.04] font-didone text-lg text-mute">
+                        {w.name.slice(0, 1)}
+                      </span>
+                    )}
+                    <Link
+                      href={`/gestion/stock?vue=coffres&coffre=${w.id}`}
+                      scroll={false}
+                      aria-current={w.id === safe?.id ? 'page' : undefined}
+                      className="flex h-full items-center gap-3 pl-3 pr-4"
+                    >
                       {w.name}
                       <span className="text-[0.72rem] tabular-nums opacity-70">
                         {objectsIn(w.id).length}
@@ -116,23 +126,32 @@ function SafeContent({
   );
   return (
     <Section
-      title={safe.name}
+      title={
+        <span className="flex items-center gap-4">
+          {safe.imageId && (
+            <a
+              href={imageUrl(safe.imageId)}
+              data-zoom="coffre"
+              aria-label={`Agrandir la photo du coffre ${safe.name}`}
+              className="shrink-0"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- image privée servie par l'API */}
+              <img
+                src={imageUrl(safe.imageId)}
+                alt=""
+                className="h-14 w-24 rounded-[0.5rem] object-cover outline outline-1 -outline-offset-1 outline-white/10 transition-[outline-color] duration-150 hover:outline-or"
+              />
+            </a>
+          )}
+          {safe.name}
+        </span>
+      }
       action={
         <span className="text-[0.82rem] tabular-nums text-mute">
           {inSafe.length} objet{inSafe.length > 1 ? 's' : ''}
         </span>
       }
     >
-      {safe.imageId && (
-        <a href={imageUrl(safe.imageId)} data-zoom="coffre" className="block">
-          {/* eslint-disable-next-line @next/next/no-img-element -- image privée servie par l'API */}
-          <img
-            src={imageUrl(safe.imageId)}
-            alt={`Photo du coffre ${safe.name}`}
-            className="mx-auto mb-6 max-h-[70vh] w-auto max-w-full rounded-[0.625rem] outline outline-1 -outline-offset-1 outline-white/10"
-          />
-        </a>
-      )}
       {manage && (
         <div className="mb-6" key={`photo-${safe.id}`}>
           <Disclosure
