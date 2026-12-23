@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-12-23 — Catalogue par catégorie
+
+- Stock > Catalogue : un bouton par catégorie (avec son nombre d'objets) en haut, et seule la
+  catégorie choisie s'affiche, au lieu d'une longue liste. « Ranger automatiquement » est dans
+  Divers ; un nouvel objet prend par défaut la catégorie affichée.
+
 ## 2026-12-23 — Registres « Luna House », doublons du catalogue, calendrier
 
 - Bot : une ligne de registre est lue quel que soit le titre de l'embed. Les coffres titrés du nom

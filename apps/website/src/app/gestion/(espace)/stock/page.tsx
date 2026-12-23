@@ -31,11 +31,11 @@ const READ_VIEWS: readonly string[] = ['stock', 'alertes', 'coffres', 'mouvement
 export default async function StockPage({
   searchParams,
 }: {
-  searchParams: Promise<{ vue?: string; coffre?: string }>;
+  searchParams: Promise<{ vue?: string; coffre?: string; categorie?: string }>;
 }) {
   const account = await requireAccount('stock.view');
   const manage = can(account, 'stock.manage');
-  const { vue: asked, coffre } = await searchParams;
+  const { vue: asked, coffre, categorie } = await searchParams;
   const view = VIEWS.find((v) => v === asked && (manage || READ_VIEWS.includes(v))) ?? 'stock';
   const prisma = requireDatabase();
 
@@ -96,7 +96,7 @@ export default async function StockPage({
       )}
       {view === 'mouvements' && <MovementsView manage={manage} viewer={account} />}
       {view === 'saisie' && <ManualEntry items={items} warehouses={warehouses} />}
-      {view === 'catalogue' && <Catalog items={allItems} />}
+      {view === 'catalogue' && <Catalog items={allItems} category={categorie} />}
       {view === 'gerer-coffres' && <ManageSafes warehouses={warehouses} grades={grades} />}
     </>
   );

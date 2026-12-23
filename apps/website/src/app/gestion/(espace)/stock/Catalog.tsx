@@ -8,13 +8,20 @@ import {
   isWeaponCategory,
   type ItemCategoryKey,
 } from '@/config/management-labels';
+import Link from 'next/link';
 import type { Item } from '@/server/stock';
+import { cn } from '@/utils/cn';
 import { duplicateItemGroups } from '@/server/item-category';
 import { Removable, RemoveButton } from '@/components/gestion/Removable';
 
-/** Tous les objets connus, armes comprises, rangés par catégorie ; l'ajout se fait en bas. */
-export function Catalog({ items }: { items: Item[] }) {
+/** Tous les objets connus, armes comprises : une catégorie à la fois ; l'ajout se fait en bas. */
+export function Catalog({ items, category }: { items: Item[]; category?: string | undefined }) {
   const duplicates = duplicateItemGroups(items);
+  // Une catégorie à la fois : celle demandée, sinon la première qui a des objets.
+  const categories = (Object.keys(CATEGORY_LABELS) as ItemCategoryKey[])
+    .map((key) => ({ key, count: items.filter((i) => i.category === key).length }))
+    .filter(({ count }) => count > 0);
+  const shown = categories.find(({ key }) => key === category)?.key ?? categories[0]?.key;
   return (
     <Section
       title="Catalogue"
@@ -52,59 +59,62 @@ export function Catalog({ items }: { items: Item[] }) {
           </ActionForm>
         </div>
       )}
-      {/* Une seule liste, titres compris : un objet qui change de catégorie est déplacé par React
-          au lieu d'être recréé, donc son « Modifier » reste ouvert. */}
+      <nav aria-label="Catégories du catalogue" className="mb-6 flex flex-wrap gap-2">
+        {categories.map(({ key, count }) => (
+          <Link
+            key={key}
+            href={`/gestion/stock?vue=catalogue&categorie=${key}`}
+            scroll={false}
+            aria-current={key === shown ? 'page' : undefined}
+            className={cn(
+              'flex h-10 items-center gap-2 rounded-full px-4 text-sm transition-[color,background-color,box-shadow] duration-200',
+              key === shown
+                ? 'bg-white/10 text-ink shadow-[inset_0_0_0_1px_rgba(216,180,106,0.6)]'
+                : 'bg-white/[0.03] text-mute shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] hover:bg-white/[0.06] hover:text-ink',
+            )}
+          >
+            {CATEGORY_LABELS[key]}
+            <span className="text-[0.72rem] tabular-nums opacity-70">{count}</span>
+          </Link>
+        ))}
+      </nav>
+      {shown && isWeaponCategory(shown) && <Help>Ces armes sont suivies dans Armes.</Help>}
+      {shown === 'MISC' && (
+        <div className="mb-4">
+          <ActionForm
+            action={sortMiscItems}
+            submit="Ranger automatiquement"
+            success="Rangés ; ceux qui restent sont à ranger à la main."
+            variant="ghost"
+            inline
+          >
+            <Help>
+              Range chaque objet d’après son nom : comme les objets du même début déjà rangés, sinon
+              par mot-clé (cocaïne, munition, pistolet…).
+            </Help>
+          </ActionForm>
+        </div>
+      )}
       <ul className="mb-8 flex flex-col gap-2">
-        {(Object.keys(CATEGORY_LABELS) as ItemCategoryKey[]).flatMap((category) => {
-          const inCategory = items.filter((i) => i.category === category);
-          if (inCategory.length === 0) return [];
-          return [
-            <li key={category} className="mt-6 first:mt-0">
-              <h3 className="mb-1 flex items-baseline justify-between border-b border-line pb-2 font-didone text-[1.3rem]">
-                {CATEGORY_LABELS[category]}
-                <span className="font-gestion text-xs tabular-nums text-mute">
-                  {inCategory.length}
-                  {isWeaponCategory(category) && ' · suivies dans Armes'}
-                </span>
-              </h3>
-            </li>,
-            ...(category === 'MISC'
-              ? [
-                  <li key="misc-sort" className="mb-2">
-                    <ActionForm
-                      action={sortMiscItems}
-                      submit="Ranger automatiquement"
-                      success="Rangés ; ceux qui restent sont à ranger à la main."
-                      variant="ghost"
-                      inline
-                    >
-                      <Help>
-                        Range chaque objet d’après son nom : comme les objets du même début déjà
-                        rangés, sinon par mot-clé (cocaïne, munition, pistolet…).
-                      </Help>
-                    </ActionForm>
-                  </li>,
-                ]
-              : []),
-            ...inCategory.map((item) => (
-              <Removable
-                action={deleteItem}
-                key={item.id}
-                className=" bg-ground/40 p-2 border border-line"
-              >
-                <div className="flex flex-wrap items-center gap-3 px-2">
-                  <span className="min-w-0 flex-1 truncate text-ink">{item.name}</span>
-                  <RemoveButton id={item.id} />
-                </div>
-                <Disclosure summary="Modifier">
-                  <ActionForm action={saveItem} submit="Enregistrer" reset={false} variant="ghost">
-                    <ItemFields item={item} />
-                  </ActionForm>
-                </Disclosure>
-              </Removable>
-            )),
-          ];
-        })}
+        {items
+          .filter((item) => item.category === shown)
+          .map((item) => (
+            <Removable
+              action={deleteItem}
+              key={item.id}
+              className=" bg-ground/40 p-2 border border-line"
+            >
+              <div className="flex flex-wrap items-center gap-3 px-2">
+                <span className="min-w-0 flex-1 truncate text-ink">{item.name}</span>
+                <RemoveButton id={item.id} />
+              </div>
+              <Disclosure summary="Modifier">
+                <ActionForm action={saveItem} submit="Enregistrer" reset={false} variant="ghost">
+                  <ItemFields item={item} />
+                </ActionForm>
+              </Disclosure>
+            </Removable>
+          ))}
       </ul>
       <ActionForm
         action={saveItem}
@@ -112,14 +122,14 @@ export function Catalog({ items }: { items: Item[] }) {
         success="Objet ajouté."
         variant="ghost"
       >
-        <ItemFields />
+        <ItemFields category={shown ?? 'MISC'} />
       </ActionForm>
     </Section>
   );
 }
 
 /** Champs d'un objet : vides pour en ajouter un, remplis pour le modifier. */
-function ItemFields({ item }: { item?: Item }) {
+function ItemFields({ item, category }: { item?: Item; category?: ItemCategoryKey }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {item && <input type="hidden" name="id" value={item.id} />}
@@ -136,7 +146,7 @@ function ItemFields({ item }: { item?: Item }) {
         <Select
           name="category"
           options={options(CATEGORY_LABELS)}
-          defaultValue={item?.category ?? 'MISC'}
+          defaultValue={item?.category ?? category ?? 'MISC'}
         />
       </Field>
       <Field label="Seuil min : alerte sous (total)">
