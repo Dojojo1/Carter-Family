@@ -31,7 +31,8 @@
 
 - Petit carré avec un point vert collé au bord droit de l'écran, calé sur l'horloge de la page
   (Accueil compris) : au clic, la liste des membres présents sur la gestion glisse hors du bord, sans
-  séparation avec l'onglet, avec photo et nom, mise à jour toute seule ([ADR 0031](decisions/0031-online-presence.md)).
+  séparation avec l'onglet, avec photo et nom, mise à jour toute seule ; glissement doux (0,5 s)
+  ([ADR 0031](decisions/0031-online-presence.md)).
 
 ## 2026-12-22 — Rémunération des membres
 

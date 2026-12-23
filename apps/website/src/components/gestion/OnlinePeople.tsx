@@ -101,7 +101,7 @@ export function OnlinePeople() {
       style={{ top }}
       className={cn(
         'fixed right-0 z-40 flex items-start',
-        'transition-[translate] duration-300 ease-[cubic-bezier(.32,.72,0,1)] motion-reduce:transition-none',
+        'transition-[translate] duration-500 ease-[cubic-bezier(0.45,0,0.2,1)] will-change-transform motion-reduce:transition-none',
         open ? 'translate-x-0' : 'translate-x-[calc(16rem-1px)]',
       )}
     >
@@ -123,8 +123,10 @@ export function OnlinePeople() {
         aria-hidden={!open}
         inert={!open}
         className={cn(
-          'flex max-h-[min(32rem,calc(100dvh-2rem))] w-64 flex-col overflow-hidden rounded-bl-xl border border-r-0 border-line bg-raised',
-          open && 'shadow-[0_1.5rem_3rem_-0.75rem_rgba(0,0,0,0.8)]',
+          'flex max-h-[min(32rem,calc(100dvh-2rem))] w-64 flex-col overflow-hidden rounded-bl-xl border border-r-0 border-line bg-raised transition-[box-shadow] duration-500 motion-reduce:transition-none',
+          open
+            ? 'shadow-[0_1.5rem_3rem_-0.75rem_rgba(0,0,0,0.8)]'
+            : 'shadow-[0_1.5rem_3rem_-0.75rem_rgba(0,0,0,0)]',
         )}
       >
         <p className="flex items-center gap-2.5 px-4 pb-2 pt-3 text-[0.68rem] uppercase tracking-[0.18em] text-mute">
