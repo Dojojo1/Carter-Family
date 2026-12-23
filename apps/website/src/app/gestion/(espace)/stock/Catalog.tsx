@@ -28,8 +28,8 @@ export function Catalog({ items, category }: { items: Item[]; category?: string 
       action={<span className="text-xs tabular-nums text-mute">{items.length}</span>}
     >
       <Help>
-        Un objet inconnu lu dans un registre est rangé tout seul d’après son nom, sinon dans
-        « Divers ».
+        Un objet inconnu lu dans un registre est rangé tout seul d’après son nom, sinon dans «
+        Divers ».
       </Help>
       {duplicates.length > 0 && (
         <div className="mb-8 rounded-[0.625rem] border border-or/40 bg-or/[0.06] p-4">
