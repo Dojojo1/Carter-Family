@@ -1,5 +1,14 @@
 # Historique
 
+## 2026-12-23 — Modèles d'armes de la famille
+
+- Liste des modèles d'armes de la famille dans le site (`config/weapon-models.ts`), chacun dans sa
+  catégorie : pistolets ; fusils à pompe et fusils en armes lourdes ; mitraillettes en fusils
+  automatiques. Le rangement automatique et les nouveaux objets des registres la suivent.
+- Un « / » dans un nom d'objet sépare les noms d'un même modèle : un registre qui écrit
+  « Pistolet de combat » rejoint « Glock / Pistolet de combats » (accents, tirets et pluriel ignorés).
+  « Pistolet » tout court reste un autre modèle.
+
 ## 2026-12-23 — Armes blanches mieux reconnues
 
 - « Cran d'arrêt… » et « Marteau » sont reconnus comme armes blanches par le rangement automatique

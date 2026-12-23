@@ -3,7 +3,7 @@ import type { Database, Transaction } from '@carter-family/database';
 
 export type { Item, Warehouse } from '@carter-family/database';
 import { isUniqueViolation, type ItemCategory } from './database-helpers';
-import { guessItemCategory } from './item-category';
+import { guessItemCategory, sameItemName } from './item-category';
 import { plainName } from '../utils/plain-text';
 import {
   categoryFromChannel,
@@ -56,8 +56,8 @@ export async function findOrCreateItem(
   });
   if (exact) return exact.id;
   const all = await prisma.item.findMany({ select: { id: true, name: true, category: true } });
-  const wanted = plainName(name);
-  const close = all.find((i) => plainName(i.name) === wanted);
+  // même nom aux accents, au pluriel ou au « / » près (« Glock / Pistolet de combats »)
+  const close = all.find((i) => sameItemName(i.name, name));
   if (close) return close.id;
   try {
     return (

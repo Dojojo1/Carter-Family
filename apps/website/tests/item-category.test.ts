@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { guessItemCategory } from '../src/server/item-category';
+import { guessItemCategory, sameItemName } from '../src/server/item-category';
 import { matchesSearch } from '../src/utils/plain-text';
 
 describe('guessItemCategory', () => {
@@ -39,5 +39,24 @@ describe('matchesSearch', () => {
     expect(matchesSearch('Pochon Sporyx', 'poc spo')).toBe(false);
     expect(matchesSearch('Pochon Sporyx', 'weed')).toBe(false);
     expect(matchesSearch('Cocaïne', '')).toBe(true);
+  });
+});
+
+describe('weapon models', () => {
+  it('ties each name of a model to it, and only those', () => {
+    expect(sameItemName('Glock / Pistolet de combats', 'Pistolet de combat')).toBe(true);
+    expect(sameItemName('Glock / Pistolet de combats', 'glock')).toBe(true);
+    expect(sameItemName('Glock / Pistolet de combats', 'Pistolet')).toBe(false);
+    expect(sameItemName('Glock / Pistolet de combats', 'Glock 17')).toBe(false);
+    expect(sameItemName('AK47', 'AK-47')).toBe(true);
+    expect(sameItemName('Spas 12', 'Spas 12 Scié')).toBe(false);
+  });
+
+  it('files each model of the family list in its category', () => {
+    expect(guessItemCategory('Pistolet de combat', [])).toBe('PISTOLS');
+    expect(guessItemCategory('SNS PICO', [])).toBe('PISTOLS');
+    expect(guessItemCategory('Canon scié', [])).toBe('HEAVY_WEAPONS');
+    expect(guessItemCategory('UMP 45', [])).toBe('HEAVY_WEAPONS');
+    expect(guessItemCategory('Mini Uzi Tactif', [])).toBe('RIFLES');
   });
 });

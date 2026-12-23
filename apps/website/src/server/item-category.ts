@@ -1,4 +1,5 @@
 import type { ItemCategory } from './database-helpers';
+import { WEAPON_MODELS } from '../config/weapon-models';
 import { plainText } from '../utils/plain-text';
 
 // Catégorie d'un objet devinée d'après son nom (ADR 0014) : du texte seulement, sans base.
@@ -76,14 +77,39 @@ function majority(categories: ItemCategory[]): ItemCategory | null {
 }
 
 /**
- * Catégorie probable d'un objet inconnu. D'abord celle des objets déjà rangés qui commencent par le
- * même mot (« Glock 19 » rejoint « Glock 17 ») : le Catalogue fait loi. Sinon un mot-clé connu.
- * Rien de sûr : null.
+ * Formes comparables d'un nom : un par morceau séparé par « / », sans accents, majuscules, espaces
+ * ni tirets, et sans le « s » du pluriel (« Pistolet de combats » = « pistolet de combat »,
+ * « AK-47 » = « AK47 »).
+ */
+export function nameForms(name: string) {
+  return name
+    .split('/')
+    .map((part) =>
+      words(part)
+        .map((w) => (w.length > 3 ? w.replace(/s$/, '') : w))
+        .join(''),
+    )
+    .filter(Boolean);
+}
+
+/** Deux noms du même objet : un de leurs noms est le même (« Glock / Pistolet de combats »). */
+export function sameItemName(a: string, b: string) {
+  const forms = nameForms(a);
+  return nameForms(b).some((f) => forms.includes(f));
+}
+
+/**
+ * Catégorie probable d'un objet inconnu. D'abord celle d'un modèle d'arme de la famille
+ * (`WEAPON_MODELS`), puis celle des objets déjà rangés qui commencent par le même mot (« Glock 19 »
+ * rejoint « Glock 17 ») : le Catalogue fait loi. Sinon un mot-clé connu. Rien de sûr : null.
  */
 export function guessItemCategory(
   name: string,
   known: { name: string; category: ItemCategory }[],
 ): ItemCategory | null {
+  // un modèle d'arme de la famille : sa catégorie fait loi
+  const model = WEAPON_MODELS.find((m) => sameItemName(m.name, name));
+  if (model) return model.category;
   const nameWords = words(name);
   const first = nameWords[0];
   if (!first) return null;
