@@ -19,6 +19,11 @@ import { readImageUpload } from '@/server/images';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { guessItemCategory } from '@/server/item-category';
 import { findOrCreateItem, readStock, replaceWarehousePhoto } from '@/server/stock';
+import {
+  canSeeWarehouse,
+  findVisibleWarehouse,
+  visibleWarehouses,
+} from '@/server/warehouse-access';
 import { fromParisInput } from '@/server/week';
 
 const done = (): FormState => {
@@ -90,7 +95,7 @@ export async function deleteItem(formData: FormData) {
 // ───────── Entrepôts ─────────
 
 export async function saveWarehouse(_state: FormState, formData: FormData): Promise<FormState> {
-  await requireAccount('stock.manage');
+  const account = await requireAccount('stock.manage');
   const name = text(60).min(1, 'Nom de l’entrepôt obligatoire.').safeParse(field(formData, 'name'));
   if (!name.success) return { error: firstIssue(name.error) };
   const channel = field(formData, 'discordChannelId').trim();
@@ -103,13 +108,30 @@ export async function saveWarehouse(_state: FormState, formData: FormData): Prom
   if (!category.success) return { error: 'Catégorie invalide.' };
   const photo = await readImageUpload(formData, 'photo');
   if (photo && 'error' in photo) return photo;
+  const prisma = requireDatabase();
+  // Grades qui voient le coffre (ADR 0032) : rien coché = tout le monde ; seuls les grades existants.
+  const asked = formData
+    .getAll('allowedGradeIds')
+    .filter((v): v is string => typeof v === 'string');
+  const allowedGradeIds = asked.length
+    ? (
+        await prisma.grade.findMany({
+          where: { id: { in: asked.slice(0, 50) } },
+          select: { id: true },
+        })
+      ).map((g) => g.id)
+    : [];
+  if (!canSeeWarehouse(account, { allowedGradeIds }))
+    return { error: 'Coche aussi ton grade, sinon tu ne verras plus ce coffre.' };
   const data = {
     name: name.data,
     discordChannelId: channel || null,
     category: category.data ?? null,
+    allowedGradeIds,
   };
   const id = field(formData, 'id');
-  const prisma = requireDatabase();
+  if (id && !(await findVisibleWarehouse(prisma, account, idSchema.parse(id))))
+    return { error: 'Ce coffre n’existe plus.' };
   try {
     await prisma.$transaction(async (tx) => {
       // Un nom changé ici n'est plus suivi sur le salon Discord (ADR 0014).
@@ -133,15 +155,15 @@ export async function saveWarehouse(_state: FormState, formData: FormData): Prom
 
 /** Photo de l'emplacement d'un coffre, mise directement depuis sa vue. */
 export async function setWarehousePhoto(_state: FormState, formData: FormData): Promise<FormState> {
-  await requireAccount('stock.manage');
+  const account = await requireAccount('stock.manage');
   const id = idSchema.parse(field(formData, 'warehouseId'));
   const photo = await readImageUpload(formData, 'photo');
   if (!photo) return { error: 'Choisis une photo.' };
   if ('error' in photo) return photo;
   const prisma = requireDatabase();
   const found = await prisma.$transaction(async (tx) => {
-    const warehouse = await tx.warehouse.findUnique({
-      where: { id },
+    const warehouse = await tx.warehouse.findFirst({
+      where: { AND: [{ id }, visibleWarehouses(account)] },
       select: { id: true, imageId: true },
     });
     if (warehouse) await replaceWarehousePhoto(tx, warehouse, photo);
@@ -152,11 +174,15 @@ export async function setWarehousePhoto(_state: FormState, formData: FormData): 
 }
 
 export async function deleteWarehouse(formData: FormData) {
-  await requireAccount('stock.manage');
+  const account = await requireAccount('stock.manage');
   const prisma = requireDatabase();
-  const removed = await prisma.warehouse.delete({
-    where: { id: idSchema.parse(field(formData, 'id')) },
-  });
+  const visible = await findVisibleWarehouse(
+    prisma,
+    account,
+    idSchema.parse(field(formData, 'id')),
+  );
+  if (!visible) return;
+  const removed = await prisma.warehouse.delete({ where: { id: visible.id } });
   if (removed.imageId) await prisma.image.delete({ where: { id: removed.imageId } });
   changed('/gestion', 'layout');
 }
@@ -182,7 +208,7 @@ export async function setThreshold(_state: FormState, formData: FormData): Promi
 
 /** Ligne ajoutée à la main (registre manqué par le bot, entrepôt sans salon). */
 export async function addMovement(_state: FormState, formData: FormData): Promise<FormState> {
-  await requireAccount('stock.manage');
+  const account = await requireAccount('stock.manage');
   const prisma = requireDatabase();
   const kind = z.enum(['WITHDRAW', 'DEPOSIT']).safeParse(field(formData, 'kind'));
   const quantity = quantitySchema.safeParse(field(formData, 'quantity'));
@@ -191,7 +217,7 @@ export async function addMovement(_state: FormState, formData: FormData): Promis
   const at = field(formData, 'at') ? fromParisInput(field(formData, 'at')) : new Date();
   if (!at) return { error: 'Date invalide.' };
   const [warehouse, item, member] = await Promise.all([
-    prisma.warehouse.findUnique({ where: { id: field(formData, 'warehouseId') } }),
+    findVisibleWarehouse(prisma, account, field(formData, 'warehouseId')),
     prisma.item.findUnique({ where: { id: field(formData, 'itemId') } }),
     prisma.member.findUnique({ where: { id: field(formData, 'memberId') } }),
   ]);
@@ -217,11 +243,11 @@ export async function setInventory(_state: FormState, formData: FormData): Promi
   const real = z.coerce.number().int().min(0).max(1_000_000).safeParse(field(formData, 'count'));
   if (!real.success || field(formData, 'count') === '') return { error: 'Quantité invalide.' };
   const [warehouse, item] = await Promise.all([
-    prisma.warehouse.findUnique({ where: { id: field(formData, 'warehouseId') } }),
+    findVisibleWarehouse(prisma, account, field(formData, 'warehouseId')),
     prisma.item.findUnique({ where: { id: field(formData, 'itemId') } }),
   ]);
   if (!warehouse || !item) return { error: 'Choisis l’entrepôt et l’objet.' };
-  const current = (await readStock(prisma)).at(warehouse.id, item.id);
+  const current = (await readStock(prisma, { id: warehouse.id })).at(warehouse.id, item.id);
   const delta = real.data - current;
   if (delta === 0) return { ok: true };
   await prisma.movement.create({
@@ -249,9 +275,11 @@ const NEW_ROWS = 5;
 export async function recountWarehouse(_state: FormState, formData: FormData): Promise<FormState> {
   const account = await requireAccount('stock.manage');
   const prisma = requireDatabase();
-  const warehouse = await prisma.warehouse.findUnique({
-    where: { id: idSchema.parse(field(formData, 'warehouseId')) },
-  });
+  const warehouse = await findVisibleWarehouse(
+    prisma,
+    account,
+    idSchema.parse(field(formData, 'warehouseId')),
+  );
   if (!warehouse) return { error: 'Coffre introuvable.' };
 
   const counts = new Map<string, number>();
@@ -280,7 +308,7 @@ export async function recountWarehouse(_state: FormState, formData: FormData): P
     counts.set(await findOrCreateItem(prisma, name, warehouse.category), count);
   if (counts.size === 0) return { error: 'Aucune quantité saisie.' };
 
-  const stock = await readStock(prisma);
+  const stock = await readStock(prisma, { id: warehouse.id });
   const at = new Date();
   const adjustments = [...counts]
     .map(([itemId, real]) => ({ itemId, delta: real - stock.at(warehouse.id, itemId) }))
@@ -300,7 +328,13 @@ export async function recountWarehouse(_state: FormState, formData: FormData): P
 }
 
 export async function deleteMovement(formData: FormData) {
-  await requireAccount('stock.manage');
-  await requireDatabase().movement.delete({ where: { id: idSchema.parse(field(formData, 'id')) } });
+  const account = await requireAccount('stock.manage');
+  // un mouvement d'un coffre caché n'existe pas pour ce compte (ADR 0032)
+  await requireDatabase().movement.deleteMany({
+    where: {
+      id: idSchema.parse(field(formData, 'id')),
+      warehouse: visibleWarehouses(account),
+    },
+  });
   changed('/gestion', 'layout');
 }

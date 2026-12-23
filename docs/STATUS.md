@@ -47,6 +47,9 @@ Sauvegarde automatique chaque jour vers 7 h vers un dépôt GitHub privé à par
 restauration `pnpm db:restore` ([ADR 0021](decisions/0021-backup-to-github.md)) ; active en ligne
 depuis le 2026-12-12 (première sauvegarde reçue dans le dépôt privé).
 Contrats garage, catégories et photos des coffres ([ADR 0013](decisions/0013-warehouse-categories-contracts.md)).
+Coffres réservés à certains grades, cachés partout pour les autres ([ADR 0032](decisions/0032-hidden-safes.md)) ;
+« Gérer les coffres » est un onglet de Stock, photo d'un coffre depuis « Par coffre ».
+Modèles d'armes de la famille et « Modèle à préciser » pour les armes nommées « Pistolet » par le jeu.
 Contrats drogue, groupes et zones partagés, groupe obligatoire sur les transacs ([ADR 0027](decisions/0027-crews-zones-drug-contracts.md)).
 Comptabilité en sous-onglets : Résumé, Ajouter, Blanchiment, Journal ; blanchiment au taux, en cours
 puis validé ([ADR 0029](decisions/0029-pending-laundering.md)).

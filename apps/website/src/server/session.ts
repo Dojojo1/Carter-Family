@@ -51,10 +51,12 @@ const ACCOUNT_FIELDS = {
   mustChangePassword: true,
   memberId: true,
   accessRevokedAt: true,
-  member: { select: { grade: { select: { name: true, permissions: true } } } },
+  member: { select: { grade: { select: { id: true, name: true, permissions: true } } } },
 } as const;
 
-type LoadedAccount = { member: { grade: { name: string; permissions: string[] } | null } | null };
+type LoadedAccount = {
+  member: { grade: { id: string; name: string; permissions: string[] } | null } | null;
+};
 
 /** Les droits d'un compte sont ceux du grade de son membre (ADR 0016). */
 function withGrade<T extends LoadedAccount>({ member, ...account }: T) {

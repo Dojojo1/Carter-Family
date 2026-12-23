@@ -17,6 +17,7 @@ import { WEAPON_MODELS } from '@/config/weapon-models';
 import { isGenericWeaponName, sameItemName } from '@/server/item-category';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
+import { visibleWarehouses, visibleWeapons } from '@/server/warehouse-access';
 import { cn } from '@/utils/cn';
 
 export const metadata: Metadata = { title: 'Armes' };
@@ -116,7 +117,9 @@ export default async function WeaponsPage({
   const view = VIEWS.find((v) => v === asked && (manage || v !== 'ajouter')) ?? 'armes';
   const prisma = requireDatabase();
   const [weapons, items, warehouses, members] = await Promise.all([
+    // armes rangées dans un coffre réservé à d'autres grades : cachées ; sorties : visibles (ADR 0032)
     prisma.weapon.findMany({
+      where: visibleWeapons(account),
       include: {
         item: { select: { name: true, category: true } },
         warehouse: { select: { name: true } },
@@ -129,7 +132,11 @@ export default async function WeaponsPage({
       orderBy: { name: 'asc' },
       select: { id: true, name: true, category: true },
     }),
-    prisma.warehouse.findMany({ orderBy: { name: 'asc' }, select: { id: true, name: true } }),
+    prisma.warehouse.findMany({
+      where: visibleWarehouses(account),
+      orderBy: { name: 'asc' },
+      select: { id: true, name: true },
+    }),
     prisma.member.findMany({
       where: { status: { not: 'LEFT' } },
       orderBy: { rpName: 'asc' },

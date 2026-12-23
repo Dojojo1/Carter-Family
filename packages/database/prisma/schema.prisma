@@ -152,6 +152,8 @@ model Warehouse {
   nameFromDiscord  Boolean       @default(false)
   /// Catégorie du coffre (ADR 0013) : choisie sur le site, ou devinée du nom du salon.
   category         ItemCategory?
+  /// Grades qui voient ce coffre ; vide = tout le monde (ADR 0032).
+  allowedGradeIds  String[]      @default([])
   imageId          String?       @unique
   image            Image?        @relation(fields: [imageId], references: [id], onDelete: SetNull)
   movements        Movement[]

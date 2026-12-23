@@ -4,6 +4,7 @@ import { Section } from '@/components/gestion/Panel';
 
 import { count, MOVEMENT_LABELS } from '@/config/management-labels';
 import { requireDatabase } from '@/server/session';
+import { visibleWarehouses, type WarehouseViewer } from '@/server/warehouse-access';
 import { formatDateTime } from '@/server/week';
 import { Removable, RemoveButton } from '@/components/gestion/Removable';
 
@@ -14,8 +15,15 @@ const KIND_TONE = {
 } as const;
 
 /** Les 30 derniers mouvements, lus du registre ou ajoutés à la main. */
-export async function MovementsView({ manage }: { manage: boolean }) {
+export async function MovementsView({
+  manage,
+  viewer,
+}: {
+  manage: boolean;
+  viewer: WarehouseViewer;
+}) {
   const recent = await requireDatabase().movement.findMany({
+    where: { warehouse: visibleWarehouses(viewer) },
     orderBy: { at: 'desc' },
     take: 30,
     include: {

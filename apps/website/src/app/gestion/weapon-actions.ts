@@ -10,6 +10,7 @@ import { WEAPON_CATEGORIES } from '@/config/management-labels';
 import { WEAPON_MODELS } from '@/config/weapon-models';
 import { isGenericWeaponName } from '@/server/item-category';
 import { findOrCreateItem } from '@/server/stock';
+import { findVisibleWarehouse, visibleWeapons } from '@/server/warehouse-access';
 
 /** Où est l'arme : `w:<id>` dans un coffre, `out` sortie. */
 const weaponSchema = z.object({
@@ -27,7 +28,7 @@ const weaponSchema = z.object({
 
 /** Ajouter ou modifier une arme (numéro, coffre ou membre qui l'a, propriétaire). */
 export async function saveWeapon(_state: FormState, formData: FormData): Promise<FormState> {
-  await requireAccount('stock.manage');
+  const account = await requireAccount('stock.manage');
   const parsed = weaponSchema.safeParse({
     itemId: field(formData, 'itemId'),
     serial: field(formData, 'serial'),
@@ -48,9 +49,7 @@ export async function saveWeapon(_state: FormState, formData: FormData): Promise
   const memberIds = [holderId, ownerId].filter((v): v is string => v !== null);
   const [item, warehouse, members] = await Promise.all([
     prisma.item.findUnique({ where: { id: w.itemId }, select: { id: true } }),
-    warehouseId
-      ? prisma.warehouse.findUnique({ where: { id: warehouseId }, select: { id: true } })
-      : null,
+    warehouseId ? findVisibleWarehouse(prisma, account, warehouseId) : null,
     prisma.member.count({ where: { id: { in: memberIds } } }),
   ]);
   if (!item || (warehouseId && !warehouse) || members !== new Set(memberIds).size)
@@ -68,8 +67,13 @@ export async function saveWeapon(_state: FormState, formData: FormData): Promise
   };
   const id = field(formData, 'id');
   try {
-    if (id) await prisma.weapon.update({ where: { id: idSchema.parse(id) }, data });
-    else await prisma.weapon.create({ data });
+    if (id) {
+      const { count } = await prisma.weapon.updateMany({
+        where: { AND: [{ id: idSchema.parse(id) }, visibleWeapons(account)] },
+        data,
+      });
+      if (count === 0) return { error: 'Cette arme n’existe plus. Recharge la page.' };
+    } else await prisma.weapon.create({ data });
   } catch (error) {
     if (isUniqueViolation(error)) return { error: 'Une arme porte déjà ce numéro de série.' };
     throw error;
@@ -79,9 +83,9 @@ export async function saveWeapon(_state: FormState, formData: FormData): Promise
 }
 
 export async function deleteWeapon(formData: FormData) {
-  await requireAccount('stock.manage');
+  const account = await requireAccount('stock.manage');
   await requireDatabase().weapon.deleteMany({
-    where: { id: idSchema.parse(field(formData, 'id')) },
+    where: { AND: [{ id: idSchema.parse(field(formData, 'id')) }, visibleWeapons(account)] },
   });
   changed('/gestion/armes');
 }
@@ -92,7 +96,7 @@ export async function deleteWeapon(formData: FormData) {
  * ensuite sans toucher à son modèle.
  */
 export async function setWeaponModel(_state: FormState, formData: FormData): Promise<FormState> {
-  await requireAccount('stock.manage');
+  const account = await requireAccount('stock.manage');
   const id = idSchema.parse(field(formData, 'id'));
   const name = z.string().trim().max(80).parse(field(formData, 'model'));
   if (!name || isGenericWeaponName(name)) return { error: 'Choisis le modèle.' };
@@ -105,7 +109,10 @@ export async function setWeaponModel(_state: FormState, formData: FormData): Pro
     weaponItems.some((i) => i.name === name) || WEAPON_MODELS.some((m) => m.name === name);
   if (!known) return { error: 'Modèle inconnu.' };
   const itemId = await findOrCreateItem(prisma, name, null);
-  const { count } = await prisma.weapon.updateMany({ where: { id }, data: { itemId } });
+  const { count } = await prisma.weapon.updateMany({
+    where: { AND: [{ id }, visibleWeapons(account)] },
+    data: { itemId },
+  });
   if (count === 0) return { error: 'Cette arme n’existe plus.' };
   changed('/gestion/armes');
   return { ok: true };

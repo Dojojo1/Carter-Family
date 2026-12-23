@@ -33,3 +33,4 @@ Une fiche courte par choix structurant : contexte, décision, conséquences. Nom
 - [0029 — Blanchiment au taux, en cours puis validé](0029-pending-laundering.md)
 - [0030 — Rémunération des membres en pourcentage](0030-member-pay.md)
 - [0031 — Qui est en ligne](0031-online-presence.md)
+- [0032 — Coffres réservés à certains grades](0032-hidden-safes.md)

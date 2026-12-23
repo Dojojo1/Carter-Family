@@ -10,6 +10,7 @@ import { isUniqueViolation } from './database-helpers';
 import { reportDue } from './report-schedule';
 import type { SettingKey } from './settings';
 import { readStock, stockLevel } from './stock';
+import { publicWarehouses } from './warehouse-access';
 
 /** Réglage interne : lundi (ISO) de la dernière semaine dont le bilan est parti. */
 const SENT_KEY = 'reportSentFor';
@@ -28,7 +29,8 @@ async function loadReportData(
       select: { kind: true, money: true, amount: true, cleanAmount: true, pending: true },
     }),
     prisma.item.findMany({ orderBy: { name: 'asc' } }),
-    readStock(prisma),
+    // posté sur Discord : seulement les coffres ouverts à tous (ADR 0032)
+    readStock(prisma, publicWarehouses),
   ]);
   const withQuota = team.filter((m) => m.quota !== null);
   return {

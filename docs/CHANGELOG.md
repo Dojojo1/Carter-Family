@@ -1,5 +1,16 @@
 # Historique
 
+## 2026-12-23 — Coffres réservés à certains grades
+
+- Stock > Gérer les coffres : « Visible par » avec une case par grade ; rien coché, tout le monde
+  le voit ([ADR 0032](decisions/0032-hidden-safes.md)). Le propriétaire voit toujours tout.
+- Pour les autres grades, le coffre est caché partout : Par coffre, Stock général et Alertes (son
+  stock n'est pas compté), Mouvements, Armes rangées dedans, stock de drogue de Mes actions. Le
+  rapport de la semaine ne compte que les coffres ouverts à tous.
+- Les actions sur un coffre caché (recompter, saisir, photo, modifier, supprimer, y ranger une arme,
+  effacer un de ses mouvements) sont refusées côté serveur.
+- Migration `20261223100000_hidden_safes` (appliquée au démarrage du site).
+
 ## 2026-12-23 — Coffres : photo directe, onglet de gestion
 
 - Stock > Par coffre : « Ajouter une photo de l'emplacement » (ou « Changer la photo ») directement

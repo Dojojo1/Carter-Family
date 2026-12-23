@@ -1,5 +1,5 @@
 import type { DiscordChannel, RegistreMovement } from '@carter-family/contracts';
-import type { Database, Transaction } from '@carter-family/database';
+import type { Database, Prisma, Transaction } from '@carter-family/database';
 
 export type { Item, Warehouse } from '@carter-family/database';
 import { isUniqueViolation, type ItemCategory } from './database-helpers';
@@ -253,9 +253,17 @@ export type Stock = {
   total(itemId: string): number;
 };
 
-export async function readStock(prisma: Database): Promise<Stock> {
+/**
+ * `scope` : les coffres comptés. Pour un affichage, ceux que le compte voit
+ * (`visibleWarehouses`, ADR 0032) ; `{}` pour tous, seulement côté serveur.
+ */
+export async function readStock(
+  prisma: Database,
+  scope: Prisma.WarehouseWhereInput,
+): Promise<Stock> {
   const groups = await prisma.movement.groupBy({
     by: ['warehouseId', 'itemId', 'kind'],
+    where: { warehouse: scope },
     _sum: { quantity: true },
   });
   const byPlace = new Map<string, number>();

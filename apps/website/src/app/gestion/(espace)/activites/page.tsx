@@ -9,6 +9,7 @@ import { ACTIVITY_LABELS, count, dollars } from '@/config/management-labels';
 import { loadNoting } from '@/server/noting-for';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
+import { visibleWarehouses } from '@/server/warehouse-access';
 import { readStock, stockLevel } from '@/server/stock';
 import { weekRange } from '@/server/week';
 import { cn } from '@/utils/cn';
@@ -55,7 +56,7 @@ export default async function MyActionsPage() {
       where: { ...mine, at: { gte: week.start, lt: week.end } },
       select: { kind: true, amount: true },
     }),
-    seeStock ? readStock(prisma) : null,
+    seeStock ? readStock(prisma, visibleWarehouses(account)) : null,
   ]);
   const brought = myWeek.reduce((s, a) => s + (a.kind === 'TRANSACTION' ? 0 : a.amount), 0);
   const name = me?.rpName ?? account.username;

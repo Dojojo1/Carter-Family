@@ -13,7 +13,9 @@ const categoryOptions = WAREHOUSE_CATEGORIES.map((key) => ({
 }));
 
 /** Onglet « Gérer les coffres » : ajouter, modifier ou supprimer les coffres et leur salon registre. */
-export function ManageSafes({ warehouses }: { warehouses: Warehouse[] }) {
+type Grade = { id: string; name: string };
+
+export function ManageSafes({ warehouses, grades }: { warehouses: Warehouse[]; grades: Grade[] }) {
   return (
     <Section
       title="Gérer les coffres"
@@ -38,6 +40,7 @@ export function ManageSafes({ warehouses }: { warehouses: Warehouse[] }) {
                   {w.category ? CATEGORY_LABELS[w.category] : 'Sans catégorie'}
                 </span>
               </span>
+              {w.allowedGradeIds.length > 0 && <Badge>Réservé</Badge>}
               {w.discordChannelId ? (
                 <Badge tone="ok">Salon lié</Badge>
               ) : (
@@ -48,7 +51,7 @@ export function ManageSafes({ warehouses }: { warehouses: Warehouse[] }) {
             <Disclosure summary="Modifier">
               <ActionForm action={saveWarehouse} submit="Enregistrer" reset={false} variant="ghost">
                 <input type="hidden" name="id" value={w.id} />
-                <WarehouseFields warehouse={w} />
+                <WarehouseFields warehouse={w} grades={grades} />
               </ActionForm>
             </Disclosure>
           </Removable>
@@ -60,14 +63,14 @@ export function ManageSafes({ warehouses }: { warehouses: Warehouse[] }) {
         success="Entrepôt ajouté."
         variant="ghost"
       >
-        <WarehouseFields />
+        <WarehouseFields grades={grades} />
       </ActionForm>
     </Section>
   );
 }
 
 /** Champs d'un coffre : vides pour en ajouter un, remplis pour le modifier. */
-function WarehouseFields({ warehouse }: { warehouse?: Warehouse }) {
+function WarehouseFields({ warehouse, grades }: { warehouse?: Warehouse; grades: Grade[] }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <Field label={warehouse ? 'Nom' : 'Nouvel entrepôt'}>
@@ -114,6 +117,30 @@ function WarehouseFields({ warehouse }: { warehouse?: Warehouse }) {
           className={fileInputClass}
         />
       </Field>
+      {grades.length > 0 && (
+        <fieldset className="sm:col-span-2">
+          <legend className="mb-2 text-[0.68rem] uppercase tracking-[0.2em] text-mute">
+            Visible par (rien coché : tout le monde)
+          </legend>
+          <div className="flex flex-wrap gap-x-6 gap-y-1">
+            {grades.map((g) => (
+              <label
+                key={g.id}
+                className="flex h-10 cursor-pointer items-center gap-2.5 text-sm text-ink"
+              >
+                <input
+                  name="allowedGradeIds"
+                  type="checkbox"
+                  value={g.id}
+                  defaultChecked={warehouse?.allowedGradeIds.includes(g.id)}
+                  className="size-[1.125rem] accent-accent"
+                />
+                {g.name}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
     </div>
   );
 }

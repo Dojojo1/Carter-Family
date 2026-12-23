@@ -5,6 +5,7 @@ import { isWeaponCategory } from '@/config/management-labels';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { readStock, stockLevel } from '@/server/stock';
+import { visibleWarehouses } from '@/server/warehouse-access';
 import { Catalog } from './Catalog';
 import { ManualEntry } from './ManualEntry';
 import { MovementsView } from './MovementsView';
@@ -38,10 +39,14 @@ export default async function StockPage({
   const view = VIEWS.find((v) => v === asked && (manage || READ_VIEWS.includes(v))) ?? 'stock';
   const prisma = requireDatabase();
 
-  const [allItems, warehouses, stock] = await Promise.all([
+  const [allItems, warehouses, stock, grades] = await Promise.all([
     prisma.item.findMany({ orderBy: [{ category: 'asc' }, { name: 'asc' }] }),
-    prisma.warehouse.findMany({ orderBy: { name: 'asc' } }),
-    readStock(prisma),
+    // coffres réservés à d'autres grades : ni eux ni leur stock (ADR 0032)
+    prisma.warehouse.findMany({ where: visibleWarehouses(account), orderBy: { name: 'asc' } }),
+    readStock(prisma, visibleWarehouses(account)),
+    manage && view === 'gerer-coffres'
+      ? prisma.grade.findMany({ orderBy: { rank: 'asc' }, select: { id: true, name: true } })
+      : [],
   ]);
   // Les armes ont leur onglet : le stock ne compte que le reste.
   const items = allItems.filter((i) => !isWeaponCategory(i.category));
@@ -89,10 +94,10 @@ export default async function StockPage({
           manage={manage}
         />
       )}
-      {view === 'mouvements' && <MovementsView manage={manage} />}
+      {view === 'mouvements' && <MovementsView manage={manage} viewer={account} />}
       {view === 'saisie' && <ManualEntry items={items} warehouses={warehouses} />}
       {view === 'catalogue' && <Catalog items={allItems} />}
-      {view === 'gerer-coffres' && <ManageSafes warehouses={warehouses} />}
+      {view === 'gerer-coffres' && <ManageSafes warehouses={warehouses} grades={grades} />}
     </>
   );
 }
