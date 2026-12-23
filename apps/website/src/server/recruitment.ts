@@ -216,41 +216,95 @@ const GREETING_KEYS = {
   leave: { channel: 'goodbyeChannelId', title: 'goodbyeTitle', body: 'goodbyeBody' },
 } as const satisfies Record<string, Record<string, SettingKey>>;
 
+/** Texte d'arrivée ou de départ d'après Réglages, ou null si son salon n'est pas réglé. */
+function greetingText(
+  settings: Record<SettingKey, string>,
+  kind: GreetingRequest['kind'],
+  values: { membre: string; nom: string },
+) {
+  const keys = GREETING_KEYS[kind];
+  const channelId = settings[keys.channel];
+  if (!channelId) return null;
+  const text = fillMessage(
+    { title: settings[keys.title], body: settings[keys.body] },
+    values,
+    kind === 'join' ? 'Bienvenue' : 'Au revoir',
+  );
+  return { channelId, embed: { ...text, color: colorNumber(settings.agendaColor) } };
+}
+
 /** Message d'arrivée ou de départ, ou null si son salon n'est pas réglé. */
 export async function greeting(
   prisma: Database,
   request: GreetingRequest,
 ): Promise<GreetingResponse> {
   const settings = await readSettings(prisma);
-  const keys = GREETING_KEYS[request.kind];
-  const channelId = settings[keys.channel];
-  if (!channelId) return { message: null };
-  const text = fillMessage(
-    { title: settings[keys.title], body: settings[keys.body] },
-    { membre: `<@${request.userId}>`, nom: request.userName },
-    request.kind === 'join' ? 'Bienvenue' : 'Au revoir',
-  );
+  const text = greetingText(settings, request.kind, {
+    membre: `<@${request.userId}>`,
+    nom: request.userName,
+  });
+  if (!text) return { message: null };
   return {
     message: {
-      channelId,
+      channelId: text.channelId,
       // Seule l'arrivée prévient la personne : elle est partie au départ.
       ...(request.kind === 'join' ? { mentionUserId: request.userId } : {}),
-      embed: { ...text, color: colorNumber(settings.agendaColor), fields: [] },
+      embed: { ...text.embed, fields: [] },
     },
   };
 }
 
-const PANEL_REQUESTED_KEY = 'recruitPanelRequestedAt';
-const PANEL_SENT_KEY = 'recruitPanelSentAt';
+/**
+ * Demandes faites dans Réglages et remises une seule fois au bot : publier le bouton de recrutement,
+ * envoyer un test des messages d'arrivée et de départ. `value` change à chaque demande.
+ */
+const ONE_SHOTS = {
+  panel: { requested: 'recruitPanelRequestedAt', sent: 'recruitPanelSentAt' },
+  greetingTest: { requested: 'greetingTestRequestedAt', sent: 'greetingTestSentAt' },
+} as const;
+type OneShot = keyof typeof ONE_SHOTS;
+
+async function requestOnce(prisma: Database, kind: OneShot, value: string) {
+  const key = ONE_SHOTS[kind].requested;
+  await prisma.setting.upsert({ where: { key }, create: { key, value }, update: { value } });
+}
+
+async function readOnce(prisma: Database, kind: OneShot) {
+  const keys = ONE_SHOTS[kind];
+  const rows = await prisma.setting.findMany({
+    where: { key: { in: [keys.requested, keys.sent] } },
+  });
+  const requested = rows.find((r) => r.key === keys.requested)?.value;
+  const sent = rows.find((r) => r.key === keys.sent);
+  return { requested: requested && sent?.value !== requested ? requested : null, sent };
+}
+
+/** La demande en attente, marquée comme remise ; null s'il n'y en a pas ou si une autre l'a prise. */
+async function claimOnce(prisma: Database, kind: OneShot): Promise<string | null> {
+  const { requested, sent } = await readOnce(prisma, kind);
+  if (!requested) return null;
+  const key = ONE_SHOTS[kind].sent;
+  // Marqué avant d'être remis : une seconde demande simultanée ne le reposte pas.
+  const marked = sent
+    ? await prisma.setting.updateMany({
+        where: { key, value: sent.value },
+        data: { value: requested },
+      })
+    : await prisma.setting.createMany({
+        data: [{ key, value: requested }],
+        skipDuplicates: true,
+      });
+  return marked.count === 1 ? requested : null;
+}
 
 /** « Publier le bouton » dans Réglages : le bot le postera à son prochain passage. */
 export async function requestRecruitPanel(prisma: Database, now = new Date()) {
-  const value = now.toISOString();
-  await prisma.setting.upsert({
-    where: { key: PANEL_REQUESTED_KEY },
-    create: { key: PANEL_REQUESTED_KEY, value },
-    update: { value },
-  });
+  await requestOnce(prisma, 'panel', now.toISOString());
+}
+
+/** État du bouton pour Réglages : demandé et pas encore posté par le bot. */
+export async function recruitPanelPending(prisma: Database): Promise<boolean> {
+  return Boolean((await readOnce(prisma, 'panel')).requested);
 }
 
 /** Message avec le bouton de recrutement, remis une seule fois par demande. */
@@ -258,27 +312,7 @@ export async function claimRecruitPanel(
   prisma: Database,
   settings: Record<SettingKey, string>,
 ): Promise<BotNotice | null> {
-  if (!settings.recruitPanelChannelId) return null;
-  const rows = await prisma.setting.findMany({
-    where: { key: { in: [PANEL_REQUESTED_KEY, PANEL_SENT_KEY] } },
-  });
-  const requested = rows.find((r) => r.key === PANEL_REQUESTED_KEY)?.value;
-  const sent = rows.find((r) => r.key === PANEL_SENT_KEY);
-  if (!requested || sent?.value === requested) return null;
-  // Marqué avant d'être remis : une seconde demande simultanée ne le reposte pas.
-  if (sent) {
-    const updated = await prisma.setting.updateMany({
-      where: { key: PANEL_SENT_KEY, value: sent.value },
-      data: { value: requested },
-    });
-    if (updated.count !== 1) return null;
-  } else {
-    const created = await prisma.setting.createMany({
-      data: [{ key: PANEL_SENT_KEY, value: requested }],
-      skipDuplicates: true,
-    });
-    if (created.count !== 1) return null;
-  }
+  if (!settings.recruitPanelChannelId || !(await claimOnce(prisma, 'panel'))) return null;
   return {
     to: { type: 'channel', id: settings.recruitPanelChannelId },
     embed: {
@@ -290,11 +324,39 @@ export async function claimRecruitPanel(
   };
 }
 
-/** État du bouton pour Réglages : demandé et pas encore posté par le bot. */
-export async function recruitPanelPending(prisma: Database): Promise<boolean> {
-  const rows = await prisma.setting.findMany({
-    where: { key: { in: [PANEL_REQUESTED_KEY, PANEL_SENT_KEY] } },
+/** « Envoyer un test » : messages d'arrivée et de départ au nom de qui l'a demandé. */
+export async function requestGreetingTest(
+  prisma: Database,
+  who: { name: string; discordUserId: string | null },
+  now = new Date(),
+) {
+  await requestOnce(prisma, 'greetingTest', JSON.stringify({ at: now.toISOString(), ...who }));
+}
+
+/** Les deux messages de test, marqués « Test » ; la mention s'affiche sans prévenir personne. */
+export async function claimGreetingTest(
+  prisma: Database,
+  settings: Record<SettingKey, string>,
+): Promise<BotNotice[]> {
+  if (!settings.welcomeChannelId && !settings.goodbyeChannelId) return [];
+  const value = await claimOnce(prisma, 'greetingTest');
+  if (!value) return [];
+  let who: { name?: unknown; discordUserId?: unknown } = {};
+  try {
+    who = JSON.parse(value) as typeof who;
+  } catch {
+    // demande illisible : nom d'exemple
+  }
+  const name = typeof who.name === 'string' && who.name ? who.name : 'Tony Vargas';
+  const id = typeof who.discordUserId === 'string' ? who.discordUserId : null;
+  return (['join', 'leave'] as const).flatMap((kind) => {
+    const text = greetingText(settings, kind, { membre: id ? `<@${id}>` : name, nom: name });
+    if (!text) return [];
+    return [
+      {
+        to: { type: 'channel' as const, id: text.channelId },
+        embed: { ...text.embed, title: `[Test] ${text.embed.title}`.slice(0, 256) },
+      },
+    ];
   });
-  const requested = rows.find((r) => r.key === PANEL_REQUESTED_KEY)?.value;
-  return Boolean(requested && rows.find((r) => r.key === PANEL_SENT_KEY)?.value !== requested);
 }

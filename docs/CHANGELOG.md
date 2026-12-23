@@ -1,5 +1,10 @@
 # Historique
 
+## 2026-12-23 — Tester les messages d'arrivée et de départ
+
+- Réglages > Recrutement : bouton « Envoyer un test ». Le bot poste dans la minute les deux
+  messages, marqués « [Test] », à ton nom et sans prévenir personne.
+
 ## 2026-12-23 — Recrutement et messages d'accueil par le bot de la famille
 
 - Le bot de la famille remplace le bot de tickets : bouton « Candidater », formulaire Discord en

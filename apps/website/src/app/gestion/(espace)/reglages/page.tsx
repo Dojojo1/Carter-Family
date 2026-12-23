@@ -1,6 +1,11 @@
 import type { Metadata } from 'next';
 import { saveQuotas } from '@/app/gestion/grade-actions';
-import { backupNow, publishRecruitPanel, saveSettings } from '@/app/gestion/settings-actions';
+import {
+  backupNow,
+  publishRecruitPanel,
+  saveSettings,
+  sendGreetingTest,
+} from '@/app/gestion/settings-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import { MessageEditor, type MessageValues } from '@/components/gestion/MessageEditor';
 import { Empty, Field, Help, Select, SubNav, Table } from '@/components/gestion/bits';
@@ -246,6 +251,21 @@ export default async function SettingsPage({
             ))}
             <Help>{GREETING_PLACEHOLDERS.map((p) => `{${p.key}} : ${p.help}`).join(' · ')}</Help>
           </ActionForm>
+          <Section title="Tester l’arrivée et le départ">
+            <Help>
+              Le bot poste les deux messages, marqués « [Test] », dans leurs salons dans la minute,
+              à ton nom et sans prévenir personne.
+            </Help>
+            <ActionForm
+              action={sendGreetingTest}
+              submit="Envoyer un test"
+              success="Demandé au bot."
+              reset={false}
+              variant="ghost"
+            >
+              {null}
+            </ActionForm>
+          </Section>
           <Section title="Message du bouton">
             <Help>
               {panelPending

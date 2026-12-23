@@ -7,7 +7,7 @@ import { runBackup } from '@/server/backup-run';
 import { readBackupConfig } from '@/server/backup-github';
 import { field } from '@/server/form-data';
 import { requireAccount, requireDatabase } from '@/server/session';
-import { requestRecruitPanel } from '@/server/recruitment';
+import { requestGreetingTest, requestRecruitPanel } from '@/server/recruitment';
 import { readSettings, SETTINGS, type SettingKey } from '@/server/settings';
 
 export async function saveSettings(_state: FormState, formData: FormData): Promise<FormState> {
@@ -70,5 +70,25 @@ export async function publishRecruitPanel(): Promise<FormState> {
     return { error: 'Règle d’abord le salon du bouton, puis enregistre.' };
   await requestRecruitPanel(prisma);
   changed('/gestion/reglages');
+  return { ok: true };
+}
+
+/** « Envoyer un test » : le bot poste les messages d'arrivée et de départ à son prochain passage. */
+export async function sendGreetingTest(): Promise<FormState> {
+  const account = await requireAccount('settings.manage');
+  const prisma = requireDatabase();
+  const settings = await readSettings(prisma);
+  if (!settings.welcomeChannelId && !settings.goodbyeChannelId)
+    return { error: 'Règle d’abord le salon des arrivées ou des départs, puis enregistre.' };
+  const member = account.memberId
+    ? await prisma.member.findUnique({
+        where: { id: account.memberId },
+        select: { rpName: true, discordUserId: true },
+      })
+    : null;
+  await requestGreetingTest(prisma, {
+    name: member?.rpName ?? account.username,
+    discordUserId: member?.discordUserId ?? null,
+  });
   return { ok: true };
 }

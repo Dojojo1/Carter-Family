@@ -3,7 +3,7 @@ import type { BotNoticesResponse } from '@carter-family/contracts';
 import type { Database } from '@carter-family/database';
 import { claimAgendaNotices } from './agenda-notices';
 import { claimMessageDeletions } from './event-messages';
-import { claimRecruitPanel } from './recruitment';
+import { claimGreetingTest, claimRecruitPanel } from './recruitment';
 import { readSettings } from './settings';
 import { claimWarningNotices } from './warning-notices';
 import { claimWeeklyReport } from './weekly-report';
@@ -18,14 +18,15 @@ export async function claimBotNotices(
   now = new Date(),
 ): Promise<BotNoticesResponse> {
   const settings = await readSettings(prisma);
-  const [agenda, report, warnings, panel, deletions] = await Promise.all([
+  const [agenda, report, warnings, panel, greetingTest, deletions] = await Promise.all([
     claimAgendaNotices(prisma, settings, now),
     claimWeeklyReport(prisma, settings, now),
     claimWarningNotices(prisma, settings, now),
     claimRecruitPanel(prisma, settings),
+    claimGreetingTest(prisma, settings),
     claimMessageDeletions(prisma),
   ]);
-  // Au plus 100 + 1 + 50 + 1 messages : sous la limite du contrat, rien de marqué ne se perd.
+  // Au plus 100 + 1 + 50 + 1 + 2 messages : sous la limite du contrat, rien de marqué ne se perd.
   const single = [report, panel].filter((notice) => notice !== null);
-  return { notices: [...agenda, ...single, ...warnings], deletions };
+  return { notices: [...agenda, ...single, ...greetingTest, ...warnings], deletions };
 }
