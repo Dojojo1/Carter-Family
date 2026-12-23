@@ -4,7 +4,7 @@ import {
   deleteItem,
   mergeItems,
   saveItem,
-  sortMiscItems,
+  sortMiscItemsNow,
 } from '@/app/gestion/stock-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import { Disclosure, Field, Help, options, Select } from '@/components/gestion/bits';
@@ -142,7 +142,7 @@ export function Catalog({ items, category }: { items: Item[]; category?: string 
       {shown === 'MISC' && (
         <div className="mb-4">
           <ActionForm
-            action={sortMiscItems}
+            action={sortMiscItemsNow}
             submit="Ranger automatiquement"
             success="Rangés ; ceux qui restent sont à ranger à la main."
             variant="ghost"

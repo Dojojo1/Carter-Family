@@ -18,15 +18,11 @@ import {
 import { readImageUpload } from '@/server/images';
 import { CATEGORY_LABELS } from '@/config/management-labels';
 import { requireAccount, requireDatabase } from '@/server/session';
-import {
-  guessItemCategory,
-  itemsToCheck,
-  sameItemName,
-  trustedItems,
-} from '@/server/item-category';
+import { itemsToCheck, sameItemName } from '@/server/item-category';
 import {
   findOrCreateItem,
   mergeDuplicateItems,
+  sortMiscItems,
   readStock,
   replaceWarehousePhoto,
 } from '@/server/stock';
@@ -91,24 +87,11 @@ export async function saveItem(_state: FormState, formData: FormData): Promise<F
   return done();
 }
 
-/** Range les objets de « Divers » dont la catégorie se devine ; les autres y restent. */
-export async function sortMiscItems(): Promise<FormState> {
+/** « Ranger automatiquement » : voir `sortMiscItems` (lancé aussi à chaque synchronisation du bot). */
+export async function sortMiscItemsNow(): Promise<FormState> {
   await requireAccount('stock.manage');
-  const prisma = requireDatabase();
-  const known = await prisma.item.findMany({
-    select: { id: true, name: true, category: true, categoryCheckedAt: true },
-  });
-  // exemples : les objets sûrs seulement, pas ceux que le bot a pu mal ranger
-  const trusted = trustedItems(known);
-  const moves = known
-    .filter((item) => item.category === 'MISC')
-    .flatMap((item) => {
-      const category = guessItemCategory(item.name, trusted);
-      return category ? [prisma.item.update({ where: { id: item.id }, data: { category } })] : [];
-    });
-  if (moves.length === 0)
-    return { error: 'Aucun objet de Divers ne se devine : range-les à la main.' };
-  await prisma.$transaction(moves);
+  const sorted = await sortMiscItems(requireDatabase());
+  if (sorted === 0) return { error: 'Aucun objet de Divers ne se devine : range-les à la main.' };
   return done();
 }
 

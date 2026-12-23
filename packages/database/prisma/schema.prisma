@@ -123,6 +123,7 @@ enum ItemCategory {
   HEIST_GEAR
   LAB
   FOOD
+  CLOTHING
   MONEY
   MISC
 }

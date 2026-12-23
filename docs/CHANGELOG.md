@@ -1,5 +1,15 @@
 # Historique
 
+## 2026-12-23 — Rangement automatique plus logique
+
+- Nouvelle catégorie « Vêtements » (tenue, haut, chaussures, masque, chapeau, montre, lunettes…).
+- Beaucoup plus de mots reconnus : nourriture (menu, burger, eau, soda, café…), armes blanches
+  (épée, sabre, poignard, club de golf, lampe torche…), utilitaires (kit de réparation, bidon
+  d'essence, téléphone, extincteur…), drogues (morphine, fentanyl).
+- Divers se range tout seul à chaque synchronisation du bot avec le site, sans cliquer
+  ([ADR 0034](decisions/0034-item-category-check.md)). Migration
+  `20261223130000_clothing_category` (appliquée au démarrage du site).
+
 ## 2026-12-23 — Catalogue sans les armes
 
 - Stock > Catalogue : les catégories d'armes (Pistolets, Fusils automatiques, Armes lourdes, Armes

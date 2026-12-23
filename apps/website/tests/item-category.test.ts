@@ -35,7 +35,7 @@ describe('guessItemCategory', () => {
     expect(guessItemCategory('Pistolet de combat', [])).toBe('PISTOLS');
     expect(guessItemCategory('AK-47', [])).toBe('HEAVY_WEAPONS');
     expect(guessItemCategory('Argent Sale', [])).toBe('MONEY');
-    expect(guessItemCategory('Bouteille eau', [])).toBeNull();
+    expect(guessItemCategory('Ticket à gratter', [])).toBeNull();
   });
 });
 
@@ -109,7 +109,7 @@ describe('itemsToCheck', () => {
       bot('Tenue', 'MISC'),
     ]);
     expect(checks.map((c) => [c.item.name, c.suggestion])).toEqual([
-      ['Extincteur', 'MISC'],
+      ['Extincteur', 'HEIST_GEAR'],
       ["Feu d'artifice fusée", 'MISC'],
       ["Feu d'artifice fontaine", 'MISC'],
       ['Munition de pistolet', 'AMMO'],
@@ -122,5 +122,31 @@ describe('itemsToCheck', () => {
       bot('Cristal rose', 'DRUGS'),
     ]);
     expect(checks).toEqual([]);
+  });
+});
+
+describe('guessItemCategory: everyday items', () => {
+  it.each([
+    ['Menu boeuf', 'FOOD'],
+    ['Bouteille eau', 'FOOD'],
+    ['Coca-Cola', 'FOOD'],
+    ['Epée de glace', 'MELEE_WEAPONS'],
+    ['Club de golf', 'MELEE_WEAPONS'],
+    ['Lampe Torche', 'MELEE_WEAPONS'],
+    ['Tenue', 'CLOTHING'],
+    ['Haut', 'CLOTHING'],
+    ['Chaussures', 'CLOTHING'],
+    ["Boucles d'oreilles", 'CLOTHING'],
+    ['Kit de réparation', 'HEIST_GEAR'],
+    ["Bidon d'essence", 'HEIST_GEAR'],
+    ['Extincteur', 'HEIST_GEAR'],
+    ['Cocaïne', 'DRUGS'],
+  ])('%s → %s', (name, category) => {
+    expect(guessItemCategory(name, [])).toBe(category);
+  });
+
+  it('leaves unknown names in Misc', () => {
+    expect(guessItemCategory('Ticket à gratter', [])).toBeNull();
+    expect(guessItemCategory("Feu d'artifice fusée", [])).toBeNull();
   });
 });

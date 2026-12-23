@@ -20,6 +20,11 @@ fini en Drogue. « Ranger automatiquement » ne touche qu'aux objets de Divers.
 - Migration `20261223120000_item_category_checked` (colonne vide pour les objets existants : tous
   passent une fois par la vérification).
 
+- Divers se range tout seul à chaque synchronisation du bot avec le site (démarrage, salons
+  changés) ; « Ranger automatiquement » reste pour le faire à la demande. Catégorie « Vêtements »
+  ajoutée, et mots-clés de nourriture, vêtements, armes blanches et utilitaires (migration
+  `20261223130000_clothing_category`).
+
 ## Conséquences
 
 Au premier passage, des objets bien rangés mais au nom inconnu des mots-clés (drogues du serveur

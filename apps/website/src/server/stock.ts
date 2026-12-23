@@ -3,7 +3,12 @@ import type { Database, Prisma, Transaction } from '@carter-family/database';
 
 export type { Item, Warehouse } from '@carter-family/database';
 import { isUniqueViolation } from './database-helpers';
-import { duplicateItemGroups, guessItemCategory, sameItemName } from './item-category';
+import {
+  duplicateItemGroups,
+  guessItemCategory,
+  sameItemName,
+  trustedItems,
+} from './item-category';
 import { plainName } from '../utils/plain-text';
 import {
   categoryFromChannel,
@@ -51,7 +56,9 @@ export async function findOrCreateItem(prisma: Database, name: string) {
     select: { id: true },
   });
   if (exact) return exact.id;
-  const all = await prisma.item.findMany({ select: { id: true, name: true, category: true } });
+  const all = await prisma.item.findMany({
+    select: { id: true, name: true, category: true, categoryCheckedAt: true },
+  });
   // même nom aux accents, au pluriel ou au « / » près (« Glock / Pistolet de combats »)
   const close = all.find((i) => sameItemName(i.name, name));
   if (close) return close.id;
@@ -59,7 +66,7 @@ export async function findOrCreateItem(prisma: Database, name: string) {
     return (
       await prisma.item.create({
         // rien de sûr : Divers, plutôt que la catégorie du coffre (on y range de tout)
-        data: { name, category: guessItemCategory(name, all) ?? 'MISC' },
+        data: { name, category: guessItemCategory(name, trustedItems(all)) ?? 'MISC' },
         select: { id: true },
       })
     ).id;
@@ -140,6 +147,8 @@ async function ensureWarehouse(prisma: Database, channel: DiscordChannel) {
 export async function syncWarehouseChannels(prisma: Database, channels: DiscordChannel[]) {
   const warehouses = channels.filter((channel) => isWarehouseChannel(channel.name));
   for (const channel of warehouses) await ensureWarehouse(prisma, channel);
+  // à chaque synchronisation du bot (démarrage, salons changés) : Divers se range tout seul
+  await sortMiscItems(prisma);
   const linked = await prisma.warehouse.findMany({
     where: { discordChannelId: { in: channels.map((channel) => channel.id) } },
     select: { id: true, discordChannelId: true },
@@ -276,6 +285,27 @@ export async function readStock(
     at: (warehouseId, itemId) => byPlace.get(`${warehouseId}:${itemId}`) ?? 0,
     total: (itemId) => totals.get(itemId) ?? 0,
   };
+}
+
+/**
+ * Range les objets de « Divers » dont le nom dit la catégorie (modèle d'arme, objets sûrs du même
+ * début, mot-clé) ; les autres y restent. Lancé à chaque synchronisation du bot et par « Ranger
+ * automatiquement ». Renvoie le nombre d'objets rangés.
+ */
+export async function sortMiscItems(prisma: Database) {
+  const known = await prisma.item.findMany({
+    select: { id: true, name: true, category: true, categoryCheckedAt: true },
+  });
+  // exemples : les objets sûrs seulement, pas ceux que le bot a pu mal ranger
+  const trusted = trustedItems(known);
+  const moves = known
+    .filter((item) => item.category === 'MISC')
+    .flatMap((item) => {
+      const category = guessItemCategory(item.name, trusted);
+      return category ? [prisma.item.update({ where: { id: item.id }, data: { category } })] : [];
+    });
+  if (moves.length > 0) await prisma.$transaction(moves);
+  return moves.length;
 }
 
 /**
