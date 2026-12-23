@@ -359,7 +359,8 @@ export const greetingResponseSchema = z.object({
     .object({
       channelId: discordSnowflakeSchema,
       mentionUserId: discordSnowflakeSchema.optional(),
-      content: z.string().min(1).max(2000),
+      /** Mention au-dessus de la carte (une mention dans l'image ne prévient personne). */
+      content: z.string().min(1).max(2000).optional(),
       image: attachedImageSchema.optional(),
     })
     .nullable(),

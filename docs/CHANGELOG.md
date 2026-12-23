@@ -1,5 +1,13 @@
 # Historique
 
+## 2026-12-23 — Arrivées et départs : tout dans l'image
+
+- Le texte des messages d'arrivée et de départ est maintenant dans la carte : petite ligne du haut,
+  grand titre, ligne avec `{nom}`, ligne dorée. À l'arrivée, seule la mention de la personne reste
+  au-dessus, pour la prévenir.
+- Les écritures spéciales (𝕷𝖆 𝖋𝖆𝖒𝖎𝖑𝖑𝖊…) s'affichent en lettres normales sur la carte au lieu de
+  petits carrés ; les émojis sont retirés.
+
 ## 2026-12-23 — Cartes : textes plus longs
 
 - Grand titre des cartes jusqu'à 60 caractères (au lieu de 30) ; un texte trop long pour la carte

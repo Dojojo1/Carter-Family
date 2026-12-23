@@ -16,6 +16,8 @@ const TITLE_FONT = { file: fontFile('bodoni-moda.ttf'), family: 'Bodoni Moda' };
 const TEXT_FONT = { file: fontFile('inter-tight.ttf'), family: 'Inter Tight' };
 
 export interface GreetingCardInput {
+  /** Petite ligne au-dessus du titre (« Ho ! Un nouveau membre ! »). */
+  kicker: string;
   /** « Bienvenue » ou « Au revoir ». */
   title: string;
   /** Ligne sous le titre (« sur le serveur Discord »). */
@@ -29,6 +31,19 @@ export interface GreetingCardInput {
   background: Uint8Array | null;
   /** Couleur des messages (#RRGGBB), reprise dans le dégradé et le liseré. */
   accent: string;
+}
+
+/**
+ * Texte que les polices de la carte savent dessiner : les écritures spéciales (𝕷𝖆 𝖋𝖆𝖒𝖎𝖑𝖑𝖊, 𝐠𝐫𝐚𝐬)
+ * redeviennent des lettres normales ; émojis et autres alphabets sont retirés.
+ */
+export function drawableText(text: string): string {
+  return text
+    .normalize('NFKC')
+    .replace(/\p{Extended_Pictographic}|\u200d|\ufe0e|\ufe0f/gu, '')
+    .replace(/[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 const escape = (text: string) =>
@@ -109,7 +124,7 @@ async function avatarLayer(input: GreetingCardInput) {
   } catch {
     // avatar absent ou illisible : l'initiale sur fond sombre
     const initial = await textLine(
-      (input.name.trim()[0] ?? '?').toUpperCase(),
+      (drawableText(input.name)[0] ?? '?').toUpperCase(),
       TITLE_FONT,
       'Bold',
       110,
@@ -138,19 +153,47 @@ async function avatarLayer(input: GreetingCardInput) {
 /** La carte en PNG, prête à joindre au message Discord. */
 export async function drawGreetingCard(input: GreetingCardInput): Promise<Buffer> {
   const maxText = WIDTH - TEXT_X - 40;
-  const [background, avatar, title, subtitle, footer] = await Promise.all([
+  // lignes du haut vers le bas, avec l'écart au-dessus de chacune ; une ligne vide est sautée
+  const specs = [
+    { text: input.kicker, font: TEXT_FONT, weight: 'Medium', size: 28, color: '#ece6dc', gap: 0 },
+    { text: input.title, font: TITLE_FONT, weight: 'Bold', size: 92, color: '#ffffff', gap: 2 },
+    { text: input.subtitle, font: TEXT_FONT, weight: 'Medium', size: 32, color: '#ece6dc', gap: 6 },
+    {
+      text: input.footer,
+      font: TEXT_FONT,
+      weight: 'SemiBold',
+      size: 26,
+      color: input.accent,
+      gap: 14,
+    },
+  ]
+    .map((line) => ({ ...line, text: drawableText(line.text) }))
+    .filter((line) => line.text);
+  const [background, avatar, ...lines] = await Promise.all([
     backgroundLayer(input),
     avatarLayer(input),
-    textLine(input.title, TITLE_FONT, 'Bold', 92, '#ffffff', maxText),
-    textLine(input.subtitle, TEXT_FONT, 'Medium', 34, '#ece6dc', maxText),
-    textLine(input.footer, TEXT_FONT, 'SemiBold', 26, input.accent, maxText),
+    ...specs.map((l) => textLine(l.text, l.font, l.weight, l.size, l.color, maxText)),
   ]);
   const ring = Buffer.from(
     `<svg width="${AVATAR + 16}" height="${AVATAR + 16}"><circle cx="${AVATAR / 2 + 8}" cy="${AVATAR / 2 + 8}" r="${AVATAR / 2 + 5}" fill="none" stroke="${input.accent}" stroke-width="5"/></svg>`,
   );
   const top = Math.round((HEIGHT - AVATAR) / 2);
-  const blockHeight = title.height + subtitle.height + footer.height + 20;
-  const textTop = Math.round((HEIGHT - blockHeight) / 2);
+  const blockHeight = lines.reduce(
+    (sum, line, i) => sum + line.height + (i ? specs[i]!.gap : 0),
+    0,
+  );
+  let y = Math.max(8, Math.round((HEIGHT - blockHeight) / 2));
+  const placed = lines.map((line, i) => {
+    if (i) y += specs[i]!.gap;
+    // le grand titre a son propre retrait optique ; les petites lignes s'alignent sur sa lettre
+    const at = {
+      input: line.input,
+      left: TEXT_X + (specs[i]!.font === TITLE_FONT ? 0 : 4),
+      top: y,
+    };
+    y += line.height;
+    return at;
+  });
   const mask = Buffer.from(
     `<svg width="${WIDTH}" height="${HEIGHT}"><rect width="${WIDTH}" height="${HEIGHT}" rx="${RADIUS}" ry="${RADIUS}"/></svg>`,
   );
@@ -158,13 +201,7 @@ export async function drawGreetingCard(input: GreetingCardInput): Promise<Buffer
     .composite([
       { input: ring, left: AVATAR_X - 8, top: top - 8 },
       { input: avatar, left: AVATAR_X, top },
-      { input: title.input, left: TEXT_X, top: textTop },
-      { input: subtitle.input, left: TEXT_X + 4, top: textTop + title.height + 6 },
-      {
-        input: footer.input,
-        left: TEXT_X + 4,
-        top: textTop + title.height + subtitle.height + 20,
-      },
+      ...placed,
       { input: mask, blend: 'dest-in' },
     ])
     .png()

@@ -123,16 +123,10 @@ export const SETTINGS = {
   },
   welcomeChannelId: { label: 'Salon des arrivées', default: '', kind: 'snowflake' },
   welcomeTitle: {
-    label: 'Titre du message d’arrivée',
+    label: 'Petite ligne du haut',
     default: RECRUITMENT_DEFAULTS.welcomeTitle,
     kind: 'text',
-    max: AGENDA_TITLE_MAX,
-  },
-  welcomeBody: {
-    label: 'Texte du message d’arrivée',
-    default: RECRUITMENT_DEFAULTS.welcomeBody,
-    kind: 'text',
-    max: AGENDA_BODY_MAX,
+    max: 60,
   },
   welcomeCardTitle: {
     label: 'Grand titre de la carte',
@@ -144,20 +138,14 @@ export const SETTINGS = {
     label: 'Ligne sous le titre',
     default: RECRUITMENT_DEFAULTS.welcomeCardText,
     kind: 'text',
-    max: 60,
+    max: 100,
   },
   goodbyeChannelId: { label: 'Salon des départs', default: '', kind: 'snowflake' },
   goodbyeTitle: {
-    label: 'Titre du message de départ',
+    label: 'Petite ligne du haut',
     default: RECRUITMENT_DEFAULTS.goodbyeTitle,
     kind: 'text',
-    max: AGENDA_TITLE_MAX,
-  },
-  goodbyeBody: {
-    label: 'Texte du message de départ',
-    default: RECRUITMENT_DEFAULTS.goodbyeBody,
-    kind: 'text',
-    max: AGENDA_BODY_MAX,
+    max: 60,
   },
   goodbyeCardTitle: {
     label: 'Grand titre de la carte',
@@ -169,7 +157,7 @@ export const SETTINGS = {
     label: 'Ligne sous le titre',
     default: RECRUITMENT_DEFAULTS.goodbyeCardText,
     kind: 'text',
-    max: 60,
+    max: 100,
   },
   greetingCardFooter: {
     label: 'Bas des cartes (en doré)',

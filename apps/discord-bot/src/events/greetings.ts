@@ -14,7 +14,7 @@ export function greetingMessage(
 ): OutgoingMessage {
   const user = message.mentionUserId;
   return {
-    content: message.content,
+    ...(message.content ? { content: message.content } : {}),
     embeds: [],
     ...(message.image ? { files: [attachedFile(message.image)] } : {}),
     allowedMentions: { roles: [], users: user ? [user] : [] },

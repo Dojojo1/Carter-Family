@@ -14,7 +14,7 @@ import type {
 } from '@carter-family/contracts';
 import type { Database } from '@carter-family/database';
 import { RECRUITMENT_FORM } from '@/config/recruitment-form';
-import { colorNumber, fillMessage } from '@/utils/agenda-message';
+import { colorNumber } from '@/utils/agenda-message';
 import { drawGreetingCard } from './greeting-card';
 import { sniffImage } from './images';
 import { changed } from './live';
@@ -217,32 +217,28 @@ export async function closeTicket(
 const GREETING_KEYS = {
   join: {
     channel: 'welcomeChannelId',
-    title: 'welcomeTitle',
-    body: 'welcomeBody',
-    cardTitle: 'welcomeCardTitle',
-    cardText: 'welcomeCardText',
+    kicker: 'welcomeTitle',
+    title: 'welcomeCardTitle',
+    text: 'welcomeCardText',
   },
   leave: {
     channel: 'goodbyeChannelId',
-    title: 'goodbyeTitle',
-    body: 'goodbyeBody',
-    cardTitle: 'goodbyeCardTitle',
-    cardText: 'goodbyeCardText',
+    kicker: 'goodbyeTitle',
+    title: 'goodbyeCardTitle',
+    text: 'goodbyeCardText',
   },
 } as const satisfies Record<string, Record<string, SettingKey>>;
 
 interface Greeted {
-  /** Mention Discord, ou le nom quand il n'y a pas de compte Discord (test). */
-  mention: string;
   name: string;
   avatar: Uint8Array | null;
 }
 
 /**
- * Message d'arrivée ou de départ d'après Réglages : le texte (titre en gras, puis le texte) et la
- * carte dessinée. Null si son salon n'est pas réglé.
+ * Carte d'arrivée ou de départ d'après Réglages : tout le texte est dans l'image, `{nom}` y devient
+ * le nom de la personne. Null si son salon n'est pas réglé.
  */
-async function greetingPost(
+async function greetingCard(
   prisma: Database,
   settings: Record<SettingKey, string>,
   kind: GreetingRequest['kind'],
@@ -251,16 +247,12 @@ async function greetingPost(
   const keys = GREETING_KEYS[kind];
   const channelId = settings[keys.channel];
   if (!channelId) return null;
-  const text = fillMessage(
-    { title: settings[keys.title], body: settings[keys.body] },
-    { membre: who.mention, nom: who.name },
-    kind === 'join' ? 'Bienvenue' : 'Au revoir',
-  );
-  const content = [`**${text.title}**`, text.description].filter(Boolean).join('\n').slice(0, 2000);
+  const fill = (text: string) => text.replace(/\{nom\}/g, who.name);
   const card = await drawGreetingCard({
-    title: settings[keys.cardTitle],
-    subtitle: settings[keys.cardText],
-    footer: settings.greetingCardFooter,
+    kicker: fill(settings[keys.kicker]),
+    title: fill(settings[keys.title]),
+    subtitle: fill(settings[keys.text]),
+    footer: fill(settings.greetingCardFooter),
     avatar: who.avatar,
     name: who.name,
     background: await cardBackground(prisma),
@@ -268,7 +260,6 @@ async function greetingPost(
   });
   return {
     channelId,
-    content,
     image: {
       name: kind === 'join' ? 'bienvenue.png' : 'au-revoir.png',
       data: card.toString('base64'),
@@ -299,19 +290,18 @@ export async function greeting(
 ): Promise<GreetingResponse> {
   const settings = await readSettings(prisma);
   const avatar = request.avatar ? Buffer.from(request.avatar.data, 'base64') : null;
-  const post = await greetingPost(prisma, settings, request.kind, {
-    mention: `<@${request.userId}>`,
+  const post = await greetingCard(prisma, settings, request.kind, {
     name: request.userName,
     // les octets décident du format, jamais le type annoncé
     avatar: avatar && sniffImage(avatar) ? avatar : null,
   });
   if (!post) return { message: null };
+  // Seule l'arrivée prévient la personne (sa mention au-dessus de la carte) : au départ, elle est partie.
   return {
-    message: {
-      ...post,
-      // Seule l'arrivée prévient la personne : elle est partie au départ.
-      ...(request.kind === 'join' ? { mentionUserId: request.userId } : {}),
-    },
+    message:
+      request.kind === 'join'
+        ? { ...post, content: `<@${request.userId}>`, mentionUserId: request.userId }
+        : post,
   };
 }
 
@@ -425,14 +415,16 @@ export async function claimGreetingTest(
   const avatar = avatarId
     ? await prisma.image.findUnique({ where: { id: avatarId }, select: { data: true } })
     : null;
-  const who = { mention: id ? `<@${id}>` : name, name, avatar: avatar?.data ?? null };
+  const who = { name, avatar: avatar?.data ?? null };
   const notices: BotNotice[] = [];
   for (const kind of ['join', 'leave'] as const) {
-    const post = await greetingPost(prisma, settings, kind, who);
+    const post = await greetingCard(prisma, settings, kind, who);
+    // la mention s'affiche mais ne prévient personne : le message de test n'autorise aucune mention
+    const mention = kind === 'join' && id ? ` <@${id}>` : '';
     if (post)
       notices.push({
         to: { type: 'channel', id: post.channelId },
-        content: `[Test]\n${post.content}`.slice(0, 2000),
+        content: `[Test]${mention}`,
         image: post.image,
       });
   }

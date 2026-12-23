@@ -60,24 +60,17 @@ const MESSAGE_KEYS = Object.keys({
   ...REPORT_DEFAULTS,
   ...WARNING_DEFAULTS,
 }) as (keyof MessageValues)[];
-/** Arrivées et départs : un salon, un titre, un texte chacun (ADR 0035). */
-const GREETING_GROUPS: {
-  title: string;
-  channel: SettingKey;
-  message: [SettingKey, SettingKey];
-  card: [SettingKey, SettingKey];
-}[] = [
+/** Arrivées et départs : un salon et les trois lignes de la carte (ADR 0035). */
+const GREETING_GROUPS: { title: string; channel: SettingKey; lines: SettingKey[] }[] = [
   {
     title: 'Arrivées',
     channel: 'welcomeChannelId',
-    message: ['welcomeTitle', 'welcomeBody'],
-    card: ['welcomeCardTitle', 'welcomeCardText'],
+    lines: ['welcomeTitle', 'welcomeCardTitle', 'welcomeCardText'],
   },
   {
     title: 'Départs',
     channel: 'goodbyeChannelId',
-    message: ['goodbyeTitle', 'goodbyeBody'],
-    card: ['goodbyeCardTitle', 'goodbyeCardText'],
+    lines: ['goodbyeTitle', 'goodbyeCardTitle', 'goodbyeCardText'],
   },
 ];
 
@@ -247,7 +240,7 @@ export default async function SettingsPage({
                 </ul>
               )}
             </Section>
-            {GREETING_GROUPS.map(({ title, channel, message: [titleKey, body], card }) => (
+            {GREETING_GROUPS.map(({ title, channel, lines }) => (
               <Section key={title} title={title}>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label={SETTINGS[channel].label}>
@@ -259,29 +252,12 @@ export default async function SettingsPage({
                       className={inputClass}
                     />
                   </Field>
-                  <Field label={`${SETTINGS[titleKey].label} (en gras)`}>
-                    <input
-                      name={titleKey}
-                      defaultValue={values[titleKey]}
-                      maxLength={200}
-                      className={inputClass}
-                    />
-                  </Field>
-                  <Field label={SETTINGS[body].label} className="sm:col-span-2">
-                    <textarea
-                      name={body}
-                      defaultValue={values[body]}
-                      maxLength={1500}
-                      rows={3}
-                      className={textareaClass}
-                    />
-                  </Field>
-                  {card.map((key) => (
+                  {lines.map((key) => (
                     <Field key={key} label={SETTINGS[key].label}>
                       <input
                         name={key}
                         defaultValue={values[key]}
-                        maxLength={60}
+                        maxLength={100}
                         className={inputClass}
                       />
                     </Field>
@@ -304,7 +280,7 @@ export default async function SettingsPage({
                 />
               </Field>
             </Section>
-            <Help>{GREETING_PLACEHOLDERS.map((p) => `{${p.key}} : ${p.help}`).join(' · ')}</Help>
+            <Help>{GREETING_PLACEHOLDERS.map((p) => `{${p.key}} : ${p.help}`).join(' · ')}.</Help>
           </ActionForm>
           <Section title="Tester l’arrivée et le départ">
             <Help>

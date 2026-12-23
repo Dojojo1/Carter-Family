@@ -8,13 +8,11 @@ export const RECRUITMENT_DEFAULTS = {
   recruitPanelBody:
     'Tu veux rejoindre la famille ? Clique sur le bouton et remplis le formulaire : un salon privé s’ouvre ensuite avec les recruteurs.',
   welcomeTitle: 'Ho ! Un nouveau membre !',
-  welcomeBody: '{membre}\n𝕷𝖆 𝖋𝖆𝖒𝖎𝖑𝖑𝖊 𝕮𝖆𝖗𝖙𝖊𝖗 𝖙𝖊 𝖘𝖔𝖚𝖍𝖆𝖎𝖙𝖊 𝖑𝖆 𝖇𝖎𝖊𝖓𝖛𝖊𝖓𝖚𝖊 🐐',
   welcomeCardTitle: 'Bienvenue',
-  welcomeCardText: 'sur le serveur Discord',
+  welcomeCardText: '{nom}, la famille Carter te souhaite la bienvenue',
   goodbyeTitle: 'Un membre nous quitte',
-  goodbyeBody: '{nom} a quitté le serveur.',
   goodbyeCardTitle: 'Au revoir',
-  goodbyeCardText: 'a quitté le serveur',
+  goodbyeCardText: '{nom} a quitté le serveur',
   greetingCardFooter: 'Carter Family',
 } as const;
 
@@ -27,6 +25,5 @@ export const BUTTON_STYLES = [
 ];
 
 export const GREETING_PLACEHOLDERS: readonly Placeholder[] = [
-  { key: 'membre', help: 'mention de la personne' },
-  { key: 'nom', help: 'son nom Discord' },
+  { key: 'nom', help: 'nom Discord de la personne' },
 ];
