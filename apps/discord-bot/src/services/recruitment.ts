@@ -1,0 +1,63 @@
+import type { RecruitmentCloseRequest } from '@carter-family/contracts';
+
+// Tickets de recrutement (ADR 0035) : ce qui ne dépend pas de discord.js, testé seul.
+
+/** Préfixe des salons de ticket, posé par le site (« recrutement-prenom-nom »). */
+export const TICKET_PREFIX = 'recrutement-';
+/** Photos gardées à la fermeture : 3 au plus, 8 Mo chacune. */
+export const MAX_TICKET_PHOTOS = 3;
+export const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
+/** Messages gardés à la fermeture. */
+export const MAX_TRANSCRIPT = 500;
+
+const PHOTO_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
+
+/** Ce que veut dire un bouton ou une fenêtre du bot (`customId`), ou null s'il n'est pas à lui. */
+export type RecruitAction =
+  | { kind: 'open' }
+  | { kind: 'step'; step: number }
+  | { kind: 'submit'; step: number }
+  | { kind: 'ticket'; action: 'accept' | 'refuse' | 'close' };
+
+export function readCustomId(customId: string): RecruitAction | null {
+  if (customId === 'recruit:open') return { kind: 'open' };
+  const step = /^recruit:(next|step):([0-4])$/.exec(customId);
+  if (step) return { kind: step[1] === 'next' ? 'step' : 'submit', step: Number(step[2]) };
+  const ticket = /^ticket:(accept|refuse|close)$/.exec(customId);
+  if (ticket) return { kind: 'ticket', action: ticket[1] as 'accept' | 'refuse' | 'close' };
+  return null;
+}
+
+export interface TicketMessage {
+  author: string;
+  bot: boolean;
+  createdAt: Date;
+  content: string;
+  attachments: { url: string; contentType: string | null; size: number }[];
+}
+
+/** Messages du salon, du plus ancien au plus récent, tels que le site les garde. */
+export function buildTranscript(messages: TicketMessage[]): RecruitmentCloseRequest['transcript'] {
+  return [...messages]
+    .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+    .slice(-MAX_TRANSCRIPT)
+    .map((m) => {
+      const files = m.attachments.length ? ` [${m.attachments.length} pièce(s) jointe(s)]` : '';
+      return {
+        author: m.author.slice(0, 100) || 'inconnu',
+        at: m.createdAt.toISOString(),
+        content: `${m.content}${files}`.slice(0, 4000),
+      };
+    });
+}
+
+/** Photos envoyées par des personnes (pas par le bot), les premières d'abord, dans la limite. */
+export function pickPhotos(messages: TicketMessage[]): { url: string; mime: string }[] {
+  return [...messages]
+    .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+    .filter((m) => !m.bot)
+    .flatMap((m) => m.attachments)
+    .filter((a) => a.contentType && PHOTO_TYPES.has(a.contentType) && a.size <= MAX_PHOTO_BYTES)
+    .slice(0, MAX_TICKET_PHOTOS)
+    .map((a) => ({ url: a.url, mime: a.contentType as string }));
+}

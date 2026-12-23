@@ -2,10 +2,17 @@ import type { BotNotice, BotPostedNoticesRequest, DiscordMessage } from '@carter
 
 import type { ApiClient } from './api-client.js';
 
-/** Message Discord, sans dépendre de discord.js : texte, un embed et les mentions permises. */
+/** Ligne de boutons, au format brut de Discord (type 1 : ligne, type 2 : bouton, style 1 : bleu). */
+export interface ButtonRow {
+  type: 1;
+  components: { type: 2; style: 1 | 2 | 3 | 4; custom_id: string; label: string }[];
+}
+
+/** Message Discord, sans dépendre de discord.js : texte, encadrés, boutons et mentions permises. */
 export interface OutgoingMessage {
   content?: string;
-  embeds: BotNotice['embed'][];
+  embeds: (BotNotice['embed'] & { fields?: { name: string; value: string }[] })[];
+  components?: ButtonRow[];
   allowedMentions: { roles: string[]; users: string[] };
 }
 
@@ -20,6 +27,24 @@ export function formatNotice(notice: BotNotice): OutgoingMessage {
   return {
     ...(mentions ? { content: mentions } : {}),
     embeds: [notice.embed],
+    // Bouton « Candidater » sous le message de recrutement (ADR 0035).
+    ...(notice.button
+      ? {
+          components: [
+            {
+              type: 1 as const,
+              components: [
+                {
+                  type: 2 as const,
+                  style: 1 as const,
+                  custom_id: notice.button.id,
+                  label: notice.button.label,
+                },
+              ],
+            },
+          ],
+        }
+      : {}),
     allowedMentions: { roles: role ? [role] : [], users: user ? [user] : [] },
   };
 }

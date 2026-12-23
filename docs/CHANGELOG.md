@@ -1,5 +1,18 @@
 # Historique
 
+## 2026-12-23 — Recrutement et messages d'accueil par le bot de la famille
+
+- Le bot de la famille remplace le bot de tickets : bouton « Candidater », formulaire Discord en
+  3 fenêtres (âge hors RP 17 ans minimum), puis un salon privé visible par le candidat et les rôles
+  choisis, avec le récapitulatif, les candidatures précédentes et les boutons Accepter, Refuser et
+  Fermer ([ADR 0035](decisions/0035-recruitment-tickets-welcome.md)).
+- Une personne n'a qu'un ticket ouvert à la fois : le bouton la renvoie vers celui qu'elle a.
+- À la fermeture, messages et photos (carte d'identité) sont archivés sur le site avec l'identifiant
+  Discord, puis le salon est supprimé. Nouvelle page Recrutement (droit « Voir les candidatures »).
+- Messages d'arrivée et de départ. Tout se règle dans Réglages > Recrutement.
+- Migration `20261223140000_recruitment` (appliquée au démarrage du site). Le bot doit avoir le
+  droit « Gérer les salons ».
+
 ## 2026-12-23 — Mon espace : un cadre « Ma semaine »
 
 - Compteurs de la semaine, gains, rémunération et actions de la semaine réunis dans un seul cadre

@@ -1,21 +1,23 @@
 import type { Metadata } from 'next';
 import { saveQuotas } from '@/app/gestion/grade-actions';
-import { backupNow, saveSettings } from '@/app/gestion/settings-actions';
+import { backupNow, publishRecruitPanel, saveSettings } from '@/app/gestion/settings-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import { MessageEditor, type MessageValues } from '@/components/gestion/MessageEditor';
 import { Empty, Field, Help, Select, SubNav, Table } from '@/components/gestion/bits';
 import { Submit } from '@/components/gestion/forms';
 import { PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
-import { inputClass } from '@/components/gestion/styles';
+import { inputClass, textareaClass } from '@/components/gestion/styles';
 import { backupStatus } from '@/server/backup-run';
 import { dollars } from '@/config/management-labels';
 import { loadCostTable } from '@/server/pay';
 import { can } from '@/server/permissions';
 import { QUOTAS } from '@/server/quotas';
+import { recruitPanelPending } from '@/server/recruitment';
 import { requireAccount, requireDatabase } from '@/server/session';
-import { readSettings, SETTINGS, type SettingKey } from '@/server/settings';
+import { readSettings, roleList, SETTINGS, type SettingKey } from '@/server/settings';
 import { AGENDA_MESSAGE_DEFAULTS } from '@/utils/agenda-message';
+import { GREETING_PLACEHOLDERS } from '@/utils/recruitment-message';
 import { WARNING_DEFAULTS } from '@/utils/warning-message';
 import { REPORT_DEFAULTS } from '@/utils/weekly-report';
 
@@ -53,6 +55,11 @@ const MESSAGE_KEYS = Object.keys({
   ...REPORT_DEFAULTS,
   ...WARNING_DEFAULTS,
 }) as (keyof MessageValues)[];
+/** Arrivées et départs : un salon, un titre, un texte chacun (ADR 0035). */
+const GREETING_GROUPS: { title: string; keys: [SettingKey, SettingKey, SettingKey] }[] = [
+  { title: 'Arrivées', keys: ['welcomeChannelId', 'welcomeTitle', 'welcomeBody'] },
+  { title: 'Départs', keys: ['goodbyeChannelId', 'goodbyeTitle', 'goodbyeBody'] },
+];
 
 export default async function SettingsPage({
   searchParams,
@@ -74,6 +81,7 @@ export default async function SettingsPage({
   const views = [
     'discord',
     'messages',
+    'recrutement',
     'remuneration',
     ...(manageQuotas ? ['quotas'] : []),
     ...(backup ? ['sauvegarde'] : []),
@@ -81,6 +89,8 @@ export default async function SettingsPage({
   const asked = (await searchParams).vue;
   const view = views.find((v) => v === asked) ?? 'discord';
   const costs = view === 'remuneration' ? await loadCostTable(prisma) : [];
+  const panelPending = view === 'recrutement' && (await recruitPanelPending(prisma));
+  const recruitRoles = roleList(values.recruitRoleIds);
   const familyRole = roles.find((r) => r.id === values.familyRoleId) ?? null;
 
   return (
@@ -94,6 +104,7 @@ export default async function SettingsPage({
         items={[
           { key: 'discord', label: 'Discord' },
           { key: 'messages', label: 'Messages Discord' },
+          { key: 'recrutement', label: 'Recrutement' },
           { key: 'remuneration', label: 'Rémunération' },
           ...(manageQuotas ? [{ key: 'quotas', label: 'Quotas' }] : []),
           ...(backup ? [{ key: 'sauvegarde', label: 'Sauvegarde' }] : []),
@@ -136,6 +147,122 @@ export default async function SettingsPage({
             </Section>
           ))}
         </ActionForm>
+      )}
+
+      {view === 'recrutement' && (
+        <>
+          <ActionForm action={saveSettings} submit="Enregistrer" reset={false}>
+            <Section title="Tickets de recrutement">
+              <Help>
+                Le bouton « Candidater » ouvre le formulaire sur Discord, puis un salon privé dans
+                la catégorie des tickets, visible par le candidat et les rôles cochés. Une personne
+                n’a qu’un ticket ouvert à la fois. Le bot doit avoir le droit « Gérer les salons ».
+              </Help>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {(['recruitPanelChannelId', 'recruitCategoryId'] as const).map((key) => (
+                  <Field key={key} label={SETTINGS[key].label}>
+                    <input
+                      name={key}
+                      defaultValue={values[key]}
+                      inputMode="numeric"
+                      placeholder="Ex. 1234567890123456789"
+                      className={inputClass}
+                    />
+                  </Field>
+                ))}
+                <Field label={SETTINGS.recruitPanelTitle.label}>
+                  <input
+                    name="recruitPanelTitle"
+                    defaultValue={values.recruitPanelTitle}
+                    maxLength={SETTINGS.recruitPanelTitle.max}
+                    className={inputClass}
+                  />
+                </Field>
+                <Field label={SETTINGS.recruitPanelBody.label}>
+                  <textarea
+                    name="recruitPanelBody"
+                    defaultValue={values.recruitPanelBody}
+                    maxLength={SETTINGS.recruitPanelBody.max}
+                    rows={3}
+                    className={textareaClass}
+                  />
+                </Field>
+              </div>
+              <h3 className="mt-6 mb-3 text-[0.95rem] text-ink">{SETTINGS.recruitRoleIds.label}</h3>
+              {/* champ vide : aucune case cochée efface la liste au lieu de la laisser telle quelle */}
+              <input type="hidden" name="recruitRoleIds" value="" />
+              {roles.length === 0 ? (
+                <Empty>Les rôles arrivent quand le bot est en ligne.</Empty>
+              ) : (
+                <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                  {roles.map((role) => (
+                    <li key={role.id}>
+                      <label className="flex h-12 cursor-pointer items-center gap-3 border border-line bg-ground/40 px-3.5 transition-[background-color,border-color] duration-150 hover:bg-line/50 has-[:checked]:border-ink">
+                        <input
+                          type="checkbox"
+                          name="recruitRoleIds"
+                          value={role.id}
+                          defaultChecked={recruitRoles.includes(role.id)}
+                          className="size-[1.125rem] shrink-0 cursor-pointer accent-ink"
+                        />
+                        <span className="min-w-0 truncate text-[0.95rem]">@{role.name}</span>
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Section>
+            {GREETING_GROUPS.map(({ title, keys: [channel, titleKey, body] }) => (
+              <Section key={title} title={title}>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label={SETTINGS[channel].label}>
+                    <input
+                      name={channel}
+                      defaultValue={values[channel]}
+                      inputMode="numeric"
+                      placeholder="Vide : pas de message"
+                      className={inputClass}
+                    />
+                  </Field>
+                  <Field label={SETTINGS[titleKey].label}>
+                    <input
+                      name={titleKey}
+                      defaultValue={values[titleKey]}
+                      maxLength={200}
+                      className={inputClass}
+                    />
+                  </Field>
+                  <Field label={SETTINGS[body].label} className="sm:col-span-2">
+                    <textarea
+                      name={body}
+                      defaultValue={values[body]}
+                      maxLength={1500}
+                      rows={3}
+                      className={textareaClass}
+                    />
+                  </Field>
+                </div>
+              </Section>
+            ))}
+            <Help>{GREETING_PLACEHOLDERS.map((p) => `{${p.key}} : ${p.help}`).join(' · ')}</Help>
+          </ActionForm>
+          <Section title="Message du bouton">
+            <Help>
+              {panelPending
+                ? 'Demandé : le bot le poste dans la minute.'
+                : 'Poste le message avec le bouton « Candidater » dans le salon du bouton. À refaire après un changement du texte.'}
+            </Help>
+            <ActionForm
+              action={publishRecruitPanel}
+              submit="Publier le bouton"
+              success="Demandé au bot."
+              reset={false}
+              variant="ghost"
+            >
+              {null}
+            </ActionForm>
+          </Section>
+        </>
       )}
 
       {view === 'remuneration' && (

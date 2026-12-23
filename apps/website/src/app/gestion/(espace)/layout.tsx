@@ -50,6 +50,8 @@ export default async function ManagementLayout({ children }: { children: ReactNo
   // Membres et comptes ne font qu'un (ADR 0016) : un seul onglet.
   if (can(account, 'members.view') || can(account, 'accounts.manage'))
     links.push({ href: '/gestion/membres', label: 'Membres', icon: 'users' });
+  if (can(account, 'recruitment.view'))
+    links.push({ href: '/gestion/recrutement', label: 'Recrutement', icon: 'userPlus' });
   if (can(account, 'permissions.manage'))
     links.push({ href: '/gestion/conseil', label: 'Conseil', icon: 'shield' });
   if (can(account, 'photos.manage'))

@@ -16,7 +16,9 @@ import {
   sendToPersonalChannel,
 } from './integrations/discord-client.js';
 import { registerChannelEvents } from './events/channels.js';
+import { registerGreetingEvents } from './events/greetings.js';
 import { registerMemberEvents } from './events/members.js';
+import { registerRecruitmentEvents } from './events/recruitment.js';
 import { registerRegistreEvents } from './events/registre.js';
 import { registerRoleEvents } from './events/roles.js';
 import { createBotApiClient } from './services/api.js';
@@ -94,6 +96,20 @@ try {
     registerMemberEvents(client, guildId, memberSync);
     registerChannelEvents(client, guildId, channelSync);
     registerRegistreEvents(client, guildId, queue);
+    // Tickets de recrutement et messages d'arrivée et de départ (ADR 0035).
+    registerRecruitmentEvents(
+      client,
+      guildId,
+      api,
+      warn('RECRUITMENT_FAILED', 'A recruitment ticket action failed.'),
+    );
+    registerGreetingEvents(
+      client,
+      guildId,
+      api,
+      (channelId, message) => sendToGuildChannel(client, guildId, channelId, message),
+      warn('GREETING_FAILED', 'A welcome or goodbye message could not be posted.'),
+    );
     // Messages écrits par le site (agenda, bilan, avertissements) : demandés chaque minute, postés ici.
     const notices = createNoticePoller({
       api,

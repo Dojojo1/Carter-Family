@@ -174,6 +174,8 @@ export const botNoticeSchema = z.object({
     description: z.string().max(4000),
     color: z.number().int().min(0).max(0xffffff),
   }),
+  /** Bouton sous le message : seul celui qui ouvre un ticket de recrutement existe (ADR 0035). */
+  button: z.object({ id: z.literal('recruit:open'), label: z.string().min(1).max(80) }).optional(),
 });
 export type BotNotice = z.infer<typeof botNoticeSchema>;
 
@@ -197,3 +199,142 @@ export const botPostedNoticesResponseSchema = z.object({
   recorded: z.number().int().min(0),
 });
 export type BotPostedNoticesResponse = z.infer<typeof botPostedNoticesResponseSchema>;
+
+// ───────── Recrutement et messages d'accueil (ADR 0035) ─────────
+
+/** Encadré Discord avec des champs (récapitulatif d'une candidature). */
+const embedSchema = z.object({
+  title: z.string().min(1).max(256),
+  description: z.string().max(4000),
+  color: z.number().int().min(0).max(0xffffff),
+  fields: z
+    .array(z.object({ name: z.string().min(1).max(256), value: z.string().min(1).max(1024) }))
+    .max(25)
+    .default([]),
+});
+export type BotEmbed = z.infer<typeof embedSchema>;
+
+/** Une question d'une fenêtre Discord (limites de Discord : libellé 45, réponse 4000). */
+export const recruitmentQuestionSchema = z.object({
+  id: z.string().regex(/^[a-z][a-zA-Z0-9]{0,39}$/),
+  label: z.string().min(1).max(45),
+  style: z.enum(['short', 'paragraph']),
+  placeholder: z.string().max(100).optional(),
+  required: z.boolean(),
+  maxLength: z.number().int().min(1).max(4000),
+});
+export type RecruitmentQuestion = z.infer<typeof recruitmentQuestionSchema>;
+
+/** Le formulaire : jusqu'à 5 fenêtres de 5 questions au plus (limite de Discord). */
+export const recruitmentFormSchema = z.object({
+  steps: z
+    .array(
+      z.object({
+        title: z.string().min(1).max(45),
+        questions: z.array(recruitmentQuestionSchema).min(1).max(5),
+      }),
+    )
+    .min(1)
+    .max(5),
+});
+export type RecruitmentForm = z.infer<typeof recruitmentFormSchema>;
+
+/** Réponses d'une fenêtre, envoyées dès qu'elle est validée. */
+export const recruitmentStepRequestSchema = z.object({
+  userId: discordSnowflakeSchema,
+  userName: z.string().min(1).max(100),
+  step: z.number().int().min(0).max(4),
+  answers: z.record(z.string().max(40), z.string().max(4000)),
+});
+export type RecruitmentStepRequest = z.infer<typeof recruitmentStepRequestSchema>;
+
+export const recruitmentStepResponseSchema = z.discriminatedUnion('status', [
+  /** Fenêtre suivante à ouvrir. */
+  z.object({ status: z.literal('next'), step: z.number().int().min(0).max(4) }),
+  /** Réponse refusée (âge…) : la même fenêtre est à refaire. */
+  z.object({ status: z.literal('invalid'), message: z.string().min(1).max(300) }),
+  /** La personne a déjà un ticket ouvert. */
+  z.object({ status: z.literal('already-open'), channelId: discordSnowflakeSchema }),
+  /** Recrutement pas réglé sur le site (catégorie des tickets). */
+  z.object({ status: z.literal('disabled'), message: z.string().min(1).max(300) }),
+  /** Formulaire complet : le bot crée le salon et y poste le récapitulatif. */
+  z.object({
+    status: z.literal('complete'),
+    applicationId: z.string().min(1).max(64),
+    channelName: z.string().regex(/^[a-z0-9-]{1,100}$/),
+    categoryId: discordSnowflakeSchema,
+    roleIds: z.array(discordSnowflakeSchema).max(25),
+    content: z.string().min(1).max(2000),
+    embed: embedSchema,
+  }),
+]);
+export type RecruitmentStepResponse = z.infer<typeof recruitmentStepResponseSchema>;
+
+export const recruitmentOpenedRequestSchema = z.object({
+  applicationId: z.string().min(1).max(64),
+  channelId: discordSnowflakeSchema,
+});
+export const recruitmentOpenedResponseSchema = z.object({ recorded: z.boolean() });
+export type RecruitmentOpenedResponse = z.infer<typeof recruitmentOpenedResponseSchema>;
+
+/** Qui clique dans un ticket : le site décide s'il en a le droit d'après ses rôles. */
+const ticketActorSchema = z.object({
+  channelId: discordSnowflakeSchema,
+  userId: discordSnowflakeSchema,
+  userName: z.string().min(1).max(100),
+  roleIds: z.array(discordSnowflakeSchema).max(250),
+});
+export type TicketActor = z.infer<typeof ticketActorSchema>;
+
+export const recruitmentDecideRequestSchema = ticketActorSchema.extend({
+  decision: z.enum(['ACCEPTED', 'REFUSED']),
+});
+export type RecruitmentDecideRequest = z.infer<typeof recruitmentDecideRequestSchema>;
+
+/** Réponse à un clic dans un ticket : `message` est posté dans le salon, sinon montré à lui seul. */
+export const ticketActionResponseSchema = z.discriminatedUnion('status', [
+  z.object({ status: z.literal('ok'), message: z.string().min(1).max(2000) }),
+  z.object({ status: z.literal('denied'), message: z.string().min(1).max(300) }),
+  z.object({ status: z.literal('unknown') }),
+]);
+export type TicketActionResponse = z.infer<typeof ticketActionResponseSchema>;
+
+/** Photo jointe dans un ticket (carte d'identité), en base64 : 8 Mo au plus. */
+export const ticketPhotoSchema = z.object({
+  mime: z.enum(['image/png', 'image/jpeg', 'image/webp']),
+  data: z.string().min(1).max(11_200_000),
+});
+export type TicketPhoto = z.infer<typeof ticketPhotoSchema>;
+
+export const recruitmentCloseRequestSchema = ticketActorSchema.extend({
+  transcript: z
+    .array(
+      z.object({
+        author: z.string().min(1).max(100),
+        at: z.iso.datetime(),
+        content: z.string().max(4000),
+      }),
+    )
+    .max(500),
+  photos: z.array(ticketPhotoSchema).max(3),
+});
+export type RecruitmentCloseRequest = z.infer<typeof recruitmentCloseRequestSchema>;
+
+/** Arrivée ou départ d'un membre : le site écrit le message et choisit le salon. */
+export const greetingRequestSchema = z.object({
+  kind: z.enum(['join', 'leave']),
+  userId: discordSnowflakeSchema,
+  userName: z.string().min(1).max(100),
+});
+export type GreetingRequest = z.infer<typeof greetingRequestSchema>;
+
+export const greetingResponseSchema = z.object({
+  message: z
+    .object({
+      channelId: discordSnowflakeSchema,
+      mentionUserId: discordSnowflakeSchema.optional(),
+      embed: embedSchema,
+    })
+    .nullable(),
+});
+export type GreetingResponse = z.infer<typeof greetingResponseSchema>;

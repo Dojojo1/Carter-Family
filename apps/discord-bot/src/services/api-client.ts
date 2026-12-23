@@ -8,7 +8,16 @@ import type {
   DiscordMembersSyncResponse,
   DiscordRole,
   DiscordRolesSyncResponse,
+  GreetingRequest,
+  GreetingResponse,
+  RecruitmentCloseRequest,
+  RecruitmentDecideRequest,
+  RecruitmentForm,
+  RecruitmentOpenedResponse,
+  RecruitmentStepRequest,
+  RecruitmentStepResponse,
   RegistreMovement,
+  TicketActionResponse,
   RegistreMovementResponse,
 } from '@carter-family/contracts';
 import {
@@ -18,7 +27,12 @@ import {
   discordChannelsSyncResponseSchema,
   discordMembersSyncResponseSchema,
   discordRolesSyncResponseSchema,
+  greetingResponseSchema,
+  recruitmentFormSchema,
+  recruitmentOpenedResponseSchema,
+  recruitmentStepResponseSchema,
   registreMovementResponseSchema,
+  ticketActionResponseSchema,
 } from '@carter-family/contracts';
 import type { z } from 'zod';
 
@@ -86,7 +100,35 @@ export interface ApiClient {
     posted: BotPostedNoticesRequest['posted'],
     signal?: AbortSignal,
   ): Promise<BotPostedNoticesResponse>;
+  /** Questions du formulaire de recrutement (ADR 0035). */
+  getRecruitmentForm(signal?: AbortSignal): Promise<RecruitmentForm>;
+  /** Une fenêtre du formulaire validée : fenêtre suivante, refus, ou ticket à ouvrir. */
+  postRecruitmentStep(
+    step: RecruitmentStepRequest,
+    signal?: AbortSignal,
+  ): Promise<RecruitmentStepResponse>;
+  /** Salon du ticket créé ; faux s'il est en trop (la personne en a déjà un). */
+  reportRecruitmentOpened(
+    applicationId: string,
+    channelId: string,
+    signal?: AbortSignal,
+  ): Promise<RecruitmentOpenedResponse>;
+  /** « Accepter » ou « Refuser » dans un ticket ; le site vérifie les rôles. */
+  decideRecruitment(
+    request: RecruitmentDecideRequest,
+    signal?: AbortSignal,
+  ): Promise<TicketActionResponse>;
+  /** « Fermer » : messages et photos du ticket, archivés par le site (délai plus long). */
+  closeRecruitment(
+    request: RecruitmentCloseRequest,
+    signal?: AbortSignal,
+  ): Promise<TicketActionResponse>;
+  /** Message d'arrivée ou de départ à poster, s'il y en a un. */
+  getGreeting(request: GreetingRequest, signal?: AbortSignal): Promise<GreetingResponse>;
 }
+
+/** L'envoi des photos d'un ticket fermé peut peser des dizaines de Mo. */
+const CLOSE_TIMEOUT_MS = 30_000;
 
 /** Transport technique : aucune politique de retry implicite. */
 export function createApiClient(options: ApiClientOptions): ApiClient {
@@ -115,6 +157,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     path: string,
     body: unknown,
     signal: AbortSignal | undefined,
+    requestTimeoutMs = timeoutMs,
   ): Promise<T> {
     if (signal?.aborted) throw new ApiClientError('REQUEST_ABORTED');
     if (!options.serviceCredential) throw new ApiClientError('MISSING_CREDENTIAL');
@@ -123,7 +166,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       'content-type': 'application/json',
       authorization: `Bearer ${options.serviceCredential}`,
     };
-    const timeout = AbortSignal.timeout(timeoutMs);
+    const timeout = AbortSignal.timeout(requestTimeoutMs);
     const combinedSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
     try {
       const response = await fetchRequest(new URL(path, baseUrl), {
@@ -165,5 +208,30 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       send(botNoticesResponseSchema, 'POST', '/api/bot/notices', {}, signal),
     reportPostedNotices: (posted, signal) =>
       send(botPostedNoticesResponseSchema, 'POST', '/api/bot/notices/posted', { posted }, signal),
+    getRecruitmentForm: (signal) =>
+      send(recruitmentFormSchema, 'POST', '/api/bot/recruitment/form', {}, signal),
+    postRecruitmentStep: (step, signal) =>
+      send(recruitmentStepResponseSchema, 'POST', '/api/bot/recruitment/step', step, signal),
+    reportRecruitmentOpened: (applicationId, channelId, signal) =>
+      send(
+        recruitmentOpenedResponseSchema,
+        'POST',
+        '/api/bot/recruitment/opened',
+        { applicationId, channelId },
+        signal,
+      ),
+    decideRecruitment: (request, signal) =>
+      send(ticketActionResponseSchema, 'POST', '/api/bot/recruitment/decide', request, signal),
+    closeRecruitment: (request, signal) =>
+      send(
+        ticketActionResponseSchema,
+        'POST',
+        '/api/bot/recruitment/close',
+        request,
+        signal,
+        CLOSE_TIMEOUT_MS,
+      ),
+    getGreeting: (request, signal) =>
+      send(greetingResponseSchema, 'POST', '/api/bot/greetings', request, signal),
   };
 }

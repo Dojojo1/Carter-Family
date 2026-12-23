@@ -7,7 +7,8 @@ import { runBackup } from '@/server/backup-run';
 import { readBackupConfig } from '@/server/backup-github';
 import { field } from '@/server/form-data';
 import { requireAccount, requireDatabase } from '@/server/session';
-import { SETTINGS, type SettingKey } from '@/server/settings';
+import { requestRecruitPanel } from '@/server/recruitment';
+import { readSettings, SETTINGS, type SettingKey } from '@/server/settings';
 
 export async function saveSettings(_state: FormState, formData: FormData): Promise<FormState> {
   await requireAccount('settings.manage');
@@ -18,6 +19,14 @@ export async function saveSettings(_state: FormState, formData: FormData): Promi
   ][]) {
     // Chaque onglet a son formulaire : un réglage absent de celui-ci n'est pas touché.
     if (!formData.has(key)) continue;
+    if (setting.kind === 'roles') {
+      // cases à cocher, plus un champ caché vide pour qu'aucune case cochée se remarque
+      const roles = [...new Set(formData.getAll(key).map(String).filter(Boolean))];
+      if (roles.length > 25 || roles.some((r) => !discordSnowflakeSchema.safeParse(r).success))
+        return { error: `${setting.label} : liste de rôles invalide.` };
+      values.push([key, roles.join(',')]);
+      continue;
+    }
     const value = field(formData, key).replace(/\r\n/g, '\n').trim();
     if (setting.kind === 'snowflake' && value && !discordSnowflakeSchema.safeParse(value).success)
       return { error: `${setting.label} : identifiant Discord invalide (17 à 20 chiffres).` };
@@ -50,4 +59,16 @@ export async function backupNow(): Promise<FormState> {
   const error = await runBackup(requireDatabase(), config);
   changed('/gestion/reglages');
   return error ? { error: `Échec : ${error}.` } : { ok: true };
+}
+
+/** « Publier le bouton » : le bot poste le message de recrutement à son prochain passage (ADR 0035). */
+export async function publishRecruitPanel(): Promise<FormState> {
+  await requireAccount('settings.manage');
+  const prisma = requireDatabase();
+  const settings = await readSettings(prisma);
+  if (!settings.recruitPanelChannelId)
+    return { error: 'Règle d’abord le salon du bouton, puis enregistre.' };
+  await requestRecruitPanel(prisma);
+  changed('/gestion/reglages');
+  return { ok: true };
 }

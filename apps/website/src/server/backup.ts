@@ -38,6 +38,8 @@ export const BACKUP_TABLES = [
   'drugContract',
   'sitePhoto',
   'portrait',
+  'application',
+  'applicationPhoto',
 ] as const;
 
 type BackupTable = (typeof BACKUP_TABLES)[number];
@@ -155,7 +157,14 @@ export async function restoreSnapshot(
             await table(tx as Database, name).create({
               data: { ...row, data: await readImage(String(row.id)) },
             });
-        } else if (rows.length) await table(tx as Database, name).createMany({ data: rows });
+        } else if (rows.length)
+          await table(tx as Database, name).createMany({
+            // un champ JSON vide se réécrit avec la valeur « nulle » de la base (ADR 0035)
+            data:
+              name === 'application'
+                ? rows.map((row) => ({ ...row, transcript: row.transcript ?? Schema.DbNull }))
+                : rows,
+          });
       }
     },
     { timeout: 10 * 60_000 },

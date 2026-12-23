@@ -100,16 +100,17 @@ model Member {
 
 /// Image stockée en base (photo de profil…), servie par /api/images/[id].
 model Image {
-  id        String     @id @default(cuid())
-  mime      String
-  data      Bytes
-  member    Member?
-  warehouse Warehouse?
-  contract  Contract?
-  sitePhoto SitePhoto? @relation("SitePhotoFull")
-  siteThumb SitePhoto? @relation("SitePhotoThumb")
-  portrait  Portrait?
-  createdAt DateTime   @default(now())
+  id               String            @id @default(cuid())
+  mime             String
+  data             Bytes
+  member           Member?
+  warehouse        Warehouse?
+  contract         Contract?
+  sitePhoto        SitePhoto?        @relation("SitePhotoFull")
+  siteThumb        SitePhoto?        @relation("SitePhotoThumb")
+  portrait         Portrait?
+  applicationPhoto ApplicationPhoto?
+  createdAt        DateTime          @default(now())
 }
 
 enum ItemCategory {
@@ -491,4 +492,58 @@ model Portrait {
   imageId  String @unique
   image    Image  @relation(fields: [imageId], references: [id], onDelete: Cascade)
   position Int    @default(0)
+}
+
+/// Candidature de recrutement venue du formulaire Discord (ADR 0035).
+enum ApplicationStatus {
+  /// Formulaire en cours de remplissage.
+  DRAFT
+  /// Ticket ouvert sur Discord.
+  OPEN
+  /// Ticket fermé : archivé.
+  CLOSED
+}
+
+enum ApplicationDecision {
+  ACCEPTED
+  REFUSED
+}
+
+model Application {
+  id            String               @id @default(cuid())
+  /// Compte Discord du candidat : retrouve ses candidatures précédentes.
+  discordUserId String
+  discordName   String
+  status        ApplicationStatus    @default(DRAFT)
+  /// Réponses du formulaire (identifiant de question → réponse).
+  answers       Json                 @default("{}")
+  /// Prochaine fenêtre du formulaire à remplir.
+  step          Int                  @default(0)
+  /// Salon du ticket, tant qu'il est ouvert.
+  channelId     String?              @unique
+  decision      ApplicationDecision?
+  decidedByName String?
+  decidedAt     DateTime?
+  /// Messages du salon, gardés à la fermeture.
+  transcript    Json?
+  closedByName  String?
+  photos        ApplicationPhoto[]
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  openedAt      DateTime?
+  closedAt      DateTime?
+
+  @@index([discordUserId])
+  @@index([status])
+}
+
+/// Photo postée dans un ticket (carte d'identité) : visible avec le droit recruitment.view.
+model ApplicationPhoto {
+  id            String      @id @default(cuid())
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  imageId       String      @unique
+  image         Image       @relation(fields: [imageId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId])
 }

@@ -1,5 +1,6 @@
 import type { Database } from '@carter-family/database';
 import { AGENDA_BODY_MAX, AGENDA_MESSAGE_DEFAULTS, AGENDA_TITLE_MAX } from '@/utils/agenda-message';
+import { RECRUITMENT_DEFAULTS } from '@/utils/recruitment-message';
 import { WARNING_DEFAULTS } from '@/utils/warning-message';
 import { REPORT_DEFAULTS } from '@/utils/weekly-report';
 
@@ -89,6 +90,52 @@ export const SETTINGS = {
   payTransaction: { label: 'Transac (vente)', default: '0', kind: 'percent' },
   payHeist: { label: 'Braquage', default: '0', kind: 'percent' },
   payAction: { label: 'Action', default: '0', kind: 'percent' },
+  // Recrutement et messages d'arrivée et de départ (ADR 0035).
+  recruitPanelChannelId: {
+    label: 'Salon du bouton de recrutement',
+    default: '',
+    kind: 'snowflake',
+  },
+  recruitCategoryId: { label: 'Catégorie des tickets', default: '', kind: 'snowflake' },
+  recruitRoleIds: { label: 'Rôles qui voient les tickets', default: '', kind: 'roles' },
+  recruitPanelTitle: {
+    label: 'Titre du message du bouton',
+    default: RECRUITMENT_DEFAULTS.recruitPanelTitle,
+    kind: 'text',
+    max: AGENDA_TITLE_MAX,
+  },
+  recruitPanelBody: {
+    label: 'Texte du message du bouton',
+    default: RECRUITMENT_DEFAULTS.recruitPanelBody,
+    kind: 'text',
+    max: AGENDA_BODY_MAX,
+  },
+  welcomeChannelId: { label: 'Salon des arrivées', default: '', kind: 'snowflake' },
+  welcomeTitle: {
+    label: 'Titre du message d’arrivée',
+    default: RECRUITMENT_DEFAULTS.welcomeTitle,
+    kind: 'text',
+    max: AGENDA_TITLE_MAX,
+  },
+  welcomeBody: {
+    label: 'Texte du message d’arrivée',
+    default: RECRUITMENT_DEFAULTS.welcomeBody,
+    kind: 'text',
+    max: AGENDA_BODY_MAX,
+  },
+  goodbyeChannelId: { label: 'Salon des départs', default: '', kind: 'snowflake' },
+  goodbyeTitle: {
+    label: 'Titre du message de départ',
+    default: RECRUITMENT_DEFAULTS.goodbyeTitle,
+    kind: 'text',
+    max: AGENDA_TITLE_MAX,
+  },
+  goodbyeBody: {
+    label: 'Texte du message de départ',
+    default: RECRUITMENT_DEFAULTS.goodbyeBody,
+    kind: 'text',
+    max: AGENDA_BODY_MAX,
+  },
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS;
@@ -100,4 +147,9 @@ export async function readSettings(prisma: Database): Promise<Record<SettingKey,
   ) as Record<SettingKey, string>;
   for (const row of stored) if (row.key in SETTINGS) values[row.key as SettingKey] = row.value;
   return values;
+}
+
+/** Rôles cochés d'un réglage de type « roles » (identifiants séparés par des virgules). */
+export function roleList(value: string): string[] {
+  return value.split(',').filter(Boolean);
 }
