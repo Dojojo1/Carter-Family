@@ -2,7 +2,7 @@ import type { DiscordChannel, RegistreMovement } from '@carter-family/contracts'
 import type { Database, Prisma, Transaction } from '@carter-family/database';
 
 export type { Item, Warehouse } from '@carter-family/database';
-import { isUniqueViolation, type ItemCategory } from './database-helpers';
+import { isUniqueViolation } from './database-helpers';
 import { duplicateItemGroups, guessItemCategory, sameItemName } from './item-category';
 import { plainName } from '../utils/plain-text';
 import {
@@ -43,13 +43,9 @@ async function findMemberByName(prisma: Database, name: string) {
 /**
  * Objet du registre retrouvé par son nom, casse puis accents ignorés (« Heroine » retrouve
  * « Héroïne ») ; s'il est inconnu, il est créé dans la catégorie devinée d'après son nom, sinon
- * celle du coffre où il apparaît, sinon « Divers » (ADR 0014).
+ * dans « Divers » (ADR 0014).
  */
-export async function findOrCreateItem(
-  prisma: Database,
-  name: string,
-  category: ItemCategory | null,
-) {
+export async function findOrCreateItem(prisma: Database, name: string) {
   const exact = await prisma.item.findFirst({
     where: { name: { equals: name, mode: 'insensitive' } },
     select: { id: true },
@@ -62,7 +58,8 @@ export async function findOrCreateItem(
   try {
     return (
       await prisma.item.create({
-        data: { name, category: guessItemCategory(name, all) ?? category ?? 'MISC' },
+        // rien de sûr : Divers, plutôt que la catégorie du coffre (on y range de tout)
+        data: { name, category: guessItemCategory(name, all) ?? 'MISC' },
         select: { id: true },
       })
     ).id;
@@ -185,7 +182,7 @@ export async function recordRegistreMovement(
   if (known) return 'duplicate';
   const { name, serial } = splitSerial(movement.itemName);
   const [itemId, memberId] = await Promise.all([
-    findOrCreateItem(prisma, name, warehouse.category),
+    findOrCreateItem(prisma, name),
     findMemberByName(prisma, movement.actorName),
   ]);
   const at = new Date(movement.at);

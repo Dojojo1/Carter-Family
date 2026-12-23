@@ -293,8 +293,8 @@ const NEW_ROWS = 5;
 
 /**
  * Recomptage de tout un coffre : chaque quantité saisie remplace le stock calculé (l'écart devient
- * une correction). Une case vide ne change rien. Un nom inconnu ajoute l'objet au catalogue, dans la
- * catégorie du coffre.
+ * une correction). Une case vide ne change rien. Un nom inconnu ajoute l'objet au catalogue (catégorie
+ * devinée d'après son nom, sinon Divers).
  */
 export async function recountWarehouse(_state: FormState, formData: FormData): Promise<FormState> {
   const account = await requireAccount('stock.manage');
@@ -328,8 +328,7 @@ export async function recountWarehouse(_state: FormState, formData: FormData): P
       return { error: `Quantité manquante pour « ${name.data} ».` };
     fresh.push({ name: name.data, count: real.data });
   }
-  for (const { name, count } of fresh)
-    counts.set(await findOrCreateItem(prisma, name, warehouse.category), count);
+  for (const { name, count } of fresh) counts.set(await findOrCreateItem(prisma, name), count);
   if (counts.size === 0) return { error: 'Aucune quantité saisie.' };
 
   const stock = await readStock(prisma, { id: warehouse.id });

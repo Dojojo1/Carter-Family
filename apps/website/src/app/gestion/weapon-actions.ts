@@ -108,7 +108,7 @@ export async function setWeaponModel(_state: FormState, formData: FormData): Pro
   const known =
     weaponItems.some((i) => i.name === name) || WEAPON_MODELS.some((m) => m.name === name);
   if (!known) return { error: 'Modèle inconnu.' };
-  const itemId = await findOrCreateItem(prisma, name, null);
+  const itemId = await findOrCreateItem(prisma, name);
   const { count } = await prisma.weapon.updateMany({
     where: { AND: [{ id }, visibleWeapons(account)] },
     data: { itemId },

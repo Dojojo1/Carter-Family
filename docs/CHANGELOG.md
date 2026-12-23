@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-12-23 — Nouveaux objets : plus de catégorie prise au coffre
+
+- Un objet inconnu lu dans un registre allait dans la catégorie de son coffre quand son nom ne
+  disait rien : un extincteur ou une épée sortis d'un coffre « Drogue » finissaient en Drogue. Il va
+  maintenant dans « Divers » (le nom reste deviné comme avant : cocaïne, munition, pistolet…)
+  ([ADR 0014](decisions/0014-warehouses-from-discord.md)).
+
 ## 2026-12-23 — Impulsions lumineuses plus fluides
 
 - La cadence de l'écran est remesurée en continu (la seule mesure, faite pendant le chargement,

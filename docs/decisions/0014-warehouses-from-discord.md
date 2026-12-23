@@ -19,9 +19,9 @@ dans « Divers ».
 - Un salon renommé renomme son coffre, sauf si le nom a été changé sur le site
   (`Warehouse.nameFromDiscord`). Un salon supprimé ne supprime rien : l'historique reste.
 - Un objet jamais vu prend la catégorie devinée d'après son nom : celle des objets déjà rangés qui
-  commencent par le même mot, sinon un mot-clé connu (cocaïne, munition, pistolet…) ; à défaut, celle
-  du coffre où il apparaît pour la première fois ; sinon « Divers ». Le nom passe avant le coffre : une
-  munition posée dans un coffre d'armes reste une munition. Le choix fait ensuite dans le Catalogue
+  commencent par le même mot, sinon un mot-clé connu (cocaïne, munition, pistolet…) ; sinon « Divers ».
+  La catégorie du coffre n'est plus utilisée (2026-12-23) : on range de tout dans un coffre « Drogue »,
+  et un extincteur ou une épée y finissaient en drogue. Le choix fait ensuite dans le Catalogue
   n'est jamais écrasé ; « Ranger automatiquement » applique la même devinette aux objets de Divers
   (2026-12-22).
 - Un nom de registre retrouve un objet ou un membre existant sans tenir compte des majuscules ni des
