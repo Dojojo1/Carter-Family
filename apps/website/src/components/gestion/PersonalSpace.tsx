@@ -10,7 +10,7 @@ import type { CurrentAccount } from '@/server/session';
 import { requireDatabase } from '@/server/session';
 import { formatDateTime, formatDay, previousWeek, weekRange } from '@/server/week';
 import { ActionForm } from './ActionForm';
-import { Badge, Empty, Field, Stat, StatGrid } from './bits';
+import { Badge, Empty, Field, Stat, StatRow } from './bits';
 import { PageTitle } from './PageClock';
 import { PageHero } from './PageHero';
 import { Section } from './Panel';
@@ -140,39 +140,44 @@ export async function PersonalSpace({
         )}
       </Section>
 
-      <StatGrid>
-        {QUOTAS.map((q) => {
-          const target = member.grade?.[q.field] ?? 0;
-          return (
-            <Stat
-              key={q.key}
-              label={q.label}
-              value={target ? `${count(score[q.key])} / ${count(target)}` : count(score[q.key])}
-              tone={target ? (score[q.key] >= target ? 'good' : 'bad') : undefined}
-              note={target ? 'Quota de la semaine' : 'Pas de quota'}
-            />
-          );
-        })}
-      </StatGrid>
-      {missed.length === 0 &&
-        member.grade &&
-        QUOTAS.some((q) => (member.grade?.[q.field] ?? 0) > 0) && (
-          <p className="text-sm text-ok">Quotas de la semaine atteints.</p>
-        )}
-      <p className="-mt-2 text-sm text-mute">
-        Gains de la semaine : {dollars(score.gains)} · braquages : {score.heists}
-      </p>
-      <p className="-mt-2 text-sm text-mute">
-        Rémunération de la semaine :{' '}
-        <PayState due={payNow.get(member.id) ?? 0} paid={paidFor(week)} /> · semaine passée :{' '}
-        <PayState due={payLast.get(member.id) ?? 0} paid={paidFor(lastWeek)} />
-      </p>
-
       <WeekActions
         memberId={member.id}
         accountId={member.account?.id ?? null}
         viewer={viewer}
         own={own}
+        summary={
+          <>
+            <StatRow className="mb-2">
+              {QUOTAS.map((q) => {
+                const target = member.grade?.[q.field] ?? 0;
+                return (
+                  <Stat
+                    key={q.key}
+                    label={q.label}
+                    value={
+                      target ? `${count(score[q.key])} / ${count(target)}` : count(score[q.key])
+                    }
+                    tone={target ? (score[q.key] >= target ? 'good' : 'bad') : undefined}
+                    note={target ? 'Quota de la semaine' : 'Pas de quota'}
+                  />
+                );
+              })}
+            </StatRow>
+            {missed.length === 0 &&
+              member.grade &&
+              QUOTAS.some((q) => (member.grade?.[q.field] ?? 0) > 0) && (
+                <p className="text-sm text-ok">Quotas de la semaine atteints.</p>
+              )}
+            <p className="text-sm text-mute">
+              Gains de la semaine : {dollars(score.gains)} · braquages : {score.heists}
+            </p>
+            <p className="text-sm text-mute">
+              Rémunération de la semaine :{' '}
+              <PayState due={payNow.get(member.id) ?? 0} paid={paidFor(week)} /> · semaine passée :{' '}
+              <PayState due={payLast.get(member.id) ?? 0} paid={paidFor(lastWeek)} />
+            </p>
+          </>
+        }
       />
 
       <Section

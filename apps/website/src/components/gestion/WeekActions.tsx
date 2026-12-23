@@ -4,12 +4,14 @@ import { can } from '@/server/permissions';
 import type { CurrentAccount } from '@/server/session';
 import { requireDatabase } from '@/server/session';
 import { formatDateTime, weekRange } from '@/server/week';
+import type { ReactNode } from 'react';
 import { Empty } from './bits';
 import { Section } from './Panel';
 import { Removable, RemoveButton } from './Removable';
 
 /**
- * Les actions de la semaine d'un membre : celles où il est compté, et celles notées sans
+ * « Ma semaine » : en haut le résumé (compteurs, gains, rémunération), dessous les actions de la
+ * semaine d'un membre : celles où il est compté, et celles notées sans
  * participant par son compte. Une erreur s'y supprime (son auteur, ou un grade qui écrit en
  * comptabilité).
  */
@@ -18,11 +20,14 @@ export async function WeekActions({
   accountId,
   viewer,
   own,
+  summary,
 }: {
   memberId: string;
   accountId: string | null;
   viewer: CurrentAccount;
   own: boolean;
+  /** Compteurs, gains et rémunération, en tête du cadre. */
+  summary?: ReactNode;
 }) {
   const week = weekRange();
   const actions = await requireDatabase().activity.findMany({
@@ -43,12 +48,16 @@ export async function WeekActions({
   const canModerate = can(viewer, 'accounting.manage');
 
   return (
-    <Section
-      title={own ? 'Mes actions de la semaine' : 'Ses actions de la semaine'}
-      action={<span className="tabular-nums">{actions.length}</span>}
-    >
+    <Section title={own ? 'Ma semaine' : 'Sa semaine'}>
+      {summary && <div className="mb-6 flex flex-col gap-2">{summary}</div>}
+      <h3 className="flex items-baseline justify-between border-b border-line pb-2 font-didone text-[1.3rem]">
+        {own ? 'Mes actions' : 'Ses actions'}
+        <span className="font-gestion text-xs tabular-nums text-mute">{actions.length}</span>
+      </h3>
       {actions.length === 0 ? (
-        <Empty>Rien de noté cette semaine.</Empty>
+        <div className="pt-3">
+          <Empty>Rien de noté cette semaine.</Empty>
+        </div>
       ) : (
         <ul>
           {actions.map((a) => {

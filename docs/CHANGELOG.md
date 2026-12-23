@@ -1,5 +1,10 @@
 # Historique
 
+## 2026-12-23 — Mon espace : un cadre « Ma semaine »
+
+- Compteurs de la semaine, gains, rémunération et actions de la semaine réunis dans un seul cadre
+  « Ma semaine » (« Sa semaine » sur la fiche d'un membre), au lieu de trois morceaux séparés.
+
 ## 2026-12-23 — Rangement automatique plus logique
 
 - Nouvelle catégorie « Vêtements » (tenue, haut, chaussures, masque, chapeau, montre, lunettes…).
