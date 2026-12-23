@@ -1,5 +1,10 @@
 # Historique
 
+## 2026-12-23 — Texte et couleur du bouton de recrutement
+
+- Réglages > Recrutement : texte du bouton et couleur (bleu, gris, vert ou rouge : les seules
+  couleurs que Discord permet). À republier avec « Publier le bouton » après un changement.
+
 ## 2026-12-23 — Tester les messages d'arrivée et de départ
 
 - Réglages > Recrutement : bouton « Envoyer un test ». Le bot poste dans la minute les deux

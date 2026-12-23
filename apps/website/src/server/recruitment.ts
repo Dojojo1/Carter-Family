@@ -307,6 +307,12 @@ export async function recruitPanelPending(prisma: Database): Promise<boolean> {
   return Boolean((await readOnce(prisma, 'panel')).requested);
 }
 
+/** Couleur Discord du bouton (bleu si la valeur est illisible). */
+function buttonStyle(value: string): 1 | 2 | 3 | 4 {
+  const style = Number(value);
+  return style === 2 || style === 3 || style === 4 ? style : 1;
+}
+
 /** Message avec le bouton de recrutement, remis une seule fois par demande. */
 export async function claimRecruitPanel(
   prisma: Database,
@@ -320,7 +326,11 @@ export async function claimRecruitPanel(
       description: settings.recruitPanelBody,
       color: colorNumber(settings.agendaColor),
     },
-    button: { id: 'recruit:open', label: 'Candidater' },
+    button: {
+      id: 'recruit:open',
+      label: settings.recruitButtonLabel || 'Candidater',
+      style: buttonStyle(settings.recruitButtonStyle),
+    },
   };
 }
 

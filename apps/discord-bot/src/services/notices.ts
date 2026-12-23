@@ -36,7 +36,7 @@ export function formatNotice(notice: BotNotice): OutgoingMessage {
               components: [
                 {
                   type: 2 as const,
-                  style: 1 as const,
+                  style: notice.button.style,
                   custom_id: notice.button.id,
                   label: notice.button.label,
                 },

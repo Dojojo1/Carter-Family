@@ -43,11 +43,12 @@ describe('recruitment buttons and windows', () => {
     expect(formatNotice(notice).components).toBeUndefined();
     const withButton = formatNotice({
       ...notice,
-      button: { id: 'recruit:open', label: 'Candidater' },
+      button: { id: 'recruit:open', label: 'Candidater', style: 3 },
     });
     expect(withButton.components?.[0]?.components[0]).toMatchObject({
       custom_id: 'recruit:open',
       label: 'Candidater',
+      style: 3,
     });
   });
 });

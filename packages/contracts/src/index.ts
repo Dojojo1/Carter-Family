@@ -175,7 +175,14 @@ export const botNoticeSchema = z.object({
     color: z.number().int().min(0).max(0xffffff),
   }),
   /** Bouton sous le message : seul celui qui ouvre un ticket de recrutement existe (ADR 0035). */
-  button: z.object({ id: z.literal('recruit:open'), label: z.string().min(1).max(80) }).optional(),
+  button: z
+    .object({
+      id: z.literal('recruit:open'),
+      label: z.string().min(1).max(80),
+      /** Couleur Discord : 1 bleu, 2 gris, 3 vert, 4 rouge (seules couleurs possibles). */
+      style: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).default(1),
+    })
+    .optional(),
 });
 export type BotNotice = z.infer<typeof botNoticeSchema>;
 

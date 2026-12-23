@@ -22,7 +22,7 @@ import { recruitPanelPending } from '@/server/recruitment';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { readSettings, roleList, SETTINGS, type SettingKey } from '@/server/settings';
 import { AGENDA_MESSAGE_DEFAULTS } from '@/utils/agenda-message';
-import { GREETING_PLACEHOLDERS } from '@/utils/recruitment-message';
+import { BUTTON_STYLES, GREETING_PLACEHOLDERS } from '@/utils/recruitment-message';
 import { WARNING_DEFAULTS } from '@/utils/warning-message';
 import { REPORT_DEFAULTS } from '@/utils/weekly-report';
 
@@ -183,6 +183,21 @@ export default async function SettingsPage({
                     className={inputClass}
                   />
                 </Field>
+                <Field label={SETTINGS.recruitButtonLabel.label}>
+                  <input
+                    name="recruitButtonLabel"
+                    defaultValue={values.recruitButtonLabel}
+                    maxLength={SETTINGS.recruitButtonLabel.max}
+                    className={inputClass}
+                  />
+                </Field>
+                <Field label={SETTINGS.recruitButtonStyle.label}>
+                  <Select
+                    name="recruitButtonStyle"
+                    defaultValue={values.recruitButtonStyle}
+                    options={BUTTON_STYLES}
+                  />
+                </Field>
                 <Field label={SETTINGS.recruitPanelBody.label}>
                   <textarea
                     name="recruitPanelBody"
@@ -270,7 +285,7 @@ export default async function SettingsPage({
             <Help>
               {panelPending
                 ? 'Demandé : le bot le poste dans la minute.'
-                : 'Poste le message avec le bouton « Candidater » dans le salon du bouton. À refaire après un changement du texte.'}
+                : 'Poste le message avec son bouton dans le salon du bouton. À refaire après un changement du texte ou de la couleur : l’ancien message est à supprimer à la main.'}
             </Help>
             <ActionForm
               action={publishRecruitPanel}

@@ -110,6 +110,17 @@ export const SETTINGS = {
     kind: 'text',
     max: AGENDA_BODY_MAX,
   },
+  recruitButtonLabel: {
+    label: 'Texte du bouton',
+    default: RECRUITMENT_DEFAULTS.recruitButtonLabel,
+    kind: 'text',
+    max: 80,
+  },
+  recruitButtonStyle: {
+    label: 'Couleur du bouton',
+    default: RECRUITMENT_DEFAULTS.recruitButtonStyle,
+    kind: 'buttonStyle',
+  },
   welcomeChannelId: { label: 'Salon des arrivées', default: '', kind: 'snowflake' },
   welcomeTitle: {
     label: 'Titre du message d’arrivée',
