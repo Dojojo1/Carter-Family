@@ -68,7 +68,11 @@ export default async function StockPage({
           ...(manage
             ? [
                 { key: 'saisie', label: 'Saisie à la main' },
-                { key: 'catalogue', label: 'Catalogue', count: allItems.length },
+                {
+                  key: 'catalogue',
+                  label: 'Catalogue',
+                  count: items.length,
+                },
                 { key: 'gerer-coffres', label: 'Gérer les coffres' },
               ]
             : []),

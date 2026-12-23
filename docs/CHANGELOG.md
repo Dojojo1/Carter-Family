@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-12-23 — Catalogue sans les armes
+
+- Stock > Catalogue : les catégories d'armes (Pistolets, Fusils automatiques, Armes lourdes, Armes
+  blanches) n'y sont plus, elles ont leur onglet Armes. « À vérifier » et les doublons couvrent
+  toujours tous les objets.
+
 ## 2026-12-23 — Catalogue : vérification automatique des catégories
 
 - Stock > Catalogue : un cadre « À vérifier » liste les objets rangés par le bot dans une catégorie

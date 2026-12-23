@@ -21,19 +21,25 @@ import { cn } from '@/utils/cn';
 import { duplicateItemGroups, itemsToCheck } from '@/server/item-category';
 import { Removable, RemoveButton } from '@/components/gestion/Removable';
 
-/** Tous les objets connus, armes comprises : une catégorie à la fois ; l'ajout se fait en bas. */
+/** Les objets connus hors armes (onglet Armes) : une catégorie à la fois ; l'ajout se fait en bas. */
 export function Catalog({ items, category }: { items: Item[]; category?: string | undefined }) {
   const duplicates = duplicateItemGroups(items);
   const checks = itemsToCheck(items);
   // Une catégorie à la fois : celle demandée, sinon la première qui a des objets.
+  // les armes ont leur onglet (Armes) : pas ici
   const categories = (Object.keys(CATEGORY_LABELS) as ItemCategoryKey[])
+    .filter((key) => !isWeaponCategory(key))
     .map((key) => ({ key, count: items.filter((i) => i.category === key).length }))
     .filter(({ count }) => count > 0);
   const shown = categories.find(({ key }) => key === category)?.key ?? categories[0]?.key;
   return (
     <Section
       title="Catalogue"
-      action={<span className="text-xs tabular-nums text-mute">{items.length}</span>}
+      action={
+        <span className="text-xs tabular-nums text-mute">
+          {categories.reduce((sum, { count }) => sum + count, 0)}
+        </span>
+      }
     >
       <Help>
         Un objet inconnu lu dans un registre est rangé tout seul d’après son nom, sinon dans «
@@ -133,7 +139,6 @@ export function Catalog({ items, category }: { items: Item[]; category?: string 
           </Link>
         ))}
       </nav>
-      {shown && isWeaponCategory(shown) && <Help>Ces armes sont suivies dans Armes.</Help>}
       {shown === 'MISC' && (
         <div className="mb-4">
           <ActionForm
