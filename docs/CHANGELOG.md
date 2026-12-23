@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-12-23 — Impulsions lumineuses plus fluides
+
+- La cadence de l'écran est remesurée en continu (la seule mesure, faite pendant le chargement,
+  pouvait être fausse et donner des à-coups).
+- Écran rapide (plus de 90 Hz) : les impulsions avancent une image d'écran sur deux à 144 Hz, un
+  pas régulier. Écran à 60 Hz : le navigateur les anime seul, comme avant.
+
 ## 2026-12-23 — Catalogue par catégorie
 
 - Stock > Catalogue : un bouton par catégorie (avec son nombre d'objets) en haut, et seule la

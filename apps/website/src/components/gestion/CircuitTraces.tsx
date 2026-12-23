@@ -792,36 +792,50 @@ export function TraceSlot() {
 /** Images par seconde visées pour les impulsions : fluide, sans suivre un écran 144 Hz. */
 const PULSE_FPS = 60;
 
+/** Au-delà de cette cadence d'écran, on bride les impulsions ; en dessous, le navigateur les anime. */
+const FAST_SCREEN_HZ = 90;
+
 /**
  * Les impulsions sont des animations SVG que le navigateur redessine à chaque image de l'écran
- * (jusqu'à 144 par seconde), avec le flou des cadres au-dessus. On les met en pause et on les fait
- * avancer nous-mêmes une image d'écran sur N, N choisi pour approcher PULSE_FPS (une sur deux à
- * 144 Hz, soit 72) : un pas régulier, sans à-coups. Renvoie de quoi arrêter.
+ * (jusqu'à 144 par seconde), avec le flou des cadres au-dessus. Sur un écran rapide, on les met en
+ * pause et on les fait avancer nous-mêmes une image d'écran sur N, N choisi pour approcher
+ * PULSE_FPS (une sur deux à 144 Hz : un pas régulier, là où viser 60 tout rond alternerait 2 et 3). Sur un écran à 60 Hz, le navigateur les anime seul : le faire à sa place n'ajoute que du
+ * travail, et des à-coups dès que la page est occupée. La cadence de l'écran est remesurée en
+ * continu (la première mesure tombe pendant le chargement). Renvoie de quoi arrêter.
  */
 function drivePulses() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
-  // origine de l'horloge de chaque dessin, prise à sa mise en pause
+  // origine de l'horloge de chaque dessin piloté, prise à sa mise en pause
   const origin = new WeakMap<SVGSVGElement, number>();
-  // cadence de l'écran, mesurée sur les premières images
+  const svgs = () => document.querySelectorAll<SVGSVGElement>('svg.g-trace-svg');
   const gaps: number[] = [];
+  // une image d'écran sur `stride` ; 1 : le navigateur anime seul
   let stride = 1;
   let count = 0;
   let previous = 0;
+  const release = () => {
+    // rendu au navigateur : il repart de là où on l'avait mené
+    for (const svg of svgs()) if (origin.has(svg)) svg.unpauseAnimations();
+  };
   let frame = requestAnimationFrame(function step(now) {
     frame = requestAnimationFrame(step);
-    if (gaps.length < 30) {
-      if (previous) gaps.push(now - previous);
-      previous = now;
-      if (gaps.length === 30) {
-        const gap = gaps.sort((x, y) => x - y)[15]!;
-        stride = Math.max(1, Math.round(1000 / gap / PULSE_FPS));
-      }
+    const gap = now - previous;
+    previous = now;
+    // onglet caché ou page bloquée : pas une mesure de l'écran
+    if (gap > 0 && gap < 100) gaps.push(gap);
+    if (gaps.length === 60) {
+      const median = gaps.sort((x, y) => x - y)[30]!;
+      gaps.length = 0;
+      const hz = 1000 / median;
+      const next = hz > FAST_SCREEN_HZ ? Math.max(2, Math.round(hz / PULSE_FPS)) : 1;
+      if (stride > 1 && next === 1) release();
+      stride = next;
     }
-    if (count++ % stride) return;
+    if (stride === 1 || count++ % stride) return;
     const seconds = now / 1000;
-    for (const svg of document.querySelectorAll<SVGSVGElement>('svg.g-trace-svg')) {
+    for (const svg of svgs()) {
       let start = origin.get(svg);
-      if (start === undefined) {
+      if (start === undefined || !svg.animationsPaused()) {
         svg.pauseAnimations();
         start = seconds - svg.getCurrentTime();
         origin.set(svg, start);
@@ -829,7 +843,10 @@ function drivePulses() {
       svg.setCurrentTime(seconds - start);
     }
   });
-  return () => cancelAnimationFrame(frame);
+  return () => {
+    cancelAnimationFrame(frame);
+    if (stride > 1) release();
+  };
 }
 
 export function CircuitTraces() {
