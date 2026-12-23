@@ -26,5 +26,5 @@ doivent rien en deviner.
 
 ## Conséquences
 
-Un grade supprimé laisse son identifiant dans la liste, sans effet. Une photo de coffre reste
-servie par son adresse (identifiant impossible à deviner), comme les autres images.
+Un grade supprimé laisse son identifiant dans la liste, sans effet. La photo d'un coffre caché
+n'est pas servie aux grades qui ne le voient pas (`/api/images` répond « introuvable »).

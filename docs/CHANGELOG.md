@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-12-23 — Changement de page plus rapide
+
+- Gestion : survoler un lien (menu, onglets, coffres…) prépare la page ; au clic, elle s'affiche
+  sans le squelette de chargement ([ADR 0033](decisions/0033-hover-prefetch.md)). Mesuré : 60 à
+  130 ms au lieu de 450 à 880 ms.
+- Si les données ont changé entre le survol et le clic, la page se met à jour aussitôt.
+
 ## 2026-12-23 — Photos : Ctrl+V partout, photo du coffre à agrandir
 
 - Tous les champs photo de la gestion acceptent une image collée (Ctrl+V) : celui qu'on vient de

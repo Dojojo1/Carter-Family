@@ -7,6 +7,7 @@ import { GestionBoot } from '@/components/gestion/GestionBoot';
 import { OnlinePeople } from '@/components/gestion/OnlinePeople';
 import { LiveRefresh } from '@/components/gestion/LiveRefresh';
 import { PasteImages } from '@/components/gestion/PasteImages';
+import { HoverPrefetch } from '@/components/gestion/HoverPrefetch';
 import { PhotoZoom } from '@/components/gestion/PhotoZoom';
 import { GestionShell, type NavLink } from '@/components/gestion/Sidebar';
 import { can } from '@/server/permissions';
@@ -91,6 +92,7 @@ export default async function ManagementLayout({ children }: { children: ReactNo
       <LiveRefresh />
       <OnlinePeople />
       <PasteImages />
+      <HoverPrefetch />
     </>
   );
 }
