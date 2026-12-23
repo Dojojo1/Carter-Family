@@ -96,7 +96,7 @@ export function DateTimeField({
   const [value, setValue] = useState(defaultValue);
   const [open, setOpen] = useState(false);
   // Décalage du panneau pour qu'il reste dans l'écran (champ au bord droit, téléphone).
-  const [shift, setShift] = useState(0);
+  const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
   const panel = useRef<HTMLDivElement>(null);
   const parts = parse(value);
   const [view, setView] = useState(() => {
@@ -137,13 +137,41 @@ export function DateTimeField({
     };
   }, [open]);
 
-  // À l'ouverture : panneau gardé dans l'écran, heure et minutes choisies amenées au milieu.
+  // Panneau dans la couche du dessus (popover) : aucun cadre ne le recouvre ni ne le coupe. Placé
+  // sous le champ (au-dessus s'il manque de place), gardé dans l'écran, suivi au défilement.
   useLayoutEffect(() => {
-    if (!open || !panel.current) return;
-    const { left, right } = panel.current.getBoundingClientRect();
-    const margin = 16;
-    const over = right - (window.innerWidth - margin);
-    setShift(over > 0 ? -Math.min(over, left - margin) : 0);
+    const box = panel.current;
+    const trigger = root.current?.querySelector('[data-trigger]');
+    if (!open || !box || !trigger) return;
+    if (!box.matches(':popover-open')) box.showPopover();
+    const follow = () => {
+      const field = trigger.getBoundingClientRect();
+      const margin = 16;
+      const gap = 8;
+      const below = field.bottom + gap;
+      const top =
+        below + box.offsetHeight > window.innerHeight - margin &&
+        field.top - gap - box.offsetHeight >= margin
+          ? field.top - gap - box.offsetHeight
+          : below;
+      const left = Math.max(
+        margin,
+        Math.min(field.left, window.innerWidth - margin - box.offsetWidth),
+      );
+      setPlace({ left, top });
+    };
+    follow();
+    addEventListener('scroll', follow, { capture: true, passive: true });
+    addEventListener('resize', follow);
+    return () => {
+      removeEventListener('scroll', follow, { capture: true });
+      removeEventListener('resize', follow);
+    };
+  }, [open]);
+
+  // À l'ouverture : heure et minutes choisies amenées au milieu de leur colonne.
+  useLayoutEffect(() => {
+    if (!open) return;
     for (const list of [hourList.current, minuteList.current]) {
       const chosen = list?.querySelector<HTMLElement>('[aria-pressed="true"]');
       if (!list || !chosen) continue;
@@ -164,7 +192,7 @@ export function DateTimeField({
   const toggle = () => {
     if (!open) {
       setView({ y: current.y, m: current.m });
-      setShift(0);
+      setPlace(null);
     }
     setOpen(!open);
   };
@@ -207,13 +235,14 @@ export function DateTimeField({
         <div
           ref={panel}
           id={panelId}
-          style={{ translate: `${shift}px 0` }}
+          popover="manual"
+          style={place ? { left: place.left, top: place.top } : { visibility: 'hidden' }}
           role="dialog"
           aria-label={withTime ? 'Choisir la date et l’heure' : 'Choisir la date'}
           // Dans un <label>, un clic à côté des boutons rouvrirait/fermerait le champ.
           onClick={(event) => event.preventDefault()}
           className={cn(
-            'absolute left-0 top-full z-50 mt-2 flex w-[19.125rem] flex-wrap gap-4 rounded-[0.875rem] border border-white/10 bg-[#0b0b0e]/95 p-4 normal-case tracking-normal text-ink shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8),0_0_0_1px_rgba(216,180,106,0.08)] backdrop-blur-xl',
+            'fixed inset-auto m-0 flex w-[19.125rem] flex-wrap gap-4 rounded-[0.875rem] border border-white/10 bg-[#0b0b0e]/95 p-4 normal-case tracking-normal text-ink shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8),0_0_0_1px_rgba(216,180,106,0.08)] backdrop-blur-xl',
             withTime && 'sm:w-[27.625rem]',
           )}
         >

@@ -98,6 +98,20 @@ export function sameItemName(a: string, b: string) {
   return nameForms(b).some((f) => forms.includes(f));
 }
 
+/**
+ * Objets du catalogue qui sont le même objet sous deux noms (« H-47 » et « H 47 », « Cocaine » et
+ * « Cocaïne ») : un groupe par objet, seulement ceux qui ont au moins un doublon.
+ */
+export function duplicateItemGroups<T extends { name: string }>(items: readonly T[]): T[][] {
+  const groups: T[][] = [];
+  for (const item of items) {
+    const group = groups.find((g) => g.some((other) => sameItemName(other.name, item.name)));
+    if (group) group.push(item);
+    else groups.push([item]);
+  }
+  return groups.filter((g) => g.length > 1);
+}
+
 /** Nom donné par le jeu à plusieurs modèles d'armes : le modèle reste à préciser. */
 export const isGenericWeaponName = (name: string) =>
   GENERIC_WEAPON_NAMES.some((generic) => sameItemName(generic, name));

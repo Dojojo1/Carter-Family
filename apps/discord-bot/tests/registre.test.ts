@@ -30,8 +30,21 @@ describe('warehouse log lines', () => {
     ).toMatchObject({ kind: 'DEPOSIT', quantity: 4, itemName: 'Bidon d’essence' });
   });
 
+  it('reads a log line whatever the title (some safes are titled with the place name)', () => {
+    expect(
+      parseRegistreEmbed({
+        title: 'Luna House',
+        description: '**Luna Frost-carter** a déposé 2x Carte de collection',
+      }),
+    ).toMatchObject({
+      actorName: 'Luna Frost-carter',
+      kind: 'DEPOSIT',
+      quantity: 2,
+      itemName: 'Carte de collection',
+    });
+  });
+
   it('ignores anything that is not a log line', () => {
-    expect(parseRegistreEmbed({ title: 'Annonce', description: '**A** a retiré 5x B' })).toBeNull();
     expect(parseRegistreEmbed({ title, description: 'Bonjour à tous' })).toBeNull();
     expect(parseRegistreEmbed({ title, description: '**A** a retiré 0x B' })).toBeNull();
     expect(parseRegistreEmbed({ title, description: null })).toBeNull();

@@ -3,7 +3,7 @@ import type { Database, Prisma, Transaction } from '@carter-family/database';
 
 export type { Item, Warehouse } from '@carter-family/database';
 import { isUniqueViolation, type ItemCategory } from './database-helpers';
-import { guessItemCategory, sameItemName } from './item-category';
+import { duplicateItemGroups, guessItemCategory, sameItemName } from './item-category';
 import { plainName } from '../utils/plain-text';
 import {
   categoryFromChannel,
@@ -279,6 +279,47 @@ export async function readStock(
     at: (warehouseId, itemId) => byPlace.get(`${warehouseId}:${itemId}`) ?? 0,
     total: (itemId) => totals.get(itemId) ?? 0,
   };
+}
+
+/**
+ * Réunit chaque groupe de doublons du catalogue en un seul objet : celui qui est rangé (pas dans
+ * Divers), sinon celui qui a le plus de mouvements. Ses mouvements, lignes d'activité et armes
+ * passent sur lui, ses réglages vides sont repris des doublons, puis les doublons sont supprimés
+ * (les supprimer directement effacerait leurs mouvements). Renvoie le nombre d'objets supprimés.
+ */
+export async function mergeDuplicateItems(prisma: Database) {
+  const items = await prisma.item.findMany({
+    orderBy: { createdAt: 'asc' },
+    include: { _count: { select: { movements: true } } },
+  });
+  let removed = 0;
+  for (const group of duplicateItemGroups(items)) {
+    const [keep, ...others] = [...group].sort(
+      (a, b) =>
+        Number(a.category === 'MISC') - Number(b.category === 'MISC') ||
+        b._count.movements - a._count.movements,
+    );
+    if (!keep) continue;
+    const ids = others.map((o) => o.id);
+    const pick = <K extends 'urgentBelow' | 'okUpTo'>(key: K) =>
+      keep[key] ?? others.find((o) => o[key] !== null)?.[key] ?? null;
+    await prisma.$transaction([
+      prisma.movement.updateMany({ where: { itemId: { in: ids } }, data: { itemId: keep.id } }),
+      prisma.activityLine.updateMany({ where: { itemId: { in: ids } }, data: { itemId: keep.id } }),
+      prisma.weapon.updateMany({ where: { itemId: { in: ids } }, data: { itemId: keep.id } }),
+      prisma.item.update({
+        where: { id: keep.id },
+        data: {
+          urgentBelow: pick('urgentBelow'),
+          okUpTo: pick('okUpTo'),
+          unitPrice: keep.unitPrice || others.find((o) => o.unitPrice > 0)?.unitPrice || 0,
+        },
+      }),
+      prisma.item.deleteMany({ where: { id: { in: ids } } }),
+    ]);
+    removed += ids.length;
+  }
+  return removed;
 }
 
 /** Nouvelle photo d'un coffre : l'ancienne est supprimée avec le remplacement. */

@@ -1,4 +1,4 @@
-import { deleteItem, saveItem, sortMiscItems } from '@/app/gestion/stock-actions';
+import { deleteItem, mergeItems, saveItem, sortMiscItems } from '@/app/gestion/stock-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import { Disclosure, Field, Help, options, Select } from '@/components/gestion/bits';
 import { Section } from '@/components/gestion/Panel';
@@ -9,10 +9,12 @@ import {
   type ItemCategoryKey,
 } from '@/config/management-labels';
 import type { Item } from '@/server/stock';
+import { duplicateItemGroups } from '@/server/item-category';
 import { Removable, RemoveButton } from '@/components/gestion/Removable';
 
 /** Tous les objets connus, armes comprises, rangés par catégorie ; l'ajout se fait en bas. */
 export function Catalog({ items }: { items: Item[] }) {
+  const duplicates = duplicateItemGroups(items);
   return (
     <Section
       title="Catalogue"
@@ -22,6 +24,34 @@ export function Catalog({ items }: { items: Item[] }) {
         Un objet inconnu lu dans un registre est rangé tout seul d’après son nom ; sinon dans la
         catégorie de son coffre, ou « Divers ».
       </Help>
+      {duplicates.length > 0 && (
+        <div className="mb-8 rounded-[0.625rem] border border-or/40 bg-or/[0.06] p-4">
+          <p className="mb-3 text-ink">
+            {duplicates.length === 1
+              ? 'Un objet est en double'
+              : `${duplicates.length} objets sont en double`}{' '}
+            :{' '}
+            {duplicates
+              .map((group) =>
+                group.map((i) => `${i.name} (${CATEGORY_LABELS[i.category]})`).join(' et '),
+              )
+              .join(' · ')}
+            .
+          </p>
+          <ActionForm
+            action={mergeItems}
+            submit="Réunir les doublons"
+            success="Doublons réunis."
+            variant="ghost"
+            inline
+          >
+            <Help>
+              Garde celui qui est rangé et y reporte les mouvements des autres. Ne supprime pas un
+              doublon : ses mouvements partiraient avec lui.
+            </Help>
+          </ActionForm>
+        </div>
+      )}
       {/* Une seule liste, titres compris : un objet qui change de catégorie est déplacé par React
           au lieu d'être recréé, donc son « Modifier » reste ouvert. */}
       <ul className="mb-8 flex flex-col gap-2">

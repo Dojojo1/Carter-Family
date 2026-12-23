@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { guessItemCategory, isGenericWeaponName, sameItemName } from '../src/server/item-category';
+import {
+  duplicateItemGroups,
+  guessItemCategory,
+  isGenericWeaponName,
+  sameItemName,
+} from '../src/server/item-category';
 import { matchesSearch } from '../src/utils/plain-text';
 
 describe('guessItemCategory', () => {
@@ -67,5 +72,21 @@ describe('weapon models', () => {
     expect(guessItemCategory('Canon scié', [])).toBe('HEAVY_WEAPONS');
     expect(guessItemCategory('UMP 45', [])).toBe('HEAVY_WEAPONS');
     expect(guessItemCategory('Mini Uzi Tactif', [])).toBe('RIFLES');
+  });
+});
+
+describe('duplicateItemGroups', () => {
+  it('groups the same item written two ways and leaves the others out', () => {
+    const groups = duplicateItemGroups([
+      { name: 'H-47' },
+      { name: 'Cocaïne' },
+      { name: 'H 47' },
+      { name: 'Cocaine' },
+      { name: 'Héroïne' },
+    ]);
+    expect(groups.map((g) => g.map((i) => i.name))).toEqual([
+      ['H-47', 'H 47'],
+      ['Cocaïne', 'Cocaine'],
+    ]);
   });
 });

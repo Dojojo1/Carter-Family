@@ -11,11 +11,15 @@ interface EmbedLike {
 // « **Alexandre Carter** a retiré 5x Kit de réparation » (accents facultatifs).
 const LINE = /^\*\*(.+?)\*\*\s+a\s+(retir[ée]|d[ée]pos[ée])\s+(\d{1,7})\s*x\s*(.+?)\s*$/i;
 
-/** Lit une ligne de registre d'entrepôt ; `null` si l'embed n'en est pas une. */
+/**
+ * Lit une ligne de registre d'entrepôt ; `null` si l'embed n'en est pas une. Le titre ne compte
+ * pas : selon le coffre, c'est « Registre entrepôt » ou le nom du lieu (« Luna House »). Le site
+ * ignore les salons qui ne sont pas reliés à un coffre.
+ */
 export function parseRegistreEmbed(
   embed: EmbedLike,
 ): Pick<RegistreMovement, 'actorName' | 'kind' | 'quantity' | 'itemName'> | null {
-  if (!embed.title?.toLowerCase().includes('registre') || !embed.description) return null;
+  if (!embed.description) return null;
   const match = LINE.exec(embed.description.trim());
   if (!match) return null;
   const [, actorName = '', verb = '', quantity = '0', itemName = ''] = match;

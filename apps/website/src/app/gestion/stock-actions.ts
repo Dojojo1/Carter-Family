@@ -16,9 +16,15 @@ import {
   text,
 } from '@/server/form-data';
 import { readImageUpload } from '@/server/images';
+import { CATEGORY_LABELS } from '@/config/management-labels';
 import { requireAccount, requireDatabase } from '@/server/session';
-import { guessItemCategory } from '@/server/item-category';
-import { findOrCreateItem, readStock, replaceWarehousePhoto } from '@/server/stock';
+import { guessItemCategory, sameItemName } from '@/server/item-category';
+import {
+  findOrCreateItem,
+  mergeDuplicateItems,
+  readStock,
+  replaceWarehousePhoto,
+} from '@/server/stock';
 import {
   canSeeWarehouse,
   findVisibleWarehouse,
@@ -59,6 +65,16 @@ export async function saveItem(_state: FormState, formData: FormData): Promise<F
   if (!item.data) return { error: item.error };
   const id = field(formData, 'id');
   const prisma = requireDatabase();
+  // « H 47 » à côté de « H-47 » : un doublon, que le registre ne saurait pas départager.
+  const others = await prisma.item.findMany({
+    where: id ? { id: { not: id } } : {},
+    select: { name: true, category: true },
+  });
+  const twin = others.find((other) => sameItemName(other.name, item.data.name));
+  if (twin)
+    return {
+      error: `« ${twin.name} » existe déjà (${CATEGORY_LABELS[twin.category]}) : modifie-le plutôt.`,
+    };
   try {
     if (id) await prisma.item.update({ where: { id: idSchema.parse(id) }, data: item.data });
     else await prisma.item.create({ data: item.data });
@@ -83,6 +99,14 @@ export async function sortMiscItems(): Promise<FormState> {
   if (moves.length === 0)
     return { error: 'Aucun objet de Divers ne se devine : range-les à la main.' };
   await prisma.$transaction(moves);
+  return done();
+}
+
+/** Réunit les doublons du catalogue (mouvements gardés), voir `mergeDuplicateItems`. */
+export async function mergeItems(): Promise<FormState> {
+  await requireAccount('stock.manage');
+  const removed = await mergeDuplicateItems(requireDatabase());
+  if (removed === 0) return { error: 'Aucun doublon à réunir.' };
   return done();
 }
 

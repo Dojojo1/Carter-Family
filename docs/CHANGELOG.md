@@ -1,5 +1,17 @@
 # Historique
 
+## 2026-12-23 — Registres « Luna House », doublons du catalogue, calendrier
+
+- Bot : une ligne de registre est lue quel que soit le titre de l'embed. Les coffres titrés du nom
+  du lieu (« Luna House »…) étaient ignorés en silence : 7 coffres n'avaient aucun mouvement. Au
+  prochain démarrage, le bot relit ces salons depuis le début et rattrape tout.
+- Catalogue : un bandeau signale les objets en double (« H-47 » et « H 47 », « Cocaine » et
+  « Cocaïne ») avec « Réunir les doublons » : on garde celui qui est rangé, les mouvements, lignes
+  d'activité et armes des autres passent dessus. Ajouter ou renommer un objet sous le nom d'un
+  autre est refusé.
+- Calendrier des dates : affiché au-dessus de tout (il passait sous les cadres suivants et était
+  coupé dans les contrats), sous le champ ou au-dessus s'il manque de place.
+
 ## 2026-12-23 — Changement de page plus rapide
 
 - Gestion : survoler un lien (menu, onglets, coffres…) prépare la page ; au clic, elle s'affiche
