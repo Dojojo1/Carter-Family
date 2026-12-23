@@ -6,6 +6,7 @@ import { DockShell } from '@/components/gestion/DockShell';
 import { GestionBoot } from '@/components/gestion/GestionBoot';
 import { OnlinePeople } from '@/components/gestion/OnlinePeople';
 import { LiveRefresh } from '@/components/gestion/LiveRefresh';
+import { PasteImages } from '@/components/gestion/PasteImages';
 import { PhotoZoom } from '@/components/gestion/PhotoZoom';
 import { GestionShell, type NavLink } from '@/components/gestion/Sidebar';
 import { can } from '@/server/permissions';
@@ -89,6 +90,7 @@ export default async function ManagementLayout({ children }: { children: ReactNo
       {/* Mises à jour en direct (ADR 0025) et qui est en ligne, au bord droit (ADR 0031). */}
       <LiveRefresh />
       <OnlinePeople />
+      <PasteImages />
     </>
   );
 }

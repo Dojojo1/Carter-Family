@@ -1,12 +1,13 @@
 import 'server-only';
 import { currentAccount, requireDatabase } from '@/server/session';
+import { canSeeWarehouse } from '@/server/warehouse-access';
 
 export const runtime = 'nodejs';
 
 /**
  * Images stockées en base. Celles de la banque de photos et des portraits sont publiques : la
  * vitrine les montre (ADR 0020). Les autres (profils, coffres, contrats) restent réservées aux
- * comptes connectés.
+ * comptes connectés ; celle d'un coffre réservé, aux grades qui le voient (ADR 0032).
  */
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -19,11 +20,16 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       sitePhoto: { select: { id: true } },
       siteThumb: { select: { id: true } },
       portrait: { select: { id: true } },
+      warehouse: { select: { allowedGradeIds: true } },
     },
   });
   const isPublic = Boolean(links && (links.sitePhoto || links.siteThumb || links.portrait));
   // Même réponse pour une image absente ou privée tant que la personne n'est pas connectée.
-  if (!isPublic && !(await currentAccount())) return new Response(null, { status: 401 });
+  const account = isPublic ? null : await currentAccount();
+  if (!isPublic && !account) return new Response(null, { status: 401 });
+  // photo d'un coffre réservé à d'autres grades : l'emplacement reste secret (ADR 0032)
+  if (account && links?.warehouse && !canSeeWarehouse(account, links.warehouse))
+    return new Response(null, { status: 404 });
   const image =
     links && (await prisma.image.findUnique({ where: { id }, select: { mime: true, data: true } }));
   if (!image) return new Response(null, { status: 404 });

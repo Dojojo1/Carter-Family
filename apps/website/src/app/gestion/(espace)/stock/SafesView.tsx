@@ -129,7 +129,7 @@ function SafeContent({
           <img
             src={imageUrl(safe.imageId)}
             alt={`Photo du coffre ${safe.name}`}
-            className="mb-6 aspect-[21/9] w-full rounded-[0.625rem] object-cover outline outline-1 -outline-offset-1 outline-white/10"
+            className="mx-auto mb-6 max-h-[70vh] w-auto max-w-full rounded-[0.625rem] outline outline-1 -outline-offset-1 outline-white/10"
           />
         </a>
       )}

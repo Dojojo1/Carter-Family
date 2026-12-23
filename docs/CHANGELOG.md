@@ -1,5 +1,14 @@
 # Historique
 
+## 2026-12-23 — Photos : Ctrl+V partout, photo du coffre en grand
+
+- Tous les champs photo de la gestion acceptent une image collée (Ctrl+V) : celui qu'on vient de
+  survoler ou de cliquer, sinon le seul de la page. L'image remplit le champ comme si on l'avait
+  choisie (aperçus inchangés) ; la fenêtre « Ajouter des photos » garde son propre collage.
+- Stock > Par coffre : la photo de l'emplacement s'affiche entière et en grand (plus de recadrage),
+  cliquable pour l'agrandir. Gérer les coffres montre une miniature de chaque photo.
+- La photo d'un coffre réservé n'est plus servie aux grades qui ne voient pas ce coffre.
+
 ## 2026-12-23 — Coffres réservés à certains grades
 
 - Stock > Gérer les coffres : « Visible par » avec une case par grade ; rien coché, tout le monde

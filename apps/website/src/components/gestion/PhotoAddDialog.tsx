@@ -116,6 +116,7 @@ export function PhotoAddDialog({
       </button>
       <dialog
         ref={dialog}
+        data-own-paste
         aria-labelledby="photo-add-title"
         onClose={() => setOpen(false)}
         onCancel={(e) => sending && e.preventDefault()}

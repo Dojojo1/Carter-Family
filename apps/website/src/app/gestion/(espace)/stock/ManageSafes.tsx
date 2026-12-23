@@ -5,6 +5,7 @@ import { Section } from '@/components/gestion/Panel';
 import { fileInputClass, inputClass } from '@/components/gestion/styles';
 import { CATEGORY_LABELS, WAREHOUSE_CATEGORIES } from '@/config/management-labels';
 import type { Warehouse } from '@/server/stock';
+import { imageUrl } from '@/utils/image-url';
 import { Removable, RemoveButton } from '@/components/gestion/Removable';
 
 const categoryOptions = WAREHOUSE_CATEGORIES.map((key) => ({
@@ -34,6 +35,16 @@ export function ManageSafes({ warehouses, grades }: { warehouses: Warehouse[]; g
             className="rounded-[0.625rem] bg-white/[0.03] p-2 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]"
           >
             <div className="flex flex-wrap items-center gap-3 px-2">
+              {w.imageId && (
+                <a href={imageUrl(w.imageId)} data-zoom="coffres" className="shrink-0">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- image privée servie par l'API */}
+                  <img
+                    src={imageUrl(w.imageId)}
+                    alt={`Photo du coffre ${w.name}`}
+                    className="h-14 w-24 rounded-[0.5rem] object-cover outline outline-1 -outline-offset-1 outline-white/10"
+                  />
+                </a>
+              )}
               <span className="min-w-0 flex-1 truncate text-ink">
                 {w.name}
                 <span className="block text-xs text-mute">
