@@ -50,6 +50,8 @@ Contrats garage, catégories et photos des coffres ([ADR 0013](decisions/0013-wa
 Coffres réservés à certains grades, cachés partout pour les autres ([ADR 0032](decisions/0032-hidden-safes.md)) ;
 « Gérer les coffres » est un onglet de Stock, photo d'un coffre depuis « Par coffre ».
 Modèles d'armes de la famille et « Modèle à préciser » pour les armes nommées « Pistolet » par le jeu.
+Catalogue par catégorie, doublons à réunir, vérification automatique des catégories ([ADR 0034](decisions/0034-item-category-check.md)) ;
+pages préparées au survol ([ADR 0033](decisions/0033-hover-prefetch.md)).
 Contrats drogue, groupes et zones partagés, groupe obligatoire sur les transacs ([ADR 0027](decisions/0027-crews-zones-drug-contracts.md)).
 Comptabilité en sous-onglets : Résumé, Ajouter, Blanchiment, Journal ; blanchiment au taux, en cours
 puis validé ([ADR 0029](decisions/0029-pending-laundering.md)).

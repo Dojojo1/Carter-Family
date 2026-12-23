@@ -1,5 +1,15 @@
 # Historique
 
+## 2026-12-23 — Catalogue : vérification automatique des catégories
+
+- Stock > Catalogue : un cadre « À vérifier » liste les objets rangés par le bot dans une catégorie
+  que leur nom ne confirme pas (un extincteur en Drogue), avec une proposition (souvent Divers).
+  Pour chacun : « Mettre dans … » ou « C'est bon » ; ou « Tout mettre comme proposé »
+  ([ADR 0034](decisions/0034-item-category-check.md)).
+- Un objet ajouté ou modifié à la main n'est plus jamais signalé. « Ranger automatiquement » ne
+  prend plus exemple sur les objets que le bot a pu mal ranger.
+- Migration `20261223120000_item_category_checked` (appliquée au démarrage du site).
+
 ## 2026-12-23 — Nouveaux objets : plus de catégorie prise au coffre
 
 - Un objet inconnu lu dans un registre allait dans la catégorie de son coffre quand son nom ne

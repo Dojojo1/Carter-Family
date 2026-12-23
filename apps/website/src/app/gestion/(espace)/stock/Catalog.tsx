@@ -1,8 +1,15 @@
-import { deleteItem, mergeItems, saveItem, sortMiscItems } from '@/app/gestion/stock-actions';
+import {
+  applyItemChecks,
+  checkItem,
+  deleteItem,
+  mergeItems,
+  saveItem,
+  sortMiscItems,
+} from '@/app/gestion/stock-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import { Disclosure, Field, Help, options, Select } from '@/components/gestion/bits';
 import { Section } from '@/components/gestion/Panel';
-import { inputClass } from '@/components/gestion/styles';
+import { ghostButtonClass, inputClass } from '@/components/gestion/styles';
 import {
   CATEGORY_LABELS,
   isWeaponCategory,
@@ -11,12 +18,13 @@ import {
 import Link from 'next/link';
 import type { Item } from '@/server/stock';
 import { cn } from '@/utils/cn';
-import { duplicateItemGroups } from '@/server/item-category';
+import { duplicateItemGroups, itemsToCheck } from '@/server/item-category';
 import { Removable, RemoveButton } from '@/components/gestion/Removable';
 
 /** Tous les objets connus, armes comprises : une catégorie à la fois ; l'ajout se fait en bas. */
 export function Catalog({ items, category }: { items: Item[]; category?: string | undefined }) {
   const duplicates = duplicateItemGroups(items);
+  const checks = itemsToCheck(items);
   // Une catégorie à la fois : celle demandée, sinon la première qui a des objets.
   const categories = (Object.keys(CATEGORY_LABELS) as ItemCategoryKey[])
     .map((key) => ({ key, count: items.filter((i) => i.category === key).length }))
@@ -57,6 +65,53 @@ export function Catalog({ items, category }: { items: Item[]; category?: string 
               doublon : ses mouvements partiraient avec lui.
             </Help>
           </ActionForm>
+        </div>
+      )}
+      {checks.length > 0 && (
+        <div className="mb-8 rounded-[0.625rem] border border-line p-4">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-ink">
+              À vérifier <span className="tabular-nums text-mute">· {checks.length}</span>
+            </p>
+            <ActionForm
+              action={applyItemChecks}
+              submit="Tout mettre comme proposé"
+              success="Catégories corrigées."
+              variant="ghost"
+              inline
+            >
+              {null}
+            </ActionForm>
+          </div>
+          <Help>
+            Rangés par le bot dans une catégorie que leur nom ne confirme pas. « C’est bon » garde
+            la catégorie.
+          </Help>
+          <ul className="flex flex-col divide-y divide-line">
+            {checks.map(({ item, suggestion }) => (
+              <li key={item.id} className="flex flex-wrap items-center gap-3 py-2">
+                <span className="min-w-0 flex-1 text-ink">
+                  {item.name}
+                  <span className="block text-xs text-mute">
+                    {CATEGORY_LABELS[item.category]} → {CATEGORY_LABELS[suggestion]}
+                  </span>
+                </span>
+                <form action={checkItem} className="flex gap-2">
+                  <input type="hidden" name="id" value={item.id} />
+                  <button
+                    name="category"
+                    value={suggestion}
+                    className={cn(ghostButtonClass, 'h-9 px-4 text-[0.7rem]')}
+                  >
+                    Mettre dans {CATEGORY_LABELS[suggestion]}
+                  </button>
+                  <button className={cn(ghostButtonClass, 'h-9 px-4 text-[0.7rem]')}>
+                    C’est bon
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
       <nav aria-label="Catégories du catalogue" className="mb-6 flex flex-wrap gap-2">

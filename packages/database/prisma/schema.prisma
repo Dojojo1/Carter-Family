@@ -128,19 +128,21 @@ enum ItemCategory {
 }
 
 model Item {
-  id            String         @id @default(cuid())
-  name          String         @unique
-  category      ItemCategory   @default(MISC)
+  id                String         @id @default(cuid())
+  name              String         @unique
+  category          ItemCategory   @default(MISC)
   /// Stock total sous ce seuil : urgent.
-  urgentBelow   Int?
+  urgentBelow       Int?
   /// Stock total au-dessus : trop.
-  okUpTo        Int?
+  okUpTo            Int?
   /// Prix moyen en dollars.
-  unitPrice     Int            @default(0)
-  movements     Movement[]
-  activityLines ActivityLine[]
-  weapons       Weapon[]
-  createdAt     DateTime       @default(now())
+  unitPrice         Int            @default(0)
+  /// Catégorie choisie ou validée par quelqu'un (ADR 0034) ; null : posée par le bot, à vérifier.
+  categoryCheckedAt DateTime?
+  movements         Movement[]
+  activityLines     ActivityLine[]
+  weapons           Weapon[]
+  createdAt         DateTime       @default(now())
 }
 
 model Warehouse {

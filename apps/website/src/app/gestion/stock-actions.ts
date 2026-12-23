@@ -18,7 +18,12 @@ import {
 import { readImageUpload } from '@/server/images';
 import { CATEGORY_LABELS } from '@/config/management-labels';
 import { requireAccount, requireDatabase } from '@/server/session';
-import { guessItemCategory, sameItemName } from '@/server/item-category';
+import {
+  guessItemCategory,
+  itemsToCheck,
+  sameItemName,
+  trustedItems,
+} from '@/server/item-category';
 import {
   findOrCreateItem,
   mergeDuplicateItems,
@@ -56,7 +61,8 @@ function readItem(formData: FormData) {
   const okUpTo = optionalInt(field(formData, 'okUpTo'));
   if (urgentBelow !== null && okUpTo !== null && okUpTo < urgentBelow)
     return { error: 'Le seuil « trop » doit être au-dessus du seuil « urgent ».' };
-  return { data: { ...parsed.data, urgentBelow, okUpTo } };
+  // enregistré par quelqu'un : la catégorie est validée (vérification automatique, ADR 0034)
+  return { data: { ...parsed.data, urgentBelow, okUpTo, categoryCheckedAt: new Date() } };
 }
 
 export async function saveItem(_state: FormState, formData: FormData): Promise<FormState> {
@@ -89,11 +95,15 @@ export async function saveItem(_state: FormState, formData: FormData): Promise<F
 export async function sortMiscItems(): Promise<FormState> {
   await requireAccount('stock.manage');
   const prisma = requireDatabase();
-  const known = await prisma.item.findMany({ select: { id: true, name: true, category: true } });
+  const known = await prisma.item.findMany({
+    select: { id: true, name: true, category: true, categoryCheckedAt: true },
+  });
+  // exemples : les objets sûrs seulement, pas ceux que le bot a pu mal ranger
+  const trusted = trustedItems(known);
   const moves = known
     .filter((item) => item.category === 'MISC')
     .flatMap((item) => {
-      const category = guessItemCategory(item.name, known);
+      const category = guessItemCategory(item.name, trusted);
       return category ? [prisma.item.update({ where: { id: item.id }, data: { category } })] : [];
     });
   if (moves.length === 0)
@@ -107,6 +117,42 @@ export async function mergeItems(): Promise<FormState> {
   await requireAccount('stock.manage');
   const removed = await mergeDuplicateItems(requireDatabase());
   if (removed === 0) return { error: 'Aucun doublon à réunir.' };
+  return done();
+}
+
+/** Vérification automatique : « C'est bon » garde la catégorie, sinon la catégorie proposée. */
+export async function checkItem(formData: FormData) {
+  await requireAccount('stock.manage');
+  const id = idSchema.parse(field(formData, 'id'));
+  const category = z
+    .enum(ItemCategory)
+    .optional()
+    .parse(field(formData, 'category') || undefined);
+  await requireDatabase().item.update({
+    where: { id },
+    data: { categoryCheckedAt: new Date(), ...(category ? { category } : {}) },
+  });
+  changed('/gestion', 'layout');
+}
+
+/** Vérification automatique : chaque objet signalé passe dans la catégorie proposée. */
+export async function applyItemChecks(): Promise<FormState> {
+  await requireAccount('stock.manage');
+  const prisma = requireDatabase();
+  const items = await prisma.item.findMany({
+    select: { id: true, name: true, category: true, categoryCheckedAt: true },
+  });
+  const checks = itemsToCheck(items);
+  if (checks.length === 0) return { error: 'Rien à vérifier.' };
+  const now = new Date();
+  await prisma.$transaction(
+    checks.map(({ item, suggestion }) =>
+      prisma.item.update({
+        where: { id: item.id },
+        data: { category: suggestion, categoryCheckedAt: now },
+      }),
+    ),
+  );
   return done();
 }
 

@@ -3,8 +3,10 @@ import {
   duplicateItemGroups,
   guessItemCategory,
   isGenericWeaponName,
+  itemsToCheck,
   sameItemName,
 } from '../src/server/item-category';
+import type { ItemCategory } from '../src/server/database-helpers';
 import { matchesSearch } from '../src/utils/plain-text';
 
 describe('guessItemCategory', () => {
@@ -88,5 +90,37 @@ describe('duplicateItemGroups', () => {
       ['H-47', 'H 47'],
       ['Cocaïne', 'Cocaine'],
     ]);
+  });
+});
+
+describe('itemsToCheck', () => {
+  const bot = (name: string, category: ItemCategory) => ({
+    name,
+    category,
+    categoryCheckedAt: null,
+  });
+  it('flags items the bot filed where their name does not belong, with a suggestion', () => {
+    const checks = itemsToCheck([
+      bot('Extincteur', 'DRUGS'),
+      bot("Feu d'artifice fusée", 'DRUGS'),
+      bot("Feu d'artifice fontaine", 'DRUGS'),
+      bot('Munition de pistolet', 'DRUGS'),
+      bot('Cocaïne', 'DRUGS'),
+      bot('Tenue', 'MISC'),
+    ]);
+    expect(checks.map((c) => [c.item.name, c.suggestion])).toEqual([
+      ['Extincteur', 'MISC'],
+      ["Feu d'artifice fusée", 'MISC'],
+      ["Feu d'artifice fontaine", 'MISC'],
+      ['Munition de pistolet', 'AMMO'],
+    ]);
+  });
+
+  it('leaves alone what someone validated and what a validated item vouches for', () => {
+    const checks = itemsToCheck([
+      { name: 'Cristal bleu', category: 'DRUGS', categoryCheckedAt: new Date() },
+      bot('Cristal rose', 'DRUGS'),
+    ]);
+    expect(checks).toEqual([]);
   });
 });

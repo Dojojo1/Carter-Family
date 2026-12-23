@@ -144,3 +144,31 @@ export function guessItemCategory(
       return category;
   return null;
 }
+
+type CheckedItem = { name: string; category: ItemCategory; categoryCheckedAt: Date | null };
+
+/**
+ * Objets dont la catégorie est sûre : choisie ou validée par quelqu'un, ou confirmée par le nom
+ * seul (modèle d'arme, mot-clé). Eux seuls servent d'exemples pour deviner les autres : un objet mal
+ * rangé ne doit pas en entraîner un autre (ADR 0034).
+ */
+export function trustedItems<T extends CheckedItem>(items: readonly T[]): T[] {
+  return items.filter(
+    (i) => i.categoryCheckedAt !== null || guessItemCategory(i.name, []) === i.category,
+  );
+}
+
+/**
+ * Vérification automatique du Catalogue : objets posés par le bot (pas encore validés) dont le nom
+ * ne colle pas à la catégorie, avec la catégorie proposée (« Divers » si le nom ne dit rien).
+ */
+export function itemsToCheck<T extends CheckedItem>(
+  items: readonly T[],
+): { item: T; suggestion: ItemCategory }[] {
+  const trusted = trustedItems(items);
+  return items.flatMap((item) => {
+    if (item.category === 'MISC' || trusted.includes(item)) return [];
+    const suggestion = guessItemCategory(item.name, trusted) ?? 'MISC';
+    return suggestion === item.category ? [] : [{ item, suggestion }];
+  });
+}
