@@ -18,7 +18,7 @@ import {
 import { readImageUpload } from '@/server/images';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { guessItemCategory } from '@/server/item-category';
-import { findOrCreateItem, readStock } from '@/server/stock';
+import { findOrCreateItem, readStock, replaceWarehousePhoto } from '@/server/stock';
 import { fromParisInput } from '@/server/week';
 
 const done = (): FormState => {
@@ -122,16 +122,32 @@ export async function saveWarehouse(_state: FormState, formData: FormData): Prom
             data: { ...data, ...(before.name !== data.name ? { nameFromDiscord: false } : {}) },
           })
         : await tx.warehouse.create({ data });
-      if (!photo) return;
-      // Nouvelle photo : l'ancienne est supprimée avec le remplacement.
-      const image = await tx.image.create({ data: { mime: photo.mime, data: photo.bytes } });
-      await tx.warehouse.update({ where: { id: saved.id }, data: { imageId: image.id } });
-      if (saved.imageId) await tx.image.delete({ where: { id: saved.imageId } });
+      if (photo) await replaceWarehousePhoto(tx, saved, photo);
     });
   } catch (error) {
     if (isUniqueViolation(error)) return { error: 'Ce nom ou ce salon est déjà utilisé.' };
     throw error;
   }
+  return done();
+}
+
+/** Photo de l'emplacement d'un coffre, mise directement depuis sa vue. */
+export async function setWarehousePhoto(_state: FormState, formData: FormData): Promise<FormState> {
+  await requireAccount('stock.manage');
+  const id = idSchema.parse(field(formData, 'warehouseId'));
+  const photo = await readImageUpload(formData, 'photo');
+  if (!photo) return { error: 'Choisis une photo.' };
+  if ('error' in photo) return photo;
+  const prisma = requireDatabase();
+  const found = await prisma.$transaction(async (tx) => {
+    const warehouse = await tx.warehouse.findUnique({
+      where: { id },
+      select: { id: true, imageId: true },
+    });
+    if (warehouse) await replaceWarehousePhoto(tx, warehouse, photo);
+    return Boolean(warehouse);
+  });
+  if (!found) return { error: 'Ce coffre n’existe plus.' };
   return done();
 }
 

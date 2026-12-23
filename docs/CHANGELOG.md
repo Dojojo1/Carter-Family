@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-12-23 — Coffres : photo directe, onglet de gestion
+
+- Stock > Par coffre : « Ajouter une photo de l'emplacement » (ou « Changer la photo ») directement
+  sous le titre du coffre choisi, pour les gérants du stock.
+- « Gérer les coffres » devient un onglet de Stock (ajouter, modifier, supprimer un coffre et son
+  salon), au lieu d'un bloc replié en bas de « Par coffre ».
+
 ## 2026-12-23 — Armes : modèle à préciser
 
 - Le jeu écrit « Pistolet » dans les registres pour plusieurs modèles (Colt, Berreta…) : seul le

@@ -272,3 +272,14 @@ export async function readStock(prisma: Database): Promise<Stock> {
     total: (itemId) => totals.get(itemId) ?? 0,
   };
 }
+
+/** Nouvelle photo d'un coffre : l'ancienne est supprimée avec le remplacement. */
+export async function replaceWarehousePhoto(
+  tx: Transaction,
+  warehouse: { id: string; imageId: string | null },
+  photo: { mime: string; bytes: Uint8Array<ArrayBuffer> },
+) {
+  const image = await tx.image.create({ data: { mime: photo.mime, data: photo.bytes } });
+  await tx.warehouse.update({ where: { id: warehouse.id }, data: { imageId: image.id } });
+  if (warehouse.imageId) await tx.image.delete({ where: { id: warehouse.imageId } });
+}

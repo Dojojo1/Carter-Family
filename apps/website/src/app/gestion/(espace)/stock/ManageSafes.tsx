@@ -1,6 +1,7 @@
 import { deleteWarehouse, saveWarehouse } from '@/app/gestion/stock-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
-import { Badge, Disclosure, Field, FoldPanel, Help, Select } from '@/components/gestion/bits';
+import { Badge, Disclosure, Field, Help, Select } from '@/components/gestion/bits';
+import { Section } from '@/components/gestion/Panel';
 import { fileInputClass, inputClass } from '@/components/gestion/styles';
 import { CATEGORY_LABELS, WAREHOUSE_CATEGORIES } from '@/config/management-labels';
 import type { Warehouse } from '@/server/stock';
@@ -11,17 +12,12 @@ const categoryOptions = WAREHOUSE_CATEGORIES.map((key) => ({
   label: CATEGORY_LABELS[key],
 }));
 
-/** Ajouter, modifier ou supprimer les coffres et leur salon registre. */
+/** Onglet « Gérer les coffres » : ajouter, modifier ou supprimer les coffres et leur salon registre. */
 export function ManageSafes({ warehouses }: { warehouses: Warehouse[] }) {
   return (
-    <FoldPanel
-      className="mt-10"
-      summary={
-        <>
-          Gérer les coffres
-          <span className="text-[0.82rem] tabular-nums text-mute">{warehouses.length}</span>
-        </>
-      }
+    <Section
+      title="Gérer les coffres"
+      action={<span className="tabular-nums">{warehouses.length}</span>}
     >
       <Help>
         Chaque entrepôt a son salon registre sur Discord. Pour l’identifiant : clic droit sur le
@@ -66,7 +62,7 @@ export function ManageSafes({ warehouses }: { warehouses: Warehouse[] }) {
       >
         <WarehouseFields />
       </ActionForm>
-    </FoldPanel>
+    </Section>
   );
 }
 

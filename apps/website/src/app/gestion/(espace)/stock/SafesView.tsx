@@ -1,17 +1,16 @@
 import Link from 'next/link';
-import { recountWarehouse } from '@/app/gestion/stock-actions';
+import { recountWarehouse, setWarehousePhoto } from '@/app/gestion/stock-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import { Disclosure, Empty, Help, Table } from '@/components/gestion/bits';
 import { Section } from '@/components/gestion/Panel';
-import { inputClass } from '@/components/gestion/styles';
+import { fileInputClass, inputClass } from '@/components/gestion/styles';
 import { CATEGORY_LABELS, count } from '@/config/management-labels';
 import type { Item, Stock, Warehouse } from '@/server/stock';
 import { cn } from '@/utils/cn';
 import { imageUrl } from '@/utils/image-url';
-import { ManageSafes } from './ManageSafes';
 import { groupLabel, ItemCell, safeGroups } from './parts';
 
-/** Vue par coffre : choix du coffre, son contenu, son recomptage ; la gestion des coffres dessous. */
+/** Vue par coffre : choix du coffre, son contenu, sa photo, son recomptage. */
 export function SafesView({
   items,
   warehouses,
@@ -37,7 +36,7 @@ export function SafesView({
       {warehouses.length === 0 ? (
         <Empty>
           Aucun coffre pour l’instant.
-          {manage && ' Ajoute-les dans « Gérer les coffres », plus bas.'}
+          {manage && ' Ajoute-les dans l’onglet « Gérer les coffres ».'}
         </Empty>
       ) : (
         <nav aria-label="Choisir un coffre" className="-mt-2 flex flex-col gap-5">
@@ -93,7 +92,6 @@ export function SafesView({
           manage={manage}
         />
       )}
-      {manage && <ManageSafes warehouses={warehouses} />}
     </>
   );
 }
@@ -134,6 +132,31 @@ function SafeContent({
             className="mb-6 aspect-[21/9] w-full rounded-[0.625rem] object-cover outline outline-1 -outline-offset-1 outline-white/10"
           />
         </a>
+      )}
+      {manage && (
+        <div className="mb-6" key={`photo-${safe.id}`}>
+          <Disclosure
+            summary={safe.imageId ? 'Changer la photo' : 'Ajouter une photo de l’emplacement'}
+          >
+            <ActionForm
+              action={setWarehousePhoto}
+              submit="Enregistrer la photo"
+              success="Photo enregistrée."
+              variant="ghost"
+              inline
+            >
+              <input type="hidden" name="warehouseId" value={safe.id} />
+              <input
+                name="photo"
+                type="file"
+                required
+                accept="image/png,image/jpeg,image/webp"
+                aria-label="Photo de l’emplacement (PNG, JPEG ou WebP, 10 Mo au plus)"
+                className={fileInputClass}
+              />
+            </ActionForm>
+          </Disclosure>
+        </div>
       )}
       {inSafe.length === 0 ? (
         <Empty>Ce coffre est vide.</Empty>

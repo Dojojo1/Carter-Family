@@ -8,13 +8,22 @@ import { readStock, stockLevel } from '@/server/stock';
 import { Catalog } from './Catalog';
 import { ManualEntry } from './ManualEntry';
 import { MovementsView } from './MovementsView';
+import { ManageSafes } from './ManageSafes';
 import { SafesView } from './SafesView';
 import { StockAlerts } from './StockAlerts';
 import { StockOverview } from './StockOverview';
 
 export const metadata: Metadata = { title: 'Stock' };
 
-const VIEWS = ['stock', 'alertes', 'coffres', 'mouvements', 'saisie', 'catalogue'] as const;
+const VIEWS = [
+  'stock',
+  'alertes',
+  'coffres',
+  'mouvements',
+  'saisie',
+  'catalogue',
+  'gerer-coffres',
+] as const;
 /** Vues ouvertes à qui voit le stock ; les autres demandent de le gérer. */
 const READ_VIEWS: readonly string[] = ['stock', 'alertes', 'coffres', 'mouvements'];
 
@@ -55,6 +64,7 @@ export default async function StockPage({
             ? [
                 { key: 'saisie', label: 'Saisie à la main' },
                 { key: 'catalogue', label: 'Catalogue', count: allItems.length },
+                { key: 'gerer-coffres', label: 'Gérer les coffres' },
               ]
             : []),
         ]}
@@ -82,6 +92,7 @@ export default async function StockPage({
       {view === 'mouvements' && <MovementsView manage={manage} />}
       {view === 'saisie' && <ManualEntry items={items} warehouses={warehouses} />}
       {view === 'catalogue' && <Catalog items={allItems} />}
+      {view === 'gerer-coffres' && <ManageSafes warehouses={warehouses} />}
     </>
   );
 }
