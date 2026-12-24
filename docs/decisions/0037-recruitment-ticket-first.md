@@ -12,12 +12,12 @@ s'ouvre d'abord, et qu'on puisse remplir le formulaire, l'enregistrer et le repr
 ## Décision
 
 - « Candidater » crée tout de suite le salon privé (candidat, rôles choisis, bot), avec un message
-  d'accueil et les boutons « Remplir le formulaire » et « Fermer ». Les recruteurs ne sont pas
-  mentionnés à ce moment.
-- « Remplir le formulaire » (réservé au candidat, vérifié par le site) lui montre une partie à la
-  fois, avec « Précédent », « Suivant » et « Remplir » (ou « Modifier ») ; une partie enregistrée
-  fait passer à la suivante, la réouverture reprend à la première à compléter. Chaque partie s'ouvre préremplie et s'enregistre sur le site dès
-  qu'elle est validée, même incomplète ; les formats (âge) restent vérifiés à chaque fois.
+  d'accueil (bouton « Fermer ») puis le formulaire, message normal du salon mis à jour sur place.
+  Les recruteurs ne sont pas mentionnés à ce moment.
+- Le formulaire montre une partie à la fois, avec « Précédent », « Suivant » et « Remplir » (ou
+  « Modifier ») ; seul le candidat peut s'en servir (vérifié par le site, les autres reçoivent un mot
+  à eux seuls). Chaque partie s'ouvre préremplie et s'enregistre sur le site dès qu'elle est
+  validée, même incomplète, puis la suivante s'affiche ; les formats (âge) restent vérifiés.
 - « Envoyer ma candidature » n'est possible que si toutes les réponses obligatoires sont là. Le
   site note la date d'envoi (`submittedAt`) ; le bot poste le récapitulatif avec Accepter, Refuser
   et Fermer, et mentionne les rôles qui voient les tickets. Après l'envoi, le formulaire est figé.

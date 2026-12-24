@@ -73,8 +73,7 @@ export async function startApplication(
     roleIds: roleList(settings.recruitRoleIds),
     content: [
       `<@${request.userId}> bienvenue dans ton ticket de recrutement !`,
-      'Clique sur « Remplir le formulaire » : chaque partie est enregistrée, tu peux reprendre plus tard.',
-      'Envoie aussi une photo de ta carte d’identité dans ce salon.',
+      'Remplis le formulaire juste en dessous, et envoie une photo de ta carte d’identité dans ce salon.',
     ].join('\n'),
   };
 }

@@ -95,6 +95,8 @@ export function registerRecruitmentEvents(
   const drafts = new Map<string, Answers>();
   // Réponses d'une partie refusée, remises dans la fenêtre pour ne pas tout retaper.
   const retry = new Map<string, Answers>();
+  // Candidat de chaque ticket : seul lui remplit le formulaire, posté à la vue de tous.
+  const owners = new Map<string, string>();
 
   const refreshForm = () =>
     api
@@ -147,7 +149,7 @@ export function registerRecruitmentEvents(
         `**Partie ${current + 1}/${steps.length}** : ${done[current] ? '✅ complète' : '✏️ à compléter'}`,
         ready
           ? 'Tout est rempli : relis si tu veux, puis envoie ta candidature.'
-          : 'Chaque partie est enregistrée dès que tu la valides : tu peux reprendre plus tard avec « Remplir le formulaire ».',
+          : 'Clique sur « Remplir » : chaque partie est enregistrée dès que tu la valides, tu peux reprendre plus tard.',
       ]
         .filter(Boolean)
         .join('\n'),
@@ -189,7 +191,8 @@ export function registerRecruitmentEvents(
     if (result.status === 'denied') return text(result.message);
     if (result.status === 'sent')
       return text('Ta candidature est envoyée : les recruteurs la lisent.');
-    if (result.status === 'complete') return text('Candidature envoyée ✅');
+    if (result.status === 'complete')
+      return text('✅ Candidature envoyée : les recruteurs sont prévenus.');
     drafts.set(channelId, result.answers);
     // à la réouverture : la première partie à compléter
     const current = form;
@@ -289,10 +292,6 @@ export function registerRecruitmentEvents(
       components: [
         new ActionRowBuilder<ButtonBuilder>().addComponents(
           new ButtonBuilder()
-            .setCustomId('ticket:form')
-            .setLabel('Remplir le formulaire')
-            .setStyle(ButtonStyle.Primary),
-          new ButtonBuilder()
             .setCustomId('ticket:close')
             .setLabel('Fermer')
             .setStyle(ButtonStyle.Secondary),
@@ -300,77 +299,72 @@ export function registerRecruitmentEvents(
       ],
       allowedMentions: { users: [interaction.user.id] },
     });
+    // le formulaire, message normal du salon, mis à jour sur place
+    if (!form) await refreshForm();
+    drafts.set(channel.id, {});
+    owners.set(channel.id, interaction.user.id);
+    await channel.send({ ...panel({}, 0), allowedMentions: { parse: [] } });
     await interaction.editReply(`Ton ticket est ouvert : <#${channel.id}>.`);
   }
 
-  /** « Remplir le formulaire » dans le ticket : les parties et ce qui reste à compléter. */
-  async function showForm(interaction: ButtonInteraction) {
-    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-    if (!form) void refreshForm();
-    try {
-      const result = await api.recruitmentApplication({
-        action: 'read',
-        channelId: interaction.channelId,
-        userId: interaction.user.id,
-      });
-      const reply = formReply(interaction.channelId, result);
-      await interaction.editReply(reply);
-      // un refus (pas le candidat, déjà envoyé) s'efface ; le formulaire reste
-      if (reply.components.length === 0) fadeReply(interaction);
-    } catch (error) {
-      onError(error);
-      await interaction.editReply(SITE_DOWN);
-      fadeReply(interaction);
+  /** Refus montré à la personne seule, effacé après 30 secondes. */
+  async function privateNote(interaction: ButtonInteraction, content: string) {
+    await interaction.reply({ content, flags: MessageFlags.Ephemeral });
+    fadeReply(interaction);
+  }
+
+  /**
+   * Brouillon du ticket si la personne est le candidat ; sinon un mot à elle seule et null. Relu au
+   * site si le bot ne l'a pas (relancé depuis), assez vite pour ouvrir une fenêtre (3 s).
+   */
+  async function candidateDraft(interaction: ButtonInteraction): Promise<Answers | null> {
+    const channelId = interaction.channelId;
+    const saved = drafts.get(channelId);
+    const owner = owners.get(channelId);
+    if (saved && owner) {
+      if (owner === interaction.user.id) return saved;
+      await privateNote(interaction, 'Seul le candidat remplit ce formulaire.');
+      return null;
     }
+    const result = await api
+      .recruitmentApplication(
+        { action: 'read', channelId, userId: interaction.user.id },
+        AbortSignal.timeout(DRAFT_READ_MS),
+      )
+      .catch(onError);
+    if (result?.status === 'draft') {
+      drafts.set(channelId, result.answers);
+      owners.set(channelId, interaction.user.id);
+      return result.answers;
+    }
+    await privateNote(interaction, result ? formReply(channelId, result).content : SITE_DOWN);
+    return null;
+  }
+
+  /** « Remplir le formulaire » (tickets ouverts avant) : le formulaire posté dans le salon. */
+  async function showForm(interaction: ButtonInteraction) {
+    if (!form) await refreshForm();
+    const answers = await candidateDraft(interaction);
+    if (!answers) return;
+    await interaction.reply({
+      ...formReply(interaction.channelId, { status: 'draft', answers }),
+      allowedMentions: { parse: [] },
+    });
   }
 
   /** « Précédent » ou « Suivant » : la partie demandée, sans rien enregistrer. */
   async function showPage(interaction: ButtonInteraction, step: number) {
-    const channelId = interaction.channelId;
-    const saved = drafts.get(channelId);
-    if (saved) {
-      await interaction.update(panel(saved, step));
-      return;
-    }
-    await interaction.deferUpdate();
-    try {
-      const result = await api.recruitmentApplication({
-        action: 'read',
-        channelId,
-        userId: interaction.user.id,
-      });
-      await interaction.editReply(formReply(channelId, result, step));
-    } catch (error) {
-      onError(error);
-      await interaction.editReply(text(SITE_DOWN));
-    }
+    const answers = await candidateDraft(interaction);
+    if (answers) await interaction.update(panel(answers, step));
   }
 
   async function showPart(interaction: ButtonInteraction, step: number) {
-    const channelId = interaction.channelId;
-    let saved = drafts.get(channelId);
-    if (!saved) {
-      // bot relancé depuis l'ouverture du panneau : brouillon relu, sinon la fenêtre l'effacerait
-      const result = await api
-        .recruitmentApplication(
-          { action: 'read', channelId, userId: interaction.user.id },
-          AbortSignal.timeout(DRAFT_READ_MS),
-        )
-        .catch(onError);
-      if (result?.status !== 'draft') {
-        await interaction.reply({
-          ...(result ? formReply(channelId, result) : text(SITE_DOWN)),
-          flags: MessageFlags.Ephemeral,
-        });
-        return;
-      }
-      saved = result.answers;
-      drafts.set(channelId, saved);
-    }
-    const window = modal(step, { ...saved, ...retry.get(channelId) });
+    const answers = await candidateDraft(interaction);
+    if (!answers) return;
+    const window = modal(step, { ...answers, ...retry.get(interaction.channelId) });
     if (!window) {
       void refreshForm();
-      await interaction.reply({ content: SITE_DOWN, flags: MessageFlags.Ephemeral });
+      await privateNote(interaction, SITE_DOWN);
       return;
     }
     await interaction.showModal(window);
@@ -417,6 +411,7 @@ export function registerRecruitmentEvents(
   async function sendApplication(interaction: ButtonInteraction) {
     const channel = interaction.channel;
     if (!channel?.isSendable() || channel.isDMBased()) return;
+    if (!(await candidateDraft(interaction))) return;
     await interaction.deferUpdate();
     let result: RecruitmentApplicationResponse;
     try {
@@ -457,7 +452,7 @@ export function registerRecruitmentEvents(
       });
       drafts.delete(channel.id);
       retry.delete(channel.id);
-      fadeReply(interaction);
+      owners.delete(channel.id);
     }
     await interaction.editReply(formReply(channel.id, result, (form?.steps.length ?? 1) - 1));
   }
