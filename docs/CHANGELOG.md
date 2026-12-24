@@ -4,8 +4,9 @@
 
 - « Candidater » ouvre tout de suite le ticket (ADR 0037). Dedans, « Remplir le formulaire » montre
   les parties : chacune s'enregistre dès qu'elle est validée, même incomplète, et se rouvre
-  préremplie plus tard. « Envoyer ma candidature » (quand tout l'obligatoire est rempli) poste le
-  récapitulatif et prévient les recruteurs.
+  préremplie plus tard. Une partie à la fois, avec « Précédent » et « Suivant » ; après
+  enregistrement, la suivante s'affiche. « Envoyer ma candidature » (quand tout l'obligatoire est
+  rempli) poste le récapitulatif et prévient les recruteurs.
 - La page Recrutement affiche « Formulaire en cours » pour un ticket pas encore envoyé.
 
 ## 2026-12-24 — Rôles des tickets : seulement ceux des grades

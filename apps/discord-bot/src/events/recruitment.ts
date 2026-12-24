@@ -123,37 +123,48 @@ export function registerRecruitmentEvents(
       );
   }
 
-  /** Les parties du formulaire, cochées une fois complètes, et le bouton d'envoi. */
-  function panel(answers: Answers, message?: string): Reply {
+  /**
+   * Une partie à la fois : son état, « Remplir » (ou « Modifier ») pour ouvrir sa fenêtre,
+   * « Précédent » et « Suivant » pour naviguer, et l'envoi une fois tout l'obligatoire rempli.
+   */
+  function panel(answers: Answers, step: number, message?: string): Reply {
     const steps = form?.steps ?? [];
-    const done = steps.map((_, step) => (form ? partDone(form, step, answers) : false));
-    const lines = done.map(
-      (ok, step) =>
-        `${ok ? '✅' : '✏️'} Partie ${step + 1}/${steps.length}${ok ? '' : ' : à compléter'}`,
-    );
+    const last = Math.max(steps.length - 1, 0);
+    const current = Math.min(Math.max(step, 0), last);
+    const done = steps.map((_, i) => (form ? partDone(form, i, answers) : false));
+    const filled = (form?.steps[current]?.questions ?? []).some((q) => answers[q.id]);
+    const ready = steps.length > 0 && !done.includes(false);
     return {
       content: [
         message ? `⚠️ ${message}` : null,
-        'Chaque partie est enregistrée dès que tu la valides : tu peux reprendre plus tard avec « Remplir le formulaire ».',
-        ...lines,
+        `**Partie ${current + 1}/${steps.length}** : ${done[current] ? '✅ complète' : '✏️ à compléter'}`,
+        ready
+          ? 'Tout est rempli : relis si tu veux, puis envoie ta candidature.'
+          : 'Chaque partie est enregistrée dès que tu la valides : tu peux reprendre plus tard avec « Remplir le formulaire ».',
       ]
         .filter(Boolean)
         .join('\n'),
       components: [
         new ActionRowBuilder<ButtonBuilder>().addComponents(
-          steps.map((_, step) =>
-            new ButtonBuilder()
-              .setCustomId(`recruit:part:${step}`)
-              .setLabel(`Partie ${step + 1}`)
-              .setStyle(done[step] ? ButtonStyle.Success : ButtonStyle.Secondary),
-          ),
-        ),
-        new ActionRowBuilder<ButtonBuilder>().addComponents(
+          new ButtonBuilder()
+            .setCustomId(`recruit:page:${current - 1}`)
+            .setLabel('Précédent')
+            .setStyle(ButtonStyle.Secondary)
+            .setDisabled(current === 0),
+          new ButtonBuilder()
+            .setCustomId(`recruit:part:${current}`)
+            .setLabel(filled ? 'Modifier' : 'Remplir')
+            .setStyle(done[current] ? ButtonStyle.Secondary : ButtonStyle.Primary),
+          new ButtonBuilder()
+            .setCustomId(`recruit:page:${current + 1}`)
+            .setLabel('Suivant')
+            .setStyle(ButtonStyle.Secondary)
+            .setDisabled(current >= last),
           new ButtonBuilder()
             .setCustomId('recruit:send')
             .setLabel('Envoyer ma candidature')
-            .setStyle(ButtonStyle.Primary)
-            .setDisabled(steps.length === 0 || done.includes(false)),
+            .setStyle(ButtonStyle.Success)
+            .setDisabled(!ready),
         ),
       ],
     };
@@ -162,14 +173,23 @@ export function registerRecruitmentEvents(
   const text = (content: string): Reply => ({ content, components: [] });
 
   /** Réponse du site sur le formulaire, telle que le candidat la voit. */
-  function formReply(channelId: string, result: RecruitmentApplicationResponse): Reply {
+  function formReply(
+    channelId: string,
+    result: RecruitmentApplicationResponse,
+    step?: number,
+  ): Reply {
     if (result.status === 'unknown') return text('Ce ticket n’est plus suivi par le site.');
     if (result.status === 'denied') return text(result.message);
     if (result.status === 'sent')
       return text('Ta candidature est envoyée : les recruteurs la lisent.');
     if (result.status === 'complete') return text('Candidature envoyée ✅');
     drafts.set(channelId, result.answers);
-    return panel(result.answers, result.message);
+    // à la réouverture : la première partie à compléter
+    const current = form;
+    const firstOpen = current
+      ? current.steps.findIndex((_, i) => !partDone(current, i, result.answers))
+      : 0;
+    return panel(result.answers, step ?? Math.max(firstOpen, 0), result.message);
   }
 
   /** Un ticket ouvert par personne : vu tout de suite dans les salons connus du bot. */
@@ -285,6 +305,28 @@ export function registerRecruitmentEvents(
     }
   }
 
+  /** « Précédent » ou « Suivant » : la partie demandée, sans rien enregistrer. */
+  async function showPage(interaction: ButtonInteraction, step: number) {
+    const channelId = interaction.channelId;
+    const saved = drafts.get(channelId);
+    if (saved) {
+      await interaction.update(panel(saved, step));
+      return;
+    }
+    await interaction.deferUpdate();
+    try {
+      const result = await api.recruitmentApplication({
+        action: 'read',
+        channelId,
+        userId: interaction.user.id,
+      });
+      await interaction.editReply(formReply(channelId, result, step));
+    } catch (error) {
+      onError(error);
+      await interaction.editReply(text(SITE_DOWN));
+    }
+  }
+
   async function showPart(interaction: ButtonInteraction, step: number) {
     const channelId = interaction.channelId;
     let saved = drafts.get(channelId);
@@ -339,12 +381,17 @@ export function registerRecruitmentEvents(
     } catch (error) {
       onError(error);
       retry.set(channelId, answers);
-      await interaction.editReply(panel(drafts.get(channelId) ?? {}, SITE_DOWN));
+      await interaction.editReply(panel(drafts.get(channelId) ?? {}, step, SITE_DOWN));
       return;
     }
-    if (result.status === 'draft' && result.message) retry.set(channelId, answers);
+    // partie refusée : on y reste ; enregistrée : on passe à la suivante
+    const refused = result.status === 'draft' && Boolean(result.message);
+    if (refused) retry.set(channelId, answers);
     else retry.delete(channelId);
-    await interaction.editReply(formReply(channelId, result));
+    const lastStep = (form?.steps.length ?? 1) - 1;
+    await interaction.editReply(
+      formReply(channelId, result, refused ? step : Math.min(step + 1, lastStep)),
+    );
   }
 
   /** « Envoyer ma candidature » : le récapitulatif est posté et les recruteurs prévenus. */
@@ -361,7 +408,9 @@ export function registerRecruitmentEvents(
       });
     } catch (error) {
       onError(error);
-      await interaction.editReply(panel(drafts.get(channel.id) ?? {}, SITE_DOWN));
+      await interaction.editReply(
+        panel(drafts.get(channel.id) ?? {}, (form?.steps.length ?? 1) - 1, SITE_DOWN),
+      );
       return;
     }
     if (result.status === 'complete') {
@@ -390,7 +439,7 @@ export function registerRecruitmentEvents(
       drafts.delete(channel.id);
       retry.delete(channel.id);
     }
-    await interaction.editReply(formReply(channel.id, result));
+    await interaction.editReply(formReply(channel.id, result, (form?.steps.length ?? 1) - 1));
   }
 
   function roleIdsOf(interaction: ButtonInteraction): string[] {
@@ -483,6 +532,7 @@ export function registerRecruitmentEvents(
       if (action.kind === 'open') await openTicket(interaction);
       else if (action.kind === 'form') await showForm(interaction);
       else if (action.kind === 'part') await showPart(interaction, action.step);
+      else if (action.kind === 'page') await showPage(interaction, action.step);
       else if (action.kind === 'send') await sendApplication(interaction);
       else if (action.kind === 'ticket') await ticketAction(interaction, action.action);
     } else if (action.kind === 'save') {

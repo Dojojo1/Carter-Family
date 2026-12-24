@@ -14,8 +14,9 @@ s'ouvre d'abord, et qu'on puisse remplir le formulaire, l'enregistrer et le repr
 - « Candidater » crée tout de suite le salon privé (candidat, rôles choisis, bot), avec un message
   d'accueil et les boutons « Remplir le formulaire » et « Fermer ». Les recruteurs ne sont pas
   mentionnés à ce moment.
-- « Remplir le formulaire » (réservé au candidat, vérifié par le site) montre à lui seul les parties,
-  cochées une fois complètes. Chaque partie s'ouvre préremplie et s'enregistre sur le site dès
+- « Remplir le formulaire » (réservé au candidat, vérifié par le site) lui montre une partie à la
+  fois, avec « Précédent », « Suivant » et « Remplir » (ou « Modifier ») ; une partie enregistrée
+  fait passer à la suivante, la réouverture reprend à la première à compléter. Chaque partie s'ouvre préremplie et s'enregistre sur le site dès
   qu'elle est validée, même incomplète ; les formats (âge) restent vérifiés à chaque fois.
 - « Envoyer ma candidature » n'est possible que si toutes les réponses obligatoires sont là. Le
   site note la date d'envoi (`submittedAt`) ; le bot poste le récapitulatif avec Accepter, Refuser

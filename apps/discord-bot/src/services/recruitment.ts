@@ -22,6 +22,7 @@ export type RecruitAction =
   | { kind: 'open' }
   | { kind: 'form' }
   | { kind: 'part'; step: number }
+  | { kind: 'page'; step: number }
   | { kind: 'save'; step: number }
   | { kind: 'send' }
   | { kind: 'ticket'; action: 'accept' | 'refuse' | 'close' };
@@ -30,8 +31,8 @@ export function readCustomId(customId: string): RecruitAction | null {
   if (customId === 'recruit:open') return { kind: 'open' };
   if (customId === 'ticket:form') return { kind: 'form' };
   if (customId === 'recruit:send') return { kind: 'send' };
-  const step = /^recruit:(part|save):([0-4])$/.exec(customId);
-  if (step) return { kind: step[1] === 'part' ? 'part' : 'save', step: Number(step[2]) };
+  const step = /^recruit:(part|page|save):([0-4])$/.exec(customId);
+  if (step) return { kind: step[1] as 'part' | 'page' | 'save', step: Number(step[2]) };
   const ticket = /^ticket:(accept|refuse|close)$/.exec(customId);
   if (ticket) return { kind: 'ticket', action: ticket[1] as 'accept' | 'refuse' | 'close' };
   return null;
