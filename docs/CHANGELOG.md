@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-12-24 — Bouton de recrutement et tests envoyés tout de suite
+
+- « Publier le bouton » et « Envoyer un test » sont postés par le site lui-même, aussitôt, quand il a
+  la clé du bot (`DISCORD_BOT_TOKEN`, ADR 0036) ; un refus de Discord (salon introuvable, droit
+  manquant) s'affiche dans Réglages. Sans la clé, le bot les poste dans la minute, comme avant.
+
 ## 2026-12-24 — Cartes : longue ligne sur deux lignes
 
 - La ligne sous le grand titre passe sur deux lignes quand elle est longue, au lieu de rapetisser.

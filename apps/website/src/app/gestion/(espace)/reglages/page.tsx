@@ -18,6 +18,7 @@ import { dollars } from '@/config/management-labels';
 import { loadCostTable } from '@/server/pay';
 import { can } from '@/server/permissions';
 import { QUOTAS } from '@/server/quotas';
+import { siteBotToken } from '@/server/discord-post';
 import { recruitPanelPending } from '@/server/recruitment';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { readSettings, roleList, SETTINGS, type SettingKey } from '@/server/settings';
@@ -111,6 +112,8 @@ export default async function SettingsPage({
   const view = views.find((v) => v === asked) ?? 'discord';
   const costs = view === 'remuneration' ? await loadCostTable(prisma) : [];
   const panelPending = view === 'recrutement' && (await recruitPanelPending(prisma));
+  // avec la clé du bot, le site poste lui-même, tout de suite (ADR 0036)
+  const postsNow = siteBotToken() !== null;
   const recruitRoles = roleList(values.recruitRoleIds);
   const familyRole = roles.find((r) => r.id === values.familyRoleId) ?? null;
 
@@ -294,13 +297,14 @@ export default async function SettingsPage({
           </ActionForm>
           <Section title="Tester l’arrivée et le départ">
             <Help>
-              Le bot poste les deux messages, marqués « [Test] », dans leurs salons dans la minute,
-              à ton nom et sans prévenir personne.
+              Poste les deux messages, marqués « [Test] », dans leurs salons
+              {postsNow ? '' : ' (par le bot, dans la minute)'}, à ton nom et sans prévenir
+              personne.
             </Help>
             <ActionForm
               action={sendGreetingTest}
               submit="Envoyer un test"
-              success="Demandé au bot."
+              success={postsNow ? 'Envoyé.' : 'Demandé au bot.'}
               reset={false}
               variant="ghost"
             >
@@ -316,7 +320,7 @@ export default async function SettingsPage({
             <ActionForm
               action={publishRecruitPanel}
               submit="Publier le bouton"
-              success="Demandé au bot."
+              success={postsNow ? 'Publié.' : 'Demandé au bot.'}
               reset={false}
               variant="ghost"
             >
