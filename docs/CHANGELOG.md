@@ -1,5 +1,10 @@
 # Historique
 
+## 2026-12-24 — Rôles des tickets : seulement ceux des grades
+
+- Réglages › Recrutement ne propose plus que les rôles Discord liés à un grade de la gestion (un
+  rôle déjà coché reste affiché pour pouvoir le décocher).
+
 ## 2026-12-24 — Cartes : écritures gothiques et cursives
 
 - Une ligne écrite en lettres spéciales copiées d'un générateur (𝔞, 𝖆, 𝓪) garde son style sur la

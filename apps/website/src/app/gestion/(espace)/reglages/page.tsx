@@ -96,7 +96,7 @@ export default async function SettingsPage({
     account.isOwner ? backupStatus(prisma) : null,
     prisma.discordRole.findMany({
       orderBy: { position: 'desc' },
-      select: { id: true, name: true, color: true },
+      select: { id: true, name: true, color: true, grade: { select: { id: true } } },
     }),
     manageQuotas ? prisma.grade.findMany({ orderBy: { rank: 'asc' } }) : [],
   ]);
@@ -115,6 +115,8 @@ export default async function SettingsPage({
   // porte du bot réglée : les messages partent tout de suite (ADR 0036)
   const postsNow = botDoor() !== null;
   const recruitRoles = roleList(values.recruitRoleIds);
+  // seulement les rôles suivis par un grade, plus ceux déjà cochés pour ne rien perdre en silence
+  const ticketRoles = roles.filter((r) => r.grade || recruitRoles.includes(r.id));
   const familyRole = roles.find((r) => r.id === values.familyRoleId) ?? null;
 
   return (
@@ -230,11 +232,15 @@ export default async function SettingsPage({
               <h3 className="mt-6 mb-3 text-[0.95rem] text-ink">{SETTINGS.recruitRoleIds.label}</h3>
               {/* champ vide : aucune case cochée efface la liste au lieu de la laisser telle quelle */}
               <input type="hidden" name="recruitRoleIds" value="" />
-              {roles.length === 0 ? (
-                <Empty>Les rôles arrivent quand le bot est en ligne.</Empty>
+              {ticketRoles.length === 0 ? (
+                <Empty>
+                  {roles.length === 0
+                    ? 'Les rôles arrivent quand le bot est en ligne.'
+                    : 'Aucun grade n’est lié à un rôle Discord.'}
+                </Empty>
               ) : (
                 <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                  {roles.map((role) => (
+                  {ticketRoles.map((role) => (
                     <li key={role.id}>
                       <label className="flex h-12 cursor-pointer items-center gap-3 border border-line bg-ground/40 px-3.5 transition-[background-color,border-color] duration-150 hover:bg-line/50 has-[:checked]:border-ink">
                         <input
