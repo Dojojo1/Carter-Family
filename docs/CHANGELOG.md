@@ -1,5 +1,13 @@
 # Historique
 
+## 2026-12-24 — Recrutement : le ticket d'abord, le formulaire à son rythme
+
+- « Candidater » ouvre tout de suite le ticket (ADR 0037). Dedans, « Remplir le formulaire » montre
+  les parties : chacune s'enregistre dès qu'elle est validée, même incomplète, et se rouvre
+  préremplie plus tard. « Envoyer ma candidature » (quand tout l'obligatoire est rempli) poste le
+  récapitulatif et prévient les recruteurs.
+- La page Recrutement affiche « Formulaire en cours » pour un ticket pas encore envoyé.
+
 ## 2026-12-24 — Rôles des tickets : seulement ceux des grades
 
 - Réglages › Recrutement ne propose plus que les rôles Discord liés à un grade de la gestion (un

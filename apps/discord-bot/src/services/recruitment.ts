@@ -1,4 +1,4 @@
-import type { RecruitmentCloseRequest } from '@carter-family/contracts';
+import type { RecruitmentCloseRequest, RecruitmentForm } from '@carter-family/contracts';
 
 // Tickets de recrutement (ADR 0035) : ce qui ne dépend pas de discord.js, testé seul.
 
@@ -7,6 +7,11 @@ export const TICKET_PREFIX = 'recrutement-';
 /** Photos gardées à la fermeture : 3 au plus, 8 Mo chacune. */
 export const MAX_TICKET_PHOTOS = 3;
 export const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
+/** Une partie est complète quand toutes ses questions obligatoires ont une réponse. */
+export function partDone(form: RecruitmentForm, step: number, answers: Record<string, string>) {
+  return (form.steps[step]?.questions ?? []).every((q) => !q.required || Boolean(answers[q.id]));
+}
+
 /** Messages gardés à la fermeture. */
 export const MAX_TRANSCRIPT = 500;
 
@@ -15,14 +20,18 @@ const PHOTO_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 /** Ce que veut dire un bouton ou une fenêtre du bot (`customId`), ou null s'il n'est pas à lui. */
 export type RecruitAction =
   | { kind: 'open' }
-  | { kind: 'step'; step: number }
-  | { kind: 'submit'; step: number }
+  | { kind: 'form' }
+  | { kind: 'part'; step: number }
+  | { kind: 'save'; step: number }
+  | { kind: 'send' }
   | { kind: 'ticket'; action: 'accept' | 'refuse' | 'close' };
 
 export function readCustomId(customId: string): RecruitAction | null {
   if (customId === 'recruit:open') return { kind: 'open' };
-  const step = /^recruit:(next|step):([0-4])$/.exec(customId);
-  if (step) return { kind: step[1] === 'next' ? 'step' : 'submit', step: Number(step[2]) };
+  if (customId === 'ticket:form') return { kind: 'form' };
+  if (customId === 'recruit:send') return { kind: 'send' };
+  const step = /^recruit:(part|save):([0-4])$/.exec(customId);
+  if (step) return { kind: step[1] === 'part' ? 'part' : 'save', step: Number(step[2]) };
   const ticket = /^ticket:(accept|refuse|close)$/.exec(customId);
   if (ticket) return { kind: 'ticket', action: ticket[1] as 'accept' | 'refuse' | 'close' };
   return null;

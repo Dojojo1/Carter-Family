@@ -29,7 +29,8 @@ Comptabilité, Mon espace, Agenda et Réglages ([ADR 0007](decisions/0007-stock-
 Le bot annonce les événements famille et envoie les rappels d'agenda ([ADR 0022](decisions/0022-agenda-notices.md)),
 puis poste le bilan du dimanche ([ADR 0023](decisions/0023-sunday-report.md)) ; textes réglables dans Réglages.
 Le bot gère aussi le recrutement (formulaire Discord, tickets, archives sur la page Recrutement) et les
-messages d'arrivée et de départ ([ADR 0035](decisions/0035-recruitment-tickets-welcome.md)) ; pas encore
+messages d'arrivée et de départ ([ADR 0035](decisions/0035-recruitment-tickets-welcome.md)) ; le ticket
+s'ouvre avant le formulaire, rempli et repris à son rythme ([ADR 0037](decisions/0037-recruitment-ticket-first.md)) ; pas encore
 essayé sur le vrai serveur. Le bouton de recrutement et les tests passent par la porte privée du bot
 ([ADR 0036](decisions/0036-bot-private-door.md)) ; ensuite : effacements, avertissements, agenda.
 Gestion redessinée en style « noir » ([ADR 0008](decisions/0008-management-noir-style.md)).

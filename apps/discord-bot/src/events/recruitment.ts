@@ -19,11 +19,16 @@ import {
   type RepliableInteraction,
 } from 'discord.js';
 
-import type { RecruitmentForm, RecruitmentStepResponse } from '@carter-family/contracts';
+import type {
+  RecruitmentApplicationResponse,
+  RecruitmentForm,
+  RecruitmentStartResponse,
+} from '@carter-family/contracts';
 
 import type { ApiClient } from '../services/api-client.js';
 import {
   buildTranscript,
+  partDone,
   pickPhotos,
   readCustomId,
   TICKET_PREFIX,
@@ -33,7 +38,8 @@ import {
 type RecruitmentApi = Pick<
   ApiClient,
   | 'getRecruitmentForm'
-  | 'postRecruitmentStep'
+  | 'startRecruitment'
+  | 'recruitmentApplication'
   | 'reportRecruitmentOpened'
   | 'decideRecruitment'
   | 'closeRecruitment'
@@ -41,6 +47,8 @@ type RecruitmentApi = Pick<
 
 /** Le formulaire est relu toutes les 10 minutes : une question changée sur le site arrive vite. */
 const FORM_REFRESH_MS = 10 * 60_000;
+/** Discord laisse 3 secondes pour ouvrir une fenêtre : le brouillon est relu dans ce délai. */
+const DRAFT_READ_MS = 2_000;
 const SITE_DOWN = 'Le site ne répond pas : réessaie dans une minute.';
 
 /** Droits des personnes qui voient un ticket : lire, écrire, joindre une photo. */
@@ -51,10 +59,23 @@ const TICKET_ACCESS = [
   PermissionFlagsBits.ReadMessageHistory,
 ];
 
+type Answers = Record<string, string>;
+type Reply = { content: string; components: ActionRowBuilder<ButtonBuilder>[] };
+
+function nameOf(interaction: ButtonInteraction | ModalSubmitInteraction): string {
+  const member = interaction.member;
+  return (
+    (member && 'displayName' in member ? member.displayName : null) ??
+    interaction.user.globalName ??
+    interaction.user.username
+  ).slice(0, 100);
+}
+
 /**
- * Tickets de recrutement (ADR 0035) : le bouton « Candidater » ouvre le formulaire en plusieurs
- * fenêtres ; le site vérifie chaque fenêtre, puis le bot crée le salon privé et y poste le
- * récapitulatif avec les boutons Accepter, Refuser et Fermer. Le site décide des droits.
+ * Tickets de recrutement (ADR 0035, 0037) : « Candidater » ouvre tout de suite le salon privé ;
+ * le candidat y remplit le formulaire partie par partie, enregistré à chaque fois sur le site, puis
+ * l'envoie : le récapitulatif arrive avec les boutons Accepter, Refuser et Fermer. Le site décide
+ * des droits.
  */
 export function registerRecruitmentEvents(
   client: Client,
@@ -63,8 +84,10 @@ export function registerRecruitmentEvents(
   onError: (error: unknown) => void,
 ) {
   let form: RecruitmentForm | null = null;
-  // Réponses de la dernière fenêtre refusée, remises dans la fenêtre pour ne pas tout retaper.
-  const retry = new Map<string, Record<string, string>>();
+  // Brouillon de chaque ticket, tel que le site l'a rendu : remis dans les fenêtres.
+  const drafts = new Map<string, Answers>();
+  // Réponses d'une partie refusée, remises dans la fenêtre pour ne pas tout retaper.
+  const retry = new Map<string, Answers>();
 
   const refreshForm = () =>
     api
@@ -78,26 +101,75 @@ export function registerRecruitmentEvents(
     setInterval(() => void refreshForm(), FORM_REFRESH_MS).unref();
   });
 
-  function modal(step: number, userId: string): ModalBuilder | null {
+  /** Fenêtre d'une partie, préremplie ; aucune case imposée : l'envoi vérifie les obligatoires. */
+  function modal(step: number, answers: Answers): ModalBuilder | null {
     const page = form?.steps[step];
     if (!form || !page) return null;
-    const previous = retry.get(userId) ?? {};
     return new ModalBuilder()
-      .setCustomId(`recruit:step:${step}`)
+      .setCustomId(`recruit:save:${step}`)
       .setTitle(page.title)
       .addLabelComponents(
         page.questions.map((q) => {
           const input = new TextInputBuilder()
             .setCustomId(q.id)
             .setStyle(q.style === 'paragraph' ? TextInputStyle.Paragraph : TextInputStyle.Short)
-            .setRequired(q.required)
+            .setRequired(false)
             .setMaxLength(q.maxLength);
           if (q.placeholder) input.setPlaceholder(q.placeholder);
-          const value = previous[q.id];
+          const value = answers[q.id];
           if (value) input.setValue(value.slice(0, q.maxLength));
           return new LabelBuilder().setLabel(q.label).setTextInputComponent(input);
         }),
       );
+  }
+
+  /** Les parties du formulaire, cochées une fois complètes, et le bouton d'envoi. */
+  function panel(answers: Answers, message?: string): Reply {
+    const steps = form?.steps ?? [];
+    const done = steps.map((_, step) => (form ? partDone(form, step, answers) : false));
+    const lines = done.map(
+      (ok, step) =>
+        `${ok ? '✅' : '✏️'} Partie ${step + 1}/${steps.length}${ok ? '' : ' : à compléter'}`,
+    );
+    return {
+      content: [
+        message ? `⚠️ ${message}` : null,
+        'Chaque partie est enregistrée dès que tu la valides : tu peux reprendre plus tard avec « Remplir le formulaire ».',
+        ...lines,
+      ]
+        .filter(Boolean)
+        .join('\n'),
+      components: [
+        new ActionRowBuilder<ButtonBuilder>().addComponents(
+          steps.map((_, step) =>
+            new ButtonBuilder()
+              .setCustomId(`recruit:part:${step}`)
+              .setLabel(`Partie ${step + 1}`)
+              .setStyle(done[step] ? ButtonStyle.Success : ButtonStyle.Secondary),
+          ),
+        ),
+        new ActionRowBuilder<ButtonBuilder>().addComponents(
+          new ButtonBuilder()
+            .setCustomId('recruit:send')
+            .setLabel('Envoyer ma candidature')
+            .setStyle(ButtonStyle.Primary)
+            .setDisabled(steps.length === 0 || done.includes(false)),
+        ),
+      ],
+    };
+  }
+
+  const text = (content: string): Reply => ({ content, components: [] });
+
+  /** Réponse du site sur le formulaire, telle que le candidat la voit. */
+  function formReply(channelId: string, result: RecruitmentApplicationResponse): Reply {
+    if (result.status === 'unknown') return text('Ce ticket n’est plus suivi par le site.');
+    if (result.status === 'denied') return text(result.message);
+    if (result.status === 'sent')
+      return text('Ta candidature est envoyée : les recruteurs la lisent.');
+    if (result.status === 'complete') return text('Candidature envoyée ✅');
+    drafts.set(channelId, result.answers);
+    return panel(result.answers, result.message);
   }
 
   /** Un ticket ouvert par personne : vu tout de suite dans les salons connus du bot. */
@@ -111,8 +183,10 @@ export function registerRecruitmentEvents(
     return own?.id ?? null;
   }
 
-  async function showStep(interaction: ButtonInteraction, step: number) {
-    const opened = interaction.guild && openTicketOf(interaction.guild, interaction.user.id);
+  async function openTicket(interaction: ButtonInteraction) {
+    const guild = interaction.guild;
+    if (!guild || !client.user) return;
+    const opened = openTicketOf(guild, interaction.user.id);
     if (opened) {
       await interaction.reply({
         content: `Tu as déjà un ticket ouvert : <#${opened}>. Attends qu’il soit fermé pour en ouvrir un autre.`,
@@ -120,30 +194,28 @@ export function registerRecruitmentEvents(
       });
       return;
     }
-    const window = modal(step, interaction.user.id);
-    if (!window) {
-      void refreshForm();
-      await interaction.reply({ content: SITE_DOWN, flags: MessageFlags.Ephemeral });
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    let result: RecruitmentStartResponse;
+    try {
+      result = await api.startRecruitment({
+        userId: interaction.user.id,
+        userName: nameOf(interaction),
+      });
+    } catch (error) {
+      onError(error);
+      await interaction.editReply(SITE_DOWN);
       return;
     }
-    await interaction.showModal(window);
-  }
-
-  function continueRow(step: number, label: string) {
-    return new ActionRowBuilder<ButtonBuilder>().addComponents(
-      new ButtonBuilder()
-        .setCustomId(`recruit:next:${step}`)
-        .setLabel(label)
-        .setStyle(ButtonStyle.Primary),
-    );
-  }
-
-  async function createTicket(
-    interaction: ModalSubmitInteraction,
-    result: Extract<RecruitmentStepResponse, { status: 'complete' }>,
-  ) {
-    const guild = interaction.guild;
-    if (!guild || !client.user) return;
+    if (result.status === 'already-open') {
+      await interaction.editReply(
+        `Tu as déjà un ticket ouvert : <#${result.channelId}>. Attends qu’il soit fermé pour en ouvrir un autre.`,
+      );
+      return;
+    }
+    if (result.status === 'disabled') {
+      await interaction.editReply(result.message);
+      return;
+    }
     // Un rôle supprimé de Discord ferait échouer la création du salon : il est laissé de côté.
     const roleIds = result.roleIds.filter((id) => guild.roles.cache.has(id));
     const channel = await guild.channels.create({
@@ -179,86 +251,146 @@ export function registerRecruitmentEvents(
     }
     await channel.send({
       content: result.content,
-      embeds: [result.embed],
       components: [
         new ActionRowBuilder<ButtonBuilder>().addComponents(
           new ButtonBuilder()
-            .setCustomId('ticket:accept')
-            .setLabel('Accepter')
-            .setStyle(ButtonStyle.Success),
-          new ButtonBuilder()
-            .setCustomId('ticket:refuse')
-            .setLabel('Refuser')
-            .setStyle(ButtonStyle.Danger),
+            .setCustomId('ticket:form')
+            .setLabel('Remplir le formulaire')
+            .setStyle(ButtonStyle.Primary),
           new ButtonBuilder()
             .setCustomId('ticket:close')
             .setLabel('Fermer')
             .setStyle(ButtonStyle.Secondary),
         ),
       ],
-      allowedMentions: { users: [interaction.user.id], roles: roleIds },
+      allowedMentions: { users: [interaction.user.id] },
     });
     await interaction.editReply(`Ton ticket est ouvert : <#${channel.id}>.`);
   }
 
-  async function submitStep(interaction: ModalSubmitInteraction, step: number) {
+  /** « Remplir le formulaire » dans le ticket : les parties et ce qui reste à compléter. */
+  async function showForm(interaction: ButtonInteraction) {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-    const questions = form?.steps[step]?.questions ?? [];
-    const answers: Record<string, string> = {};
-    for (const q of questions) {
+    if (!form) void refreshForm();
+    try {
+      const result = await api.recruitmentApplication({
+        action: 'read',
+        channelId: interaction.channelId,
+        userId: interaction.user.id,
+      });
+      await interaction.editReply(formReply(interaction.channelId, result));
+    } catch (error) {
+      onError(error);
+      await interaction.editReply(SITE_DOWN);
+    }
+  }
+
+  async function showPart(interaction: ButtonInteraction, step: number) {
+    const channelId = interaction.channelId;
+    let saved = drafts.get(channelId);
+    if (!saved) {
+      // bot relancé depuis l'ouverture du panneau : brouillon relu, sinon la fenêtre l'effacerait
+      const result = await api
+        .recruitmentApplication(
+          { action: 'read', channelId, userId: interaction.user.id },
+          AbortSignal.timeout(DRAFT_READ_MS),
+        )
+        .catch(onError);
+      if (result?.status !== 'draft') {
+        await interaction.reply({
+          ...(result ? formReply(channelId, result) : text(SITE_DOWN)),
+          flags: MessageFlags.Ephemeral,
+        });
+        return;
+      }
+      saved = result.answers;
+      drafts.set(channelId, saved);
+    }
+    const window = modal(step, { ...saved, ...retry.get(channelId) });
+    if (!window) {
+      void refreshForm();
+      await interaction.reply({ content: SITE_DOWN, flags: MessageFlags.Ephemeral });
+      return;
+    }
+    await interaction.showModal(window);
+  }
+
+  async function savePart(interaction: ModalSubmitInteraction, step: number) {
+    if (!interaction.channelId || !interaction.isFromMessage()) return;
+    const channelId = interaction.channelId;
+    await interaction.deferUpdate();
+    const answers: Answers = {};
+    for (const q of form?.steps[step]?.questions ?? []) {
       try {
         answers[q.id] = interaction.fields.getTextInputValue(q.id);
       } catch {
-        // question facultative laissée vide
+        // question absente de la fenêtre (formulaire changé entre-temps)
       }
     }
-    const member = interaction.member;
-    const userName = (
-      (member && 'displayName' in member ? member.displayName : null) ??
-      interaction.user.globalName ??
-      interaction.user.username
-    ).slice(0, 100);
-    let result: RecruitmentStepResponse;
+    let result: RecruitmentApplicationResponse;
     try {
-      result = await api.postRecruitmentStep({
+      result = await api.recruitmentApplication({
+        action: 'save',
+        channelId,
         userId: interaction.user.id,
-        userName,
         step,
         answers,
       });
     } catch (error) {
       onError(error);
-      retry.set(interaction.user.id, answers);
-      await interaction.editReply({
-        content: SITE_DOWN,
-        components: [continueRow(step, 'Réessayer')],
-      });
+      retry.set(channelId, answers);
+      await interaction.editReply(panel(drafts.get(channelId) ?? {}, SITE_DOWN));
       return;
     }
-    const total = form?.steps.length ?? 1;
-    if (result.status === 'invalid') {
-      retry.set(interaction.user.id, answers);
-      await interaction.editReply({
-        content: result.message,
-        components: [continueRow(step, 'Corriger')],
+    if (result.status === 'draft' && result.message) retry.set(channelId, answers);
+    else retry.delete(channelId);
+    await interaction.editReply(formReply(channelId, result));
+  }
+
+  /** « Envoyer ma candidature » : le récapitulatif est posté et les recruteurs prévenus. */
+  async function sendApplication(interaction: ButtonInteraction) {
+    const channel = interaction.channel;
+    if (!channel?.isSendable() || channel.isDMBased()) return;
+    await interaction.deferUpdate();
+    let result: RecruitmentApplicationResponse;
+    try {
+      result = await api.recruitmentApplication({
+        action: 'submit',
+        channelId: channel.id,
+        userId: interaction.user.id,
       });
+    } catch (error) {
+      onError(error);
+      await interaction.editReply(panel(drafts.get(channel.id) ?? {}, SITE_DOWN));
       return;
     }
-    retry.delete(interaction.user.id);
-    if (result.status === 'next') {
-      await interaction.editReply({
-        content: `Partie ${step + 1}/${total} enregistrée.`,
-        components: [continueRow(result.step, `Continuer (${result.step + 1}/${total})`)],
+    if (result.status === 'complete') {
+      const roleIds = result.roleIds.filter((id) => channel.guild.roles.cache.has(id));
+      await channel.send({
+        content: result.content,
+        embeds: [result.embed],
+        components: [
+          new ActionRowBuilder<ButtonBuilder>().addComponents(
+            new ButtonBuilder()
+              .setCustomId('ticket:accept')
+              .setLabel('Accepter')
+              .setStyle(ButtonStyle.Success),
+            new ButtonBuilder()
+              .setCustomId('ticket:refuse')
+              .setLabel('Refuser')
+              .setStyle(ButtonStyle.Danger),
+            new ButtonBuilder()
+              .setCustomId('ticket:close')
+              .setLabel('Fermer')
+              .setStyle(ButtonStyle.Secondary),
+          ),
+        ],
+        allowedMentions: { users: [interaction.user.id], roles: roleIds },
       });
-    } else if (result.status === 'already-open') {
-      await interaction.editReply(
-        `Tu as déjà un ticket ouvert : <#${result.channelId}>. Attends qu’il soit fermé pour en ouvrir un autre.`,
-      );
-    } else if (result.status === 'disabled') {
-      await interaction.editReply(result.message);
-    } else {
-      await createTicket(interaction, result);
+      drafts.delete(channel.id);
+      retry.delete(channel.id);
     }
+    await interaction.editReply(formReply(channel.id, result));
   }
 
   function roleIdsOf(interaction: ButtonInteraction): string[] {
@@ -348,11 +480,13 @@ export function registerRecruitmentEvents(
     const action = readCustomId(interaction.customId);
     if (!action) return;
     if (interaction.isButton()) {
-      if (action.kind === 'open') await showStep(interaction, 0);
-      else if (action.kind === 'step') await showStep(interaction, action.step);
+      if (action.kind === 'open') await openTicket(interaction);
+      else if (action.kind === 'form') await showForm(interaction);
+      else if (action.kind === 'part') await showPart(interaction, action.step);
+      else if (action.kind === 'send') await sendApplication(interaction);
       else if (action.kind === 'ticket') await ticketAction(interaction, action.action);
-    } else if (action.kind === 'submit') {
-      await submitStep(interaction, action.step);
+    } else if (action.kind === 'save') {
+      await savePart(interaction, action.step);
     }
   }
 

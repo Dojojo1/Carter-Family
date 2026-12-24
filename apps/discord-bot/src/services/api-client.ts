@@ -14,8 +14,10 @@ import type {
   RecruitmentDecideRequest,
   RecruitmentForm,
   RecruitmentOpenedResponse,
-  RecruitmentStepRequest,
-  RecruitmentStepResponse,
+  RecruitmentApplicationRequest,
+  RecruitmentApplicationResponse,
+  RecruitmentStartRequest,
+  RecruitmentStartResponse,
   RegistreMovement,
   TicketActionResponse,
   RegistreMovementResponse,
@@ -30,7 +32,8 @@ import {
   greetingResponseSchema,
   recruitmentFormSchema,
   recruitmentOpenedResponseSchema,
-  recruitmentStepResponseSchema,
+  recruitmentApplicationResponseSchema,
+  recruitmentStartResponseSchema,
   registreMovementResponseSchema,
   ticketActionResponseSchema,
 } from '@carter-family/contracts';
@@ -102,11 +105,16 @@ export interface ApiClient {
   ): Promise<BotPostedNoticesResponse>;
   /** Questions du formulaire de recrutement (ADR 0035). */
   getRecruitmentForm(signal?: AbortSignal): Promise<RecruitmentForm>;
-  /** Une fenêtre du formulaire validée : fenêtre suivante, refus, ou ticket à ouvrir. */
-  postRecruitmentStep(
-    step: RecruitmentStepRequest,
+  /** Clic sur « Candidater » : ticket à créer, déjà ouvert, ou recrutement fermé (ADR 0037). */
+  startRecruitment(
+    request: RecruitmentStartRequest,
     signal?: AbortSignal,
-  ): Promise<RecruitmentStepResponse>;
+  ): Promise<RecruitmentStartResponse>;
+  /** Formulaire du ticket : lire le brouillon, enregistrer une partie, envoyer. */
+  recruitmentApplication(
+    request: RecruitmentApplicationRequest,
+    signal?: AbortSignal,
+  ): Promise<RecruitmentApplicationResponse>;
   /** Salon du ticket créé ; faux s'il est en trop (la personne en a déjà un). */
   reportRecruitmentOpened(
     applicationId: string,
@@ -212,8 +220,16 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       send(botPostedNoticesResponseSchema, 'POST', '/api/bot/notices/posted', { posted }, signal),
     getRecruitmentForm: (signal) =>
       send(recruitmentFormSchema, 'POST', '/api/bot/recruitment/form', {}, signal),
-    postRecruitmentStep: (step, signal) =>
-      send(recruitmentStepResponseSchema, 'POST', '/api/bot/recruitment/step', step, signal),
+    startRecruitment: (request, signal) =>
+      send(recruitmentStartResponseSchema, 'POST', '/api/bot/recruitment/start', request, signal),
+    recruitmentApplication: (request, signal) =>
+      send(
+        recruitmentApplicationResponseSchema,
+        'POST',
+        '/api/bot/recruitment/application',
+        request,
+        signal,
+      ),
     reportRecruitmentOpened: (applicationId, channelId, signal) =>
       send(
         recruitmentOpenedResponseSchema,

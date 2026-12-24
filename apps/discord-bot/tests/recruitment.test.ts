@@ -5,6 +5,7 @@ import { formatNotice } from '../src/services/notices.js';
 import {
   buildTranscript,
   MAX_PHOTO_BYTES,
+  partDone,
   pickPhotos,
   readCustomId,
   type TicketMessage,
@@ -28,11 +29,31 @@ const message = (over: Partial<TicketMessage>): TicketMessage => ({
 describe('recruitment buttons and windows', () => {
   it('reads the bot custom ids and ignores the others', () => {
     expect(readCustomId('recruit:open')).toEqual({ kind: 'open' });
-    expect(readCustomId('recruit:next:2')).toEqual({ kind: 'step', step: 2 });
-    expect(readCustomId('recruit:step:0')).toEqual({ kind: 'submit', step: 0 });
+    expect(readCustomId('ticket:form')).toEqual({ kind: 'form' });
+    expect(readCustomId('recruit:part:2')).toEqual({ kind: 'part', step: 2 });
+    expect(readCustomId('recruit:save:0')).toEqual({ kind: 'save', step: 0 });
+    expect(readCustomId('recruit:send')).toEqual({ kind: 'send' });
     expect(readCustomId('ticket:close')).toEqual({ kind: 'ticket', action: 'close' });
-    expect(readCustomId('recruit:step:9')).toBeNull();
+    expect(readCustomId('recruit:save:9')).toBeNull();
+    expect(readCustomId('recruit:step:0')).toBeNull();
     expect(readCustomId('other')).toBeNull();
+  });
+
+  it('marks a part done once its required questions are answered', () => {
+    const form = {
+      steps: [
+        {
+          title: 'Partie',
+          questions: [
+            { id: 'a', label: 'A', style: 'short' as const, required: true, maxLength: 10 },
+            { id: 'b', label: 'B', style: 'short' as const, required: false, maxLength: 10 },
+          ],
+        },
+      ],
+    };
+    expect(partDone(form, 0, {})).toBe(false);
+    expect(partDone(form, 0, { b: 'x' })).toBe(false);
+    expect(partDone(form, 0, { a: 'x' })).toBe(true);
   });
 
   it('adds the « Candidater » button under the recruitment message only', () => {

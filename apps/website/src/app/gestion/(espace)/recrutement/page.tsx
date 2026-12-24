@@ -15,9 +15,19 @@ const QUESTION_IDS = RECRUITMENT_FORM.steps.flatMap((s) => s.questions.map((q) =
 
 type Decision = 'ACCEPTED' | 'REFUSED' | null;
 
-function DecisionBadge({ decision, open }: { decision: Decision; open: boolean }) {
+function DecisionBadge({
+  decision,
+  open,
+  filling = false,
+}: {
+  decision: Decision;
+  open: boolean;
+  /** ticket ouvert, formulaire pas encore envoyé (ADR 0037) */
+  filling?: boolean;
+}) {
   if (decision === 'ACCEPTED') return <Badge tone="ok">Acceptée</Badge>;
   if (decision === 'REFUSED') return <Badge tone="urgent">Refusée</Badge>;
+  if (open && filling) return <Badge tone="neutral">Formulaire en cours</Badge>;
   return <Badge tone={open ? 'high' : 'neutral'}>{open ? 'En attente' : 'Sans décision'}</Badge>;
 }
 
@@ -55,6 +65,7 @@ export default async function RecruitmentPage({
         answers: true,
         decision: true,
         openedAt: true,
+        submittedAt: true,
         closedAt: true,
       },
     }),
@@ -97,7 +108,7 @@ export default async function RecruitmentPage({
           <Empty>
             {view === 'archives'
               ? 'Aucune candidature archivée.'
-              : 'Aucun ticket ouvert. Ils arrivent quand quelqu’un remplit le formulaire sur Discord.'}
+              : 'Aucun ticket ouvert. Ils arrivent quand quelqu’un clique sur « Candidater » sur Discord.'}
           </Empty>
         ) : (
           <Table head={['Nom RP', 'Discord', 'Décision', view === 'archives' ? 'Fermé' : 'Ouvert']}>
@@ -115,7 +126,11 @@ export default async function RecruitmentPage({
                   </th>
                   <td className="text-mute">{a.discordName}</td>
                   <td>
-                    <DecisionBadge decision={a.decision} open={view !== 'archives'} />
+                    <DecisionBadge
+                      decision={a.decision}
+                      open={view !== 'archives'}
+                      filling={!a.submittedAt}
+                    />
                   </td>
                   <td className="text-mute">{at ? formatDateTime(at) : ''}</td>
                 </tr>
@@ -136,7 +151,11 @@ export default async function RecruitmentPage({
             </dd>
             <dt className="text-mute">Décision</dt>
             <dd>
-              <DecisionBadge decision={selected.decision} open={selected.status === 'OPEN'} />
+              <DecisionBadge
+                decision={selected.decision}
+                open={selected.status === 'OPEN'}
+                filling={!selected.submittedAt}
+              />
               {selected.decidedByName && selected.decidedAt && (
                 <span className="ml-2 text-mute">
                   par {selected.decidedByName}, {formatDateTime(selected.decidedAt)}

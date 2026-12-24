@@ -1,6 +1,7 @@
 # 0035 — Tickets de recrutement et messages d'accueil dans le bot
 
-Statut : acceptée par l'utilisateur (2026-12-23).
+Statut : acceptée par l'utilisateur (2026-12-23). Formulaire et ouverture du ticket remplacés par
+l'[ADR 0037](0037-recruitment-ticket-first.md).
 
 ## Contexte
 
@@ -31,8 +32,9 @@ un vrai formulaire, des tickets archivés sur le site et l'identifiant Discord d
   `apps/website/public/fonts` (le moteur d'image ne lit pas le format compressé WOFF2). Les lignes
   écrites en lettres spéciales (gothiques, cursives) gardent leur style avec trois polices libres
   (OFL) rangées au même endroit.
-- **Réglages** (Réglages > Recrutement) : salon du bouton (« Publier le bouton » le fait poster),
-  catégorie des tickets, rôles Discord qui voient les tickets, salons et textes d'accueil.
+- **Réglages** (Réglages > Recrutement, et Arrivées et départs) : salon du bouton (« Publier le
+  bouton » le fait poster), catégorie des tickets, rôles Discord qui voient les tickets (ceux liés à
+  un grade), salons et textes d'accueil.
   Page **Recrutement** de la gestion (droit « Voir les candidatures ») : tickets ouverts et archives.
 - Le bot ne touche jamais la base : tout passe par `/api/bot/recruitment/*` et
   `/api/bot/greetings`, avec la clé de service (ADR 0007).

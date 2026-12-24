@@ -515,10 +515,8 @@ model Application {
   discordUserId String
   discordName   String
   status        ApplicationStatus    @default(DRAFT)
-  /// Réponses du formulaire (identifiant de question → réponse).
+  /// Réponses du formulaire (identifiant de question → réponse), enregistrées partie par partie.
   answers       Json                 @default("{}")
-  /// Prochaine fenêtre du formulaire à remplir.
-  step          Int                  @default(0)
   /// Salon du ticket, tant qu'il est ouvert.
   channelId     String?              @unique
   decision      ApplicationDecision?
@@ -531,6 +529,8 @@ model Application {
   createdAt     DateTime             @default(now())
   updatedAt     DateTime             @updatedAt
   openedAt      DateTime?
+  /// Formulaire envoyé par le candidat : les recruteurs sont prévenus.
+  submittedAt   DateTime?
   closedAt      DateTime?
 
   @@index([discordUserId])

@@ -6,18 +6,22 @@ import { plainText } from '../utils/plain-text';
 
 export type Answers = Record<string, string>;
 
-/** Réponses d'une fenêtre vérifiées, ou le message à montrer pour la refaire. */
+/**
+ * Réponses d'une fenêtre vérifiées, ou le message à montrer pour la refaire. Un brouillon (`draft`)
+ * peut laisser des questions obligatoires vides : elles sont exigées à l'envoi.
+ */
 export function checkStep(
   form: RecruitmentForm,
   step: number,
   raw: Record<string, string>,
+  { draft = false } = {},
 ): { answers: Answers } | { error: string } {
   const questions = form.steps[step]?.questions;
-  if (!questions) return { error: 'Formulaire expiré : recommence depuis le bouton.' };
+  if (!questions) return { error: 'Partie inconnue : rouvre le formulaire.' };
   const answers: Answers = {};
   for (const q of questions) {
     const value = (raw[q.id] ?? '').replace(/\r\n/g, '\n').trim();
-    if (q.required && !value) return { error: `« ${q.label} » est obligatoire.` };
+    if (q.required && !value && !draft) return { error: `« ${q.label} » est obligatoire.` };
     if (value.length > q.maxLength)
       return { error: `« ${q.label} » : ${q.maxLength} caractères au plus.` };
     if (value) answers[q.id] = value;
@@ -29,6 +33,15 @@ export function checkStep(
       return { error: `Il faut avoir au moins ${MIN_AGE} ans hors RP pour candidater.` };
   }
   return { answers };
+}
+
+/** Toutes les réponses prêtes à l'envoi, ou la première chose à compléter. */
+export function checkComplete(form: RecruitmentForm, answers: Answers): string | null {
+  for (const step of form.steps.keys()) {
+    const checked = checkStep(form, step, answers);
+    if ('error' in checked) return `Partie ${step + 1} : ${checked.error}`;
+  }
+  return null;
 }
 
 /** Réponses lues en base : seulement des textes, rangés par question. */

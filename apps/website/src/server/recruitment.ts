@@ -8,8 +8,10 @@ import type {
   RecruitmentCloseRequest,
   RecruitmentDecideRequest,
   RecruitmentOpenedResponse,
-  RecruitmentStepRequest,
-  RecruitmentStepResponse,
+  RecruitmentApplicationRequest,
+  RecruitmentApplicationResponse,
+  RecruitmentStartRequest,
+  RecruitmentStartResponse,
   TicketActionResponse,
 } from '@carter-family/contracts';
 import type { Database } from '@carter-family/database';
@@ -19,6 +21,7 @@ import { drawGreetingCard } from './greeting-card';
 import { sniffImage } from './images';
 import { changed } from './live';
 import {
+  checkComplete,
   checkStep,
   isRecruiter,
   readAnswers,
@@ -30,17 +33,16 @@ import { readSettings, roleList, type SettingKey } from './settings';
 // Tickets de recrutement et messages d'arrivée et de départ (ADR 0035). Le bot pose les questions et
 // gère les salons ; le site vérifie les réponses, décide des droits et garde les candidatures.
 
-/** Un brouillon abandonné plus d'une heure est à recommencer. */
-const DRAFT_TTL_MS = 60 * 60 * 1000;
+/** Un salon jamais créé (bot coupé entre-temps) laisse une candidature à préparer : effacée après un jour. */
+const STALE_DRAFT_MS = 24 * 60 * 60 * 1000;
 const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
-const STEPS = RECRUITMENT_FORM.steps.length;
 
-/** Une fenêtre du formulaire vient d'être validée sur Discord. */
-export async function recordStep(
+/** Clic sur « Candidater » : le ticket est préparé, le formulaire se remplit ensuite dedans. */
+export async function startApplication(
   prisma: Database,
-  request: RecruitmentStepRequest,
+  request: RecruitmentStartRequest,
   now = new Date(),
-): Promise<RecruitmentStepResponse> {
+): Promise<RecruitmentStartResponse> {
   const settings = await readSettings(prisma);
   if (!settings.recruitCategoryId)
     return { status: 'disabled', message: 'Le recrutement n’est pas encore ouvert.' };
@@ -50,64 +52,30 @@ export async function recordStep(
   });
   if (open?.channelId) return { status: 'already-open', channelId: open.channelId };
 
-  const checked = checkStep(RECRUITMENT_FORM, request.step, request.answers);
-  if ('error' in checked) return { status: 'invalid', message: checked.error };
-
-  const expired = new Date(now.getTime() - DRAFT_TTL_MS);
-  let draft = await prisma.application.findFirst({
-    where: { discordUserId: request.userId, status: 'DRAFT', updatedAt: { gt: expired } },
-    orderBy: { updatedAt: 'desc' },
+  // Les siennes pas encore ouvertes, et celles de plus d'un jour, partent.
+  await prisma.application.deleteMany({
+    where: {
+      status: 'DRAFT',
+      OR: [
+        { discordUserId: request.userId },
+        { createdAt: { lt: new Date(now.getTime() - STALE_DRAFT_MS) } },
+      ],
+    },
   });
-  if (request.step === 0) {
-    // Nouveau départ : les brouillons abandonnés (les siens, et ceux de plus d'un jour) partent.
-    await prisma.application.deleteMany({
-      where: {
-        status: 'DRAFT',
-        OR: [
-          { discordUserId: request.userId },
-          { updatedAt: { lt: new Date(now.getTime() - 24 * DRAFT_TTL_MS) } },
-        ],
-      },
-    });
-    draft = await prisma.application.create({
-      data: { discordUserId: request.userId, discordName: request.userName, answers: {} },
-    });
-  } else if (!draft || draft.step !== request.step) {
-    return { status: 'invalid', message: 'Formulaire expiré : recommence depuis le bouton.' };
-  }
-
-  const answers = { ...readAnswers(draft.answers), ...checked.answers };
-  const next = request.step + 1;
-  await prisma.application.update({
-    where: { id: draft.id },
-    data: { answers, step: next, discordName: request.userName },
+  const draft = await prisma.application.create({
+    data: { discordUserId: request.userId, discordName: request.userName, answers: {} },
   });
-  if (next < STEPS) return { status: 'next', step: next };
-
-  const past = await prisma.application.findMany({
-    where: { discordUserId: request.userId, status: 'CLOSED' },
-    orderBy: { createdAt: 'desc' },
-    select: { createdAt: true, decision: true },
-  });
-  const roleIds = roleList(settings.recruitRoleIds);
   return {
-    status: 'complete',
+    status: 'create',
     applicationId: draft.id,
-    channelName: ticketChannelName(answers.rpName ?? request.userName),
+    channelName: ticketChannelName(request.userName),
     categoryId: settings.recruitCategoryId,
-    roleIds,
+    roleIds: roleList(settings.recruitRoleIds),
     content: [
-      `<@${request.userId}> merci pour ta candidature ! Les recruteurs vont la lire ici.`,
-      'Envoie une photo de ta carte d’identité dans ce salon.',
-      roleIds.map((id) => `<@&${id}>`).join(' '),
-    ]
-      .filter(Boolean)
-      .join('\n'),
-    embed: recapEmbed(
-      RECRUITMENT_FORM,
-      { userId: request.userId, userName: request.userName, answers, past },
-      colorNumber(settings.agendaColor),
-    ),
+      `<@${request.userId}> bienvenue dans ton ticket de recrutement !`,
+      'Clique sur « Remplir le formulaire » : chaque partie est enregistrée, tu peux reprendre plus tard.',
+      'Envoie aussi une photo de ta carte d’identité dans ce salon.',
+    ].join('\n'),
   };
 }
 
@@ -120,7 +88,7 @@ export async function markOpened(
   // Un seul ticket ouvert par personne : un second salon (deux clics à la fois) est refusé.
   const updated = await prisma.$transaction(async (tx) => {
     const draft = await tx.application.findFirst({
-      where: { id: input.applicationId, status: 'DRAFT', step: STEPS },
+      where: { id: input.applicationId, status: 'DRAFT' },
       select: { discordUserId: true },
     });
     if (!draft) return 0;
@@ -129,13 +97,82 @@ export async function markOpened(
     });
     if (open > 0) return 0;
     const result = await tx.application.updateMany({
-      where: { id: input.applicationId, status: 'DRAFT', step: STEPS },
+      where: { id: input.applicationId, status: 'DRAFT' },
       data: { status: 'OPEN', channelId: input.channelId, openedAt: now },
     });
     return result.count;
   });
   if (updated === 1) changed('/gestion/recrutement');
   return { recorded: updated === 1 };
+}
+
+/**
+ * Formulaire rempli dans le ticket, par le candidat seul : chaque partie est gardée telle quelle
+ * (même incomplète), l'envoi exige toutes les réponses obligatoires puis prévient les recruteurs.
+ */
+export async function applicationAction(
+  prisma: Database,
+  request: RecruitmentApplicationRequest,
+  now = new Date(),
+): Promise<RecruitmentApplicationResponse> {
+  const ticket = await prisma.application.findFirst({
+    where: { channelId: request.channelId, status: 'OPEN' },
+    select: { id: true, discordUserId: true, discordName: true, answers: true, submittedAt: true },
+  });
+  if (!ticket) return { status: 'unknown' };
+  if (ticket.discordUserId !== request.userId)
+    return { status: 'denied', message: 'Seul le candidat remplit ce formulaire.' };
+  if (ticket.submittedAt) return { status: 'sent' };
+  let answers = readAnswers(ticket.answers);
+
+  if (request.action === 'save') {
+    const checked = checkStep(RECRUITMENT_FORM, request.step, request.answers, { draft: true });
+    if ('error' in checked) return { status: 'draft', answers, message: checked.error };
+    // la partie remplace ses anciennes réponses : une réponse effacée disparaît
+    const own = new Set(RECRUITMENT_FORM.steps[request.step]?.questions.map((q) => q.id));
+    answers = {
+      ...Object.fromEntries(Object.entries(answers).filter(([id]) => !own.has(id))),
+      ...checked.answers,
+    };
+    await prisma.application.update({ where: { id: ticket.id }, data: { answers } });
+    changed('/gestion/recrutement');
+    return { status: 'draft', answers };
+  }
+  if (request.action === 'read') return { status: 'draft', answers };
+
+  const missing = checkComplete(RECRUITMENT_FORM, answers);
+  if (missing) return { status: 'draft', answers, message: missing };
+  const sent = await prisma.application.updateMany({
+    where: { id: ticket.id, submittedAt: null },
+    data: { submittedAt: now },
+  });
+  if (sent.count === 0) return { status: 'sent' };
+  changed('/gestion/recrutement');
+
+  const [settings, past] = await Promise.all([
+    readSettings(prisma),
+    prisma.application.findMany({
+      where: { discordUserId: ticket.discordUserId, status: 'CLOSED' },
+      orderBy: { createdAt: 'desc' },
+      select: { createdAt: true, decision: true },
+    }),
+  ]);
+  const roleIds = roleList(settings.recruitRoleIds);
+  return {
+    status: 'complete',
+    roleIds,
+    content: [
+      `<@${ticket.discordUserId}> merci pour ta candidature ! Les recruteurs vont la lire ici.`,
+      roleIds.map((id) => `<@&${id}>`).join(' '),
+    ]
+      .filter(Boolean)
+      .join('\n'),
+    embed: recapEmbed(
+      RECRUITMENT_FORM,
+      { userId: ticket.discordUserId, userName: ticket.discordName, answers, past },
+      colorNumber(settings.agendaColor),
+    ),
+  };
 }
 
 async function openTicket(prisma: Database, channelId: string) {

@@ -281,36 +281,68 @@ export const recruitmentFormSchema = z.object({
 });
 export type RecruitmentForm = z.infer<typeof recruitmentFormSchema>;
 
-/** Réponses d'une fenêtre, envoyées dès qu'elle est validée. */
-export const recruitmentStepRequestSchema = z.object({
+/** Clic sur « Candidater » : le site prépare le ticket, le bot crée le salon. */
+export const recruitmentStartRequestSchema = z.object({
   userId: discordSnowflakeSchema,
   userName: z.string().min(1).max(100),
-  step: z.number().int().min(0).max(4),
-  answers: z.record(z.string().max(40), z.string().max(4000)),
 });
-export type RecruitmentStepRequest = z.infer<typeof recruitmentStepRequestSchema>;
+export type RecruitmentStartRequest = z.infer<typeof recruitmentStartRequestSchema>;
 
-export const recruitmentStepResponseSchema = z.discriminatedUnion('status', [
-  /** Fenêtre suivante à ouvrir. */
-  z.object({ status: z.literal('next'), step: z.number().int().min(0).max(4) }),
-  /** Réponse refusée (âge…) : la même fenêtre est à refaire. */
-  z.object({ status: z.literal('invalid'), message: z.string().min(1).max(300) }),
+export const recruitmentStartResponseSchema = z.discriminatedUnion('status', [
   /** La personne a déjà un ticket ouvert. */
   z.object({ status: z.literal('already-open'), channelId: discordSnowflakeSchema }),
   /** Recrutement pas réglé sur le site (catégorie des tickets). */
   z.object({ status: z.literal('disabled'), message: z.string().min(1).max(300) }),
-  /** Formulaire complet : le bot crée le salon et y poste le récapitulatif. */
+  /** Salon à créer, avec le message d'accueil et le bouton du formulaire. */
   z.object({
-    status: z.literal('complete'),
+    status: z.literal('create'),
     applicationId: z.string().min(1).max(64),
     channelName: z.string().regex(/^[a-z0-9-]{1,100}$/),
     categoryId: discordSnowflakeSchema,
     roleIds: z.array(discordSnowflakeSchema).max(25),
     content: z.string().min(1).max(2000),
+  }),
+]);
+export type RecruitmentStartResponse = z.infer<typeof recruitmentStartResponseSchema>;
+
+/** Formulaire rempli dans le ticket : lire le brouillon, enregistrer une partie, envoyer. */
+const applicationTarget = z.object({
+  channelId: discordSnowflakeSchema,
+  userId: discordSnowflakeSchema,
+});
+export const recruitmentApplicationRequestSchema = z.discriminatedUnion('action', [
+  applicationTarget.extend({ action: z.literal('read') }),
+  applicationTarget.extend({
+    action: z.literal('save'),
+    step: z.number().int().min(0).max(4),
+    answers: z.record(z.string().max(40), z.string().max(4000)),
+  }),
+  applicationTarget.extend({ action: z.literal('submit') }),
+]);
+export type RecruitmentApplicationRequest = z.infer<typeof recruitmentApplicationRequestSchema>;
+
+export const recruitmentApplicationResponseSchema = z.discriminatedUnion('status', [
+  /** Salon inconnu du site, ou ticket fermé. */
+  z.object({ status: z.literal('unknown') }),
+  /** Seul le candidat remplit son formulaire. */
+  z.object({ status: z.literal('denied'), message: z.string().min(1).max(300) }),
+  /** Candidature déjà envoyée. */
+  z.object({ status: z.literal('sent') }),
+  /** Brouillon enregistré ; `message` dit ce qui est à corriger. */
+  z.object({
+    status: z.literal('draft'),
+    answers: z.record(z.string().max(40), z.string().max(4000)),
+    message: z.string().min(1).max(300).optional(),
+  }),
+  /** Candidature envoyée : le bot poste le récapitulatif et prévient les recruteurs. */
+  z.object({
+    status: z.literal('complete'),
+    roleIds: z.array(discordSnowflakeSchema).max(25),
+    content: z.string().min(1).max(2000),
     embed: embedSchema,
   }),
 ]);
-export type RecruitmentStepResponse = z.infer<typeof recruitmentStepResponseSchema>;
+export type RecruitmentApplicationResponse = z.infer<typeof recruitmentApplicationResponseSchema>;
 
 export const recruitmentOpenedRequestSchema = z.object({
   applicationId: z.string().min(1).max(64),

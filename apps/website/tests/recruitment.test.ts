@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { recruitmentFormSchema } from '@carter-family/contracts';
 import { MIN_AGE, RECRUITMENT_FORM } from '../src/config/recruitment-form';
 import {
+  checkComplete,
   checkStep,
   isRecruiter,
   recapEmbed,
@@ -36,6 +37,25 @@ describe('recruitment form', () => {
       'error',
     );
     expect(checkStep(RECRUITMENT_FORM, 7, {})).toHaveProperty('error');
+  });
+
+  it('saves a draft with empty required answers but still checks the others', () => {
+    expect(checkStep(RECRUITMENT_FORM, 0, { rpName: ' Tony ' }, { draft: true })).toEqual({
+      answers: { rpName: 'Tony' },
+    });
+    expect(checkStep(RECRUITMENT_FORM, 0, { hrpAge: '12' }, { draft: true })).toHaveProperty(
+      'error',
+    );
+  });
+
+  it('sends only when every required answer is there', () => {
+    expect(checkComplete(RECRUITMENT_FORM, firstStep)).toMatch(/^Partie 2 : /);
+    const all = Object.fromEntries(
+      RECRUITMENT_FORM.steps
+        .flatMap((s) => s.questions)
+        .map((q) => [q.id, q.id === 'hrpAge' ? '19' : 'x']),
+    );
+    expect(checkComplete(RECRUITMENT_FORM, all)).toBeNull();
   });
 
   it('lets an optional answer stay empty', () => {
