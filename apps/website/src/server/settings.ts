@@ -1,6 +1,6 @@
 import type { Database } from '@carter-family/database';
 import { AGENDA_BODY_MAX, AGENDA_MESSAGE_DEFAULTS, AGENDA_TITLE_MAX } from '@/utils/agenda-message';
-import { RECRUITMENT_DEFAULTS } from '@/utils/recruitment-message';
+import { RECRUITMENT_DEFAULTS, RULES_BODY_MAX, RULES_DEFAULTS } from '@/utils/recruitment-message';
 import { WARNING_DEFAULTS } from '@/utils/warning-message';
 import { REPORT_DEFAULTS } from '@/utils/weekly-report';
 
@@ -164,6 +164,32 @@ export const SETTINGS = {
     default: RECRUITMENT_DEFAULTS.greetingCardFooter,
     kind: 'text',
     max: 60,
+  },
+  // Règlement (ADR 0038) : son bouton donne le rôle choisi.
+  rulesChannelId: { label: 'Salon du règlement', default: '', kind: 'snowflake' },
+  rulesRoleId: { label: 'Rôle donné en acceptant', default: '', kind: 'snowflake' },
+  rulesTitle: {
+    label: 'Titre du règlement',
+    default: RULES_DEFAULTS.rulesTitle,
+    kind: 'text',
+    max: 256,
+  },
+  rulesBody: {
+    label: 'Texte du règlement',
+    default: RULES_DEFAULTS.rulesBody,
+    kind: 'text',
+    max: RULES_BODY_MAX,
+  },
+  rulesButtonLabel: {
+    label: 'Texte du bouton',
+    default: RULES_DEFAULTS.rulesButtonLabel,
+    kind: 'text',
+    max: 80,
+  },
+  rulesButtonStyle: {
+    label: 'Couleur du bouton',
+    default: RULES_DEFAULTS.rulesButtonStyle,
+    kind: 'buttonStyle',
   },
 } as const;
 

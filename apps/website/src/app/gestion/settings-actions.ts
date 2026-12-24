@@ -14,6 +14,8 @@ import {
   recruitPanelNotice,
   requestGreetingTest,
   requestRecruitPanel,
+  requestRules,
+  rulesNotice,
 } from '@/server/recruitment';
 import { readSettings, SETTINGS, type SettingKey } from '@/server/settings';
 
@@ -102,6 +104,20 @@ export async function publishRecruitPanel(): Promise<FormState> {
   const posted = await postNow([notice]);
   if (!posted || !('later' in posted)) return posted;
   await requestRecruitPanel(prisma);
+  changed('/gestion/reglages');
+  return posted.later;
+}
+
+/** « Publier le règlement » : tout de suite par la porte du bot, sinon à son prochain passage. */
+export async function publishRules(): Promise<FormState> {
+  await requireAccount('settings.manage');
+  const prisma = requireDatabase();
+  const settings = await readSettings(prisma);
+  const notice = rulesNotice(settings);
+  if (!notice) return { error: 'Règle d’abord le salon et le rôle du règlement, puis enregistre.' };
+  const posted = await postNow([notice]);
+  if (!posted || !('later' in posted)) return posted;
+  await requestRules(prisma);
   changed('/gestion/reglages');
   return posted.later;
 }

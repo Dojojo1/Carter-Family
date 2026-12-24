@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { recruitmentFormSchema } from '@carter-family/contracts';
+import { botNoticeSchema, recruitmentFormSchema } from '@carter-family/contracts';
 import { MIN_AGE, RECRUITMENT_FORM } from '../src/config/recruitment-form';
+import { RULES_BODY_MAX, RULES_DEFAULTS } from '../src/utils/recruitment-message';
 import {
   checkComplete,
   checkStep,
@@ -91,5 +92,17 @@ describe('recruitment ticket', () => {
   it('lets only the chosen roles decide', () => {
     expect(isRecruiter(['1', '2'], ['3', '2'])).toBe(true);
     expect(isRecruiter([], ['3'])).toBe(false);
+  });
+});
+
+describe('rules message', () => {
+  it('fits a Discord embed with its accept button', () => {
+    expect([...RULES_DEFAULTS.rulesBody].length).toBeLessThanOrEqual(RULES_BODY_MAX);
+    const notice = {
+      to: { type: 'channel', id: '123456789012345678' },
+      embed: { title: RULES_DEFAULTS.rulesTitle, description: RULES_DEFAULTS.rulesBody, color: 0 },
+      button: { id: 'rules:accept', label: RULES_DEFAULTS.rulesButtonLabel, style: 3 },
+    };
+    expect(botNoticeSchema.safeParse(notice).success).toBe(true);
   });
 });

@@ -39,3 +39,4 @@ Une fiche courte par choix structurant : contexte, décision, conséquences. Nom
 - [0035 — Tickets de recrutement et messages d'accueil](0035-recruitment-tickets-welcome.md)
 - [0036 — Porte privée du bot pour les actions du site](0036-bot-private-door.md)
 - [0037 — Recrutement : le ticket d’abord, le formulaire ensuite](0037-recruitment-ticket-first.md)
+- [0038 — Règlement : un bouton qui donne le rôle](0038-rules-role-button.md)

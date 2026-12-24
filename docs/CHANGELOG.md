@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-12-24 — Règlement avec bouton qui donne le rôle
+
+- Nouvel onglet Réglages > Règlement (ADR 0038) : salon, rôle, titre, texte (le règlement de la
+  famille par défaut), bouton. « Publier le règlement » le poste ; un clic sur « J’accepte le
+  règlement » donne le rôle choisi, et seulement celui-là.
+
 ## 2026-12-24 — Recrutement : le ticket d'abord, le formulaire à son rythme
 
 - « Candidater » ouvre tout de suite le ticket (ADR 0037), avec le formulaire en message normal

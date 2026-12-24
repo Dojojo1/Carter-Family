@@ -3,6 +3,7 @@ import { saveQuotas } from '@/app/gestion/grade-actions';
 import {
   backupNow,
   publishRecruitPanel,
+  publishRules,
   saveSettings,
   sendGreetingTest,
 } from '@/app/gestion/settings-actions';
@@ -105,6 +106,7 @@ export default async function SettingsPage({
     'messages',
     'recrutement',
     'arrivees',
+    'reglement',
     'remuneration',
     ...(manageQuotas ? ['quotas'] : []),
     ...(backup ? ['sauvegarde'] : []),
@@ -133,6 +135,7 @@ export default async function SettingsPage({
           { key: 'messages', label: 'Messages Discord' },
           { key: 'recrutement', label: 'Recrutement' },
           { key: 'arrivees', label: 'Arrivées et départs' },
+          { key: 'reglement', label: 'Règlement' },
           { key: 'remuneration', label: 'Rémunération' },
           ...(manageQuotas ? [{ key: 'quotas', label: 'Quotas' }] : []),
           ...(backup ? [{ key: 'sauvegarde', label: 'Sauvegarde' }] : []),
@@ -335,6 +338,108 @@ export default async function SettingsPage({
               action={sendGreetingTest}
               submit="Envoyer un test"
               success={postsNow ? 'Envoyé.' : 'Demandé au bot.'}
+              reset={false}
+              variant="ghost"
+            >
+              {null}
+            </ActionForm>
+          </Section>
+        </>
+      )}
+
+      {view === 'reglement' && (
+        <>
+          <ActionForm action={saveSettings} submit="Enregistrer" reset={false}>
+            <Section title="Règlement">
+              <Help>
+                Le bouton sous le règlement donne le rôle choisi. Sur Discord, laisse ce rôle
+                seulement à ce bouton, et place le rôle du bot au-dessus (droit « Gérer les rôles
+                »).
+              </Help>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label={SETTINGS.rulesChannelId.label}>
+                  <input
+                    name="rulesChannelId"
+                    defaultValue={values.rulesChannelId}
+                    inputMode="numeric"
+                    placeholder="Ex. 1234567890123456789"
+                    className={inputClass}
+                  />
+                </Field>
+                <Field label={SETTINGS.rulesRoleId.label}>
+                  {roles.length > 0 ? (
+                    <Select
+                      name="rulesRoleId"
+                      placeholder="Aucun"
+                      defaultValue={values.rulesRoleId}
+                      options={[
+                        ...roles.map((r) => ({ value: r.id, label: `@${r.name}` })),
+                        ...(values.rulesRoleId && !roles.some((r) => r.id === values.rulesRoleId)
+                          ? [
+                              {
+                                value: values.rulesRoleId,
+                                label: `Rôle inconnu (${values.rulesRoleId})`,
+                              },
+                            ]
+                          : []),
+                      ]}
+                    />
+                  ) : (
+                    <input
+                      name="rulesRoleId"
+                      defaultValue={values.rulesRoleId}
+                      inputMode="numeric"
+                      placeholder="Ex. 1234567890123456789"
+                      className={inputClass}
+                    />
+                  )}
+                </Field>
+                <Field label={SETTINGS.rulesButtonLabel.label}>
+                  <input
+                    name="rulesButtonLabel"
+                    defaultValue={values.rulesButtonLabel}
+                    maxLength={SETTINGS.rulesButtonLabel.max}
+                    className={inputClass}
+                  />
+                </Field>
+                <Field label={SETTINGS.rulesButtonStyle.label}>
+                  <Select
+                    name="rulesButtonStyle"
+                    defaultValue={values.rulesButtonStyle}
+                    options={BUTTON_STYLES}
+                  />
+                </Field>
+              </div>
+              <div className="mt-4 grid gap-4">
+                <Field label={SETTINGS.rulesTitle.label}>
+                  <input
+                    name="rulesTitle"
+                    defaultValue={values.rulesTitle}
+                    maxLength={SETTINGS.rulesTitle.max}
+                    className={inputClass}
+                  />
+                </Field>
+                <Field label={SETTINGS.rulesBody.label}>
+                  <textarea
+                    name="rulesBody"
+                    defaultValue={values.rulesBody}
+                    maxLength={SETTINGS.rulesBody.max}
+                    rows={18}
+                    className={textareaClass}
+                  />
+                </Field>
+              </div>
+            </Section>
+          </ActionForm>
+          <Section title="Message du règlement">
+            <Help>
+              Poste le règlement avec son bouton. À refaire après un changement du texte : l’ancien
+              message est à supprimer à la main.
+            </Help>
+            <ActionForm
+              action={publishRules}
+              submit="Publier le règlement"
+              success={postsNow ? 'Publié.' : 'Demandé au bot.'}
               reset={false}
               variant="ghost"
             >

@@ -21,6 +21,7 @@ import { registerMemberEvents } from './events/members.js';
 import { registerRecruitmentEvents } from './events/recruitment.js';
 import { registerRegistreEvents } from './events/registre.js';
 import { registerRoleEvents } from './events/roles.js';
+import { registerRulesEvents } from './events/rules.js';
 import { createActionServer } from './services/action-server.js';
 import { createBotApiClient } from './services/api.js';
 import { ApiClientError } from './services/api-client.js';
@@ -104,6 +105,13 @@ try {
       guildId,
       api,
       warn('RECRUITMENT_FAILED', 'A recruitment ticket action failed.'),
+    );
+    // Bouton du règlement : donne le rôle choisi sur le site (ADR 0038).
+    registerRulesEvents(
+      client,
+      guildId,
+      api,
+      warn('RULES_FAILED', 'A rules role could not be given.'),
     );
     registerGreetingEvents(
       client,

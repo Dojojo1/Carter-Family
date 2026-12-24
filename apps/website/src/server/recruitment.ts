@@ -12,6 +12,7 @@ import type {
   RecruitmentApplicationResponse,
   RecruitmentStartRequest,
   RecruitmentStartResponse,
+  RulesAcceptResponse,
   TicketActionResponse,
 } from '@carter-family/contracts';
 import type { Database } from '@carter-family/database';
@@ -348,6 +349,7 @@ export async function greeting(
 const ONE_SHOTS = {
   panel: { requested: 'recruitPanelRequestedAt', sent: 'recruitPanelSentAt' },
   greetingTest: { requested: 'greetingTestRequestedAt', sent: 'greetingTestSentAt' },
+  rules: { requested: 'rulesRequestedAt', sent: 'rulesSentAt' },
 } as const;
 type OneShot = keyof typeof ONE_SHOTS;
 
@@ -425,6 +427,47 @@ export async function claimRecruitPanel(
 ): Promise<BotNotice | null> {
   if (!settings.recruitPanelChannelId || !(await claimOnce(prisma, 'panel'))) return null;
   return recruitPanelNotice(settings);
+}
+
+/** Message du règlement avec son bouton (ADR 0038) ; null sans salon ou sans rôle. */
+export function rulesNotice(settings: Record<SettingKey, string>): BotNotice | null {
+  if (!settings.rulesChannelId || !settings.rulesRoleId) return null;
+  return {
+    to: { type: 'channel', id: settings.rulesChannelId },
+    embed: {
+      title: settings.rulesTitle || 'Règlement',
+      description: settings.rulesBody,
+      color: colorNumber(settings.agendaColor),
+    },
+    button: {
+      id: 'rules:accept',
+      label: settings.rulesButtonLabel || 'J’accepte le règlement',
+      style: buttonStyle(settings.rulesButtonStyle),
+    },
+  };
+}
+
+/** « Publier le règlement » sans porte du bot : il le postera à son prochain passage. */
+export async function requestRules(prisma: Database, now = new Date()) {
+  await requestOnce(prisma, 'rules', now.toISOString());
+}
+
+/** Le message du règlement pour le bot, remis une seule fois par demande. */
+export async function claimRules(
+  prisma: Database,
+  settings: Record<SettingKey, string>,
+): Promise<BotNotice | null> {
+  const notice = rulesNotice(settings);
+  if (!notice || !(await claimOnce(prisma, 'rules'))) return null;
+  return notice;
+}
+
+/** Rôle à donner à qui accepte le règlement : seul celui réglé sur le site. */
+export async function acceptRules(prisma: Database): Promise<RulesAcceptResponse> {
+  const { rulesRoleId } = await readSettings(prisma);
+  return rulesRoleId
+    ? { status: 'ok', roleId: rulesRoleId }
+    : { status: 'disabled', message: 'Le règlement n’est pas encore réglé sur le site.' };
 }
 
 /** « Envoyer un test » : messages d'arrivée et de départ au nom de qui l'a demandé. */

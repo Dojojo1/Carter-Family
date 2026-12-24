@@ -186,10 +186,10 @@ export const botNoticeSchema = z.object({
     .optional(),
   /** Image jointe (carte d'arrivée ou de départ), en base64. */
   image: attachedImageSchema.optional(),
-  /** Bouton sous le message : seul celui qui ouvre un ticket de recrutement existe (ADR 0035). */
+  /** Bouton sous le message : ouvrir un ticket de recrutement (ADR 0035), accepter le règlement (ADR 0038). */
   button: z
     .object({
-      id: z.literal('recruit:open'),
+      id: z.enum(['recruit:open', 'rules:accept']),
       label: z.string().min(1).max(80),
       /** Couleur Discord : 1 bleu, 2 gris, 3 vert, 4 rouge (seules couleurs possibles). */
       style: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).default(1),
@@ -280,6 +280,17 @@ export const recruitmentFormSchema = z.object({
     .max(5),
 });
 export type RecruitmentForm = z.infer<typeof recruitmentFormSchema>;
+
+/** Clic sur « J'accepte le règlement » : le site dit quel rôle donner (ADR 0038). */
+export const rulesAcceptRequestSchema = z.object({ userId: discordSnowflakeSchema });
+export type RulesAcceptRequest = z.infer<typeof rulesAcceptRequestSchema>;
+
+export const rulesAcceptResponseSchema = z.discriminatedUnion('status', [
+  z.object({ status: z.literal('ok'), roleId: discordSnowflakeSchema }),
+  /** Aucun rôle réglé sur le site. */
+  z.object({ status: z.literal('disabled'), message: z.string().min(1).max(300) }),
+]);
+export type RulesAcceptResponse = z.infer<typeof rulesAcceptResponseSchema>;
 
 /** Clic sur « Candidater » : le site prépare le ticket, le bot crée le salon. */
 export const recruitmentStartRequestSchema = z.object({
