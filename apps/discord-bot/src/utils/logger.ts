@@ -21,6 +21,7 @@ const loggerOptions: LoggerOptions = {
       'DATABASE_URL',
       'DISCORD_BOT_TOKEN',
       'API_SERVICE_CREDENTIAL',
+      'BOT_ACTION_CREDENTIAL',
       'AUTH_SECRET',
       'NEXTAUTH_SECRET',
       'DISCORD_CLIENT_SECRET',

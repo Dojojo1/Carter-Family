@@ -37,3 +37,4 @@ Une fiche courte par choix structurant : contexte, décision, conséquences. Nom
 - [0033 — Pages préparées au survol](0033-hover-prefetch.md)
 - [0034 — Vérification automatique des catégories](0034-item-category-check.md)
 - [0035 — Tickets de recrutement et messages d'accueil](0035-recruitment-tickets-welcome.md)
+- [0036 — Porte privée du bot pour les actions du site](0036-bot-private-door.md)

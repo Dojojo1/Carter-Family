@@ -22,6 +22,9 @@ export interface OutgoingFile {
  */
 export interface OutgoingMessage {
   content?: string;
+  /** Numéro de l'ordre du site : Discord ne publie qu'une fois un même numéro (ADR 0036). */
+  nonce?: string;
+  enforceNonce?: boolean;
   embeds: (Embed & { fields?: { name: string; value: string }[] })[];
   components?: ButtonRow[];
   files?: OutgoingFile[];

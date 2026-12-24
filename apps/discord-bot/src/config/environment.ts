@@ -13,6 +13,9 @@ const environmentSchema = z
     DISCORD_BOT_TOKEN: optional(z.string().min(20)),
     DISCORD_GUILD_ID: optional(discordSnowflakeSchema),
     API_SERVICE_CREDENTIAL: optional(z.string().min(32)),
+    // Porte privée pour les ordres du site (ADR 0036) : fermée sans clé.
+    BOT_ACTION_CREDENTIAL: optional(z.string().min(32)),
+    BOT_ACTION_PORT: z.coerce.number().int().min(1).max(65_535).default(3001),
   })
   // Avec un token, le bot se connecte : il lui faut alors le serveur et la clé du site.
   .refine((env) => !env.DISCORD_BOT_TOKEN || (env.DISCORD_GUILD_ID && env.API_SERVICE_CREDENTIAL));

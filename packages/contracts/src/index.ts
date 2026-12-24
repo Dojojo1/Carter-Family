@@ -205,6 +205,29 @@ export const botNoticesResponseSchema = z.object({
 });
 export type BotNoticesResponse = z.infer<typeof botNoticesResponseSchema>;
 
+/**
+ * Ordre du site au bot, par sa porte privée (ADR 0036) : poster un message dans un salon. `nonce`
+ * est transmis à Discord, qui ne publie qu'une fois un même ordre reçu deux fois.
+ */
+export const botPostActionSchema = z.object({
+  nonce: z.string().regex(/^[a-z0-9]{1,25}$/),
+  notice: botNoticeSchema,
+});
+export type BotPostAction = z.infer<typeof botPostActionSchema>;
+
+export const botActionRefusalSchema = z.enum([
+  'CHANNEL_UNAVAILABLE',
+  'MISSING_PERMISSIONS',
+  'DISCORD_ERROR',
+]);
+export type BotActionRefusal = z.infer<typeof botActionRefusalSchema>;
+
+export const botActionResultSchema = z.discriminatedUnion('ok', [
+  z.object({ ok: z.literal(true), message: discordMessageSchema }),
+  z.object({ ok: z.literal(false), refusal: botActionRefusalSchema }),
+]);
+export type BotActionResult = z.infer<typeof botActionResultSchema>;
+
 /** Messages postés pour un repère : le site les retient pour pouvoir les effacer (ADR 0028). */
 export const botPostedNoticesRequestSchema = z.object({
   posted: z

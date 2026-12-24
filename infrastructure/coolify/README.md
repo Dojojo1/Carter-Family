@@ -4,15 +4,23 @@ Une ressource par application, build pack **Dockerfile** : contexte = racine du 
 Dockerfile `/infrastructure/docker/Dockerfile`, cible (« Docker Build Stage Target ») ci-dessous.
 Sans cible, Docker construit la dernière étape (le bot) et le conteneur redémarre en boucle.
 
-| Application          | Cible         | Port | Variables et contrôle                                                                                                                                                                                                                                                                                                                |
-| -------------------- | ------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Site, gestion et API | `website`     | 3000 | `SESSION_SECRET`, `DATABASE_URL`, `API_SERVICE_CREDENTIAL`, connexion Discord (`SITE_URL`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_GUILD_ID`, `DISCORD_ACCESS_ROLE_ID`), `GESTION_OWNER` et `GESTION_OWNER_PASSWORD` (premier démarrage), sauvegarde (`BACKUP_GITHUB_REPO`, `BACKUP_GITHUB_TOKEN`) ; `GET /api/ready` |
-| Bot                  | `discord-bot` | —    | `API_BASE_URL` (URL privée du site), `API_SERVICE_CREDENTIAL`, `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID`                                                                                                                                                                                                                               |
+| Application          | Cible         | Port | Variables et contrôle                                                                                                                                                                                                                                                                                                                                                                                        |
+| -------------------- | ------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Site, gestion et API | `website`     | 3000 | `SESSION_SECRET`, `DATABASE_URL`, `API_SERVICE_CREDENTIAL`, connexion Discord (`SITE_URL`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_GUILD_ID`, `DISCORD_ACCESS_ROLE_ID`), `GESTION_OWNER` et `GESTION_OWNER_PASSWORD` (premier démarrage), sauvegarde (`BACKUP_GITHUB_REPO`, `BACKUP_GITHUB_TOKEN`), porte du bot (`BOT_ACTION_URL`, `BOT_ACTION_CREDENTIAL`, facultatives) ; `GET /api/ready` |
+| Bot                  | `discord-bot` | —    | `API_BASE_URL` (URL privée du site), `API_SERVICE_CREDENTIAL`, `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID`, `BOT_ACTION_CREDENTIAL` (facultative)                                                                                                                                                                                                                                                                |
 
 Bot → site : passer par le réseau interne, pas par l'adresse publique (qui expire depuis le même
 serveur). Dans le site, « Container naming » sur le nom fixe : le conteneur porte alors l'identifiant
 de la ressource, et le bot utilise `API_BASE_URL=http://<identifiant>:3000`. Variables du bot en
-« Runtime » seulement. Discord : intents « Message Content » et « Server Members » activés ; le bot doit voir les salons des
+« Runtime » seulement.
+
+Site → bot ([ADR 0036](../../docs/decisions/0036-bot-private-door.md), facultatif) : dans le bot,
+« Container naming » sur le nom fixe aussi, aucun domaine ni port publié. Même valeur de
+`BOT_ACTION_CREDENTIAL` (≥ 32 caractères, différente de `API_SERVICE_CREDENTIAL`) dans les deux
+ressources, et dans le site `BOT_ACTION_URL=http://<identifiant du bot>:3001`. Le journal du bot
+affiche « Private door open for the website. » au démarrage.
+
+Discord : intents « Message Content » et « Server Members » activés ; le bot doit voir les salons des
 coffres et leurs anciens messages.
 
 Connexion Discord ([ADR 0018](../../docs/decisions/0018-discord-login.md)) : dans le Developer

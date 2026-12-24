@@ -8,6 +8,9 @@
 - Secrets distincts : token du bot, secret OAuth Discord, credential interservices
   (`API_SERVICE_CREDENTIAL`, ≥ 32 caractères), `DATABASE_URL`, jeton de sauvegarde
   (`BACKUP_GITHUB_TOKEN`, limité au dépôt de sauvegarde).
+- Porte privée du bot (ADR 0036) : réseau interne seulement, jamais publiée, clé dédiée
+  `BOT_ACTION_CREDENTIAL` comparée en temps constant, corps limité à 12 Mio et vérifié par contrat ;
+  une seule action (poster dans un salon du serveur). La clé du bot Discord reste dans le bot.
 - Le logger du bot masque ces clés ; les erreurs ne renvoient ni stack ni valeur reçue.
 
 ## Mesures en place

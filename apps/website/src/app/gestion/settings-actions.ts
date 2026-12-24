@@ -7,7 +7,14 @@ import { runBackup } from '@/server/backup-run';
 import { readBackupConfig } from '@/server/backup-github';
 import { field } from '@/server/form-data';
 import { requireAccount, requireDatabase } from '@/server/session';
-import { requestGreetingTest, requestRecruitPanel } from '@/server/recruitment';
+import type { BotNotice } from '@carter-family/contracts';
+import { botDoor, postThroughBot } from '@/server/bot-actions';
+import {
+  greetingTestNotices,
+  recruitPanelNotice,
+  requestGreetingTest,
+  requestRecruitPanel,
+} from '@/server/recruitment';
 import { readSettings, SETTINGS, type SettingKey } from '@/server/settings';
 
 export async function saveSettings(_state: FormState, formData: FormData): Promise<FormState> {
@@ -64,19 +71,42 @@ export async function backupNow(): Promise<FormState> {
   return error ? { error: `Échec : ${error}.` } : { ok: true };
 }
 
-/** « Publier le bouton » : le bot poste le message de recrutement à son prochain passage (ADR 0035). */
+const BOT_OFFLINE = 'Bot injoignable : il le postera à son retour (dans la minute s’il tourne).';
+
+/**
+ * Envoie les messages par la porte du bot, tout de suite (ADR 0036). `later` : porte absente, ou
+ * bot injoignable avant le premier message ; l'appelant le confie au bot pour son prochain passage
+ * et renvoie la réponse rangée dans `later`.
+ */
+async function postNow(notices: BotNotice[]): Promise<FormState | { later: FormState }> {
+  const door = botDoor();
+  if (!door) return { later: { ok: true } };
+  for (const [index, notice] of notices.entries()) {
+    const outcome = await postThroughBot(notice, door);
+    if ('offline' in outcome)
+      return index === 0
+        ? { later: { error: BOT_OFFLINE } }
+        : { error: 'Le bot ne répond plus : le reste n’est pas posté.' };
+    if ('error' in outcome) return outcome;
+  }
+  return { ok: true };
+}
+
+/** « Publier le bouton » : par la porte du bot tout de suite, sinon à son prochain passage (ADR 0035, 0036). */
 export async function publishRecruitPanel(): Promise<FormState> {
   await requireAccount('settings.manage');
   const prisma = requireDatabase();
   const settings = await readSettings(prisma);
-  if (!settings.recruitPanelChannelId)
-    return { error: 'Règle d’abord le salon du bouton, puis enregistre.' };
+  const notice = recruitPanelNotice(settings);
+  if (!notice) return { error: 'Règle d’abord le salon du bouton, puis enregistre.' };
+  const posted = await postNow([notice]);
+  if (!posted || !('later' in posted)) return posted;
   await requestRecruitPanel(prisma);
   changed('/gestion/reglages');
-  return { ok: true };
+  return posted.later;
 }
 
-/** « Envoyer un test » : le bot poste les messages d'arrivée et de départ à son prochain passage. */
+/** « Envoyer un test » : messages d'arrivée et de départ, tout de suite ou au prochain passage du bot. */
 export async function sendGreetingTest(): Promise<FormState> {
   const account = await requireAccount('settings.manage');
   const prisma = requireDatabase();
@@ -89,10 +119,13 @@ export async function sendGreetingTest(): Promise<FormState> {
         select: { rpName: true, discordUserId: true, avatarId: true },
       })
     : null;
-  await requestGreetingTest(prisma, {
+  const tester = {
     name: member?.rpName ?? account.username,
     discordUserId: member?.discordUserId ?? null,
     avatarId: member?.avatarId ?? null,
-  });
-  return { ok: true };
+  };
+  const posted = await postNow(await greetingTestNotices(prisma, settings, tester));
+  if (!posted || !('later' in posted)) return posted;
+  await requestGreetingTest(prisma, tester);
+  return posted.later;
 }

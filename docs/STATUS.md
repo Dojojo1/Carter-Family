@@ -30,7 +30,8 @@ Le bot annonce les événements famille et envoie les rappels d'agenda ([ADR 002
 puis poste le bilan du dimanche ([ADR 0023](decisions/0023-sunday-report.md)) ; textes réglables dans Réglages.
 Le bot gère aussi le recrutement (formulaire Discord, tickets, archives sur la page Recrutement) et les
 messages d'arrivée et de départ ([ADR 0035](decisions/0035-recruitment-tickets-welcome.md)) ; pas encore
-essayé sur le vrai serveur.
+essayé sur le vrai serveur. Le bouton de recrutement et les tests passent par la porte privée du bot
+([ADR 0036](decisions/0036-bot-private-door.md)) ; ensuite : effacements, avertissements, agenda.
 Gestion redessinée en style « noir » ([ADR 0008](decisions/0008-management-noir-style.md)).
 DA « Nuit × Console », noir, chrome et or ([ADR 0012](decisions/0012-chrome-gold-night.md)).
 Pistes néon « Tron » qui contournent le texte (`CircuitTraces`) et poussent à l'arrivée d'une page.

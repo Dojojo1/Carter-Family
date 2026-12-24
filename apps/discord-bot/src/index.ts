@@ -21,11 +21,12 @@ import { registerMemberEvents } from './events/members.js';
 import { registerRecruitmentEvents } from './events/recruitment.js';
 import { registerRegistreEvents } from './events/registre.js';
 import { registerRoleEvents } from './events/roles.js';
+import { createActionServer } from './services/action-server.js';
 import { createBotApiClient } from './services/api.js';
 import { ApiClientError } from './services/api-client.js';
 import { createChannelSync } from './services/channel-sync.js';
 import { createMemberSync } from './services/member-sync.js';
-import { createNoticePoller } from './services/notices.js';
+import { createNoticePoller, formatNotice } from './services/notices.js';
 import { createRegistreHistory, HISTORY_PAGE_SIZE } from './services/registre-history.js';
 import { createRegistreQueue } from './services/registre.js';
 import { createRoleSync } from './services/role-sync.js';
@@ -51,6 +52,7 @@ try {
     );
   let syncs: Sync[] = [];
   let stopNotices = () => {};
+  let closeDoor = () => {};
   if (token && guildId) {
     // Rôles du serveur → grades du site (ADR 0006). Le bot ne parle qu'à l'API, jamais à la base.
     const roleSync = createRoleSync({
@@ -126,6 +128,24 @@ try {
     await client.login(token);
     logger.info({ mode: 'online' }, 'Discord bot connected.');
     notices.start();
+    // Porte privée pour les ordres du site, sur le réseau interne seulement (ADR 0036).
+    if (environment.BOT_ACTION_CREDENTIAL) {
+      const door = createActionServer({
+        credential: environment.BOT_ACTION_CREDENTIAL,
+        postNotice: (notice, nonce) => {
+          if (notice.to.type !== 'channel') throw new Error('NOTICE_CHANNEL_UNAVAILABLE');
+          return sendToGuildChannel(client, guildId, notice.to.id, {
+            ...formatNotice(notice),
+            nonce,
+            enforceNonce: true,
+          });
+        },
+        onError: warn('ACTION_FAILED', 'An action from the website failed.'),
+      });
+      const port = await door.listen(environment.BOT_ACTION_PORT);
+      closeDoor = () => void door.close();
+      logger.info({ port }, 'Private door open for the website.');
+    }
   } else {
     logger.info({ mode: 'offline' }, 'Discord bot initialized without connection.');
   }
@@ -142,6 +162,7 @@ try {
     clearInterval(heartbeat);
     for (const sync of syncs) sync.stop();
     stopNotices();
+    closeDoor();
     void client.destroy();
     logger.info('Discord bot stopped.');
   };

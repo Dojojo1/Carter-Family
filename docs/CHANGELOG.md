@@ -1,5 +1,13 @@
 # Historique
 
+## 2026-12-24 — Porte privée du bot : bouton de recrutement et tests envoyés tout de suite
+
+- Le bot ouvre une porte sur le réseau interne (ADR 0036) : « Publier le bouton » et « Envoyer un
+  test » y passent et partent aussitôt, avec la réussite ou la raison du refus affichée dans
+  Réglages (salon introuvable, droit manquant). Un même ordre reçu deux fois ne publie qu'une fois.
+- Bot injoignable ou porte non réglée : il les poste dans la minute, comme avant, et le site le dit.
+- Retiré : l'envoi direct par le site avec la clé du bot, essayé plus tôt dans la journée.
+
 ## 2026-12-24 — Cartes : longue ligne sur deux lignes
 
 - La ligne sous le grand titre passe sur deux lignes quand elle est longue, au lieu de rapetisser.
