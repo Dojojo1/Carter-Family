@@ -8,6 +8,8 @@
   enregistrement, la suivante s'affiche. « Envoyer ma candidature » (quand tout l'obligatoire est
   rempli) poste le récapitulatif et prévient les recruteurs.
 - La page Recrutement affiche « Formulaire en cours » pour un ticket pas encore envoyé.
+- Les petites réponses du bot visibles par soi seul (« Ton ticket est ouvert », « C’est noté »,
+  refus) s'effacent après 30 secondes ; le formulaire reste.
 
 ## 2026-12-24 — Rôles des tickets : seulement ceux des grades
 

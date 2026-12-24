@@ -50,6 +50,13 @@ const FORM_REFRESH_MS = 10 * 60_000;
 /** Discord laisse 3 secondes pour ouvrir une fenêtre : le brouillon est relu dans ce délai. */
 const DRAFT_READ_MS = 2_000;
 const SITE_DOWN = 'Le site ne répond pas : réessaie dans une minute.';
+/** Les petites réponses visibles par la personne seule s'effacent d'elles-mêmes. */
+const NOTE_LIFETIME_MS = 30_000;
+
+/** Efface la réponse visible par la personne seule après 30 secondes. */
+function fadeReply(interaction: RepliableInteraction) {
+  setTimeout(() => void interaction.deleteReply().catch(() => undefined), NOTE_LIFETIME_MS).unref();
+}
 
 /** Droits des personnes qui voient un ticket : lire, écrire, joindre une photo. */
 const TICKET_ACCESS = [
@@ -204,6 +211,14 @@ export function registerRecruitmentEvents(
   }
 
   async function openTicket(interaction: ButtonInteraction) {
+    try {
+      await startTicket(interaction);
+    } finally {
+      if (interaction.deferred || interaction.replied) fadeReply(interaction);
+    }
+  }
+
+  async function startTicket(interaction: ButtonInteraction) {
     const guild = interaction.guild;
     if (!guild || !client.user) return;
     const opened = openTicketOf(guild, interaction.user.id);
@@ -298,10 +313,14 @@ export function registerRecruitmentEvents(
         channelId: interaction.channelId,
         userId: interaction.user.id,
       });
-      await interaction.editReply(formReply(interaction.channelId, result));
+      const reply = formReply(interaction.channelId, result);
+      await interaction.editReply(reply);
+      // un refus (pas le candidat, déjà envoyé) s'efface ; le formulaire reste
+      if (reply.components.length === 0) fadeReply(interaction);
     } catch (error) {
       onError(error);
       await interaction.editReply(SITE_DOWN);
+      fadeReply(interaction);
     }
   }
 
@@ -438,6 +457,7 @@ export function registerRecruitmentEvents(
       });
       drafts.delete(channel.id);
       retry.delete(channel.id);
+      fadeReply(interaction);
     }
     await interaction.editReply(formReply(channel.id, result, (form?.steps.length ?? 1) - 1));
   }
@@ -521,6 +541,7 @@ export function registerRecruitmentEvents(
       onError(error);
       await interaction.editReply(SITE_DOWN).catch(onError);
     }
+    fadeReply(interaction);
   }
 
   async function handle(interaction: Interaction) {
