@@ -4,6 +4,7 @@
 
 - Réglages › Recrutement ne propose plus que les rôles Discord liés à un grade de la gestion (un
   rôle déjà coché reste affiché pour pouvoir le décocher).
+- Arrivées, départs, cartes et test ont leur propre onglet « Arrivées et départs » dans Réglages.
 
 ## 2026-12-24 — Cartes : écritures gothiques et cursives
 

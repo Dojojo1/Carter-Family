@@ -104,6 +104,7 @@ export default async function SettingsPage({
     'discord',
     'messages',
     'recrutement',
+    'arrivees',
     'remuneration',
     ...(manageQuotas ? ['quotas'] : []),
     ...(backup ? ['sauvegarde'] : []),
@@ -131,6 +132,7 @@ export default async function SettingsPage({
           { key: 'discord', label: 'Discord' },
           { key: 'messages', label: 'Messages Discord' },
           { key: 'recrutement', label: 'Recrutement' },
+          { key: 'arrivees', label: 'Arrivées et départs' },
           { key: 'remuneration', label: 'Rémunération' },
           ...(manageQuotas ? [{ key: 'quotas', label: 'Quotas' }] : []),
           ...(backup ? [{ key: 'sauvegarde', label: 'Sauvegarde' }] : []),
@@ -257,6 +259,29 @@ export default async function SettingsPage({
                 </ul>
               )}
             </Section>
+          </ActionForm>
+          <Section title="Message du bouton">
+            <Help>
+              {panelPending
+                ? 'Demandé : le bot le poste dans la minute.'
+                : 'Poste le message avec son bouton dans le salon du bouton. À refaire après un changement du texte ou de la couleur : l’ancien message est à supprimer à la main.'}
+            </Help>
+            <ActionForm
+              action={publishRecruitPanel}
+              submit="Publier le bouton"
+              success={postsNow ? 'Publié.' : 'Demandé au bot.'}
+              reset={false}
+              variant="ghost"
+            >
+              {null}
+            </ActionForm>
+          </Section>
+        </>
+      )}
+
+      {view === 'arrivees' && (
+        <>
+          <ActionForm action={saveSettings} submit="Enregistrer" reset={false}>
             {GREETING_GROUPS.map(({ title, channel, lines }) => (
               <Section key={title} title={title}>
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -310,22 +335,6 @@ export default async function SettingsPage({
               action={sendGreetingTest}
               submit="Envoyer un test"
               success={postsNow ? 'Envoyé.' : 'Demandé au bot.'}
-              reset={false}
-              variant="ghost"
-            >
-              {null}
-            </ActionForm>
-          </Section>
-          <Section title="Message du bouton">
-            <Help>
-              {panelPending
-                ? 'Demandé : le bot le poste dans la minute.'
-                : 'Poste le message avec son bouton dans le salon du bouton. À refaire après un changement du texte ou de la couleur : l’ancien message est à supprimer à la main.'}
-            </Help>
-            <ActionForm
-              action={publishRecruitPanel}
-              submit="Publier le bouton"
-              success={postsNow ? 'Publié.' : 'Demandé au bot.'}
               reset={false}
               variant="ghost"
             >
