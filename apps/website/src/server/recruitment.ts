@@ -364,9 +364,12 @@ function buttonStyle(value: string): 1 | 2 | 3 | 4 {
   return style === 2 || style === 3 || style === 4 ? style : 1;
 }
 
-/** Message avec le bouton de recrutement ; null sans salon. */
-export function recruitPanelNotice(settings: Record<SettingKey, string>): BotNotice | null {
-  if (!settings.recruitPanelChannelId) return null;
+/** Message avec le bouton de recrutement, remis une seule fois par demande. */
+export async function claimRecruitPanel(
+  prisma: Database,
+  settings: Record<SettingKey, string>,
+): Promise<BotNotice | null> {
+  if (!settings.recruitPanelChannelId || !(await claimOnce(prisma, 'panel'))) return null;
   return {
     to: { type: 'channel', id: settings.recruitPanelChannelId },
     embed: {
@@ -382,52 +385,16 @@ export function recruitPanelNotice(settings: Record<SettingKey, string>): BotNot
   };
 }
 
-/** Le message du bouton pour le bot, remis une seule fois par demande. */
-export async function claimRecruitPanel(
-  prisma: Database,
-  settings: Record<SettingKey, string>,
-): Promise<BotNotice | null> {
-  if (!settings.recruitPanelChannelId || !(await claimOnce(prisma, 'panel'))) return null;
-  return recruitPanelNotice(settings);
-}
-
 /** « Envoyer un test » : messages d'arrivée et de départ au nom de qui l'a demandé. */
-export async function requestGreetingTest(prisma: Database, who: GreetingTester, now = new Date()) {
+export async function requestGreetingTest(
+  prisma: Database,
+  who: { name: string; discordUserId: string | null; avatarId: string | null },
+  now = new Date(),
+) {
   await requestOnce(prisma, 'greetingTest', JSON.stringify({ at: now.toISOString(), ...who }));
 }
 
-export interface GreetingTester {
-  name: string;
-  discordUserId: string | null;
-  avatarId: string | null;
-}
-
 /** Les deux messages de test, marqués « Test » ; la mention s'affiche sans prévenir personne. */
-export async function greetingTestNotices(
-  prisma: Database,
-  settings: Record<SettingKey, string>,
-  tester: GreetingTester,
-): Promise<BotNotice[]> {
-  const avatar = tester.avatarId
-    ? await prisma.image.findUnique({ where: { id: tester.avatarId }, select: { data: true } })
-    : null;
-  const who = { name: tester.name, avatar: avatar?.data ?? null };
-  const notices: BotNotice[] = [];
-  for (const kind of ['join', 'leave'] as const) {
-    const post = await greetingCard(prisma, settings, kind, who);
-    // le message de test n'autorise aucune mention : elle s'affiche sans prévenir
-    const mention = kind === 'join' && tester.discordUserId ? ` <@${tester.discordUserId}>` : '';
-    if (post)
-      notices.push({
-        to: { type: 'channel', id: post.channelId },
-        content: `[Test]${mention}`,
-        image: post.image,
-      });
-  }
-  return notices;
-}
-
-/** Les messages de test pour le bot, remis une seule fois par demande. */
 export async function claimGreetingTest(
   prisma: Database,
   settings: Record<SettingKey, string>,
@@ -442,9 +409,24 @@ export async function claimGreetingTest(
     // demande illisible : nom d'exemple
   }
   const text = (key: string) => (typeof asked[key] === 'string' ? (asked[key] as string) : null);
-  return greetingTestNotices(prisma, settings, {
-    name: text('name') || 'Tony Vargas',
-    discordUserId: text('discordUserId'),
-    avatarId: text('avatarId'),
-  });
+  const name = text('name') || 'Tony Vargas';
+  const id = text('discordUserId');
+  const avatarId = text('avatarId');
+  const avatar = avatarId
+    ? await prisma.image.findUnique({ where: { id: avatarId }, select: { data: true } })
+    : null;
+  const who = { name, avatar: avatar?.data ?? null };
+  const notices: BotNotice[] = [];
+  for (const kind of ['join', 'leave'] as const) {
+    const post = await greetingCard(prisma, settings, kind, who);
+    // la mention s'affiche mais ne prévient personne : le message de test n'autorise aucune mention
+    const mention = kind === 'join' && id ? ` <@${id}>` : '';
+    if (post)
+      notices.push({
+        to: { type: 'channel', id: post.channelId },
+        content: `[Test]${mention}`,
+        image: post.image,
+      });
+  }
+  return notices;
 }

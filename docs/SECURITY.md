@@ -8,8 +8,6 @@
 - Secrets distincts : token du bot, secret OAuth Discord, credential interservices
   (`API_SERVICE_CREDENTIAL`, ≥ 32 caractères), `DATABASE_URL`, jeton de sauvegarde
   (`BACKUP_GITHUB_TOKEN`, limité au dépôt de sauvegarde).
-- Le token du bot est aussi donné au site, facultativement, pour poster tout de suite le bouton de
-  recrutement et les tests (ADR 0036) : lu côté serveur seulement, jamais affiché ni journalisé.
 - Le logger du bot masque ces clés ; les erreurs ne renvoient ni stack ni valeur reçue.
 
 ## Mesures en place

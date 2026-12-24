@@ -7,13 +7,7 @@ import { runBackup } from '@/server/backup-run';
 import { readBackupConfig } from '@/server/backup-github';
 import { field } from '@/server/form-data';
 import { requireAccount, requireDatabase } from '@/server/session';
-import { postAll, siteBotToken } from '@/server/discord-post';
-import {
-  greetingTestNotices,
-  recruitPanelNotice,
-  requestGreetingTest,
-  requestRecruitPanel,
-} from '@/server/recruitment';
+import { requestGreetingTest, requestRecruitPanel } from '@/server/recruitment';
 import { readSettings, SETTINGS, type SettingKey } from '@/server/settings';
 
 export async function saveSettings(_state: FormState, formData: FormData): Promise<FormState> {
@@ -70,25 +64,19 @@ export async function backupNow(): Promise<FormState> {
   return error ? { error: `Échec : ${error}.` } : { ok: true };
 }
 
-/** « Publier le bouton » : message de recrutement, posté par le site ou par le bot (ADR 0035, 0036). */
+/** « Publier le bouton » : le bot poste le message de recrutement à son prochain passage (ADR 0035). */
 export async function publishRecruitPanel(): Promise<FormState> {
   await requireAccount('settings.manage');
   const prisma = requireDatabase();
   const settings = await readSettings(prisma);
-  const notice = recruitPanelNotice(settings);
-  if (!notice) return { error: 'Règle d’abord le salon du bouton, puis enregistre.' };
-  // avec la clé du bot, le site poste tout de suite ; sinon le bot à son prochain passage (ADR 0036)
-  const token = siteBotToken();
-  if (token) {
-    const error = await postAll([notice], token);
-    return error ? { error } : { ok: true };
-  }
+  if (!settings.recruitPanelChannelId)
+    return { error: 'Règle d’abord le salon du bouton, puis enregistre.' };
   await requestRecruitPanel(prisma);
   changed('/gestion/reglages');
   return { ok: true };
 }
 
-/** « Envoyer un test » : messages d'arrivée et de départ, postés par le site ou par le bot. */
+/** « Envoyer un test » : le bot poste les messages d'arrivée et de départ à son prochain passage. */
 export async function sendGreetingTest(): Promise<FormState> {
   const account = await requireAccount('settings.manage');
   const prisma = requireDatabase();
@@ -101,16 +89,10 @@ export async function sendGreetingTest(): Promise<FormState> {
         select: { rpName: true, discordUserId: true, avatarId: true },
       })
     : null;
-  const tester = {
+  await requestGreetingTest(prisma, {
     name: member?.rpName ?? account.username,
     discordUserId: member?.discordUserId ?? null,
     avatarId: member?.avatarId ?? null,
-  };
-  const token = siteBotToken();
-  if (token) {
-    const error = await postAll(await greetingTestNotices(prisma, settings, tester), token);
-    return error ? { error } : { ok: true };
-  }
-  await requestGreetingTest(prisma, tester);
+  });
   return { ok: true };
 }
