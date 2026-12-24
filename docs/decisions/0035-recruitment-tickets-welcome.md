@@ -28,7 +28,9 @@ un vrai formulaire, des tickets archivés sur le site et l'identifiant Discord d
   site et le poste aussitôt : à l'arrivée la mention de la personne (seule façon de la prévenir),
   puis tout le texte dans une carte en image dessinée par le site avec `sharp` (déjà utilisé pour les photos) : photo de la banque,
   avatar Discord envoyé par le bot, titres choisis, et les polices du site livrées en TTF dans
-  `apps/website/public/fonts` (le moteur d'image ne lit pas le format compressé WOFF2).
+  `apps/website/public/fonts` (le moteur d'image ne lit pas le format compressé WOFF2). Les lignes
+  écrites en lettres spéciales (gothiques, cursives) gardent leur style avec trois polices libres
+  (OFL) rangées au même endroit.
 - **Réglages** (Réglages > Recrutement) : salon du bouton (« Publier le bouton » le fait poster),
   catégorie des tickets, rôles Discord qui voient les tickets, salons et textes d'accueil.
   Page **Recrutement** de la gestion (droit « Voir les candidatures ») : tickets ouverts et archives.

@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-12-24 — Cartes : écritures gothiques et cursives
+
+- Une ligne écrite en lettres spéciales copiées d'un générateur (𝔞, 𝖆, 𝓪) garde son style sur la
+  carte : gothique, gothique gras ou cursive, avec trois polices libres ajoutées (UnifrakturMaguntia,
+  UnifrakturCook, Great Vibes ; licences à côté des fichiers). Les autres écritures restent en
+  lettres normales.
+
 ## 2026-12-24 — Porte privée du bot : bouton de recrutement et tests envoyés tout de suite
 
 - Le bot ouvre une porte sur le réseau interne (ADR 0036) : « Publier le bouton » et « Envoyer un

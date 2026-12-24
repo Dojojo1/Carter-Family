@@ -15,6 +15,45 @@ const fontFile = (name: string) => path.join(process.cwd(), 'public', 'fonts', n
 const TITLE_FONT = { file: fontFile('bodoni-moda.ttf'), family: 'Bodoni Moda' };
 const TEXT_FONT = { file: fontFile('inter-tight.ttf'), family: 'Inter Tight' };
 
+/**
+ * Écritures spéciales copiées depuis un générateur (𝔞, 𝖆, 𝓪) : ce sont des symboles, pas une police.
+ * La carte les remet en lettres normales et les dessine avec une police qui leur ressemble.
+ */
+const STYLE_FONTS = {
+  fraktur: { file: fontFile('unifraktur-maguntia.ttf'), family: 'UnifrakturMaguntia', weight: '' },
+  boldFraktur: { file: fontFile('unifraktur-cook.ttf'), family: 'UnifrakturCook', weight: 'Bold' },
+  script: { file: fontFile('great-vibes.ttf'), family: 'Great Vibes', weight: '' },
+} as const;
+type LetterStyle = keyof typeof STYLE_FONTS;
+
+// blocs « lettres mathématiques » ; les majuscules manquantes sont rangées ailleurs (ℭ, ℬ…)
+const STYLE_RANGES: [LetterStyle, number, number][] = [
+  ['fraktur', 0x1d504, 0x1d537],
+  ['boldFraktur', 0x1d56c, 0x1d59f],
+  ['script', 0x1d49c, 0x1d503],
+];
+const STYLE_EXTRAS: Record<number, LetterStyle> = Object.fromEntries([
+  ...[0x212d, 0x210c, 0x2111, 0x211c, 0x2128].map((c) => [c, 'fraktur']),
+  ...[0x212c, 0x2130, 0x2131, 0x210b, 0x2110, 0x2112, 0x2133, 0x211b, 0x212f, 0x210a, 0x2134].map(
+    (c) => [c, 'script'],
+  ),
+]) as Record<number, LetterStyle>;
+
+/** Écriture spéciale dominante d'une ligne (au moins la moitié des lettres), sinon null. */
+export function letterStyle(text: string): LetterStyle | null {
+  const counts = new Map<LetterStyle, number>();
+  let letters = 0;
+  for (const char of text) {
+    const code = char.codePointAt(0)!;
+    const style =
+      STYLE_EXTRAS[code] ?? STYLE_RANGES.find(([, from, to]) => code >= from && code <= to)?.[0];
+    if (style) counts.set(style, (counts.get(style) ?? 0) + 1);
+    if (style || /\p{L}/u.test(char)) letters += 1;
+  }
+  const [best] = [...counts].sort((a, b) => b[1] - a[1]);
+  return best && best[1] * 2 >= letters ? best[0] : null;
+}
+
 export interface GreetingCardInput {
   /** Petite ligne au-dessus du titre (« Ho ! Un nouveau membre ! »). */
   kicker: string;
@@ -65,7 +104,7 @@ async function renderText(
   return sharp({
     text: {
       text: `<span foreground="${color}">${escape(text)}</span>`,
-      font: `${font.family} ${weight} ${size}`,
+      font: [font.family, weight, size].filter(Boolean).join(' '),
       fontfile: font.file,
       rgba: true,
       dpi: 72,
@@ -201,7 +240,17 @@ export async function drawGreetingCard(input: GreetingCardInput): Promise<Buffer
       gap: 14,
     },
   ]
-    .map((line) => ({ ...line, text: drawableText(line.text) }))
+    .map((line, index) => {
+      const style = letterStyle(line.text);
+      const styled = style ? STYLE_FONTS[style] : null;
+      return {
+        ...line,
+        text: drawableText(line.text),
+        font: styled ?? line.font,
+        weight: styled ? styled.weight : line.weight,
+        isTitle: index === 1,
+      };
+    })
     .filter((line) => line.text);
   const [background, avatar, ...lines] = await Promise.all([
     backgroundLayer(input),
@@ -224,7 +273,7 @@ export async function drawGreetingCard(input: GreetingCardInput): Promise<Buffer
     // le grand titre a son propre retrait optique ; les petites lignes s'alignent sur sa lettre
     const at = {
       input: line.input,
-      left: TEXT_X + (specs[i]!.font === TITLE_FONT ? 0 : 4),
+      left: TEXT_X + (specs[i]!.isTitle ? 0 : 4),
       top: y,
     };
     y += line.height;
