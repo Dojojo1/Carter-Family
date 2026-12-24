@@ -29,9 +29,16 @@ describe('greeting card', () => {
     expect((await sharp(png).metadata()).format).toBe('png');
   });
 
+  it('wraps a long line under the title on two lines', async () => {
+    const png = await drawGreetingCard({ ...card, subtitle: 'bisous, bon vent '.repeat(6) });
+    expect((await sharp(png).metadata()).height).toBe(320);
+  });
+
   it('turns fancy letters back into plain ones and drops emojis', () => {
     expect(drawableText('𝕷𝖆 𝖋𝖆𝖒𝖎𝖑𝖑𝖊 𝕮𝖆𝖗𝖙𝖊𝖗 🐐')).toBe('La famille Carter');
     expect(drawableText('𝐓𝐨𝐧𝐲  Vargas ❤️')).toBe('Tony Vargas');
     expect(drawableText('Élodie')).toBe('Élodie');
+    expect(drawableText('🚪・𝔲𝔫 𝔪𝔢𝔪𝔟𝔯𝔢 !')).toBe('un membre !');
+    expect(drawableText('a ・ b')).toBe('a · b');
   });
 });

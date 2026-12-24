@@ -38,12 +38,17 @@ export interface GreetingCardInput {
  * redeviennent des lettres normales ; émojis et autres alphabets sont retirés.
  */
 export function drawableText(text: string): string {
-  return text
-    .normalize('NFKC')
-    .replace(/\p{Extended_Pictographic}|\u200d|\ufe0e|\ufe0f/gu, '')
-    .replace(/[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/gu, '')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return (
+    text
+      .normalize('NFKC')
+      .replace(/\p{Extended_Pictographic}|\u200d|\ufe0e|\ufe0f/gu, '')
+      .replace(/[\u30fb\uff65]/g, '·')
+      .replace(/[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/gu, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      // séparateur laissé seul au bord par un émoji retiré (« 🚪・un membre… »)
+      .replace(/^[·•|\s-]+|[·•|\s-]+$/g, '')
+  );
 }
 
 const escape = (text: string) =>
@@ -55,6 +60,7 @@ async function renderText(
   weight: string,
   size: number,
   color: string,
+  wrapWidth?: number,
 ) {
   return sharp({
     text: {
@@ -63,6 +69,7 @@ async function renderText(
       fontfile: font.file,
       rgba: true,
       dpi: 72,
+      ...(wrapWidth ? { width: wrapWidth, wrap: 'word' as const } : {}),
     },
   })
     .png()
@@ -90,6 +97,25 @@ async function textLine(
       .extract({ left: 0, top: 0, width: maxWidth, height: info.height })
       .toBuffer();
   return { input: data, width: Math.min(info.width, maxWidth), height: info.height };
+}
+
+/** Texte sur deux lignes au plus, coupé entre les mots : plus long, il rapetisse. */
+async function textBlock(
+  text: string,
+  font: { file: string; family: string },
+  weight: string,
+  size: number,
+  color: string,
+  maxWidth: number,
+) {
+  const maxHeight = Math.round(size * 2.6);
+  let current = size;
+  let { data, info } = await renderText(text, font, weight, current, color, maxWidth);
+  for (let tries = 0; tries < 3 && info.height > maxHeight; tries += 1) {
+    current = Math.max(12, Math.floor(current * Math.sqrt(maxHeight / info.height)));
+    ({ data, info } = await renderText(text, font, weight, current, color, maxWidth));
+  }
+  return { input: data, width: info.width, height: info.height };
 }
 
 async function backgroundLayer(input: GreetingCardInput) {
@@ -157,7 +183,15 @@ export async function drawGreetingCard(input: GreetingCardInput): Promise<Buffer
   const specs = [
     { text: input.kicker, font: TEXT_FONT, weight: 'Medium', size: 28, color: '#ece6dc', gap: 0 },
     { text: input.title, font: TITLE_FONT, weight: 'Bold', size: 92, color: '#ffffff', gap: 2 },
-    { text: input.subtitle, font: TEXT_FONT, weight: 'Medium', size: 32, color: '#ece6dc', gap: 6 },
+    {
+      text: input.subtitle,
+      font: TEXT_FONT,
+      weight: 'Medium',
+      size: 30,
+      color: '#ece6dc',
+      gap: 6,
+      wrap: true,
+    },
     {
       text: input.footer,
       font: TEXT_FONT,
@@ -172,7 +206,9 @@ export async function drawGreetingCard(input: GreetingCardInput): Promise<Buffer
   const [background, avatar, ...lines] = await Promise.all([
     backgroundLayer(input),
     avatarLayer(input),
-    ...specs.map((l) => textLine(l.text, l.font, l.weight, l.size, l.color, maxText)),
+    ...specs.map((l) =>
+      ('wrap' in l ? textBlock : textLine)(l.text, l.font, l.weight, l.size, l.color, maxText),
+    ),
   ]);
   const ring = Buffer.from(
     `<svg width="${AVATAR + 16}" height="${AVATAR + 16}"><circle cx="${AVATAR / 2 + 8}" cy="${AVATAR / 2 + 8}" r="${AVATAR / 2 + 5}" fill="none" stroke="${input.accent}" stroke-width="5"/></svg>`,

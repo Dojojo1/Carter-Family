@@ -61,7 +61,15 @@ const MESSAGE_KEYS = Object.keys({
   ...WARNING_DEFAULTS,
 }) as (keyof MessageValues)[];
 /** Arrivées et départs : un salon et les trois lignes de la carte (ADR 0035). */
-const GREETING_GROUPS: { title: string; channel: SettingKey; lines: SettingKey[] }[] = [
+type CardLine =
+  | 'welcomeTitle'
+  | 'welcomeCardTitle'
+  | 'welcomeCardText'
+  | 'goodbyeTitle'
+  | 'goodbyeCardTitle'
+  | 'goodbyeCardText';
+
+const GREETING_GROUPS: { title: string; channel: SettingKey; lines: CardLine[] }[] = [
   {
     title: 'Arrivées',
     channel: 'welcomeChannelId',
@@ -252,12 +260,14 @@ export default async function SettingsPage({
                       className={inputClass}
                     />
                   </Field>
+                  {/* limite du navigateur doublée : il compte une lettre spéciale (𝔞, 𝕮) pour deux,
+                      le site recompte en vraies lettres */}
                   {lines.map((key) => (
                     <Field key={key} label={SETTINGS[key].label}>
                       <input
                         name={key}
                         defaultValue={values[key]}
-                        maxLength={100}
+                        maxLength={SETTINGS[key].max * 2}
                         className={inputClass}
                       />
                     </Field>
@@ -275,7 +285,7 @@ export default async function SettingsPage({
                 <input
                   name="greetingCardFooter"
                   defaultValue={values.greetingCardFooter}
-                  maxLength={SETTINGS.greetingCardFooter.max}
+                  maxLength={SETTINGS.greetingCardFooter.max * 2}
                   className={inputClass}
                 />
               </Field>

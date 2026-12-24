@@ -30,7 +30,8 @@ export async function saveSettings(_state: FormState, formData: FormData): Promi
     const value = field(formData, key).replace(/\r\n/g, '\n').trim();
     if (setting.kind === 'snowflake' && value && !discordSnowflakeSchema.safeParse(value).success)
       return { error: `${setting.label} : identifiant Discord invalide (17 à 20 chiffres).` };
-    if (setting.kind === 'text' && value.length > setting.max)
+    // compté en lettres : une lettre spéciale (𝔞, 𝕮) occupe deux unités dans `length`
+    if (setting.kind === 'text' && [...value].length > setting.max)
       return { error: `${setting.label} : ${setting.max} caractères au plus.` };
     if (setting.kind === 'hour' && value && !/^(1?\d|2[0-3])$/.test(value))
       return { error: `${setting.label} : heure invalide (0 à 23).` };

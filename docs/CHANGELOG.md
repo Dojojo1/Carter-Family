@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-12-24 — Cartes : longue ligne sur deux lignes
+
+- La ligne sous le grand titre passe sur deux lignes quand elle est longue, au lieu de rapetisser.
+- Les limites de longueur comptent les vraies lettres : une lettre d'écriture spéciale (𝔞, 𝕮) ne
+  compte plus pour deux.
+- Le séparateur « ・ » devient « · », et celui laissé seul au début par un émoji retiré disparaît.
+
 ## 2026-12-23 — Arrivées et départs : tout dans l'image
 
 - Le texte des messages d'arrivée et de départ est maintenant dans la carte : petite ligne du haut,
