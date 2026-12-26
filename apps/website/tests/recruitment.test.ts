@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { botNoticeSchema, recruitmentFormSchema } from '@carter-family/contracts';
 import { MIN_AGE, RECRUITMENT_FORM } from '../src/config/recruitment-form';
-import { RULES_BODY_MAX, RULES_DEFAULTS } from '../src/utils/recruitment-message';
+import { fillGreeting, RULES_BODY_MAX, RULES_DEFAULTS } from '../src/utils/recruitment-message';
 import {
   checkComplete,
   checkStep,
@@ -104,5 +104,20 @@ describe('rules message', () => {
       button: { id: 'rules:accept', label: RULES_DEFAULTS.rulesButtonLabel, style: 3 },
     };
     expect(botNoticeSchema.safeParse(notice).success).toBe(true);
+  });
+});
+
+describe('greeting words', () => {
+  it('replaces the known words and leaves the others', () => {
+    const values = {
+      nom: 'Tony',
+      pseudo: 'tony',
+      membres: '42',
+      serveur: 'Family Carter',
+      date: 'jeudi 26 décembre',
+    };
+    expect(
+      fillGreeting('{nom} (@{pseudo}), {membres}e membre de {serveur}, {date} {autre}', values),
+    ).toBe('Tony (@tony), 42e membre de Family Carter, jeudi 26 décembre {autre}');
   });
 });

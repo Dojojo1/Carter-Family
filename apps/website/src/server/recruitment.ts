@@ -18,6 +18,7 @@ import type {
 import type { Database } from '@carter-family/database';
 import { RECRUITMENT_FORM } from '@/config/recruitment-form';
 import { colorNumber } from '@/utils/agenda-message';
+import { fillGreeting } from '@/utils/recruitment-message';
 import { drawGreetingCard } from './greeting-card';
 import { sniffImage } from './images';
 import { changed } from './live';
@@ -268,12 +269,24 @@ const GREETING_KEYS = {
 
 interface Greeted {
   name: string;
+  /** Identifiant Discord (@pseudo). */
+  tag: string;
   avatar: Uint8Array | null;
+  /** Nombre de membres et nom du serveur, envoyés par le bot. */
+  memberCount: number | null;
+  guildName: string | null;
 }
 
+const DAY = new Intl.DateTimeFormat('fr-FR', {
+  timeZone: 'Europe/Paris',
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+});
+
 /**
- * Carte d'arrivée ou de départ d'après Réglages : tout le texte est dans l'image, `{nom}` y devient
- * le nom de la personne. Null si son salon n'est pas réglé.
+ * Carte d'arrivée ou de départ d'après Réglages : tout le texte est dans l'image, les mots entre
+ * accolades ({nom}, {membres}…) y sont remplacés. Null si son salon n'est pas réglé.
  */
 async function greetingCard(
   prisma: Database,
@@ -284,7 +297,14 @@ async function greetingCard(
   const keys = GREETING_KEYS[kind];
   const channelId = settings[keys.channel];
   if (!channelId) return null;
-  const fill = (text: string) => text.replace(/\{nom\}/g, who.name);
+  const values = {
+    nom: who.name,
+    pseudo: who.tag,
+    membres: who.memberCount === null ? '' : String(who.memberCount),
+    serveur: who.guildName ?? '',
+    date: DAY.format(new Date()),
+  };
+  const fill = (text: string) => fillGreeting(text, values);
   const card = await drawGreetingCard({
     kicker: fill(settings[keys.kicker]),
     title: fill(settings[keys.title]),
@@ -329,8 +349,11 @@ export async function greeting(
   const avatar = request.avatar ? Buffer.from(request.avatar.data, 'base64') : null;
   const post = await greetingCard(prisma, settings, request.kind, {
     name: request.userName,
+    tag: request.userTag ?? request.userName,
     // les octets décident du format, jamais le type annoncé
     avatar: avatar && sniffImage(avatar) ? avatar : null,
+    memberCount: request.memberCount ?? null,
+    guildName: request.guildName ?? null,
   });
   if (!post) return { message: null };
   // Seule l'arrivée prévient la personne (sa mention au-dessus de la carte) : au départ, elle est partie.
@@ -490,7 +513,14 @@ export async function greetingTestNotices(
   const avatar = tester.avatarId
     ? await prisma.image.findUnique({ where: { id: tester.avatarId }, select: { data: true } })
     : null;
-  const who = { name: tester.name, avatar: avatar?.data ?? null };
+  // pas de serveur sous la main : nombre de membres et nom d'exemple
+  const who = {
+    name: tester.name,
+    tag: tester.name.toLowerCase().replace(/\s+/g, ''),
+    avatar: avatar?.data ?? null,
+    memberCount: 123,
+    guildName: 'Family Carter',
+  };
   const notices: BotNotice[] = [];
   for (const kind of ['join', 'leave'] as const) {
     const post = await greetingCard(prisma, settings, kind, who);

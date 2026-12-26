@@ -37,5 +37,24 @@ export const BUTTON_STYLES = [
 ];
 
 export const GREETING_PLACEHOLDERS: readonly Placeholder[] = [
-  { key: 'nom', help: 'nom Discord de la personne' },
+  { key: 'nom', help: 'nom affiché de la personne' },
+  { key: 'pseudo', help: 'son identifiant Discord (@pseudo)' },
+  { key: 'membres', help: 'nombre de membres du serveur, après son arrivée ou son départ' },
+  { key: 'serveur', help: 'nom du serveur Discord' },
+  { key: 'date', help: 'date du jour (jeudi 26 décembre)' },
 ];
+
+export interface GreetingValues {
+  nom: string;
+  pseudo: string;
+  membres: string;
+  serveur: string;
+  date: string;
+}
+
+/** Remplace les mots entre accolades ; un mot inconnu reste tel quel. */
+export function fillGreeting(text: string, values: GreetingValues): string {
+  return text.replace(/\{(\w+)\}/g, (word, key: string) =>
+    Object.hasOwn(values, key) ? values[key as keyof GreetingValues] : word,
+  );
+}

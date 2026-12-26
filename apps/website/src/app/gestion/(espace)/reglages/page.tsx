@@ -284,6 +284,24 @@ export default async function SettingsPage({
 
       {view === 'arrivees' && (
         <>
+          <Section title="Mots à insérer">
+            <Help>
+              À écrire tels quels dans les lignes des cartes : chacun est remplacé au moment du
+              message.
+            </Help>
+            <dl className="grid gap-x-6 gap-y-2.5 text-sm sm:grid-cols-[auto_1fr]">
+              {GREETING_PLACEHOLDERS.map((p) => (
+                <div key={p.key} className="contents">
+                  <dt>
+                    <code className="rounded-full bg-white/[0.05] px-2.5 py-1 font-mono text-[0.8rem] text-ink shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]">
+                      {`{${p.key}}`}
+                    </code>
+                  </dt>
+                  <dd className="self-center text-mute">{p.help}</dd>
+                </div>
+              ))}
+            </dl>
+          </Section>
           <ActionForm action={saveSettings} submit="Enregistrer" reset={false}>
             {GREETING_GROUPS.map(({ title, channel, lines }) => (
               <Section key={title} title={title}>
@@ -327,12 +345,12 @@ export default async function SettingsPage({
                 />
               </Field>
             </Section>
-            <Help>{GREETING_PLACEHOLDERS.map((p) => `{${p.key}} : ${p.help}`).join(' · ')}.</Help>
           </ActionForm>
           <Section title="Tester l’arrivée et le départ">
             <Help>
               Le bot poste les deux messages, marqués « [Test] », dans leurs salons
-              {postsNow ? '' : ' dans la minute'}, à ton nom et sans prévenir personne.
+              {postsNow ? '' : ' dans la minute'}, à ton nom et sans prévenir personne.{' '}
+              {'{membres}'} et {'{serveur}'} y prennent des valeurs d’exemple.
             </Help>
             <ActionForm
               action={sendGreetingTest}

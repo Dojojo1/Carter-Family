@@ -53,6 +53,9 @@ export function registerGreetingEvents(
       kind,
       userId: member.id,
       userName: (member.user.globalName ?? member.user.username).slice(0, 100),
+      userTag: member.user.username.slice(0, 100),
+      memberCount: member.guild.memberCount,
+      guildName: member.guild.name.slice(0, 100),
       ...(avatar ? { avatar } : {}),
     });
     if (message) await send(message.channelId, greetingMessage(message));

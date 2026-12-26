@@ -1,5 +1,10 @@
 # Historique
 
+## 2026-12-26 — Cartes d'arrivée et de départ : plus de mots à insérer
+
+- En plus de {nom} : {pseudo}, {membres} (nombre de membres du serveur), {serveur} et {date}. La
+  liste est affichée en haut de Réglages > Arrivées et départs.
+
 ## 2026-12-24 — Règlement avec bouton qui donne le rôle
 
 - Nouvel onglet Réglages > Règlement (ADR 0038) : salon, rôle, titre, texte (le règlement de la

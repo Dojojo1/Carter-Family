@@ -410,6 +410,10 @@ export const greetingRequestSchema = z.object({
   kind: z.enum(['join', 'leave']),
   userId: discordSnowflakeSchema,
   userName: z.string().min(1).max(100),
+  /** Identifiant Discord (@pseudo), nombre de membres et nom du serveur : mots des cartes. */
+  userTag: z.string().min(1).max(100).optional(),
+  memberCount: z.number().int().min(0).max(10_000_000).optional(),
+  guildName: z.string().min(1).max(100).optional(),
   /** Avatar Discord de la personne, pour la carte (256 px suffisent). */
   avatar: z
     .object({
