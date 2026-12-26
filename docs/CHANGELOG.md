@@ -9,6 +9,8 @@
   suppression.
 - Les salons de ticket s’appellent « 👤┃prenom-nom ». « Déjà un ticket ouvert » est vérifié par le
   site seul (plus de devinette sur le nom des salons).
+- « Fermer le ticket » est rouge et demande confirmation (« Oui, fermer » / « Annuler »), visible
+  par la personne seule.
 
 ## 2026-12-24 — Règlement avec bouton qui donne le rôle
 

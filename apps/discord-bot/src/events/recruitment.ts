@@ -289,8 +289,8 @@ export function registerRecruitmentEvents(
         new ActionRowBuilder<ButtonBuilder>().addComponents(
           new ButtonBuilder()
             .setCustomId('ticket:close')
-            .setLabel('Fermer')
-            .setStyle(ButtonStyle.Secondary),
+            .setLabel('Fermer le ticket')
+            .setStyle(ButtonStyle.Danger),
         ),
       ],
       allowedMentions: { users: [interaction.user.id] },
@@ -440,8 +440,8 @@ export function registerRecruitmentEvents(
               .setStyle(ButtonStyle.Danger),
             new ButtonBuilder()
               .setCustomId('ticket:close')
-              .setLabel('Fermer')
-              .setStyle(ButtonStyle.Secondary),
+              .setLabel('Fermer le ticket')
+              .setStyle(ButtonStyle.Danger),
           ),
         ],
         allowedMentions: { users: [interaction.user.id], roles: roleIds },
@@ -493,13 +493,37 @@ export function registerRecruitmentEvents(
     };
   }
 
+  /** « Fermer le ticket » : confirmation demandée à la personne seule avant d'archiver. */
+  async function askClose(interaction: ButtonInteraction) {
+    await interaction.reply({
+      content:
+        'Es-tu sûr de vouloir fermer le ticket ? Il sera archivé sur le site et le salon supprimé.',
+      components: [
+        new ActionRowBuilder<ButtonBuilder>().addComponents(
+          new ButtonBuilder()
+            .setCustomId('ticket:close:yes')
+            .setLabel('Oui, fermer')
+            .setStyle(ButtonStyle.Danger),
+          new ButtonBuilder()
+            .setCustomId('ticket:close:no')
+            .setLabel('Annuler')
+            .setStyle(ButtonStyle.Secondary),
+        ),
+      ],
+      flags: MessageFlags.Ephemeral,
+    });
+    fadeReply(interaction);
+  }
+
   async function ticketAction(
     interaction: ButtonInteraction,
     action: 'accept' | 'refuse' | 'close',
   ) {
     const channel = interaction.channel;
     if (!channel || channel.isDMBased()) return;
-    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    // la fermeture vient de la confirmation : son message devient la réponse
+    if (action === 'close') await interaction.update({ content: 'Fermeture…', components: [] });
+    else await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const actor = {
       channelId: channel.id,
       userId: interaction.user.id,
@@ -546,6 +570,9 @@ export function registerRecruitmentEvents(
       else if (action.kind === 'part') await showPart(interaction, action.step);
       else if (action.kind === 'page') await showPage(interaction, action.step);
       else if (action.kind === 'send') await sendApplication(interaction);
+      else if (action.kind === 'askClose') await askClose(interaction);
+      else if (action.kind === 'cancelClose')
+        await interaction.update({ content: 'Fermeture annulée.', components: [] });
       else if (action.kind === 'ticket') await ticketAction(interaction, action.action);
     } else if (action.kind === 'save') {
       await savePart(interaction, action.step);

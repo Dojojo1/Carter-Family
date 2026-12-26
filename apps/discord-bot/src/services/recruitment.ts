@@ -30,6 +30,8 @@ export type RecruitAction =
   | { kind: 'page'; step: number }
   | { kind: 'save'; step: number }
   | { kind: 'send' }
+  | { kind: 'askClose' }
+  | { kind: 'cancelClose' }
   | { kind: 'ticket'; action: 'accept' | 'refuse' | 'close' };
 
 export function readCustomId(customId: string): RecruitAction | null {
@@ -38,8 +40,12 @@ export function readCustomId(customId: string): RecruitAction | null {
   if (customId === 'recruit:send') return { kind: 'send' };
   const step = /^recruit:(part|page|save):([0-4])$/.exec(customId);
   if (step) return { kind: step[1] as 'part' | 'page' | 'save', step: Number(step[2]) };
-  const ticket = /^ticket:(accept|refuse|close)$/.exec(customId);
-  if (ticket) return { kind: 'ticket', action: ticket[1] as 'accept' | 'refuse' | 'close' };
+  // « Fermer le ticket » demande confirmation ; « Oui, fermer » ferme pour de bon
+  if (customId === 'ticket:close') return { kind: 'askClose' };
+  if (customId === 'ticket:close:no') return { kind: 'cancelClose' };
+  if (customId === 'ticket:close:yes') return { kind: 'ticket', action: 'close' };
+  const ticket = /^ticket:(accept|refuse)$/.exec(customId);
+  if (ticket) return { kind: 'ticket', action: ticket[1] as 'accept' | 'refuse' };
   return null;
 }
 

@@ -35,7 +35,9 @@ describe('recruitment buttons and windows', () => {
     expect(readCustomId('recruit:page:1')).toEqual({ kind: 'page', step: 1 });
     expect(readCustomId('recruit:save:0')).toEqual({ kind: 'save', step: 0 });
     expect(readCustomId('recruit:send')).toEqual({ kind: 'send' });
-    expect(readCustomId('ticket:close')).toEqual({ kind: 'ticket', action: 'close' });
+    expect(readCustomId('ticket:close')).toEqual({ kind: 'askClose' });
+    expect(readCustomId('ticket:close:yes')).toEqual({ kind: 'ticket', action: 'close' });
+    expect(readCustomId('ticket:close:no')).toEqual({ kind: 'cancelClose' });
     expect(readCustomId('recruit:save:9')).toBeNull();
     expect(readCustomId('recruit:step:0')).toBeNull();
     expect(readCustomId('other')).toBeNull();
