@@ -181,6 +181,8 @@ model Weapon {
   /// Membre qui l'a sortie.
   holderId    String?
   holder      Member?    @relation("WeaponHolder", fields: [holderId], references: [id], onDelete: SetNull)
+  /// Nom lu dans le registre de qui l'a sortie, même sans fiche membre sur le site.
+  holderName  String?
   ownerId     String?
   owner       Member?    @relation("WeaponOwner", fields: [ownerId], references: [id], onDelete: SetNull)
   note        String     @default("")

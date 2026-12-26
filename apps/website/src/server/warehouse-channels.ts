@@ -31,13 +31,18 @@ export function isWarehouseChannel(channelName: string): boolean {
   return plainText(channelName).includes('entrepot');
 }
 
-/** Nom lisible d'un coffre tiré de son salon : « 📦・entrepot-drogue-01 » → « Entrepôt drogue 01 ». */
+/**
+ * Nom lisible d'un coffre tiré de son salon : « 📦・entrepot-drogue-01 » → « Entrepôt drogue 01 »,
+ * « logs-entrepot-labo » → « Entrepôt labo ».
+ */
 export function warehouseNameFromChannel(channelName: string): string {
   const name = channelName
     .replace(/^[^\p{L}\p{N}]+/u, '')
     .replace(/[-_]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
+    // « logs entrepot labo » : le lieu seulement, pas le mot du salon de registre
+    .replace(/^(logs?|registres?)\s+/i, '')
     .replace(/^entrep[oô]ts?\b/i, 'Entrepôt');
   return (name.charAt(0).toUpperCase() + name.slice(1)).slice(0, 60) || 'Entrepôt';
 }

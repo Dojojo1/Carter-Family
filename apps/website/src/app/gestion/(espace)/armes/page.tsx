@@ -394,7 +394,9 @@ export default async function WeaponsPage({
                                       </span>
                                     )}
                                   </span>
-                                  <span className="text-mute">{w.holder?.rpName ?? '—'}</span>
+                                  <span className="text-mute">
+                                    {w.holder?.rpName ?? w.holderName ?? '—'}
+                                  </span>
                                   <span className={w.owner ? undefined : 'text-mute'}>
                                     {w.owner?.rpName ?? 'La famille'}
                                   </span>

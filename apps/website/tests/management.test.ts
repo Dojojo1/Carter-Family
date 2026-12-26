@@ -161,5 +161,7 @@ describe('warehouses from Discord channels', () => {
     expect(warehouseNameFromChannel('📦・entrepot-drogue-01')).toBe('Entrepôt drogue 01');
     expect(warehouseNameFromChannel('entrepots_recolte')).toBe('Entrepôt recolte');
     expect(warehouseNameFromChannel('🔫')).toBe('Entrepôt');
+    expect(warehouseNameFromChannel('logs-entrepot-labo')).toBe('Entrepôt labo');
+    expect(warehouseNameFromChannel('📋・registre-luna-house')).toBe('Luna house');
   });
 });

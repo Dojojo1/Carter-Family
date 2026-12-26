@@ -19,6 +19,10 @@ donc jamais relu.
   salon. Les messages déjà enregistrés sont ignorés, les manqués s'ajoutent et replacent les armes
   selon leur date (un mouvement plus ancien ne déplace pas une arme, ADR 0014).
 
+- Un mouvement déjà enregistré relu replace seulement l'arme (même règle de date) : la première
+  vérification remplit ainsi le nom de qui l'a sortie (`Weapon.holderName`), lu dans le registre,
+  même quand la personne n'a pas de fiche membre.
+
 ## Conséquences
 
 Seuls les coffres reliés à un salon registre sont vérifiés : une arme rangée dans un coffre sans

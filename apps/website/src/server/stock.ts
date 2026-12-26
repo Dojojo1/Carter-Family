@@ -201,8 +201,13 @@ export async function recordRegistreMovement(
     where: { discordMessageId: movement.messageId },
     select: { id: true },
   });
-  if (known) return 'duplicate';
   const { name, serial } = splitSerial(movement.itemName);
+  if (known) {
+    // déjà compté : seule l'arme est replacée (idempotent), pour reprendre le nom de qui l'a sortie
+    // lors d'une vérification des coffres (ADR 0039)
+    if (serial) await replaceWeapon(prisma, movement, serial, warehouse.id);
+    return 'duplicate';
+  }
   const [itemId, memberId] = await Promise.all([
     findOrCreateItem(prisma, name),
     findMemberByName(prisma, movement.actorName),
@@ -230,11 +235,12 @@ export async function recordRegistreMovement(
         (await tx.item.findUnique({ where: { id: itemId }, select: { category: true } }))
           ?.category !== 'MELEE_WEAPONS';
       if (serial && tracked) {
-        const place =
-          movement.kind === 'WITHDRAW'
-            ? { warehouseId: null, holderId: memberId }
-            : { warehouseId: warehouse.id, holderId: null };
-        await placeWeapon(tx, { itemId, serial, at, place });
+        await placeWeapon(tx, {
+          itemId,
+          serial,
+          at,
+          place: weaponPlace(movement, warehouse.id, memberId),
+        });
       }
     });
   } catch (error) {
@@ -242,6 +248,32 @@ export async function recordRegistreMovement(
     throw error;
   }
   return 'recorded';
+}
+
+/** Où met l'arme un mouvement : sortie au nom de qui l'a retirée, ou rangée dans le coffre. */
+function weaponPlace(movement: RegistreMovement, warehouseId: string, memberId: string | null) {
+  return movement.kind === 'WITHDRAW'
+    ? { warehouseId: null, holderId: memberId, holderName: movement.actorName }
+    : { warehouseId, holderId: null, holderName: null };
+}
+
+/** Mouvement déjà enregistré relu : l'arme connue est replacée, rien d'autre ne change. */
+async function replaceWeapon(
+  prisma: Database,
+  movement: RegistreMovement,
+  serial: string,
+  warehouseId: string,
+) {
+  const weapon = await prisma.weapon.findUnique({
+    where: { serial },
+    select: { item: { select: { category: true } } },
+  });
+  if (!weapon || weapon.item.category === 'MELEE_WEAPONS') return;
+  const memberId = await findMemberByName(prisma, movement.actorName);
+  await prisma.weapon.updateMany({
+    where: { serial, OR: [{ movedAt: null }, { movedAt: { lte: new Date(movement.at) } }] },
+    data: { ...weaponPlace(movement, warehouseId, memberId), movedAt: new Date(movement.at) },
+  });
 }
 
 /**
@@ -259,7 +291,7 @@ async function placeWeapon(
     itemId: string;
     serial: string;
     at: Date;
-    place: { warehouseId: string | null; holderId: string | null };
+    place: { warehouseId: string | null; holderId: string | null; holderName: string | null };
   },
 ) {
   const { count } = await tx.weapon.updateMany({

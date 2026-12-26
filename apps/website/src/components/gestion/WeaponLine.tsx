@@ -30,6 +30,8 @@ export function WeaponLine({
     serial: string | null;
     warehouseId: string | null;
     holderId: string | null;
+    /** Nom lu dans le registre, quand la personne n'a pas de fiche membre. */
+    holderName: string | null;
     ownerId: string | null;
     note: string;
   };
@@ -104,7 +106,7 @@ export function WeaponLine({
           disabled={place !== 'out'}
           className={cn(cellSelect, 'disabled:cursor-default disabled:opacity-40')}
         >
-          <option value="">—</option>
+          <option value="">{weapon.holderName ?? '—'}</option>
           {members.map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}

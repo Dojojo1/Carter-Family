@@ -9,6 +9,10 @@
   les autres objets (les registres ne les suivent plus une par une).
 - Sous le lieu d'une arme : « Sortie le … » avec la date de sortie, ou « Pas dans le registre »
   quand aucun dépôt ni retrait des registres ne l'a placée.
+- « Sortie par » montre le nom lu dans le registre, même pour quelqu'un sans fiche membre ; la
+  vérification des coffres le reprend pour les armes déjà sorties.
+- Le nom d'un coffre tiré de son salon ne garde que le lieu : « logs-entrepot-labo » devient
+  « Entrepôt labo ».
 
 ## 2026-12-26 — Comptabilité : récapitulatif de la semaine
 

@@ -61,6 +61,8 @@ export async function saveWeapon(_state: FormState, formData: FormData): Promise
     serial: w.serial || null,
     warehouseId,
     holderId,
+    // au coffre, ou un membre choisi : le nom lu dans le registre ne sert plus ; sinon il reste
+    ...(out && !holderId ? {} : { holderName: null }),
     ownerId,
     note: w.note,
     // Placée à la main maintenant : un mouvement de registre plus ancien ne la déplacera plus.
