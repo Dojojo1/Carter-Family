@@ -22,6 +22,7 @@ export function WeaponLine({
   weapon,
   places,
   members,
+  moved = null,
 }: {
   weapon: {
     id: string;
@@ -34,6 +35,8 @@ export function WeaponLine({
   };
   places: Option[];
   members: Option[];
+  /** Sous le lieu : date de sortie ou « Pas dans le registre ». */
+  moved?: string | null;
 }) {
   const initialPlace = weapon.warehouseId ? `w:${weapon.warehouseId}` : 'out';
   const [place, setPlace] = useState(initialPlace);
@@ -76,19 +79,24 @@ export function WeaponLine({
           placeholder="à renseigner"
           className={cn(cellInput, 'font-mono uppercase')}
         />
-        <select
-          name="place"
-          aria-label="Où est-elle ?"
-          value={place}
-          onChange={(e) => setPlace(e.target.value)}
-          className={cn(cellSelect, place === 'out' && 'text-danger')}
-        >
-          {places.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+        <div className="min-w-0">
+          <select
+            name="place"
+            aria-label="Où est-elle ?"
+            value={place}
+            onChange={(e) => setPlace(e.target.value)}
+            className={cn(cellSelect, place === 'out' && 'text-danger')}
+          >
+            {places.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+          {moved && place === initialPlace && (
+            <span className="-mt-1.5 block pb-1.5 text-xs text-mute">{moved}</span>
+          )}
+        </div>
         <select
           name="holderId"
           aria-label="Sortie par"

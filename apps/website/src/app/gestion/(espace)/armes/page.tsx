@@ -17,6 +17,7 @@ import { WEAPON_MODELS } from '@/config/weapon-models';
 import { isGenericWeaponName, sameItemName } from '@/server/item-category';
 import { readOnce } from '@/server/one-shot';
 import { can } from '@/server/permissions';
+import { formatDateTime } from '@/server/week';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { visibleWarehouses, visibleWeapons } from '@/server/warehouse-access';
 import { cn } from '@/utils/cn';
@@ -106,6 +107,15 @@ function WeaponFields({
   );
 }
 
+/**
+ * Sous le lieu : la date de sortie, ou « Pas dans le registre » pour une arme qu'aucun dépôt ni
+ * retrait des registres n'a placée (saisie à la main).
+ */
+function movedNote(weapon: { warehouseId: string | null; movedAt: Date | null }) {
+  if (!weapon.movedAt) return 'Pas dans le registre';
+  return weapon.warehouseId ? null : `Sortie le ${formatDateTime(weapon.movedAt)}`;
+}
+
 /** Les armes, une par une, rangées par type puis par modèle. */
 export default async function WeaponsPage({
   searchParams,
@@ -120,7 +130,8 @@ export default async function WeaponsPage({
   const [weapons, items, warehouses, members] = await Promise.all([
     // armes rangées dans un coffre réservé à d'autres grades : cachées ; sorties : visibles (ADR 0032)
     prisma.weapon.findMany({
-      where: visibleWeapons(account),
+      // les armes blanches sont dans le Stock
+      where: { AND: [visibleWeapons(account), { item: { category: { not: 'MELEE_WEAPONS' } } }] },
       include: {
         item: { select: { name: true, category: true } },
         warehouse: { select: { name: true } },
@@ -362,6 +373,7 @@ export default async function WeaponsPage({
                                   weapon={w}
                                   places={places}
                                   members={memberOptions}
+                                  moved={movedNote(w)}
                                 />
                               ) : (
                                 <div
@@ -376,6 +388,11 @@ export default async function WeaponsPage({
                                   </span>
                                   <span className={w.warehouse ? undefined : 'text-danger'}>
                                     {w.warehouse?.name ?? 'Sortie'}
+                                    {movedNote(w) && (
+                                      <span className="block text-xs text-mute">
+                                        {movedNote(w)}
+                                      </span>
+                                    )}
                                   </span>
                                   <span className="text-mute">{w.holder?.rpName ?? '—'}</span>
                                   <span className={w.owner ? undefined : 'text-mute'}>

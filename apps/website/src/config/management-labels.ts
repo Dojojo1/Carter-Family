@@ -39,13 +39,11 @@ export const WAREHOUSE_CATEGORIES = [
   'MISC',
 ] as const satisfies readonly ItemCategoryKey[];
 
-/** Catégories suivies arme par arme dans l'onglet Armes (ADR 0011), pas dans le stock. */
-export const WEAPON_CATEGORIES: readonly ItemCategoryKey[] = [
-  'PISTOLS',
-  'RIFLES',
-  'HEAVY_WEAPONS',
-  'MELEE_WEAPONS',
-];
+/**
+ * Catégories suivies arme par arme dans l'onglet Armes (ADR 0011), pas dans le stock. Les armes
+ * blanches sont comptées dans le Stock, comme les autres objets.
+ */
+export const WEAPON_CATEGORIES: readonly ItemCategoryKey[] = ['PISTOLS', 'RIFLES', 'HEAVY_WEAPONS'];
 export const isWeaponCategory = (category: string) =>
   (WEAPON_CATEGORIES as readonly string[]).includes(category);
 

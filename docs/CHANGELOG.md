@@ -5,6 +5,10 @@
 - Bouton « Relire les registres » dans Armes (ADR 0039) : le bot relit les salons des coffres
   depuis la dernière vérification (tout l'historique la première fois), ajoute les dépôts et
   retraits manqués et replace les armes. Les armes marquées « Sortie » à tort se corrigent ainsi.
+- Les armes blanches quittent la page Armes : elles sont comptées dans le Stock, par coffre, comme
+  les autres objets (les registres ne les suivent plus une par une).
+- Sous le lieu d'une arme : « Sortie le … » avec la date de sortie, ou « Pas dans le registre »
+  quand aucun dépôt ni retrait des registres ne l'a placée.
 
 ## 2026-12-26 — Comptabilité : récapitulatif de la semaine
 

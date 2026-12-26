@@ -23,6 +23,10 @@ qui elle appartient, avec un récapitulatif par modèle. Le stock garde le reste
   L'onglet Armes montre un type à la fois, armes regroupées par modèle et modifiables sur leur ligne ;
   le récapitulatif a sa propre vue.
 
+- Complément du 26 décembre 2026 : les armes blanches ne sont plus suivies une par une ; elles
+  sont comptées dans le Stock. Une arme sortie montre sa date de sortie ; une arme qu'aucun registre
+  n'a placée est marquée « Pas dans le registre ».
+
 ## Conséquences
 
 Une migration ajoute la table et les colonnes, sans toucher aux données existantes. Les armes déjà en coffre

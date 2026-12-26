@@ -224,7 +224,12 @@ export async function recordRegistreMovement(
         },
       });
       // Arme avec numéro de série : sortie au nom du membre, ou rangée dans ce coffre (ADR 0011).
-      if (serial) {
+      // Les armes blanches se comptent dans le Stock, sans suivi une par une.
+      const tracked =
+        serial &&
+        (await tx.item.findUnique({ where: { id: itemId }, select: { category: true } }))
+          ?.category !== 'MELEE_WEAPONS';
+      if (serial && tracked) {
         const place =
           movement.kind === 'WITHDRAW'
             ? { warehouseId: null, holderId: memberId }
