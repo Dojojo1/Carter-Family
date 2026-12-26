@@ -151,10 +151,10 @@ export async function syncWarehouseChannels(prisma: Database, channels: DiscordC
   await sortMiscItems(prisma);
   const linked = await prisma.warehouse.findMany({
     where: { discordChannelId: { in: channels.map((channel) => channel.id) } },
-    select: { id: true, discordChannelId: true },
+    select: { id: true, discordChannelId: true, registreCheckedId: true },
   });
   const warehouseChannels = [];
-  for (const { id, discordChannelId } of linked) {
+  for (const { id, discordChannelId, registreCheckedId } of linked) {
     if (!discordChannelId) continue;
     const last = await prisma.movement.findFirst({
       where: { warehouseId: id, discordMessageId: { not: null } },
@@ -164,9 +164,22 @@ export async function syncWarehouseChannels(prisma: Database, channels: DiscordC
     warehouseChannels.push({
       id: discordChannelId,
       ...(last?.discordMessageId ? { lastMessageId: last.discordMessageId } : {}),
+      ...(registreCheckedId ? { checkedMessageId: registreCheckedId } : {}),
     });
   }
   return { warehouses: warehouses.length, warehouseChannels };
+}
+
+/** Salon relu jusqu'à ce message par la vérification des coffres (ADR 0039). */
+export async function markRegistreChecked(
+  prisma: Database,
+  input: { channelId: string; messageId: string },
+) {
+  const { count } = await prisma.warehouse.updateMany({
+    where: { discordChannelId: input.channelId },
+    data: { registreCheckedId: input.messageId },
+  });
+  return { saved: count > 0 };
 }
 
 /** Enregistre une ligne de registre envoyée par le bot ; une seule fois par message Discord. */

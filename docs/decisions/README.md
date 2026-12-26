@@ -40,3 +40,4 @@ Une fiche courte par choix structurant : contexte, décision, conséquences. Nom
 - [0036 — Porte privée du bot pour les actions du site](0036-bot-private-door.md)
 - [0037 — Recrutement : le ticket d’abord, le formulaire ensuite](0037-recruitment-ticket-first.md)
 - [0038 — Règlement : un bouton qui donne le rôle](0038-rules-role-button.md)
+- [0039 — Vérifier les coffres : relire les registres](0039-registre-check.md)

@@ -98,4 +98,27 @@ describe('warehouse logs catch-up', () => {
     expect(onRead).toHaveBeenCalledOnce();
     expect(onRead).toHaveBeenCalledWith(CHANNEL, { recorded: 0, duplicate: 2, ignored: 0 });
   });
+
+  it('checks the whole log the first time, then only after the last checked message', async () => {
+    const { api } = recordingApi();
+    const readPage = pager(history(150));
+    const onChecked = vi.fn(async () => ({ saved: true }));
+    const queue = createRegistreQueue(api, { onError: () => undefined });
+    const logs = createRegistreHistory({
+      queue,
+      readPage,
+      onRead: () => undefined,
+      onChecked,
+      onError: () => undefined,
+    });
+    // dernier message enregistré connu : la vérification relit quand même depuis le début
+    await logs.rereadAll([{ id: CHANNEL, lastMessageId: messageId(150) }]);
+    expect(readPage).toHaveBeenNthCalledWith(1, CHANNEL, '0');
+    expect(onChecked).toHaveBeenCalledWith(CHANNEL, messageId(150));
+
+    readPage.mockClear();
+    await logs.rereadAll([{ id: CHANNEL, checkedMessageId: messageId(120) }]);
+    // vérifié jusqu'à 150 par la première passe : la suivante reprend après lui
+    expect(readPage).toHaveBeenCalledWith(CHANNEL, messageId(150));
+  });
 });

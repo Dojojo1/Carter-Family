@@ -31,6 +31,7 @@ import {
   recapEmbed,
   ticketChannelName,
 } from './recruitment-rules';
+import { claimOnce, readOnce, requestOnce } from './one-shot';
 import { readSettings, roleList, type SettingKey } from './settings';
 
 // Tickets de recrutement et messages d'arrivée et de départ (ADR 0035). Le bot pose les questions et
@@ -383,50 +384,6 @@ export async function greeting(
         ? { ...post, content: `<@${request.userId}>`, mentionUserId: request.userId }
         : post,
   };
-}
-
-/**
- * Demandes faites dans Réglages et remises une seule fois au bot : publier le bouton de recrutement,
- * envoyer un test des messages d'arrivée et de départ. `value` change à chaque demande.
- */
-const ONE_SHOTS = {
-  panel: { requested: 'recruitPanelRequestedAt', sent: 'recruitPanelSentAt' },
-  greetingTest: { requested: 'greetingTestRequestedAt', sent: 'greetingTestSentAt' },
-  rules: { requested: 'rulesRequestedAt', sent: 'rulesSentAt' },
-} as const;
-type OneShot = keyof typeof ONE_SHOTS;
-
-async function requestOnce(prisma: Database, kind: OneShot, value: string) {
-  const key = ONE_SHOTS[kind].requested;
-  await prisma.setting.upsert({ where: { key }, create: { key, value }, update: { value } });
-}
-
-async function readOnce(prisma: Database, kind: OneShot) {
-  const keys = ONE_SHOTS[kind];
-  const rows = await prisma.setting.findMany({
-    where: { key: { in: [keys.requested, keys.sent] } },
-  });
-  const requested = rows.find((r) => r.key === keys.requested)?.value;
-  const sent = rows.find((r) => r.key === keys.sent);
-  return { requested: requested && sent?.value !== requested ? requested : null, sent };
-}
-
-/** La demande en attente, marquée comme remise ; null s'il n'y en a pas ou si une autre l'a prise. */
-async function claimOnce(prisma: Database, kind: OneShot): Promise<string | null> {
-  const { requested, sent } = await readOnce(prisma, kind);
-  if (!requested) return null;
-  const key = ONE_SHOTS[kind].sent;
-  // Marqué avant d'être remis : une seconde demande simultanée ne le reposte pas.
-  const marked = sent
-    ? await prisma.setting.updateMany({
-        where: { key, value: sent.value },
-        data: { value: requested },
-      })
-    : await prisma.setting.createMany({
-        data: [{ key, value: requested }],
-        skipDuplicates: true,
-      });
-  return marked.count === 1 ? requested : null;
 }
 
 /** « Publier le bouton » dans Réglages : le bot le postera à son prochain passage. */

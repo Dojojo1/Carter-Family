@@ -18,6 +18,7 @@ import type {
   RecruitmentApplicationResponse,
   RecruitmentStartRequest,
   RecruitmentStartResponse,
+  RegistreCheckedResponse,
   RecruitmentGoneResponse,
   RulesAcceptRequest,
   RulesAcceptResponse,
@@ -37,6 +38,7 @@ import {
   recruitmentOpenedResponseSchema,
   recruitmentApplicationResponseSchema,
   recruitmentStartResponseSchema,
+  registreCheckedResponseSchema,
   recruitmentGoneResponseSchema,
   rulesAcceptResponseSchema,
   registreMovementResponseSchema,
@@ -138,6 +140,12 @@ export interface ApiClient {
     request: RecruitmentCloseRequest,
     signal?: AbortSignal,
   ): Promise<TicketActionResponse>;
+  /** Salon de registre vérifié jusqu'à ce message (ADR 0039). */
+  reportRegistreChecked(
+    channelId: string,
+    messageId: string,
+    signal?: AbortSignal,
+  ): Promise<RegistreCheckedResponse>;
   /** « J'accepte le règlement » : le rôle à donner, choisi sur le site (ADR 0038). */
   acceptRules(request: RulesAcceptRequest, signal?: AbortSignal): Promise<RulesAcceptResponse>;
   /** Message d'arrivée ou de départ à poster, s'il y en a un. */
@@ -265,6 +273,14 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
         request,
         signal,
         CLOSE_TIMEOUT_MS,
+      ),
+    reportRegistreChecked: (channelId, messageId, signal) =>
+      send(
+        registreCheckedResponseSchema,
+        'POST',
+        '/api/bot/registres/checked',
+        { channelId, messageId },
+        signal,
       ),
     acceptRules: (request, signal) =>
       send(rulesAcceptResponseSchema, 'POST', '/api/bot/rules', request, signal),

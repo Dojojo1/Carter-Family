@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-12-26 — Armes : vérifier les coffres
+
+- Bouton « Relire les registres » dans Armes (ADR 0039) : le bot relit les salons des coffres
+  depuis la dernière vérification (tout l'historique la première fois), ajoute les dépôts et
+  retraits manqués et replace les armes. Les armes marquées « Sortie » à tort se corrigent ainsi.
+
 ## 2026-12-26 — Comptabilité : récapitulatif de la semaine
 
 - Le graphique du bénéfice des 8 dernières semaines laisse la place à un tableau, membre par

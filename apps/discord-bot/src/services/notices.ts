@@ -84,6 +84,8 @@ interface NoticePollerOptions {
   /** Efface un message déjà posté (événement supprimé sur le site, ADR 0028). */
   deleteMessage: (message: DiscordMessage) => Promise<void>;
   onPosted: (count: number) => void;
+  /** Le site demande de relire tous les registres des coffres (ADR 0039). */
+  onRereadRegistres?: () => void;
   onError: (error: unknown) => void;
   intervalMs?: number;
 }
@@ -100,6 +102,7 @@ export function createNoticePoller({
   sendToPersonal,
   deleteMessage,
   onPosted,
+  onRereadRegistres,
   onError,
   intervalMs = 60_000,
 }: NoticePollerOptions) {
@@ -116,7 +119,8 @@ export function createNoticePoller({
     if (running) return;
     running = true;
     try {
-      const { notices, deletions } = await api.claimBotNotices();
+      const { notices, deletions, rereadRegistres } = await api.claimBotNotices();
+      if (rereadRegistres) onRereadRegistres?.();
       let posted = 0;
       const tracked: BotPostedNoticesRequest['posted'] = [];
       for (const notice of notices) {

@@ -1,6 +1,8 @@
 import { existsSync } from 'node:fs';
 import { loadEnvFile } from 'node:process';
 
+import type { DiscordChannelsSyncResponse } from '@carter-family/contracts';
+
 import { createLogger } from './utils/logger.js';
 
 import { readBotEnvironment } from './config/environment.js';
@@ -63,6 +65,8 @@ try {
       onSynced: (roles) => logger.info({ roles }, 'Discord roles sent to the website.'),
       onError: warn('ROLE_SYNC_FAILED', 'Discord roles could not be sent to the website.'),
     });
+    // Salons des coffres, tels que la dernière synchronisation les a donnés : relus sur demande.
+    let registreChannels: DiscordChannelsSyncResponse['warehouseChannels'] = [];
     // Toutes les lignes de registre, en direct et rattrapées, passent par une seule file.
     const queue = createRegistreQueue(api, {
       onError: warn('REGISTRE_FORWARD_FAILED', 'A warehouse log line could not be sent.'),
@@ -74,6 +78,7 @@ try {
       readPage: (channelId, after) =>
         readMessagesAfter(client, guildId, channelId, after, HISTORY_PAGE_SIZE),
       onRead: (_channelId, summary) => logger.info(summary, 'Warehouse logs caught up.'),
+      onChecked: (channelId, messageId) => api.reportRegistreChecked(channelId, messageId),
       onError: warn('HISTORY_READ_FAILED', 'A warehouse history could not be read.'),
     });
     // Salons « entrepot » → coffres du site, créés et renommés tout seuls (ADR 0014).
@@ -82,6 +87,7 @@ try {
       readChannels: () => readGuildChannels(client, guildId),
       onSynced: ({ warehouses, warehouseChannels }) => {
         logger.info({ warehouses }, 'Discord channels sent to the website.');
+        registreChannels = warehouseChannels;
         void history.read(warehouseChannels);
       },
       onError: warn('CHANNEL_SYNC_FAILED', 'Discord channels could not be sent to the website.'),
@@ -130,6 +136,10 @@ try {
         sendToPersonalChannel(client, guildId, userId, categoryId, message),
       deleteMessage: (message) => deleteBotMessage(client, message),
       onPosted: (count) => logger.info({ count }, 'Notices posted.'),
+      onRereadRegistres: () => {
+        logger.info({ channels: registreChannels.length }, 'Rereading every warehouse log.');
+        void history.rereadAll(registreChannels);
+      },
       onError: warn('NOTICE_FAILED', 'A notice could not be posted.'),
     });
     stopNotices = notices.stop;

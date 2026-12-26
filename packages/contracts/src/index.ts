@@ -109,7 +109,12 @@ export const discordChannelsSyncResponseSchema = z.object({
    */
   warehouseChannels: z
     .array(
-      z.object({ id: discordSnowflakeSchema, lastMessageId: discordSnowflakeSchema.optional() }),
+      z.object({
+        id: discordSnowflakeSchema,
+        lastMessageId: discordSnowflakeSchema.optional(),
+        /** Dernier message relu par la vérification des coffres (ADR 0039). */
+        checkedMessageId: discordSnowflakeSchema.optional(),
+      }),
     )
     .max(500)
     .default([]),
@@ -202,6 +207,8 @@ export const botNoticesResponseSchema = z.object({
   notices: z.array(botNoticeSchema).max(200),
   /** Messages à effacer : ceux d'un événement supprimé (ADR 0028). */
   deletions: z.array(discordMessageSchema).max(100).default([]),
+  /** Relire tous les registres des coffres depuis le début (bouton du site, ADR 0039). */
+  rereadRegistres: z.boolean().default(false),
 });
 export type BotNoticesResponse = z.infer<typeof botNoticesResponseSchema>;
 
@@ -280,6 +287,14 @@ export const recruitmentFormSchema = z.object({
     .max(5),
 });
 export type RecruitmentForm = z.infer<typeof recruitmentFormSchema>;
+
+/** Salon de registre relu jusqu'à ce message : la vérification suivante reprend après (ADR 0039). */
+export const registreCheckedRequestSchema = z.object({
+  channelId: discordSnowflakeSchema,
+  messageId: discordSnowflakeSchema,
+});
+export const registreCheckedResponseSchema = z.object({ saved: z.boolean() });
+export type RegistreCheckedResponse = z.infer<typeof registreCheckedResponseSchema>;
 
 /** Clic sur « J'accepte le règlement » : le site dit quel rôle donner (ADR 0038). */
 export const rulesAcceptRequestSchema = z.object({ userId: discordSnowflakeSchema });

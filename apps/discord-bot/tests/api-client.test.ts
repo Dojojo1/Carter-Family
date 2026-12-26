@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { ApiClientError, createApiClient } from '../src/services/api-client.js';
 
-const noNotices = { notices: [], deletions: [] };
+const noNotices = { notices: [], deletions: [], rereadRegistres: false };
 const options = { baseUrl: 'http://localhost:3000', serviceCredential: 'test-credential' };
 
 function fakeFetch(body: unknown, status = 200): typeof fetch {

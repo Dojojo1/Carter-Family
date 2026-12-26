@@ -9,6 +9,7 @@ import { requireAccount, requireDatabase } from '@/server/session';
 import { WEAPON_CATEGORIES } from '@/config/management-labels';
 import { WEAPON_MODELS } from '@/config/weapon-models';
 import { isGenericWeaponName } from '@/server/item-category';
+import { requestOnce } from '@/server/one-shot';
 import { findOrCreateItem } from '@/server/stock';
 import { findVisibleWarehouse, visibleWeapons } from '@/server/warehouse-access';
 
@@ -114,6 +115,14 @@ export async function setWeaponModel(_state: FormState, formData: FormData): Pro
     data: { itemId },
   });
   if (count === 0) return { error: 'Cette arme n’existe plus.' };
+  changed('/gestion/armes');
+  return { ok: true };
+}
+
+/** « Relire les registres » : le bot relit tous les salons registre à son prochain passage (ADR 0039). */
+export async function rereadRegistres(): Promise<FormState> {
+  await requireAccount('stock.manage');
+  await requestOnce(requireDatabase(), 'registres', new Date().toISOString());
   changed('/gestion/armes');
   return { ok: true };
 }

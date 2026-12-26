@@ -3,6 +3,7 @@ import type { BotNoticesResponse } from '@carter-family/contracts';
 import type { Database } from '@carter-family/database';
 import { claimAgendaNotices } from './agenda-notices';
 import { claimMessageDeletions } from './event-messages';
+import { claimOnce } from './one-shot';
 import { claimGreetingTest, claimRecruitPanel, claimRules } from './recruitment';
 import { readSettings } from './settings';
 import { claimWarningNotices } from './warning-notices';
@@ -18,16 +19,22 @@ export async function claimBotNotices(
   now = new Date(),
 ): Promise<BotNoticesResponse> {
   const settings = await readSettings(prisma);
-  const [agenda, report, warnings, panel, rules, greetingTest, deletions] = await Promise.all([
-    claimAgendaNotices(prisma, settings, now),
-    claimWeeklyReport(prisma, settings, now),
-    claimWarningNotices(prisma, settings, now),
-    claimRecruitPanel(prisma, settings),
-    claimRules(prisma, settings),
-    claimGreetingTest(prisma, settings),
-    claimMessageDeletions(prisma),
-  ]);
+  const [agenda, report, warnings, panel, rules, greetingTest, deletions, reread] =
+    await Promise.all([
+      claimAgendaNotices(prisma, settings, now),
+      claimWeeklyReport(prisma, settings, now),
+      claimWarningNotices(prisma, settings, now),
+      claimRecruitPanel(prisma, settings),
+      claimRules(prisma, settings),
+      claimGreetingTest(prisma, settings),
+      claimMessageDeletions(prisma),
+      claimOnce(prisma, 'registres'),
+    ]);
   // Au plus 100 + 1 + 50 + 1 + 1 + 2 messages : sous la limite du contrat, rien de marqué ne se perd.
   const single = [report, panel, rules].filter((notice) => notice !== null);
-  return { notices: [...agenda, ...single, ...greetingTest, ...warnings], deletions };
+  return {
+    notices: [...agenda, ...single, ...greetingTest, ...warnings],
+    deletions,
+    rereadRegistres: reread !== null,
+  };
 }

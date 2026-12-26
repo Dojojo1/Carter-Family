@@ -19,6 +19,8 @@ interface RegistreHistoryOptions {
   /** Une page de messages d'un salon postés après `after`, dans n'importe quel ordre. */
   readPage: (channelId: string, after: string) => Promise<MessageLike[]>;
   onRead: (channelId: string, summary: HistorySummary) => void;
+  /** Salon relu jusqu'à ce message par la vérification : le site le retient (ADR 0039). */
+  onChecked?: (channelId: string, messageId: string) => Promise<unknown>;
   onError: (error: unknown) => void;
 }
 
@@ -37,13 +39,19 @@ export function createRegistreHistory({
   queue,
   readPage,
   onRead,
+  onChecked,
   onError,
 }: RegistreHistoryOptions) {
   const started = new Set<string>();
+  let rereading = false;
+  // Vérifiés depuis la dernière synchronisation des salons, qui ne les connaît pas encore.
+  const checked = new Map<string, string>();
 
-  async function readChannel({ id, lastMessageId }: WarehouseChannel) {
+  /** Lit le salon après `after` ; rend le dernier message lu (null si aucun). */
+  async function readChannel(id: string, from: string): Promise<string | null> {
     const summary: HistorySummary = { recorded: 0, duplicate: 0, ignored: 0 };
-    let after = lastMessageId ?? FROM_START;
+    let newestRead: string | null = null;
+    let after = from;
     for (;;) {
       const page = (await readPage(id, after)).sort(byId);
       for (const message of page) {
@@ -51,10 +59,12 @@ export function createRegistreHistory({
         if (result) summary[result.status] += 1;
       }
       const newest = page.at(-1);
+      if (newest) newestRead = newest.id;
       if (page.length < HISTORY_PAGE_SIZE || !newest) break;
       after = newest.id;
     }
     onRead(id, summary);
+    return newestRead;
   }
 
   return {
@@ -64,13 +74,39 @@ export function createRegistreHistory({
       for (const channel of fresh) started.add(channel.id);
       return Promise.all(
         fresh.map((channel) =>
-          readChannel(channel).catch((error: unknown) => {
+          readChannel(channel.id, channel.lastMessageId ?? FROM_START).catch((error: unknown) => {
             // Réessayé à la prochaine synchronisation des salons.
             started.delete(channel.id);
             onError(error);
           }),
         ),
       );
+    },
+    /**
+     * Vérification des coffres (bouton « Relire les registres », ADR 0039) : relit chaque salon
+     * depuis le dernier message déjà vérifié (tout le salon la première fois) et rattrape les
+     * messages manqués au milieu, que la reprise au démarrage ne revoit jamais. Un salon après
+     * l'autre ; une seule vérification à la fois.
+     */
+    async rereadAll(channels: readonly WarehouseChannel[]) {
+      if (rereading) return;
+      rereading = true;
+      try {
+        for (const channel of channels) {
+          try {
+            const from = checked.get(channel.id) ?? channel.checkedMessageId ?? FROM_START;
+            const newest = await readChannel(channel.id, from);
+            if (newest) {
+              await onChecked?.(channel.id, newest);
+              checked.set(channel.id, newest);
+            }
+          } catch (error) {
+            onError(error);
+          }
+        }
+      } finally {
+        rereading = false;
+      }
     },
   };
 }

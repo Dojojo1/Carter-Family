@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { saveWeapon, setWeaponModel } from '@/app/gestion/weapon-actions';
+import { rereadRegistres, saveWeapon, setWeaponModel } from '@/app/gestion/weapon-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import { Empty, Field, Select, SubNav } from '@/components/gestion/bits';
 import { PageTitle } from '@/components/gestion/PageClock';
@@ -15,6 +15,7 @@ import {
 } from '@/config/management-labels';
 import { WEAPON_MODELS } from '@/config/weapon-models';
 import { isGenericWeaponName, sameItemName } from '@/server/item-category';
+import { readOnce } from '@/server/one-shot';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
 import { visibleWarehouses, visibleWeapons } from '@/server/warehouse-access';
@@ -144,6 +145,8 @@ export default async function WeaponsPage({
     }),
   ]);
 
+  const rereadPending =
+    manage && view === 'armes' && Boolean((await readOnce(prisma, 'registres')).requested);
   const out = weapons.filter((w) => !w.warehouseId);
   const noSerial = weapons.filter((w) => !w.serial);
   const models = items.map((i) => ({
@@ -392,6 +395,25 @@ export default async function WeaponsPage({
             </>
           )}
         </>
+      )}
+
+      {view === 'armes' && manage && (
+        <Section title="Vérifier les coffres">
+          <p className="mb-4 text-sm text-mute">
+            {rereadPending
+              ? 'Demandé : le bot relit les registres dans la minute, puis les armes se replacent.'
+              : 'Le bot relit tout l’historique des salons registre, ajoute les mouvements manqués et replace chaque arme selon son dernier dépôt ou retrait.'}
+          </p>
+          <ActionForm
+            action={rereadRegistres}
+            submit="Relire les registres"
+            success="Demandé au bot."
+            reset={false}
+            variant="ghost"
+          >
+            {null}
+          </ActionForm>
+        </Section>
       )}
 
       {view === 'recap' && (

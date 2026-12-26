@@ -47,7 +47,12 @@ describe('notices posted on Discord', () => {
   ) => {
     const options = {
       api: {
-        claimBotNotices: async () => ({ notices: [], deletions: [], ...claimed }),
+        claimBotNotices: async () => ({
+          notices: [],
+          deletions: [],
+          rereadRegistres: false,
+          ...claimed,
+        }),
         reportPostedNotices: vi.fn(async () => ({ recorded: 1 })),
       },
       sendToChannel: sent(),
@@ -60,6 +65,14 @@ describe('notices posted on Discord', () => {
     };
     return { options, poller: createNoticePoller(options) };
   };
+
+  it('asks for a reread of the warehouse logs only when the site wants one', async () => {
+    const onRereadRegistres = vi.fn();
+    await poller({}, { onRereadRegistres }).poller.pollNow();
+    expect(onRereadRegistres).not.toHaveBeenCalled();
+    await poller({ rereadRegistres: true }, { onRereadRegistres }).poller.pollNow();
+    expect(onRereadRegistres).toHaveBeenCalledOnce();
+  });
 
   it('posts in the channel, in private or in the personal channel, where the site says', async () => {
     const { options, poller: p } = poller({
@@ -116,6 +129,7 @@ describe('notices posted on Discord', () => {
     await expect(api.claimBotNotices()).resolves.toEqual({
       notices: [toChannel()],
       deletions: [],
+      rereadRegistres: false,
     });
     const [url, init] = fetch.mock.calls[0] ?? [];
     expect(String(url)).toBe('http://localhost:3000/api/bot/notices');
