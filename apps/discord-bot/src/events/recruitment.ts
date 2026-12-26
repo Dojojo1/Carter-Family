@@ -12,7 +12,6 @@ import {
   TextInputStyle,
   type ButtonInteraction,
   type Client,
-  type Guild,
   type GuildTextBasedChannel,
   type Interaction,
   type ModalSubmitInteraction,
@@ -31,7 +30,7 @@ import {
   partDone,
   pickPhotos,
   readCustomId,
-  TICKET_PREFIX,
+  isTicketName,
   type TicketMessage,
 } from '../services/recruitment.js';
 
@@ -203,17 +202,6 @@ export function registerRecruitmentEvents(
     return panel(result.answers, step ?? Math.max(firstOpen, 0), result.message);
   }
 
-  /** Un ticket ouvert par personne : vu tout de suite dans les salons connus du bot. */
-  function openTicketOf(guild: Guild, userId: string): string | null {
-    const own = guild.channels.cache.find(
-      (channel) =>
-        channel.type === ChannelType.GuildText &&
-        channel.name.startsWith(TICKET_PREFIX) &&
-        channel.permissionOverwrites.cache.has(userId),
-    );
-    return own?.id ?? null;
-  }
-
   async function openTicket(interaction: ButtonInteraction) {
     try {
       await startTicket(interaction);
@@ -225,14 +213,7 @@ export function registerRecruitmentEvents(
   async function startTicket(interaction: ButtonInteraction) {
     const guild = interaction.guild;
     if (!guild || !client.user) return;
-    const opened = openTicketOf(guild, interaction.user.id);
-    if (opened) {
-      await interaction.reply({
-        content: `Tu as déjà un ticket ouvert : <#${opened}>. Attends qu’il soit fermé pour en ouvrir un autre.`,
-        flags: MessageFlags.Ephemeral,
-      });
-      return;
-    }
+    // un ticket ouvert par personne : le site le sait, le bot vérifie que son salon existe encore
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     let result: RecruitmentStartResponse;
     try {
@@ -575,7 +556,7 @@ export function registerRecruitmentEvents(
   // « Fermer », le site l'a déjà archivé et ne fait rien.
   client.on(Events.ChannelDelete, (channel) => {
     if (channel.isDMBased() || channel.guildId !== guildId) return;
-    if (!channel.name.startsWith(TICKET_PREFIX)) return;
+    if (!isTicketName(channel.name)) return;
     drafts.delete(channel.id);
     retry.delete(channel.id);
     owners.delete(channel.id);

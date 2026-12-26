@@ -308,7 +308,7 @@ export const recruitmentStartResponseSchema = z.discriminatedUnion('status', [
   z.object({
     status: z.literal('create'),
     applicationId: z.string().min(1).max(64),
-    channelName: z.string().regex(/^[a-z0-9-]{1,100}$/),
+    channelName: z.string().regex(/^👤┃[a-z0-9-]{1,80}$/u),
     categoryId: discordSnowflakeSchema,
     roleIds: z.array(discordSnowflakeSchema).max(25),
     content: z.string().min(1).max(2000),

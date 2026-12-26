@@ -69,8 +69,8 @@ describe('recruitment form', () => {
 
 describe('recruitment ticket', () => {
   it('names the channel without accents or spaces', () => {
-    expect(ticketChannelName('Élodie  O’Brien')).toBe('recrutement-elodie-o-brien');
-    expect(ticketChannelName('★★')).toBe('recrutement-candidat');
+    expect(ticketChannelName('Élodie  O’Brien')).toBe('👤┃elodie-o-brien');
+    expect(ticketChannelName('★★')).toBe('👤┃candidat');
   });
 
   it('builds the recap with the answers and the previous applications', () => {

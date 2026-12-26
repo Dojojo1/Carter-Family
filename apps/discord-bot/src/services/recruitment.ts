@@ -2,8 +2,13 @@ import type { RecruitmentCloseRequest, RecruitmentForm } from '@carter-family/co
 
 // Tickets de recrutement (ADR 0035) : ce qui ne dépend pas de discord.js, testé seul.
 
-/** Préfixe des salons de ticket, posé par le site (« recrutement-prenom-nom »). */
-export const TICKET_PREFIX = 'recrutement-';
+/** Débuts des noms de salon de ticket, posés par le site (« 👤┃prenom-nom », avant « recrutement- »). */
+const TICKET_PREFIXES = ['👤┃', 'recrutement-'];
+
+/** Vrai si le nom peut être celui d'un ticket ; le site seul sait si c'en est un. */
+export function isTicketName(name: string): boolean {
+  return TICKET_PREFIXES.some((prefix) => name.startsWith(prefix));
+}
 /** Photos gardées à la fermeture : 3 au plus, 8 Mo chacune. */
 export const MAX_TICKET_PHOTOS = 3;
 export const MAX_PHOTO_BYTES = 8 * 1024 * 1024;

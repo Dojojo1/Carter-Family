@@ -54,13 +54,13 @@ export function readAnswers(value: unknown): Answers {
   );
 }
 
-/** Nom du salon du ticket : « recrutement-prenom-nom », sans accents ni espaces. */
+/** Nom du salon du ticket : « 👤┃prenom-nom », sans accents ni espaces. */
 export function ticketChannelName(name: string): string {
   const slug = plainText(name)
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 80);
-  return `recrutement-${slug || 'candidat'}`;
+  return `👤┃${slug || 'candidat'}`;
 }
 
 export interface PastApplication {

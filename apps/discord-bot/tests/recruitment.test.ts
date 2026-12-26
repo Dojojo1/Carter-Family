@@ -4,6 +4,7 @@ import { greetingMessage } from '../src/events/greetings.js';
 import { formatNotice } from '../src/services/notices.js';
 import {
   buildTranscript,
+  isTicketName,
   MAX_PHOTO_BYTES,
   partDone,
   pickPhotos,
@@ -38,6 +39,12 @@ describe('recruitment buttons and windows', () => {
     expect(readCustomId('recruit:save:9')).toBeNull();
     expect(readCustomId('recruit:step:0')).toBeNull();
     expect(readCustomId('other')).toBeNull();
+  });
+
+  it('recognises the ticket channel names, old and new', () => {
+    expect(isTicketName('👤┃tony-vargas')).toBe(true);
+    expect(isTicketName('recrutement-tony-vargas')).toBe(true);
+    expect(isTicketName('general')).toBe(false);
   });
 
   it('marks a part done once its required questions are answered', () => {
