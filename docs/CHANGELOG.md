@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-12-26 — Comptabilité : récapitulatif de la semaine
+
+- Le graphique du bénéfice des 8 dernières semaines laisse la place à un tableau, membre par
+  membre : ce qu'il a rapporté, ce qui lui est dû (ou payé) et son quota, « pas fait » dès qu'un
+  seul quota manque (avec le détail). Semaine en cours ou semaine passée.
+
 ## 2026-12-26 — Cartes d'arrivée et de départ : plus de mots à insérer
 
 - En plus de {nom} : {pseudo}, {membres} (nombre de membres du serveur), {serveur} et {date}. La

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import {
   addLaundering,
   addLedgerEntry,
@@ -25,6 +26,7 @@ import { inputClass, linkClass } from '@/components/gestion/styles';
 import { dollars, LEDGER_LABELS, MONEY_LABELS } from '@/config/management-labels';
 import { launderingRate, summarize } from '@/server/accounting';
 import { weekPay } from '@/server/pay';
+import { weekRecap } from '@/server/week-recap';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
 import {
@@ -40,16 +42,6 @@ import { Removable, RemoveButton } from '@/components/gestion/Removable';
 export const metadata: Metadata = { title: 'Comptabilité' };
 
 const HISTORY_WEEKS = 8;
-// sur téléphone, huit colonnes d'environ 40 px : date et montant en version courte
-const SHORT_DAY = new Intl.DateTimeFormat('fr-FR', {
-  timeZone: 'Europe/Paris',
-  day: '2-digit',
-  month: '2-digit',
-});
-const SHORT_DOLLARS = new Intl.NumberFormat('fr-FR', {
-  notation: 'compact',
-  maximumFractionDigits: 1,
-});
 
 function trend(current: number, previous: number) {
   if (previous === 0) return undefined;
@@ -219,7 +211,7 @@ async function loadPayWeeks() {
 export default async function AccountingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ vue?: string }>;
+  searchParams: Promise<{ vue?: string; semaine?: string }>;
 }) {
   const account = await requireAccount('accounting.view');
   const manage = can(account, 'accounting.manage');
@@ -247,15 +239,6 @@ export default async function AccountingPage({
   const last = weekRange(new Date(week.start.getTime() - 12 * 3600 * 1000));
   const lastWeek = summarize(inWeek(last.start, last.end));
 
-  // Historique : bénéfice des 8 dernières semaines.
-  const history = [];
-  let cursor = week.start;
-  for (let i = 0; i < HISTORY_WEEKS; i++) {
-    const range = weekRange(cursor);
-    history.unshift({ start: range.start, ...summarize(inWeek(range.start, range.end)) });
-    cursor = new Date(range.start.getTime() - 12 * 3600 * 1000);
-  }
-  const peak = Math.max(1, ...history.map((h) => Math.abs(h.profit)));
   const launderings = recent.filter((e) => e.kind === 'LAUNDERING');
 
   const views = [
@@ -265,9 +248,12 @@ export default async function AccountingPage({
     'remuneration',
     'journal',
   ];
-  const asked = (await searchParams).vue;
+  const { vue: asked, semaine } = await searchParams;
   const view = views.find((v) => v === asked) ?? 'resume';
   const payWeeks = view === 'remuneration' ? await loadPayWeeks() : null;
+  const recapPast = semaine === 'passee';
+  const recapWeek = recapPast ? previousWeek() : week;
+  const recap = view === 'resume' ? await weekRecap(prisma, recapWeek) : [];
 
   return (
     <>
@@ -312,36 +298,64 @@ export default async function AccountingPage({
             />
           </StatGrid>
 
-          <Section title="Bénéfice des 8 dernières semaines">
-            <div
-              className="flex h-48 items-end gap-2 sm:gap-4"
-              role="img"
-              aria-label="Bénéfice par semaine"
-            >
-              {history.map((h) => (
-                <div
-                  key={h.start.toISOString()}
-                  className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2"
-                >
-                  {h.profit !== 0 && (
-                    <span className="whitespace-nowrap text-[0.7rem] tabular-nums text-mute">
-                      <span className="sm:hidden">{SHORT_DOLLARS.format(h.profit)} $</span>
-                      <span className="max-sm:hidden">{dollars(h.profit)}</span>
-                    </span>
-                  )}
-                  <div
-                    className={
-                      h.profit >= 0 ? 'w-full max-w-14 bg-ok' : 'w-full max-w-14 bg-c-drugs'
-                    }
-                    style={{ height: `${Math.max(2, (Math.abs(h.profit) / peak) * 75)}%` }}
-                  />
-                  <span className="whitespace-nowrap text-[0.7rem] tabular-nums text-mute">
-                    <span className="sm:hidden">{SHORT_DAY.format(h.start)}</span>
-                    <span className="max-sm:hidden">{formatDay(h.start)}</span>
-                  </span>
-                </div>
-              ))}
-            </div>
+          <Section
+            title={`Récapitulatif, semaine du ${formatDay(recapWeek.start)}`}
+            action={
+              <span className="flex gap-5 text-[0.82rem]">
+                {recapPast ? (
+                  <Link href="/gestion/comptabilite" className={linkClass}>
+                    Cette semaine
+                  </Link>
+                ) : (
+                  <Link href="/gestion/comptabilite?semaine=passee" className={linkClass}>
+                    Semaine passée
+                  </Link>
+                )}
+              </span>
+            }
+          >
+            {recap.length === 0 ? (
+              <Empty>Aucun membre.</Empty>
+            ) : (
+              <Table head={['Membre', 'A rapporté', 'À lui payer', 'Quota']} minWidth={640}>
+                {recap.map((r) => (
+                  <tr key={r.id}>
+                    <th scope="row" className="text-left text-ink">
+                      {r.name}
+                    </th>
+                    <td className="tabular-nums">{r.brought > 0 ? dollars(r.brought) : '—'}</td>
+                    <td className="whitespace-nowrap tabular-nums">
+                      {r.paid !== null ? (
+                        <>
+                          {dollars(r.paid)}{' '}
+                          <span className="ml-1 text-xs uppercase tracking-[0.18em] text-ok">
+                            Payé
+                          </span>
+                        </>
+                      ) : r.due > 0 ? (
+                        dollars(r.due)
+                      ) : (
+                        '—'
+                      )}
+                    </td>
+                    <td>
+                      {r.missed === null ? (
+                        <Badge>Pas de quota</Badge>
+                      ) : r.missed.length === 0 ? (
+                        <Badge tone="ok">Fait</Badge>
+                      ) : (
+                        <>
+                          <Badge tone="urgent">Pas fait</Badge>
+                          <span className="block text-xs text-mute">
+                            {r.missed.map((q) => `${q.label} ${q.done}/${q.target}`).join(' · ')}
+                          </span>
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </Table>
+            )}
           </Section>
         </>
       )}

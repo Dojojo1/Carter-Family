@@ -11,9 +11,9 @@ export const QUOTAS = [
 
 type ScoreKey = (typeof QUOTAS)[number]['key'];
 type Score = Record<ScoreKey, number> & { heists: number; gains: number };
-type GradeQuotas = Record<(typeof QUOTAS)[number]['field'], number>;
+export type GradeQuotas = Record<(typeof QUOTAS)[number]['field'], number>;
 
-const emptyScore = (): Score => ({
+export const emptyScore = (): Score => ({
   labs: 0,
   harvest: 0,
   drugSales: 0,
