@@ -41,6 +41,7 @@ type RecruitmentApi = Pick<
   | 'startRecruitment'
   | 'recruitmentApplication'
   | 'reportRecruitmentOpened'
+  | 'reportTicketGone'
   | 'decideRecruitment'
   | 'closeRecruitment'
 >;
@@ -243,6 +244,20 @@ export function registerRecruitmentEvents(
       onError(error);
       await interaction.editReply(SITE_DOWN);
       return;
+    }
+    if (result.status === 'already-open' && !guild.channels.cache.has(result.channelId)) {
+      // salon supprimé à la main pendant que le bot était éteint : archivé, puis nouveau départ
+      try {
+        await api.reportTicketGone(result.channelId);
+        result = await api.startRecruitment({
+          userId: interaction.user.id,
+          userName: nameOf(interaction),
+        });
+      } catch (error) {
+        onError(error);
+        await interaction.editReply(SITE_DOWN);
+        return;
+      }
     }
     if (result.status === 'already-open') {
       await interaction.editReply(
@@ -555,6 +570,17 @@ export function registerRecruitmentEvents(
       await savePart(interaction, action.step);
     }
   }
+
+  // Salon d'un ticket supprimé à la main (clic droit, Supprimer) : le site l'archive. Après
+  // « Fermer », le site l'a déjà archivé et ne fait rien.
+  client.on(Events.ChannelDelete, (channel) => {
+    if (channel.isDMBased() || channel.guildId !== guildId) return;
+    if (!channel.name.startsWith(TICKET_PREFIX)) return;
+    drafts.delete(channel.id);
+    retry.delete(channel.id);
+    owners.delete(channel.id);
+    void api.reportTicketGone(channel.id).catch(onError);
+  });
 
   client.on(Events.InteractionCreate, (interaction) => {
     void handle(interaction).catch(async (error: unknown) => {

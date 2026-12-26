@@ -18,6 +18,7 @@ import type {
   RecruitmentApplicationResponse,
   RecruitmentStartRequest,
   RecruitmentStartResponse,
+  RecruitmentGoneResponse,
   RulesAcceptRequest,
   RulesAcceptResponse,
   RegistreMovement,
@@ -36,6 +37,7 @@ import {
   recruitmentOpenedResponseSchema,
   recruitmentApplicationResponseSchema,
   recruitmentStartResponseSchema,
+  recruitmentGoneResponseSchema,
   rulesAcceptResponseSchema,
   registreMovementResponseSchema,
   ticketActionResponseSchema,
@@ -124,6 +126,8 @@ export interface ApiClient {
     channelId: string,
     signal?: AbortSignal,
   ): Promise<RecruitmentOpenedResponse>;
+  /** Salon d'un ticket supprimé à la main : le site archive la candidature. */
+  reportTicketGone(channelId: string, signal?: AbortSignal): Promise<RecruitmentGoneResponse>;
   /** « Accepter » ou « Refuser » dans un ticket ; le site vérifie les rôles. */
   decideRecruitment(
     request: RecruitmentDecideRequest,
@@ -241,6 +245,14 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
         'POST',
         '/api/bot/recruitment/opened',
         { applicationId, channelId },
+        signal,
+      ),
+    reportTicketGone: (channelId, signal) =>
+      send(
+        recruitmentGoneResponseSchema,
+        'POST',
+        '/api/bot/recruitment/gone',
+        { channelId },
         signal,
       ),
     decideRecruitment: (request, signal) =>

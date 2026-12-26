@@ -4,6 +4,9 @@
 
 - En plus de {nom} : {pseudo}, {membres} (nombre de membres du serveur), {serveur} et {date}. La
   liste est affichée en haut de Réglages > Arrivées et départs.
+- Un ticket dont le salon est supprimé à la main sur Discord part aux archives (« Salon supprimé
+  sur Discord ») : la personne peut en rouvrir un, même si le bot était éteint au moment de la
+  suppression.
 
 ## 2026-12-24 — Règlement avec bouton qui donne le rôle
 

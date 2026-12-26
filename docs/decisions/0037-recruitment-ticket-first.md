@@ -24,6 +24,9 @@ s'ouvre d'abord, et qu'on puisse remplir le formulaire, l'enregistrer et le repr
 - Le brouillon vit dans la candidature ouverte (`answers`), sans délai d'expiration : il part avec
   le ticket à sa fermeture. Deux adresses remplacent `/api/bot/recruitment/step` :
   `/api/bot/recruitment/start` et `/api/bot/recruitment/application` (lire, enregistrer, envoyer).
+- Un salon de ticket supprimé à la main est signalé par le bot (`/api/bot/recruitment/gone`) et la
+  candidature part aux archives ; si le bot était éteint, il le constate au clic suivant sur
+  « Candidater » (salon introuvable) et ouvre le nouveau ticket.
 
 ## Conséquences
 

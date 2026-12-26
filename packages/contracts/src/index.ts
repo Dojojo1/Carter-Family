@@ -362,6 +362,11 @@ export const recruitmentOpenedRequestSchema = z.object({
 export const recruitmentOpenedResponseSchema = z.object({ recorded: z.boolean() });
 export type RecruitmentOpenedResponse = z.infer<typeof recruitmentOpenedResponseSchema>;
 
+/** Salon d'un ticket supprimé à la main sur Discord : la candidature est archivée. */
+export const recruitmentGoneRequestSchema = z.object({ channelId: discordSnowflakeSchema });
+export const recruitmentGoneResponseSchema = z.object({ closed: z.boolean() });
+export type RecruitmentGoneResponse = z.infer<typeof recruitmentGoneResponseSchema>;
+
 /** Qui clique dans un ticket : le site décide s'il en a le droit d'après ses rôles. */
 const ticketActorSchema = z.object({
   channelId: discordSnowflakeSchema,

@@ -7,6 +7,7 @@ import type {
   GreetingResponse,
   RecruitmentCloseRequest,
   RecruitmentDecideRequest,
+  RecruitmentGoneResponse,
   RecruitmentOpenedResponse,
   RecruitmentApplicationRequest,
   RecruitmentApplicationResponse,
@@ -174,6 +175,25 @@ export async function applicationAction(
       colorNumber(settings.agendaColor),
     ),
   };
+}
+
+/** Salon du ticket supprimé à la main : la candidature part aux archives, sans ses messages. */
+export async function ticketGone(
+  prisma: Database,
+  input: { channelId: string },
+  now = new Date(),
+): Promise<RecruitmentGoneResponse> {
+  const closed = await prisma.application.updateMany({
+    where: { channelId: input.channelId, status: 'OPEN' },
+    data: {
+      status: 'CLOSED',
+      channelId: null,
+      closedByName: 'Salon supprimé sur Discord',
+      closedAt: now,
+    },
+  });
+  if (closed.count > 0) changed('/gestion/recrutement');
+  return { closed: closed.count > 0 };
 }
 
 async function openTicket(prisma: Database, channelId: string) {
