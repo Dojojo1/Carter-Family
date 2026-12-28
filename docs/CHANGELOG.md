@@ -1,5 +1,10 @@
 # Historique
 
+## 2026-12-28 — Membres : deux onglets
+
+- La page Membres a deux onglets, « Liste » et « Ajouter un membre », à la place du bloc repliable
+  en haut. La date et l'heure sont dans le cadre de la liste.
+
 ## 2026-12-26 — Armes : vérifier les coffres
 
 - Bouton « Relire les registres » dans Armes (ADR 0039) : le bot relit les salons des coffres

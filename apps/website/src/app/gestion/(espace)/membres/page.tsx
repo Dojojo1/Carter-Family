@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { deleteAccount, setOwner } from '@/app/gestion/account-actions';
 import { deleteMember } from '@/app/gestion/member-actions';
 import { Section } from '@/components/gestion/Panel';
-import { PageClock, PageTitle } from '@/components/gestion/PageClock';
+import { PageTitle } from '@/components/gestion/PageClock';
 import { Avatar } from '@/components/gestion/PersonalSpace';
 import {
   DiscordUserForm,
@@ -15,7 +15,7 @@ import {
 import { STATUS_DOT, STATUS_LABELS } from '@/components/gestion/styles';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
-import { FoldPanel } from '@/components/gestion/bits';
+import { SubNav } from '@/components/gestion/bits';
 import { Removable, RemoveButton } from '@/components/gestion/Removable';
 import { NoteForButton } from '@/components/gestion/NotingFor';
 
@@ -33,13 +33,44 @@ const ACCOUNT_FIELDS = {
  * Les membres de la famille. Chaque membre a son compte, créé avec lui : il se connecte avec son
  * nom RP et son grade donne les droits (ADR 0016, 0017).
  */
-export default async function MembersPage() {
+export default async function MembersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ vue?: string }>;
+}) {
   const account = await requireAccount();
   const manageAccounts = can(account, 'accounts.manage');
   if (!manageAccounts && !can(account, 'members.view')) redirect('/gestion?refus=1');
   const editable = can(account, 'members.edit');
   const viewAll = can(account, 'personal.viewAll');
+  const adding = editable && (await searchParams).vue === 'ajouter';
   const prisma = requireDatabase();
+  const nav = editable && (
+    <SubNav
+      base="/gestion/membres"
+      current={adding ? 'ajouter' : 'liste'}
+      items={[
+        { key: 'liste', label: 'Liste' },
+        { key: 'ajouter', label: 'Ajouter un membre' },
+      ]}
+    />
+  );
+  const gradesQuery = prisma.grade.findMany({
+    orderBy: { rank: 'asc' },
+    select: { id: true, name: true },
+  });
+
+  if (adding)
+    return (
+      <>
+        <PageTitle title="Ajouter un membre" />
+        {nav}
+        <Section clock title="Ajouter un membre">
+          <MemberForm grades={await gradesQuery} />
+        </Section>
+      </>
+    );
+
   const [members, grades, orphans] = await Promise.all([
     prisma.member.findMany({
       include: {
@@ -49,7 +80,7 @@ export default async function MembersPage() {
       },
       orderBy: [{ status: 'asc' }, { rpName: 'asc' }],
     }),
-    prisma.grade.findMany({ orderBy: { rank: 'asc' }, select: { id: true, name: true } }),
+    gradesQuery,
     manageAccounts
       ? prisma.account.findMany({
           where: { memberId: null },
@@ -65,22 +96,10 @@ export default async function MembersPage() {
     <>
       <PageTitle title="Membres" />
 
-      {editable && (
-        // Menu déroulant fermé par défaut : la liste passe en premier.
-        <FoldPanel
-          summary={
-            <>
-              Ajouter un membre
-              <PageClock className="ml-auto max-sm:hidden" />
-            </>
-          }
-        >
-          <MemberForm grades={grades} />
-        </FoldPanel>
-      )}
+      {nav}
 
       <Section
-        clock={!editable}
+        clock
         title="Liste"
         action={<span className="text-xs tabular-nums text-mute">{members.length}</span>}
         flush
