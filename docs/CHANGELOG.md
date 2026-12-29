@@ -1,5 +1,10 @@
 # Historique
 
+## 2026-12-29 — Copies de construction trop lourdes
+
+- Les copies gardées par Turborepo (`.turbo/cache`) n’embarquent plus les fichiers du site local
+  (`.next/dev`) : le dossier avait atteint 40 Go.
+
 ## 2026-12-28 — Membres : deux onglets
 
 - La page Membres a deux onglets, « Liste » et « Ajouter un membre », à la place du bloc repliable

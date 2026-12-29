@@ -4,7 +4,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**"],
+      "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**", "dist/**"],
       "env": ["NODE_ENV"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "passThroughEnv": ["DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET"]
