@@ -15,13 +15,25 @@ export function absentDuring(range: { start: Date; end: Date }) {
   };
 }
 
-/** Membres absents au moins un jour de la semaine : leur quota n'est pas exigé. */
+const DAY = 24 * 3600 * 1000;
+/** Jours d'absence dans la semaine à partir desquels le quota n'est pas exigé. */
+export const EXCUSED_DAYS = 3;
+
+/** Membres absents au moins trois jours de la semaine, en une ou plusieurs absences. */
 export async function excusedMembers(prisma: Database, week: { start: Date; end: Date }) {
+  const where = absentDuring(week);
   const absences = await prisma.absence.findMany({
-    where: absentDuring(week),
-    select: { memberId: true },
+    where,
+    select: { memberId: true, startsOn: true, endsOn: true },
   });
-  return new Set(absences.map((a) => a.memberId));
+  const days = new Map<string, number>();
+  for (const { memberId, startsOn, endsOn } of absences) {
+    // seulement la part de l'absence qui tombe dans la semaine
+    const first = Math.max(startsOn.getTime(), where.endsOn.gte.getTime());
+    const last = Math.min(endsOn.getTime(), where.startsOn.lte.getTime());
+    days.set(memberId, (days.get(memberId) ?? 0) + Math.round((last - first) / DAY) + 1);
+  }
+  return new Set([...days].filter(([, count]) => count >= EXCUSED_DAYS).map(([id]) => id));
 }
 
 /**
@@ -29,6 +41,6 @@ export async function excusedMembers(prisma: Database, week: { start: Date; end:
  * commencé avant aujourd'hui (elle n'a alors pas eu lieu).
  */
 export function endedEarly(startsOn: Date, now = new Date()): Date | null {
-  const yesterday = new Date(dayDate(parisDay(now)).getTime() - 24 * 3600 * 1000);
+  const yesterday = new Date(dayDate(parisDay(now)).getTime() - DAY);
   return yesterday < startsOn ? null : yesterday;
 }

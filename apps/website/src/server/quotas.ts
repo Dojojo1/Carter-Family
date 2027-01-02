@@ -79,7 +79,7 @@ export function missedQuotas(score: Score, grade: GradeQuotas | null) {
 
 /**
  * Clôture la semaine passée une seule fois : un avertissement automatique par membre actif qui
- * n'a pas fait ses quotas, sauf absence déclarée cette semaine-là (ADR 0040). La toute première fois, la semaine passée est seulement marquée
+ * n'a pas fait ses quotas, sauf trois jours d'absence cette semaine-là (ADR 0040). La toute première fois, la semaine passée est seulement marquée
  * (personne n'est averti pour une semaine où la gestion n'était pas encore utilisée).
  */
 export async function closePreviousWeek(prisma: Database) {

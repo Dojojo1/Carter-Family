@@ -10,7 +10,7 @@ import { weekRange } from './week';
 
 const DAY = 86_400_000;
 
-/** Absence déclarée cette semaine, ou statut « Absent » mis par un chef (ADR 0040). */
+/** Trois jours d'absence cette semaine, ou statut « Absent » mis par un chef (ADR 0040). */
 const isExcused = (member: { id: string; status: string }, absences: Set<string>) =>
   member.status === 'ABSENT' || absences.has(member.id);
 

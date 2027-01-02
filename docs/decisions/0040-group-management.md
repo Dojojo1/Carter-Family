@@ -12,8 +12,9 @@ sans rien ajouter dans Discord. L'alerte de stock bas existait déjà (Stock →
 ## Décision
 
 - **Absences** (`Absence`, jours entiers) : chacun déclare la sienne dans Mon espace, à partir
-  d'aujourd'hui ; le droit « Modifier les membres » permet de noter celle d'un autre, même passée. Une
-  semaine touchée par une absence ne donne pas d'avertissement automatique et n'est pas « en retard ».
+  d'aujourd'hui ; le droit « Modifier les membres » permet de noter celle d'un autre, même passée. Au
+  moins trois jours d'absence dans la semaine (choix de l'utilisateur) : pas d'avertissement
+  automatique, ni « en retard ». En dessous, le quota reste exigé.
   « De retour » arrête l'absence la veille ; un membre ne peut pas effacer une absence commencée.
 - **Présence** (`EventReply`) : Présent, Peut-être ou Absent à la prochaine séance d'un événement
   famille ; un événement hebdomadaire repart sans réponse chaque semaine.

@@ -1,5 +1,5 @@
 import { addAbsence, endAbsence, removeAbsence } from '@/app/gestion/absence-actions';
-import { dayDate, parisDay } from '@/server/absences';
+import { dayDate, EXCUSED_DAYS, parisDay } from '@/server/absences';
 import { formatDay } from '@/server/week';
 import { ActionForm } from './ActionForm';
 import { Badge, Empty, Field } from './bits';
@@ -83,8 +83,8 @@ export function Absences({
             </Field>
           </div>
           <p className="text-pretty text-sm text-mute">
-            Pas d’avertissement automatique de quota pour une semaine avec une absence. La raison se
-            lit seulement ici.
+            Quota non exigé à partir de {EXCUSED_DAYS} jours d’absence dans la semaine, du lundi au
+            dimanche. La raison se lit seulement ici.
           </p>
         </ActionForm>
       )}

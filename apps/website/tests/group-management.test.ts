@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { absentDuring, dayDate, endedEarly, parisDay } from '../src/server/absences';
+import {
+  absentDuring,
+  dayDate,
+  endedEarly,
+  excusedMembers,
+  parisDay,
+} from '../src/server/absences';
 import { recordMemberChange } from '../src/server/member-history';
 import { can } from '../src/server/permissions';
 import { closePreviousWeek } from '../src/server/quotas';
@@ -23,13 +29,39 @@ describe('absences', () => {
     expect(endedEarly(dayDate('2027-01-06'), now)).toBeNull();
   });
 
+  it('excuses from three days within the week', async () => {
+    const absence = (memberId: string, startsOn: string, endsOn: string) => ({
+      memberId,
+      startsOn: dayDate(startsOn),
+      endsOn: dayDate(endsOn),
+    });
+    const prisma = {
+      absence: {
+        findMany: async () => [
+          absence('two', '2027-01-05', '2027-01-06'),
+          absence('three', '2027-01-08', '2027-01-10'),
+          // longue, mais deux jours seulement dans cette semaine
+          absence('before', '2026-12-20', '2027-01-05'),
+          absence('split', '2027-01-04', '2027-01-05'),
+          absence('split', '2027-01-09', '2027-01-20'),
+        ],
+      },
+    } as unknown as Parameters<typeof excusedMembers>[0];
+    const week = weekRange(new Date('2027-01-06T12:00:00Z'));
+    expect([...(await excusedMembers(prisma, week))]).toEqual(['three', 'split']);
+  });
+
   it('gives no quota warning to an absent member', async () => {
     const grade = { quotaLabs: 1, quotaHarvest: 0, quotaDrugSales: 0, quotaActions: 0 };
     const createMany = vi.fn();
     const prisma = {
       weekClose: { findUnique: async () => null, count: async () => 3, create: async () => ({}) },
       activity: { findMany: async () => [] },
-      absence: { findMany: async () => [{ memberId: 'away' }] },
+      absence: {
+        findMany: async () => [
+          { memberId: 'away', startsOn: dayDate('2000-01-01'), endsOn: dayDate('2100-01-01') },
+        ],
+      },
       member: {
         findMany: async () => [
           { id: 'away', grade },

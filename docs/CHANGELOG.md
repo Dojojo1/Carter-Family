@@ -2,8 +2,8 @@
 
 ## 2027-01-02 — Absences, présence, groupes, historique et notes privées
 
-- Mon espace → Absences : premier et dernier jour, raison. Pas d'avertissement automatique de quota
-  cette semaine-là ; la page Membres montre qui est absent et jusqu'à quand (ADR 0040).
+- Mon espace → Absences : premier et dernier jour, raison. À partir de 3 jours d'absence dans la
+  semaine, pas d'avertissement automatique de quota ; la page Membres montre qui est absent et jusqu'à quand (ADR 0040).
 - Agenda : Présent, Peut-être ou Absent à chaque événement famille, avec les noms.
 - Contrats → Groupes : allié, neutre ou ennemi, contact, téléphone, notes ; groupe ajouté à la main.
 - Espace d'un membre → Historique : arrivée, grades, statuts, avertissements, absences.
