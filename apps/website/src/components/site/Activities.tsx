@@ -81,8 +81,11 @@ export function Activities({
                     </span>
                     <span
                       className={cn(
-                        'col-start-2 grid text-sm text-ivoire/60 transition-all duration-700 ease-expo md:text-base',
-                        active === i ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+                        // Ordinateur : la place du texte est réservée, la liste ne bouge pas sous le curseur.
+                        'col-start-2 grid text-sm text-ivoire/60 transition-all duration-700 ease-expo md:text-base lg:grid-rows-[1fr]',
+                        active === i
+                          ? 'translate-x-3 grid-rows-[1fr] opacity-100'
+                          : 'grid-rows-[0fr] opacity-0 lg:opacity-40',
                       )}
                     >
                       <span className="overflow-hidden">

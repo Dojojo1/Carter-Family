@@ -44,7 +44,7 @@ export function Family({ section, members }: { section: SectionMeta; members: Me
                       photo={m.photo}
                       amount={7}
                       className="aspect-[4/5] photo-edge"
-                      imgClassName="grayscale-[0.9] contrast-[1.08] brightness-[0.82] transition-[filter,transform] duration-[900ms] ease-expo group-hover:scale-[1.03] group-hover:grayscale-0 group-hover:brightness-95"
+                      imgClassName="grayscale-[0.9] contrast-[1.08] brightness-[0.82] transition-[filter,scale,opacity] duration-[900ms] ease-expo group-hover:scale-[1.03] group-hover:grayscale-0 group-hover:brightness-95"
                     />
                     <div
                       aria-hidden

@@ -31,24 +31,24 @@ export const sections: SectionMeta[] = [
 
 /* ───────── Notre histoire (PROVISOIRE) ───────── */
 export const story: StoryContent = {
-  intro: "Le récit de la Carter Family, tel qu'on le confie à ceux qui ont mérité de l'entendre.",
+  intro: 'Le récit de la Carter Family, tel qu’on le confie à ceux qui ont mérité de l’entendre.',
   chapters: [
     {
       n: 'I',
       title: 'Les origines',
-      text: "Une famille ne naît pas d'un nom, mais d'une promesse : celle de rester debout les uns pour les autres. Les premières pierres se posent dans la discrétion, loin des regards, avec patience.",
+      text: 'Une famille ne naît pas d’un nom, mais d’une promesse : celle de rester debout les uns pour les autres. Les premières pierres se posent dans la discrétion, loin des regards, avec patience.',
       photo: gallery.g01,
     },
     {
       n: 'II',
-      title: "L'évolution",
-      text: "Les années ont élargi le cercle sans en diluer l'esprit. Chaque arrivée est un choix, chaque présence une responsabilité. La famille a grandi comme grandissent les choses qui durent : lentement, et avec exigence.",
+      title: 'L’évolution',
+      text: 'Les années ont élargi le cercle sans en diluer l’esprit. Chaque arrivée est un choix, chaque présence une responsabilité. La famille a grandi comme grandissent les choses qui durent : lentement, et avec exigence.',
       photo: gallery.g04,
     },
     {
       n: 'III',
-      title: "L'identité",
-      text: "Élégance, retenue, parole tenue. La Carter Family ne cherche pas à se faire remarquer : elle se fait respecter. Son identité tient dans une manière d'être ensemble, reconnaissable entre mille.",
+      title: 'L’identité',
+      text: 'Élégance, retenue, parole tenue. La Carter Family ne cherche pas à se faire remarquer : elle se fait respecter. Son identité tient dans une manière d’être ensemble, reconnaissable entre mille.',
       photo: gallery.g08,
     },
   ],
@@ -59,19 +59,19 @@ export const values: Pillar[] = [
   {
     n: 'I',
     title: 'Loyauté',
-    text: "Tenir sa parole, rester aux côtés des siens quand tout vacille. La loyauté n'est pas un mot : c'est une constance.",
+    text: 'Tenir sa parole, rester aux côtés des siens quand tout vacille. La loyauté n’est pas un mot : c’est une constance.',
     photo: gallery.g14,
   },
   {
     n: 'II',
     title: 'Respect',
-    text: "Envers la famille, envers ceux qui nous entourent, envers l'ombre comme la lumière. Le respect se donne avant de se réclamer.",
+    text: 'Envers la famille, envers ceux qui nous entourent, envers l’ombre comme la lumière. Le respect se donne avant de se réclamer.',
     photo: gallery.g06,
   },
   {
     n: 'III',
     title: 'Honneur',
-    text: "Agir de façon à pouvoir se regarder en face. L'honneur est ce qu'on laisse derrière soi quand le reste s'efface.",
+    text: 'Agir de façon à pouvoir se regarder en face. L’honneur est ce qu’on laisse derrière soi quand le reste s’efface.',
     photo: gallery.g09,
   },
 ];
@@ -85,8 +85,8 @@ export const members: Member[] = memberPhotos.map((photo, i) => ({
 
 /* ───────── Notre héritage (PROVISOIRE) ───────── */
 export const heritage: HeritageContent = {
-  title: "Ce que l'on transmet vaut plus que ce que l'on possède",
-  text: "Un nom se porte longtemps après ceux qui l'ont fait naître. L'héritage Carter n'est pas un souvenir que l'on conserve : c'est un geste que l'on reproduit, de génération en génération.",
+  title: 'Ce que l’on transmet vaut plus que ce que l’on possède',
+  text: 'Un nom se porte longtemps après ceux qui l’ont fait naître. L’héritage Carter n’est pas un souvenir que l’on conserve : c’est un geste que l’on reproduit, de génération en génération.',
   quote: 'On ne choisit pas son nom. On choisit la manière de le porter.',
   photos: { main: refocus(gallery.g15, '78% 45%'), detail: refocus(gallery.g12, '78% 35%') },
   pillars: [
@@ -116,7 +116,7 @@ export const activities: Activity[] = [
   {
     n: '02',
     title: 'Réceptions & soirées',
-    text: "Des rendez-vous choisis, où l'élégance prime sur l'éclat.",
+    text: 'Des rendez-vous choisis, où l’élégance prime sur l’éclat.',
     photo: gallery.g05,
   },
   {
@@ -128,7 +128,7 @@ export const activities: Activity[] = [
   {
     n: '04',
     title: 'Résidences & patrimoine',
-    text: "Les lieux que la famille entretient, et qu'elle transmet à son tour.",
+    text: 'Les lieux que la famille entretient, et qu’elle transmet à son tour.',
     photo: gallery.g03,
   },
 ];

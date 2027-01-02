@@ -41,7 +41,7 @@ function EnterButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       aria-label="Entrer sur le site Carter Family"
-      className="group relative overflow-hidden border border-or/30 px-14 py-[1.15rem] text-[0.85rem] uppercase tracking-[0.5em] text-ivoire outline-none transition-[letter-spacing,border-color,color,transform] duration-700 ease-expo hover:border-ivoire hover:tracking-[0.62em] hover:text-noir focus-visible:border-ivoire focus-visible:tracking-[0.62em] focus-visible:text-noir active:scale-[0.98]"
+      className="group relative overflow-hidden border border-or/30 px-14 py-[1.15rem] text-[0.85rem] uppercase tracking-[0.5em] text-ivoire outline-none transition-[letter-spacing,border-color,color,scale] duration-700 ease-expo hover:border-ivoire hover:tracking-[0.62em] hover:text-noir focus-visible:border-ivoire focus-visible:tracking-[0.62em] focus-visible:text-noir active:scale-[0.98]"
     >
       <span
         aria-hidden

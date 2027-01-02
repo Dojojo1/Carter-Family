@@ -18,7 +18,7 @@ export function Story({ section, content }: { section: SectionMeta; content: Sto
       className="relative bg-noir px-5 py-28 md:px-10 md:py-44"
     >
       <div className="mx-auto max-w-[100rem]">
-        <SectionHeader section={section} title="Une famille avant|>~d'être un nom">
+        <SectionHeader section={section} title="Une famille avant|>~d’être un nom">
           <Reveal>
             <p className="max-w-xl text-lg text-ivoire/60 md:text-xl">{content.intro}</p>
           </Reveal>
@@ -28,7 +28,7 @@ export function Story({ section, content }: { section: SectionMeta; content: Sto
           {/* Cadre fixe (ordinateur) : la photographie suit le chapitre en cours */}
           <div className="relative hidden lg:col-span-5 lg:block">
             <div className="sticky top-[14vh]">
-              <div className="relative aspect-[4/5] w-full overflow-hidden bg-anthracite photo-edge">
+              <div className="relative aspect-[4/5] max-h-[70svh] w-full overflow-hidden bg-anthracite photo-edge">
                 {/* Toutes les photos sont chargées d'avance et se fondent l'une dans l'autre. */}
                 {content.chapters.map((c, i) => (
                   <motion.div

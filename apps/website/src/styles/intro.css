@@ -195,9 +195,6 @@
     pointer-events: none;
     isolation: isolate;
   }
-  .pf-layer--solid {
-    background: #080808;
-  }
   .pf-layer img {
     position: absolute;
     inset: 0;

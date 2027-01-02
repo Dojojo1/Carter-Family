@@ -1,5 +1,18 @@
 # Historique
 
+## 2027-01-02 — Vitrine : affichage et animations
+
+- Titre de l'accueil : les lettres gardent leur place pendant le décryptage, sans gros blocs, et le
+  titre ne s'affiche plus en clair avant de se brouiller. Il tient aussi sur les écrans peu hauts.
+- Traversée : plus de photo qui devient noire (images « en caractères » qui n'existaient pas).
+- Nos valeurs : « Honneur » n'est plus coupé dans les colonnes étroites.
+- Nos activités : la liste ne bouge plus sous le curseur ; le texte est aligné sur son titre.
+- Photos : zoom progressif au survol et apparition en fondu (Valeurs, Famille, Archives).
+- Visionneuse des archives : les flèches gardent le focus du clavier d'une photo à l'autre.
+- Menu : le bouton « Gestion » ne déborde plus sur les écrans d'environ 1024 px.
+- « Revoir l'introduction » se termine sur l'accueil, plus sur le bas de la page.
+- Espace privé : « Accès réservé » ouvre la gestion.
+
 ## 2027-01-02 — Absences, présence, groupes, historique et notes privées
 
 - Mon espace → Absences : premier et dernier jour, raison. À partir de 3 jours d'absence dans la

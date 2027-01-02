@@ -91,8 +91,8 @@ const CODES = [
 ];
 // Enchaînement des états pendant le passage dans la zone de verrouillage (deux variantes alternées).
 const SEQUENCES = [
-  ['hud', 'ascii', 'thermal', 'cyan', 'negative', 'hud'],
-  ['hud', 'cyan', 'ascii', 'negative', 'thermal', 'hud'],
+  ['hud', 'negative', 'thermal', 'cyan', 'negative', 'hud'],
+  ['hud', 'cyan', 'thermal', 'negative', 'thermal', 'hud'],
 ] as const;
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const rand = (n: number) => {
@@ -102,7 +102,7 @@ const rand = (n: number) => {
 
 /**
  * Effet « piratage » inspiré de la vidéo de référence : la caméra verrouille le sujet (réticule, cadre de suivi,
- * étiquettes de code) pendant que l'image bascule d'un état à l'autre — rendu en caractères, fausses couleurs
+ * étiquettes de code) pendant que l'image bascule d'un état à l'autre — fausses couleurs
  * thermiques, duo-ton cyan, négatif — avec des bandes qui glissent et un décalage des couleurs par à-coups brefs.
  * `calm` : sans bascules ni glitch (réduire les animations), seul le HUD reste ; `lite` : sans calques fantômes (mobile).
  */
@@ -123,8 +123,6 @@ function HackOverlay({
 }) {
   const t = TARGETS[i % TARGETS.length] ?? TARGETS[0];
   const seq = SEQUENCES[i % 2] ?? SEQUENCES[0];
-  const ascii = src.replace(/\/t(\d+)\.webp$/, '/a$1.webp');
-  const hasAscii = ascii !== src;
 
   // 0 → 1 → 0 quand la photo traverse la zone de « verrouillage »
   const focus = useTransform(cam, (c) => clamp01(1 - Math.abs(z + c + 420) / 520));
@@ -141,7 +139,6 @@ function HackOverlay({
     return d < -940 || d > 100 ? -1 : Math.min(5, Math.floor(((d + 940) / 1040) * 6));
   });
   const on = (name: string) => (calm ? 0 : phase.get() >= 0 && seq[phase.get()] === name ? 1 : 0);
-  const asciiOn = useTransform(phase, () => (hasAscii ? on('ascii') : 0));
   const thermalOn = useTransform(phase, () => on('thermal'));
   const cyanOn = useTransform(phase, () => on('cyan'));
   const negativeOn = useTransform(phase, () => on('negative'));
@@ -188,17 +185,6 @@ function HackOverlay({
       <motion.div className="pf-layer" style={{ opacity: negativeOn }} aria-hidden>
         <img className="pf-img--negative" src={src} alt="" draggable={false} />
       </motion.div>
-      {hasAscii && (
-        <motion.div className="pf-layer pf-layer--solid" style={{ opacity: asciiOn }} aria-hidden>
-          <img
-            className="pf-img--ascii"
-            src={ascii}
-            alt=""
-            draggable={false}
-            onError={(e) => (e.currentTarget.style.display = 'none')}
-          />
-        </motion.div>
-      )}
 
       {/* décalage des couleurs et bandes qui glissent */}
       {!lite && (

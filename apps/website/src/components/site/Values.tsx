@@ -34,13 +34,13 @@ export function Values({ section, values }: { section: SectionMeta; values: Pill
               onFocus={() => setActive(i)}
               onClick={() => setActive(i)}
               className={cn(
-                'group relative flex min-h-[62svh] cursor-default flex-col justify-between overflow-hidden bg-noir p-6 outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-or/70 md:p-10',
+                'group relative flex min-h-[62svh] cursor-default flex-col justify-between overflow-hidden bg-noir p-6 outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-or/70 md:p-10 lg:p-7 xl:p-10',
                 'lg:min-h-0 lg:basis-0 lg:transition-[flex-grow] lg:duration-[900ms] lg:ease-expo',
                 active === i ? 'lg:grow-[2.8]' : 'lg:grow-[1]',
               )}
             >
               <div aria-hidden className="absolute inset-0">
-                <div className="h-full w-full scale-105 brightness-[0.5] transition-[filter,transform] duration-[1200ms] ease-expo lg:grayscale lg:brightness-[0.3] lg:group-data-[active=true]:scale-100 lg:group-data-[active=true]:grayscale-0 lg:group-data-[active=true]:brightness-[0.6]">
+                <div className="h-full w-full scale-105 brightness-[0.5] transition-[filter,scale] duration-[1200ms] ease-expo lg:grayscale lg:brightness-[0.3] lg:group-data-[active=true]:scale-100 lg:group-data-[active=true]:grayscale-0 lg:group-data-[active=true]:brightness-[0.6]">
                   <Picture photo={v.photo} />
                 </div>
                 <div className="absolute inset-0 bg-bordeaux/45 mix-blend-multiply transition-opacity duration-[900ms] lg:opacity-0 lg:group-data-[active=true]:opacity-100" />
@@ -52,7 +52,7 @@ export function Values({ section, values }: { section: SectionMeta; values: Pill
               <div className="relative overflow-hidden">
                 <h3
                   className={cn(
-                    'font-display text-[clamp(2.8rem,5.4vw,5.2rem)] font-light leading-none transition-colors duration-700',
+                    'font-display text-[clamp(2.8rem,5.4vw,5.2rem)] font-light lg:text-[min(4vw,5.2rem)] leading-none transition-colors duration-700',
                     active === i ? 'text-ivoire' : 'text-ivoire lg:text-ivoire/55',
                   )}
                 >

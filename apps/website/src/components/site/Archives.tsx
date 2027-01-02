@@ -46,7 +46,6 @@ export function Archives({
     const root = document.documentElement;
     const previous = root.style.overflow;
     root.style.overflow = 'hidden';
-    closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close();
       if (e.key === 'ArrowRight') step(1);
@@ -58,6 +57,12 @@ export function Archives({
       window.removeEventListener('keydown', onKey);
     };
   }, [open, close, step]);
+
+  // À l'ouverture seulement : les flèches gardent le focus d'une photo à l'autre.
+  const isOpen = open !== null;
+  useEffect(() => {
+    if (isOpen) closeRef.current?.focus();
+  }, [isOpen]);
 
   const current = open !== null ? visible[open] : undefined;
 
@@ -142,7 +147,7 @@ export function Archives({
                   >
                     <Picture
                       photo={a.photo}
-                      className="grayscale-[0.7] brightness-[0.72] contrast-[1.05] transition-[filter,transform] duration-[1100ms] ease-expo group-hover:scale-[1.06] group-hover:grayscale-0 group-hover:brightness-90"
+                      className="grayscale-[0.7] brightness-[0.72] contrast-[1.05] transition-[filter,scale,opacity] duration-[1100ms] ease-expo group-hover:scale-[1.06] group-hover:grayscale-0 group-hover:brightness-90"
                     />
                     <span
                       aria-hidden

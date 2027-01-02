@@ -49,7 +49,7 @@ export function Hero({ ready, brand, photo }: { ready: boolean; brand: Brand; ph
         <h1 className="font-display font-light leading-[0.84] text-ivoire" aria-label={brand.name}>
           <span
             aria-hidden
-            className="flex overflow-hidden pb-[0.06em] text-[clamp(4.2rem,19.5vw,19rem)] uppercase tracking-[-0.01em]"
+            className="flex overflow-hidden pb-[0.06em] text-[clamp(4.2rem,min(19.5vw,30svh),19rem)] uppercase tracking-[-0.01em]"
           >
             {letters.map((l, i) => (
               <motion.span
@@ -66,7 +66,7 @@ export function Hero({ ready, brand, photo }: { ready: boolean; brand: Brand; ph
           </span>
           <span
             aria-hidden
-            className="block overflow-hidden pb-[0.2em] text-right text-[clamp(3.2rem,14.5vw,14rem)] italic leading-[1] text-ivoire/85 md:pr-[4vw]"
+            className="block overflow-hidden pb-[0.2em] text-right text-[clamp(3.2rem,min(14.5vw,22svh),14rem)] italic leading-[1] text-ivoire/85 md:pr-[4vw]"
           >
             <motion.span
               className="inline-block"

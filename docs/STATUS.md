@@ -20,6 +20,7 @@ Plateforme de la famille Carter (GTA RP) : site vitrine, espace de gestion rése
 Phase 03 commencée : site vitrine importé depuis `carter-family-showcase` (page `/`, photos dans
 `apps/website/public/images/carter`). Contenus marqués « à renseigner » à compléter.
 Intro brouillée (vieille télé), traversée photo, titre décodé, menu discret et fondu des chapitres en place.
+Affichage et animations de la vitrine revus le 2027-01-02 (mobile, 1024 à 2560 px, animations réduites).
 API fusionnée dans le site et packages réduits ([ADR 0004](decisions/0004-api-in-website.md)).
 Espace de gestion : connexion par compte, grades et autorisations cochables, liste des membres
 ([ADR 0005](decisions/0005-management-accounts.md)).

@@ -39,9 +39,16 @@ export function Vitrine({ content }: { content: VitrineContent }) {
   // Le site ne défile pas tant que l'introduction est affichée.
   useEffect(() => {
     const root = document.documentElement;
-    root.style.overflow = showIntro ? 'hidden' : '';
+    if (!showIntro) return;
+    root.style.overflow = 'hidden';
+    // L'introduction se dissout sur l'accueil : sans cela, le navigateur remet la page là où elle
+    // était avant le rechargement (« Revoir l'introduction » finissait sur le pied de page).
+    const restoration = history.scrollRestoration;
+    history.scrollRestoration = 'manual';
+    window.scrollTo({ top: 0, behavior: 'instant' });
     return () => {
       root.style.overflow = '';
+      history.scrollRestoration = restoration;
     };
   }, [showIntro]);
 

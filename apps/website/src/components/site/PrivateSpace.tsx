@@ -1,14 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import Link from 'next/link';
 import { motion } from 'motion/react';
 import type { SectionMeta } from '@/config/types';
 import { EASE, Heading, Reveal } from '@/components/ui/motion';
 
-/** Accès discret au futur espace de gestion — aucune authentification à cette étape. */
+/** Accès discret à l'espace de gestion (la connexion est demandée là-bas). */
 export function PrivateSpace({ section }: { section: SectionMeta }) {
-  const [notice, setNotice] = useState(false);
-
   return (
     <section
       id={section.id}
@@ -33,17 +31,15 @@ export function PrivateSpace({ section }: { section: SectionMeta }) {
 
         <Reveal delay={0.1}>
           <p className="mt-8 max-w-md text-base text-ivoire/60 md:text-lg">
-            Certaines portes ne s’ouvrent que de l’intérieur. L’espace de gestion de la famille sera
-            accessible ici, aux membres autorisés.
+            Certaines portes ne s’ouvrent que de l’intérieur. L’espace de gestion de la famille est
+            réservé aux membres autorisés.
           </p>
         </Reveal>
 
         <Reveal delay={0.2} className="mt-12">
-          <button
-            type="button"
-            onClick={() => setNotice(true)}
-            aria-describedby="prive-notice"
-            className="inline-flex h-14 items-center gap-4 border border-ivoire/25 px-8 text-xs uppercase tracking-[0.4em] text-ivoire transition-all duration-500 ease-expo hover:border-or hover:tracking-[0.5em] active:scale-[0.96]"
+          <Link
+            href="/gestion"
+            className="inline-flex h-14 items-center gap-4 border border-ivoire/25 px-8 text-xs uppercase tracking-[0.4em] text-ivoire transition-[letter-spacing,border-color,scale] duration-500 ease-expo hover:border-or hover:tracking-[0.5em] active:scale-[0.96]"
           >
             <svg
               aria-hidden
@@ -57,10 +53,7 @@ export function PrivateSpace({ section }: { section: SectionMeta }) {
               <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
             </svg>
             Accès réservé
-          </button>
-          <p id="prive-notice" aria-live="polite" className="mt-5 h-5 text-xs text-ivoire/50">
-            {notice ? 'Cet espace ouvrira prochainement.' : ''}
-          </p>
+          </Link>
         </Reveal>
       </div>
     </section>

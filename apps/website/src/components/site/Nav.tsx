@@ -135,12 +135,12 @@ export function Nav({
               href="#accueil"
               onClick={navigate('accueil')}
               aria-label={`${brand.name} — retour à l'accueil`}
-              className="pointer-events-auto -ml-2 px-2 py-3 text-sm text-ivoire transition-[opacity,transform] duration-300 hover:opacity-75 active:scale-[0.97]"
+              className="pointer-events-auto -ml-2 px-2 py-3 text-sm text-ivoire transition-[opacity,scale] duration-300 hover:opacity-75 active:scale-[0.97]"
             >
               <Wordmark brand={brand} />
             </a>
 
-            <div className="hidden items-center gap-4 md:flex" aria-live="polite">
+            <div className="hidden items-center gap-4 md:flex lg:hidden xl:flex" aria-live="polite">
               <span className="eyebrow tnum">{current?.n}</span>
               <span aria-hidden className="relative h-4 w-px overflow-hidden bg-ivoire/20">
                 <span className="absolute inset-0 bg-or animate-cue" />
