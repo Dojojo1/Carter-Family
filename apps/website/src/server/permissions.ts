@@ -10,6 +10,7 @@ export const PERMISSIONS = [
   { key: 'accounting.manage', label: 'Écrire en comptabilité' },
   { key: 'personal.viewAll', label: 'Voir les espaces perso' },
   { key: 'warnings.manage', label: 'Gérer les avertissements' },
+  { key: 'notes.private', label: 'Voir et écrire les notes privées' },
   { key: 'agenda.family', label: 'Créer un événement famille' },
   { key: 'contracts.view', label: 'Voir les contrats et les groupes' },
   { key: 'contracts.manage', label: 'Gérer les contrats, groupes et zones' },

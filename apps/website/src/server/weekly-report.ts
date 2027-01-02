@@ -32,7 +32,7 @@ async function loadReportData(
     // posté sur Discord : seulement les coffres ouverts à tous (ADR 0032)
     readStock(prisma, publicWarehouses),
   ]);
-  const withQuota = team.filter((m) => m.quota !== null);
+  const withQuota = team.filter((m) => m.quota === 'held' || m.quota === 'late');
   return {
     weekStart: week.start,
     gains: team.reduce((sum, m) => sum + m.gains, 0),

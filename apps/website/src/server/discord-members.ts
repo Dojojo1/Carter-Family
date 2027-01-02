@@ -1,6 +1,7 @@
 import type { DiscordMember } from '@carter-family/contracts';
 import type { Database } from '@carter-family/database';
 import { gradeAfterLogin, topGrade } from './discord-login';
+import { recordMemberChange } from './member-history';
 
 /** Grades reliés à un rôle Discord, avec la position du rôle. */
 export async function linkedGrades(prisma: Database) {
@@ -55,6 +56,7 @@ export async function syncDiscordMembers(
         id: true,
         discordUserId: true,
         gradeId: true,
+        status: true,
         grade: { select: { discordRoleId: true } },
         account: { select: { id: true, isOwner: true, accessRevokedAt: true } },
       },
@@ -70,8 +72,10 @@ export async function syncDiscordMembers(
         ? { id: member.gradeId, fromDiscord: member.grade?.discordRoleId != null }
         : null;
       const gradeId = gradeAfterLogin(gradeForRoles(grades, roles), current);
-      if (gradeId !== member.gradeId)
+      if (gradeId !== member.gradeId) {
         await tx.member.update({ where: { id: member.id }, data: { gradeId } });
+        await recordMemberChange(tx, member.id, member, { gradeId, status: member.status });
+      }
 
       const account = member.account;
       if (!account || account.isOwner || !accessRole) continue;

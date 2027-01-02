@@ -29,4 +29,4 @@ défaut) ; réglages du bot lus depuis le site.
 11. **Bot** — lecture silencieuse des registres, alertes d'écart aux
     chefs, bilan du dimanche.
 
-Plus tard : paye, absences, événements.
+Faits ensuite : paye (ADR 0030), absences et présence aux événements (ADR 0040).

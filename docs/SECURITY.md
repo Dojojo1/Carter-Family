@@ -32,6 +32,8 @@
   de passe comprises, partent dans un dépôt GitHub **privé** à part, jamais dans le dépôt du code (public).
   Bouton réservé aux propriétaires ; les erreurs affichées ne contiennent jamais le jeton. La restauration
   refuse une base qui a déjà des comptes ou des membres.
+- Notes privées ([ADR 0040](decisions/0040-group-management.md)) : droit `notes.private` vérifié avant de les
+  lire, de les écrire ou de les supprimer ; donné à aucun grade par défaut. Elles partent dans la sauvegarde.
 - Comparaison du credential de service en temps constant ; refus si absent ou trop court.
 
 ## Permissions (à définir en phase 03)

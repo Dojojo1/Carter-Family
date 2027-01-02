@@ -27,7 +27,7 @@ const headCell =
 const PERMISSION_GROUPS: { title: string; keys: Permission[] }[] = [
   {
     title: 'Membres',
-    keys: ['members.view', 'members.edit', 'personal.viewAll', 'warnings.manage'],
+    keys: ['members.view', 'members.edit', 'personal.viewAll', 'warnings.manage', 'notes.private'],
   },
   {
     title: 'Stock et actions',

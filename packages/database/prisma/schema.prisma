@@ -94,6 +94,10 @@ model Member {
   contracts      Contract[]
   drugContracts  DrugContract[]
   pays           MemberPay[]
+  absences       Absence[]
+  changes        MemberChange[]
+  eventReplies   EventReply[]
+  privateNotes   PrivateNote[]
   createdAt      DateTime              @default(now())
   updatedAt      DateTime              @updatedAt
 }
@@ -148,24 +152,24 @@ model Item {
 }
 
 model Warehouse {
-  id               String        @id @default(cuid())
-  name             String        @unique
+  id                String        @id @default(cuid())
+  name              String        @unique
   /// Salon « registre » de l'entrepôt.
-  discordChannelId String?       @unique
+  discordChannelId  String?       @unique
   /// Nom repris du salon Discord, suivi à chaque renommage ; faux dès qu'il est changé sur le site (ADR 0014).
-  nameFromDiscord  Boolean       @default(false)
+  nameFromDiscord   Boolean       @default(false)
   /// Catégorie du coffre (ADR 0013) : choisie sur le site, ou devinée du nom du salon.
-  category         ItemCategory?
+  category          ItemCategory?
   /// Grades qui voient ce coffre ; vide = tout le monde (ADR 0032).
-  allowedGradeIds  String[]      @default([])
+  allowedGradeIds   String[]      @default([])
   /// Dernier message du salon relu par « Relire les registres » : la vérification suivante reprend
   /// après lui (ADR 0039).
   registreCheckedId String?
-  imageId          String?       @unique
-  image            Image?        @relation(fields: [imageId], references: [id], onDelete: SetNull)
-  movements        Movement[]
-  weapons          Weapon[]
-  createdAt        DateTime      @default(now())
+  imageId           String?       @unique
+  image             Image?        @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  movements         Movement[]
+  weapons           Weapon[]
+  createdAt         DateTime      @default(now())
 }
 
 /// Une arme suivie par son numéro de série (ADR 0011) : dans un coffre, ou sortie par un membre.
@@ -345,6 +349,53 @@ model Warning {
   createdAt   DateTime  @default(now())
 }
 
+/// Absence déclarée, du premier au dernier jour compris (ADR 0040).
+model Absence {
+  id        String   @id @default(cuid())
+  memberId  String
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  startsOn  DateTime @db.Date
+  endsOn    DateTime @db.Date
+  reason    String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([memberId])
+}
+
+enum MemberChangeKind {
+  GRADE
+  STATUS
+}
+
+/// Changement de grade ou de statut d'un membre, pour son historique (ADR 0040).
+model MemberChange {
+  id       String           @id @default(cuid())
+  memberId String
+  member   Member           @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  kind     MemberChangeKind
+  /// Noms tels qu'au moment du changement : un grade supprimé garde son nom ici (vide = sans grade).
+  before   String
+  after    String
+  at       DateTime         @default(now())
+
+  @@index([memberId])
+}
+
+/// Note réservée aux grades qui ont le droit « notes.private », sur un membre ou un groupe (ADR 0040).
+model PrivateNote {
+  id         String   @id @default(cuid())
+  memberId   String?
+  member     Member?  @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  crewId     String?
+  crew       Crew?    @relation(fields: [crewId], references: [id], onDelete: Cascade)
+  text       String
+  authorName String
+  createdAt  DateTime @default(now())
+
+  @@index([memberId])
+  @@index([crewId])
+}
+
 /// Semaine déjà clôturée (avertissements de quota posés une seule fois).
 model WeekClose {
   weekStart DateTime @id
@@ -373,8 +424,28 @@ model Event {
   remindedFor   DateTime?
   createdAt     DateTime       @default(now())
   messages      EventMessage[]
+  replies       EventReply[]
 
   @@index([startsAt])
+}
+
+enum EventAnswer {
+  YES
+  MAYBE
+  NO
+}
+
+/// Réponse d'un membre à une séance d'un événement famille (ADR 0040).
+model EventReply {
+  eventId    String
+  event      Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  memberId   String
+  member     Member      @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  /// Date de la séance : un événement hebdomadaire repart sans réponse chaque semaine.
+  occurrence DateTime
+  answer     EventAnswer
+
+  @@id([eventId, memberId, occurrence])
 }
 
 /// Message Discord posté pour un événement (annonce, rappel). Sans événement : à effacer (ADR 0028).
@@ -421,10 +492,22 @@ model Contract {
   updatedAt DateTime       @updatedAt
 }
 
+enum CrewRelation {
+  ALLY
+  NEUTRAL
+  ENEMY
+}
+
 /// Groupe avec qui la famille traite : transacs, zones louées (ADR 0027).
 model Crew {
   id            String         @id @default(cuid())
   name          String         @unique
+  relation      CrewRelation   @default(NEUTRAL)
+  /// Personne à joindre, son téléphone en jeu et notes visibles avec les contrats.
+  contact       String         @default("")
+  phone         String         @default("")
+  notes         String         @default("")
+  privateNotes  PrivateNote[]
   activities    Activity[]
   drugContracts DrugContract[]
   createdAt     DateTime       @default(now())

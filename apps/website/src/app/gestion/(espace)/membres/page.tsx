@@ -13,8 +13,10 @@ import {
   ResetPasswordForm,
 } from '@/components/gestion/forms';
 import { STATUS_DOT, STATUS_LABELS } from '@/components/gestion/styles';
+import { dayDate, parisDay } from '@/server/absences';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
+import { formatDay } from '@/server/week';
 import { SubNav } from '@/components/gestion/bits';
 import { Removable, RemoveButton } from '@/components/gestion/Removable';
 import { NoteForButton } from '@/components/gestion/NotingFor';
@@ -71,11 +73,18 @@ export default async function MembersPage({
       </>
     );
 
+  const today = dayDate(parisDay());
   const [members, grades, orphans] = await Promise.all([
     prisma.member.findMany({
       include: {
         grade: { select: { name: true, rank: true } },
         account: { select: ACCOUNT_FIELDS },
+        // la première absence pas encore finie : en cours ou à venir (ADR 0040)
+        absences: {
+          where: { endsOn: { gte: today } },
+          orderBy: { startsOn: 'asc' },
+          take: 1,
+        },
         _count: { select: { warnings: true } },
       },
       orderBy: [{ status: 'asc' }, { rpName: 'asc' }],
@@ -136,13 +145,7 @@ export default async function MembersPage({
                     </p>
                     <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-mute">
                       <span className="text-accent/90">{m.grade?.name ?? 'Sans grade'}</span>
-                      <span className="flex items-center gap-1.5">
-                        <span
-                          aria-hidden
-                          className={`size-1.5 rounded-full ${STATUS_DOT[m.status]}`}
-                        />
-                        {STATUS_LABELS[m.status]}
-                      </span>
+                      <MemberStatus status={m.status} absence={m.absences[0]} today={today} />
                       {m.phone && <span className="tabular-nums">Tél. {m.phone}</span>}
                       {m.gameId && <span className="tabular-nums">ID {m.gameId}</span>}
                       <span className="tabular-nums">
@@ -246,6 +249,35 @@ export default async function MembersPage({
             ))}
           </ul>
         </Section>
+      )}
+    </>
+  );
+}
+
+/** Statut du membre ; une absence déclarée en cours l'emporte sur « Actif ». */
+function MemberStatus({
+  status,
+  absence,
+  today,
+}: {
+  status: keyof typeof STATUS_LABELS;
+  absence: { startsOn: Date; endsOn: Date } | undefined;
+  today: Date;
+}) {
+  const away = status === 'ACTIVE' && absence && absence.startsOn <= today;
+  return (
+    <>
+      <span className="flex items-center gap-1.5">
+        <span
+          aria-hidden
+          className={`size-1.5 rounded-full ${STATUS_DOT[away ? 'ABSENT' : status]}`}
+        />
+        {away ? `Absent jusqu’au ${formatDay(absence.endsOn)}` : STATUS_LABELS[status]}
+      </span>
+      {status === 'ACTIVE' && absence && !away && (
+        <span>
+          Absence prévue du {formatDay(absence.startsOn)} au {formatDay(absence.endsOn)}
+        </span>
       )}
     </>
   );

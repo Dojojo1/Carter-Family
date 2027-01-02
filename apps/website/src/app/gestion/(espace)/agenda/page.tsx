@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
-import { createEvent, deleteEvent } from '@/app/gestion/agenda-actions';
+import { answerEvent, createEvent, deleteEvent } from '@/app/gestion/agenda-actions';
 import { DateTimeField } from '@/components/gestion/DateTimeField';
 import { ActionForm } from '@/components/gestion/ActionForm';
 import { Badge, Empty, Field, Select } from '@/components/gestion/bits';
 import { PageTitle } from '@/components/gestion/PageClock';
 import { Section } from '@/components/gestion/Panel';
 import { inputClass, textareaClass } from '@/components/gestion/styles';
+import { EVENT_ANSWER_LABELS } from '@/config/management-labels';
+import { cn } from '@/utils/cn';
 import { nextOccurrence, REMINDER_CHOICES } from '@/server/agenda';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
@@ -21,7 +23,19 @@ export default async function AgendaPage() {
   // Les événements perso des autres ne sont jamais lus.
   const events = await requireDatabase().event.findMany({
     where: { OR: [{ scope: 'FAMILY' }, { ownerId: account.id }] },
-    include: { owner: { select: { username: true } } },
+    include: {
+      owner: { select: { username: true } },
+      replies: {
+        where: { occurrence: { gte: now } },
+        select: {
+          memberId: true,
+          occurrence: true,
+          answer: true,
+          member: { select: { rpName: true } },
+        },
+        orderBy: { member: { rpName: 'asc' } },
+      },
+    },
   });
   const upcoming = events
     .map((e) => ({ ...e, next: nextOccurrence(e.startsAt, e.repeatWeekly, now) }))
@@ -66,6 +80,14 @@ export default async function AgendaPage() {
                   <p className="mt-1 text-xs text-mute">
                     {reminderLabel(e.remindMinutes)} · par {e.owner.username}
                   </p>
+                  {e.scope === 'FAMILY' && (
+                    <Replies
+                      eventId={e.id}
+                      occurrence={e.next}
+                      replies={e.replies.filter((r) => r.occurrence.getTime() === e.next.getTime())}
+                      memberId={account.memberId}
+                    />
+                  )}
                 </div>
                 {(e.ownerId === account.id || (e.scope === 'FAMILY' && familyAllowed)) && (
                   <RemoveButton id={e.id} />
@@ -127,5 +149,69 @@ export default async function AgendaPage() {
         </ActionForm>
       </Section>
     </>
+  );
+}
+
+type Answer = keyof typeof EVENT_ANSWER_LABELS;
+const ANSWERS = Object.keys(EVENT_ANSWER_LABELS) as Answer[];
+
+/** Qui vient à cette séance, et les boutons pour répondre soi-même (ADR 0040). */
+function Replies({
+  eventId,
+  occurrence,
+  replies,
+  memberId,
+}: {
+  eventId: string;
+  occurrence: Date;
+  replies: { memberId: string; answer: Answer; member: { rpName: string } }[];
+  memberId: string | null;
+}) {
+  const mine = replies.find((r) => r.memberId === memberId)?.answer;
+  return (
+    <div className="mt-3 flex flex-col gap-2">
+      {memberId && (
+        <form action={answerEvent} className="flex flex-wrap gap-2">
+          <input type="hidden" name="eventId" value={eventId} />
+          <input type="hidden" name="occurrence" value={occurrence.toISOString()} />
+          {ANSWERS.map((answer) => (
+            <button
+              key={answer}
+              type="submit"
+              name="answer"
+              value={answer}
+              aria-pressed={mine === answer}
+              className={cn(
+                'h-10 rounded-full border px-4 text-[0.8rem] transition-[background-color,border-color,color,scale] duration-150 active:scale-[0.97]',
+                mine === answer
+                  ? 'border-ink bg-white/10 text-ink'
+                  : 'border-line text-mute hover:border-mute hover:text-ink',
+              )}
+            >
+              {EVENT_ANSWER_LABELS[answer]}
+            </button>
+          ))}
+        </form>
+      )}
+      {replies.length === 0 ? (
+        <p className="text-xs text-mute">Personne n’a encore répondu.</p>
+      ) : (
+        <dl className="flex flex-col gap-1 text-xs text-mute">
+          {ANSWERS.map((answer) => {
+            const names = replies.filter((r) => r.answer === answer).map((r) => r.member.rpName);
+            return (
+              names.length > 0 && (
+                <div key={answer} className="flex gap-2">
+                  <dt className="shrink-0 tabular-nums">
+                    {EVENT_ANSWER_LABELS[answer]} ({names.length}) :
+                  </dt>
+                  <dd className="text-ink">{names.join(', ')}</dd>
+                </div>
+              )
+            );
+          })}
+        </dl>
+      )}
+    </div>
   );
 }

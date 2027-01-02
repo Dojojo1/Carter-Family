@@ -1,4 +1,5 @@
 import type { Database } from '@carter-family/database';
+import { excusedMembers } from './absences';
 import { isUniqueViolation } from './database-helpers';
 import { formatDay, previousWeek } from './week';
 
@@ -78,7 +79,7 @@ export function missedQuotas(score: Score, grade: GradeQuotas | null) {
 
 /**
  * Clôture la semaine passée une seule fois : un avertissement automatique par membre actif qui
- * n'a pas fait ses quotas. La toute première fois, la semaine passée est seulement marquée
+ * n'a pas fait ses quotas, sauf absence déclarée cette semaine-là (ADR 0040). La toute première fois, la semaine passée est seulement marquée
  * (personne n'est averti pour une semaine où la gestion n'était pas encore utilisée).
  */
 export async function closePreviousWeek(prisma: Database) {
@@ -93,14 +94,16 @@ export async function closePreviousWeek(prisma: Database) {
   }
   if (firstClose) return;
 
-  const [weekScores, members] = await Promise.all([
+  const [weekScores, excused, members] = await Promise.all([
     scores(prisma, week),
+    excusedMembers(prisma, week),
     prisma.member.findMany({
       where: { status: 'ACTIVE', joinedAt: { lt: week.start } },
       select: { id: true, grade: true },
     }),
   ]);
   const warnings = members.flatMap((m) => {
+    if (excused.has(m.id)) return [];
     const missed = missedQuotas(weekScores.get(m.id) ?? emptyScore(), m.grade);
     if (missed.length === 0) return [];
     const detail = missed.map((q) => `${q.label} ${q.done}/${q.target}`).join(', ');

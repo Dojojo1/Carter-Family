@@ -76,6 +76,7 @@ export default async function WeekPage({
                     {m.grade ?? 'Sans grade'}
                     {m.quota === 'held' && <span className="text-ok"> · quota fait</span>}
                     {m.quota === 'late' && <span className="text-danger"> · quota en retard</span>}
+                    {m.quota === 'excused' && <span> · absent</span>}
                     {m.targets.actions > 0 && (
                       <span>
                         {' '}

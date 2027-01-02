@@ -149,10 +149,18 @@ export default async function DashboardPage({
                       <span
                         className={cn(
                           'block text-[0.74rem]',
-                          m.quota === 'held' ? 'text-ok' : 'text-danger',
+                          m.quota === 'held'
+                            ? 'text-ok'
+                            : m.quota === 'late'
+                              ? 'text-danger'
+                              : 'text-mute',
                         )}
                       >
-                        {m.quota === 'held' ? 'quota fait' : 'quota en retard'}
+                        {m.quota === 'held'
+                          ? 'quota fait'
+                          : m.quota === 'late'
+                            ? 'quota en retard'
+                            : 'absent'}
                       </span>
                     )}
                   </th>

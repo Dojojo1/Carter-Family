@@ -36,6 +36,6 @@ export async function findOrCreateNamed(db: Db, kind: NamedKind, name: string): 
 }
 
 /** Un autre nom de la même table s'écrit déjà pareil (accents et majuscules ignorés). */
-export async function nameTaken(db: Db, kind: NamedKind, name: string, exceptId: string) {
+export async function nameTaken(db: Db, kind: NamedKind, name: string, exceptId = '') {
   return (await sameNames(db, kind, name)).some((n) => n.id !== exceptId);
 }

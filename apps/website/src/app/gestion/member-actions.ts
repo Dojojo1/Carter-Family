@@ -4,9 +4,10 @@ import { changed } from '@/server/live';
 import { z } from 'zod';
 import type { FormState } from '@/app/gestion/form-state';
 import { isUniqueViolation, MemberStatus } from '@/server/database-helpers';
-import { field, firstIssue, idSchema, text } from '@/server/form-data';
+import { field, firstIssue, idSchema, phoneSchema, text } from '@/server/form-data';
 import { readImageUpload } from '@/server/images';
 import { createMemberLogin, NAME_TAKEN, renameMemberLogin } from '@/server/member-account';
+import { recordMemberChange } from '@/server/member-history';
 import { isProtectedOwner } from '@/server/owner';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
@@ -20,7 +21,7 @@ const memberSchema = z.object({
   status: z.enum(MemberStatus),
   joinedAt: z.iso.date('Date d’arrivée invalide.'),
   note: text(1000),
-  phone: text(20).regex(/^[0-9 +-]*$/, 'Téléphone : chiffres, espaces et tirets seulement.'),
+  phone: phoneSchema,
   gameId: text(20).regex(/^[A-Za-z0-9-]*$/, 'Numéro d’identité : lettres et chiffres seulement.'),
 });
 
@@ -62,11 +63,16 @@ export async function updateMember(_state: FormState, formData: FormData): Promi
   if (!member.data) return { error: member.error };
   try {
     await requireDatabase().$transaction(async (tx) => {
+      const before = await tx.member.findUniqueOrThrow({
+        where: { id: memberId },
+        select: { gradeId: true, status: true },
+      });
       const updated = await tx.member.update({
         where: { id: memberId },
         data: member.data,
         select: { id: true, rpName: true },
       });
+      await recordMemberChange(tx, memberId, before, member.data);
       await renameMemberLogin(tx, updated);
     });
   } catch (error) {

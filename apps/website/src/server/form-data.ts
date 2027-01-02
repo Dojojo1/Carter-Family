@@ -16,6 +16,12 @@ export const text = (max: number) => z.string().trim().max(max);
 export const amountSchema = z.coerce.number().int().min(0).max(1_000_000_000);
 export const quantitySchema = z.coerce.number().int().min(1).max(1_000_000);
 
+/** Téléphone en jeu. */
+export const phoneSchema = text(20).regex(
+  /^[0-9 +-]*$/,
+  'Téléphone : chiffres, espaces et tirets seulement.',
+);
+
 /** Champ facultatif : vide = null. */
 export function optionalInt(value: string, max = 1_000_000_000): number | null {
   if (value.trim() === '') return null;

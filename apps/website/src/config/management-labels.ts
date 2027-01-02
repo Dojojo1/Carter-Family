@@ -24,6 +24,10 @@ export const CONTRACT_STATUS_LABELS = {
   CANCELLED: 'Annulé',
 } as const;
 
+/** Ce qu'est un autre groupe pour la famille, et réponses à un événement (ADR 0040). */
+export const CREW_RELATION_LABELS = { ALLY: 'Allié', NEUTRAL: 'Neutre', ENEMY: 'Ennemi' } as const;
+export const EVENT_ANSWER_LABELS = { YES: 'Présent', MAYBE: 'Peut-être', NO: 'Absent' } as const;
+
 export type ItemCategoryKey = keyof typeof CATEGORY_LABELS;
 
 /** Catégories proposées pour un coffre (ADR 0013), dans l'ordre d'affichage du stock. */

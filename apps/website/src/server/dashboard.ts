@@ -1,5 +1,6 @@
 import 'server-only';
 import { ACTION_SUGGESTIONS, HEIST_SUGGESTIONS } from '@/config/management-labels';
+import { excusedMembers } from './absences';
 import { nextOccurrence } from './agenda';
 import { QUOTAS, scores } from './quotas';
 import { weekPay } from './pay';
@@ -9,6 +10,10 @@ import { weekRange } from './week';
 
 const DAY = 86_400_000;
 
+/** Absence déclarée cette semaine, ou statut « Absent » mis par un chef (ADR 0040). */
+const isExcused = (member: { id: string; status: string }, absences: Set<string>) =>
+  member.status === 'ABSENT' || absences.has(member.id);
+
 /** Données de l'accueil (marchandise, classement, quotas, agenda), limitées à ce que le grade du compte peut voir. */
 export async function loadDashboard(account: CurrentAccount) {
   const prisma = requireDatabase();
@@ -16,12 +21,13 @@ export async function loadDashboard(account: CurrentAccount) {
   const week = weekRange(now);
   const memberId = account.memberId;
 
-  const [weekActions, weekScores, members, events] = await Promise.all([
+  const [weekActions, weekScores, absences, members, events] = await Promise.all([
     prisma.activity.count({ where: { at: { gte: week.start, lt: week.end } } }),
     scores(prisma, week),
+    excusedMembers(prisma, week),
     prisma.member.findMany({
       where: { status: { not: 'LEFT' } },
-      select: { id: true, rpName: true, avatarId: true, grade: true },
+      select: { id: true, rpName: true, avatarId: true, status: true, grade: true },
     }),
     prisma.event.findMany({
       where: { OR: [{ scope: 'FAMILY' }, { ownerId: account.id }] },
@@ -43,17 +49,21 @@ export async function loadDashboard(account: CurrentAccount) {
   for (const m of members) {
     const grade = m.grade;
     if (!grade || !QUOTAS.some((q) => grade[q.field] > 0)) continue;
-    quotasSet += 1;
     const s = weekScores.get(m.id);
-    if (QUOTAS.every((q) => (s?.[q.key] ?? 0) >= grade[q.field])) quotasHeld += 1;
+    const held = QUOTAS.every((q) => (s?.[q.key] ?? 0) >= grade[q.field]);
+    // absent cette semaine : son quota ne compte que s'il l'a fait quand même
+    if (!held && isExcused(m, absences)) continue;
+    quotasSet += 1;
+    if (held) quotasHeld += 1;
   }
   const me = memberId ? memberById.get(memberId) : undefined;
-  const myMissing = me?.grade
-    ? QUOTAS.filter((q) => {
-        const target = me.grade?.[q.field] ?? 0;
-        return target > 0 && (weekScores.get(me.id)?.[q.key] ?? 0) < target;
-      }).map((q) => q.label.toLowerCase())
-    : [];
+  const myMissing =
+    me?.grade && !isExcused(me, absences)
+      ? QUOTAS.filter((q) => {
+          const target = me.grade?.[q.field] ?? 0;
+          return target > 0 && (weekScores.get(me.id)?.[q.key] ?? 0) < target;
+        }).map((q) => q.label.toLowerCase())
+      : [];
 
   // ───── Agenda : les trois prochains ─────
   const agenda = events
@@ -75,11 +85,12 @@ export async function loadDashboard(account: CurrentAccount) {
 
 /** La semaine de chacun : tout le monde, du plus rapporté au moins. */
 export async function loadTeamWeek(prisma: Database, week = weekRange()) {
-  const [weekScores, members, actions, pay] = await Promise.all([
+  const [weekScores, absences, members, actions, pay] = await Promise.all([
     scores(prisma, week),
+    excusedMembers(prisma, week),
     prisma.member.findMany({
       where: { status: { not: 'LEFT' } },
-      select: { id: true, rpName: true, avatarId: true, grade: true },
+      select: { id: true, rpName: true, avatarId: true, status: true, grade: true },
     }),
     prisma.activity.findMany({
       where: { kind: 'ACTION', at: { gte: week.start, lt: week.end } },
@@ -126,7 +137,9 @@ export async function loadTeamWeek(prisma: Database, week = weekRange()) {
         quota: targets.length
           ? targets.every((q) => (s?.[q.key] ?? 0) >= (m.grade?.[q.field] ?? 0))
             ? ('held' as const)
-            : ('late' as const)
+            : isExcused(m, absences)
+              ? ('excused' as const)
+              : ('late' as const)
           : null,
       };
     })

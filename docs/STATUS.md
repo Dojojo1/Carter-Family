@@ -82,9 +82,12 @@ Hébergement : l'ancien serveur a été perdu le 2026-12-18 ; site, base et bot 
 Les propriétaires peuvent noter des actions pour un membre ([ADR 0026](decisions/0026-owner-notes-for-members.md)).
 Mises à jour en direct, version légère : les pages de la gestion se mettent à jour toutes seules ([ADR 0025](decisions/0025-light-live-updates.md)).
 
-## Dernières vérifications (2026-12-18)
+Absences, présence aux événements, fiches des groupes, historique des membres et notes privées
+([ADR 0040](decisions/0040-group-management.md)).
 
-`pnpm build` 4/4, `typecheck` 6/6, `lint` (+ frontières), `format:check`, `test` (109),
+## Dernières vérifications (2027-01-02)
+
+`pnpm build` 4/4, `typecheck` 6/6, `lint` (+ frontières), `format:check`, `test` (182),
 `check:structure` et `test:e2e` (3) : tous réussis. Changement d'onglet et photo de fond vérifiés
 dans le navigateur en 1920 × 1080, sans erreur d'hydratation ; mise à jour en direct vérifiée avec deux navigateurs (environ 4 s, saisie gardée) ; envoi réel sur Discord non testé en local.
 

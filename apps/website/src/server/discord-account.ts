@@ -2,6 +2,7 @@ import type { Database, Transaction } from '@carter-family/database';
 import type { DiscordGuildMember } from './discord-login';
 import { gradeAfterLogin, nameCandidates } from './discord-login';
 import { gradeForRoles, linkedGrades } from './discord-members';
+import { recordMemberChange } from './member-history';
 import { generatePassword, hashPassword } from './password';
 import { loginName } from './username';
 
@@ -56,6 +57,8 @@ export async function signInWithDiscord(
       select: {
         id: true,
         rpName: true,
+        gradeId: true,
+        status: true,
         grade: { select: { id: true, discordRoleId: true } },
         account: { select: { id: true } },
       },
@@ -76,10 +79,9 @@ export async function signInWithDiscord(
       id: existing.grade.id,
       fromDiscord: existing.grade.discordRoleId !== null,
     };
-    await tx.member.update({
-      where: { id: existing.id },
-      data: { gradeId: gradeAfterLogin(top, current) },
-    });
+    const gradeId = gradeAfterLogin(top, current);
+    await tx.member.update({ where: { id: existing.id }, data: { gradeId } });
+    await recordMemberChange(tx, existing.id, existing, { gradeId, status: existing.status });
     if (!existing.account) return createDiscordLogin(tx, existing, unknownPasswordHash);
     // Il a le rôle : un accès retiré plus tôt lui est rendu (ADR 0019).
     await tx.account.update({

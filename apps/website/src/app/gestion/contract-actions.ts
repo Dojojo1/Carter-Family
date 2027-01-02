@@ -3,7 +3,7 @@
 import { changed } from '@/server/live';
 import { z } from 'zod';
 import type { FormState } from '@/app/gestion/form-state';
-import { amountSchema, field, firstIssue, idSchema, text } from '@/server/form-data';
+import { amountSchema, field, firstIssue, idSchema, phoneSchema, text } from '@/server/form-data';
 import { readImageUpload } from '@/server/images';
 import { findOrCreateNamed, nameTaken, type NamedKind } from '@/server/crews';
 import { requireAccount, requireDatabase } from '@/server/session';
@@ -122,6 +122,37 @@ export async function deleteDrugContract(formData: FormData) {
   changed('/gestion', 'layout');
 }
 
+const crewSchema = z.object({
+  relation: z.enum(['ALLY', 'NEUTRAL', 'ENEMY']),
+  contact: text(80),
+  phone: phoneSchema,
+  notes: text(1000),
+});
+
+/** Fiche d'un groupe (ADR 0040) : relation, contact et notes ; sans `id`, un groupe à ajouter. */
+export async function saveCrew(_state: FormState, formData: FormData): Promise<FormState> {
+  await requireAccount('contracts.manage');
+  const parsed = crewSchema.safeParse({
+    relation: field(formData, 'relation') || 'NEUTRAL',
+    contact: field(formData, 'contact'),
+    phone: field(formData, 'phone'),
+    notes: field(formData, 'notes'),
+  });
+  if (!parsed.success) return { error: firstIssue(parsed.error) };
+  const prisma = requireDatabase();
+  const id = field(formData, 'id');
+  if (id) {
+    await prisma.crew.update({ where: { id: idSchema.parse(id) }, data: parsed.data });
+  } else {
+    const name = text(60).min(1, 'Nom du groupe obligatoire.').safeParse(field(formData, 'name'));
+    if (!name.success) return { error: firstIssue(name.error) };
+    if (await nameTaken(prisma, 'crew', name.data)) return { error: 'Ce groupe existe déjà.' };
+    await prisma.crew.create({ data: { ...parsed.data, name: name.data } });
+  }
+  changed('/gestion', 'layout');
+  return { ok: true };
+}
+
 const kindSchema = z.enum(['crew', 'zone']);
 
 /** Renomme un groupe ou une zone ; une transac garde le nom de son groupe en clair, mis à jour aussi. */
@@ -168,6 +199,18 @@ export async function mergeNamed(_state: FormState, formData: FormData): Promise
       where: { crewId: id },
       data: { crewId: target.id, label: target.name },
     });
+    await tx.privateNote.updateMany({ where: { crewId: id }, data: { crewId: target.id } });
+    // la fiche gardée reprend ce qui lui manque ; les notes des deux sont gardées
+    const source = await tx.crew.findUniqueOrThrow({ where: { id } });
+    await tx.crew.update({
+      where: { id: target.id },
+      data: {
+        relation: target.relation === 'NEUTRAL' ? source.relation : target.relation,
+        contact: target.contact || source.contact,
+        phone: target.phone || source.phone,
+        notes: [target.notes, source.notes].filter(Boolean).join('\n'),
+      },
+    });
     await tx.crew.delete({ where: { id } });
   });
   changed('/gestion', 'layout');
@@ -183,11 +226,13 @@ async function deleteUnused(kind: NamedKind, formData: FormData) {
     if ((await prisma.drugContract.count({ where: { zoneId: id } })) === 0)
       await prisma.zone.delete({ where: { id } });
   } else {
-    const [contracts, transacs] = await Promise.all([
+    const [contracts, transacs, notes] = await Promise.all([
       prisma.drugContract.count({ where: { crewId: id } }),
       prisma.activity.count({ where: { crewId: id } }),
+      prisma.privateNote.count({ where: { crewId: id } }),
     ]);
-    if (contracts + transacs === 0) await prisma.crew.delete({ where: { id } });
+    // une note privée retient le groupe : on ne l'efface pas sans que ses lecteurs le sachent
+    if (contracts + transacs + notes === 0) await prisma.crew.delete({ where: { id } });
   }
   changed('/gestion', 'layout');
 }

@@ -3,7 +3,7 @@ import { SubNav } from '@/components/gestion/bits';
 import { PageTitle } from '@/components/gestion/PageClock';
 import { can } from '@/server/permissions';
 import { requireAccount, requireDatabase } from '@/server/session';
-import { Crews } from './Crews';
+import { Crews, type CrewCard } from './Crews';
 import { DrugContracts } from './DrugContracts';
 import { GarageContracts } from './GarageContracts';
 
@@ -35,7 +35,7 @@ export default async function ContractsPage({
           where: { status: 'ACTIVE' },
           select: { zone: { select: { name: true } } },
         },
-        _count: { select: { activities: true, drugContracts: true } },
+        _count: { select: { activities: true, drugContracts: true, privateNotes: true } },
       },
     }),
     prisma.zone.findMany({
@@ -93,7 +93,14 @@ export default async function ContractsPage({
         />
       )}
 
-      {view === 'groupes' && <CrewsView manage={manage} crews={crews} zones={zones} />}
+      {view === 'groupes' && (
+        <CrewsView
+          manage={manage}
+          readNotes={can(account, 'notes.private')}
+          crews={crews}
+          zones={zones}
+        />
+      )}
     </>
   );
 }
@@ -101,15 +108,21 @@ export default async function ContractsPage({
 /** Fiches des groupes : leurs transacs (nombre, argent, dernière) s'ajoutent aux contrats. */
 async function CrewsView({
   manage,
+  readNotes,
   crews,
   zones,
 }: {
   manage: boolean;
+  readNotes: boolean;
   crews: {
     id: string;
     name: string;
+    relation: CrewCard['relation'];
+    contact: string;
+    phone: string;
+    notes: string;
     drugContracts: { zone: { name: string } }[];
-    _count: { activities: number; drugContracts: number };
+    _count: { activities: number; drugContracts: number; privateNotes: number };
   }[];
   zones: {
     id: string;
@@ -124,6 +137,13 @@ async function CrewsView({
     _sum: { amount: true },
     _max: { at: true },
   });
+  // lues en base seulement pour qui a le droit de les voir
+  const privateNotes = readNotes
+    ? await requireDatabase().privateNote.findMany({
+        where: { crewId: { not: null } },
+        orderBy: { createdAt: 'desc' },
+      })
+    : null;
   const byCrew = new Map(sums.map((s) => [s.crewId, s]));
   return (
     <Crews
@@ -136,6 +156,12 @@ async function CrewsView({
         transacs: c._count.activities,
         total: byCrew.get(c.id)?._sum.amount ?? 0,
         lastTransac: byCrew.get(c.id)?._max.at ?? null,
+        relation: c.relation,
+        contact: c.contact,
+        phone: c.phone,
+        notes: c.notes,
+        used: c._count.activities + c._count.drugContracts + c._count.privateNotes > 0,
+        privateNotes: privateNotes?.filter((n) => n.crewId === c.id) ?? null,
       }))}
       zones={zones.map((z) => ({
         id: z.id,

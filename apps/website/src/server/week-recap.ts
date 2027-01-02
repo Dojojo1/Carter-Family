@@ -1,4 +1,5 @@
 import type { Database } from '@carter-family/database';
+import { excusedMembers } from './absences';
 import { weekPay } from './pay';
 import { emptyScore, missedQuotas, QUOTAS, scores } from './quotas';
 
@@ -11,7 +12,7 @@ export interface RecapRow {
   due: number;
   /** Montant payé, ou null s'il ne l'est pas encore. */
   paid: number | null;
-  /** null : pas de quota pour son grade ; sinon ce qui manque (vide : quota fait). */
+  /** null : pas de quota pour son grade, ou absent cette semaine ; sinon ce qui manque (vide : quota fait). */
   missed: { label: string; done: number; target: number }[] | null;
 }
 
@@ -23,8 +24,9 @@ export async function weekRecap(
   prisma: Database,
   week: { start: Date; end: Date },
 ): Promise<RecapRow[]> {
-  const [weekScores, due, paid, members] = await Promise.all([
+  const [weekScores, excused, due, paid, members] = await Promise.all([
     scores(prisma, week),
+    excusedMembers(prisma, week),
     weekPay(prisma, week),
     prisma.memberPay.findMany({
       where: { weekStart: week.start },
@@ -53,7 +55,7 @@ export async function weekRecap(
       due: due.get(m.id) ?? 0,
       paid: paidBy.get(m.id) ?? null,
       missed:
-        grade && QUOTAS.some((q) => grade[q.field] > 0)
+        grade && !excused.has(m.id) && QUOTAS.some((q) => grade[q.field] > 0)
           ? missedQuotas(score, grade).map(({ label, done, target }) => ({ label, done, target }))
           : null,
     };

@@ -1,13 +1,29 @@
-import { deleteCrew, deleteZone, mergeNamed, renameNamed } from '@/app/gestion/contract-actions';
+import {
+  deleteCrew,
+  deleteZone,
+  mergeNamed,
+  renameNamed,
+  saveCrew,
+} from '@/app/gestion/contract-actions';
 import { ActionForm } from '@/components/gestion/ActionForm';
-import { Badge, Disclosure, Empty, Field, Help, Select } from '@/components/gestion/bits';
+import { PrivateNotes, type PrivateNoteRow } from '@/components/gestion/PrivateNotes';
+import {
+  Badge,
+  Disclosure,
+  Empty,
+  Field,
+  FoldPanel,
+  Help,
+  options,
+  Select,
+} from '@/components/gestion/bits';
 import { Section } from '@/components/gestion/Panel';
 import { Removable, RemoveButton } from '@/components/gestion/Removable';
-import { inputClass } from '@/components/gestion/styles';
-import { count, dollars } from '@/config/management-labels';
+import { inputClass, textareaClass } from '@/components/gestion/styles';
+import { count, CREW_RELATION_LABELS, dollars } from '@/config/management-labels';
 import type { NamedKind } from '@/server/crews';
 import { formatDay } from '@/server/week';
-import { CardFooter, cardClass, cardGridClass, Fact } from './parts';
+import { CardFooter, cardClass, cardGridClass, Fact, Notes } from './parts';
 
 export type CrewCard = {
   id: string;
@@ -18,7 +34,72 @@ export type CrewCard = {
   transacs: number;
   total: number;
   lastTransac: Date | null;
+  relation: keyof typeof CREW_RELATION_LABELS;
+  contact: string;
+  phone: string;
+  notes: string;
+  /** Encore lié à quelque chose : se fusionne au lieu de se supprimer. */
+  used: boolean;
+  /** null : le compte n'a pas le droit de les lire. */
+  privateNotes: PrivateNoteRow[] | null;
 };
+
+const RELATION_TONE = { ALLY: 'ok', NEUTRAL: 'neutral', ENEMY: 'urgent' } as const;
+
+/** Relation, contact et notes d'un groupe ; sans groupe, un groupe à ajouter (ADR 0040). */
+function CrewForm({ crew }: { crew?: CrewCard }) {
+  return (
+    <ActionForm
+      action={saveCrew}
+      submit={crew ? 'Enregistrer' : 'Ajouter le groupe'}
+      success={crew ? 'Enregistré.' : 'Groupe ajouté.'}
+      reset={!crew}
+      variant={crew ? 'ghost' : 'primary'}
+    >
+      {crew && <input type="hidden" name="id" value={crew.id} />}
+      <div className="grid gap-4 sm:grid-cols-2">
+        {!crew && (
+          <Field label="Nom du groupe">
+            <input name="name" required maxLength={60} className={inputClass} />
+          </Field>
+        )}
+        <Field label="Relation">
+          <Select
+            name="relation"
+            defaultValue={crew?.relation ?? 'NEUTRAL'}
+            options={options(CREW_RELATION_LABELS)}
+          />
+        </Field>
+        <Field label="Contact">
+          <input
+            name="contact"
+            maxLength={80}
+            defaultValue={crew?.contact}
+            className={inputClass}
+          />
+        </Field>
+        <Field label="Téléphone">
+          <input
+            name="phone"
+            inputMode="tel"
+            maxLength={20}
+            defaultValue={crew?.phone}
+            className={inputClass}
+          />
+        </Field>
+        <Field label="Notes" className="sm:col-span-2">
+          <textarea
+            name="notes"
+            rows={2}
+            maxLength={1000}
+            defaultValue={crew?.notes}
+            className={textareaClass}
+          />
+        </Field>
+      </div>
+    </ActionForm>
+  );
+}
 
 export type ZoneRow = { id: string; name: string; rentedBy: string[]; contracts: number };
 
@@ -92,7 +173,8 @@ export function Crews({
     <>
       <Section title="Groupes" action={<span className="tabular-nums">{crews.length}</span>}>
         <Help>
-          Un groupe s’ajoute tout seul à sa première transac ou à son premier contrat drogue.
+          Un groupe s’ajoute tout seul à sa première transac ou à son premier contrat drogue
+          {manage ? ', ou à la main en bas de page.' : '.'}
           {manage && ' Une faute de frappe ? « Corriger » le renomme ou le fusionne dans le bon.'}
         </Help>
         {crews.length === 0 ? (
@@ -101,7 +183,10 @@ export function Crews({
           <ul className={cardGridClass}>
             {crews.map((c) => (
               <Removable action={deleteCrew} key={c.id} className={cardClass('gap-3 p-5')}>
-                <h3 className="font-didone text-[1.5rem] leading-tight text-ink">{c.name}</h3>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h3 className="font-didone text-[1.5rem] leading-tight text-ink">{c.name}</h3>
+                  <Badge tone={RELATION_TONE[c.relation]}>{CREW_RELATION_LABELS[c.relation]}</Badge>
+                </div>
                 {c.zones.length > 0 && (
                   <div className="flex flex-wrap gap-2">
                     {c.zones.map((z) => (
@@ -118,14 +203,29 @@ export function Crews({
                   <Fact label="Dernière transac">
                     {c.lastTransac ? formatDay(c.lastTransac) : '—'}
                   </Fact>
+                  {c.contact && <Fact label="Contact">{c.contact}</Fact>}
+                  {c.phone && <Fact label="Téléphone">{c.phone}</Fact>}
                 </dl>
+                <Notes>{c.notes}</Notes>
+                {c.privateNotes && (
+                  <Disclosure
+                    summary={`Notes privées${c.privateNotes.length ? ` (${c.privateNotes.length})` : ''}`}
+                  >
+                    <PrivateNotes target="crew" targetId={c.id} notes={c.privateNotes} />
+                  </Disclosure>
+                )}
+                {manage && (
+                  <Disclosure summary="Modifier la fiche">
+                    <CrewForm crew={c} />
+                  </Disclosure>
+                )}
                 {manage && (
                   <Fix
                     kind="crew"
                     id={c.id}
                     name={c.name}
                     others={crewOptions.filter((o) => o.value !== c.id)}
-                    used={c.transacs + c.contracts > 0}
+                    used={c.used}
                   />
                 )}
               </Removable>
@@ -133,6 +233,12 @@ export function Crews({
           </ul>
         )}
       </Section>
+
+      {manage && (
+        <FoldPanel summary="Ajouter un groupe">
+          <CrewForm />
+        </FoldPanel>
+      )}
 
       <Section title="Zones" action={<span className="tabular-nums">{zones.length}</span>}>
         {zones.length === 0 ? (

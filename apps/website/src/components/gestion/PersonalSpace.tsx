@@ -9,16 +9,27 @@ import { weekPay } from '@/server/pay';
 import type { CurrentAccount } from '@/server/session';
 import { requireDatabase } from '@/server/session';
 import { formatDateTime, formatDay, previousWeek, weekRange } from '@/server/week';
+import { memberTimeline } from '@/utils/member-timeline';
+import { Absences } from './Absences';
 import { ActionForm } from './ActionForm';
 import { Badge, Empty, Field, Stat, StatRow } from './bits';
 import { PageTitle } from './PageClock';
 import { PageHero } from './PageHero';
 import { Section } from './Panel';
+import { PrivateNotes } from './PrivateNotes';
 import { WeekActions } from './WeekActions';
 import { cn } from '@/utils/cn';
 import { STATUS_LABELS, textareaClass } from './styles';
 import { imageUrl } from '@/utils/image-url';
 import { Removable, RemoveButton } from '@/components/gestion/Removable';
+
+const dayMonthYear = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris' });
+const timeOnly = new Intl.DateTimeFormat('fr-FR', {
+  timeZone: 'Europe/Paris',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+const formatDateTimeYear = (at: Date) => `${dayMonthYear.format(at)} ${timeOnly.format(at)}`;
 
 /** Avatar rond : photo du membre, sinon son initiale. */
 export function Avatar({
@@ -74,12 +85,16 @@ export async function PersonalSpace({
   const prisma = requireDatabase();
   const week = weekRange();
   const lastWeek = previousWeek();
-  const [member, weekScores, payNow, payLast, paid] = await Promise.all([
+  // jamais sur son propre espace : un chef n'y lit pas ce que les autres ont noté sur lui
+  const showNotes = viewer.memberId !== memberId && can(viewer, 'notes.private');
+  const [member, weekScores, payNow, payLast, paid, privateNotes] = await Promise.all([
     prisma.member.findUnique({
       where: { id: memberId },
       include: {
         grade: true,
         account: { select: { id: true } },
+        absences: { orderBy: { startsOn: 'asc' } },
+        changes: true,
         warnings: {
           orderBy: { createdAt: 'desc' },
           include: { createdBy: { select: { username: true } } },
@@ -93,6 +108,9 @@ export async function PersonalSpace({
       where: { memberId, weekStart: { in: [week.start, lastWeek.start] } },
       select: { weekStart: true, amount: true },
     }),
+    showNotes
+      ? prisma.privateNote.findMany({ where: { memberId }, orderBy: { createdAt: 'desc' } })
+      : [],
   ]);
   if (!member) return <Empty>Ce membre n’existe plus.</Empty>;
 
@@ -109,6 +127,7 @@ export async function PersonalSpace({
   const paidFor = (w: { start: Date }) =>
     paid.find((p) => p.weekStart.getTime() === w.start.getTime())?.amount ?? null;
   const manageWarnings = can(viewer, 'warnings.manage');
+  const timeline = memberTimeline(member, formatDay);
 
   return (
     <>
@@ -180,6 +199,13 @@ export async function PersonalSpace({
         }
       />
 
+      <Absences
+        memberId={member.id}
+        absences={member.absences}
+        own={own}
+        manager={can(viewer, 'members.edit')}
+      />
+
       <Section
         title="Avertissements"
         action={
@@ -234,6 +260,30 @@ export async function PersonalSpace({
             </Field>
           </ActionForm>
         )}
+      </Section>
+
+      {showNotes && (
+        <Section title="Notes privées">
+          <PrivateNotes target="member" targetId={member.id} notes={privateNotes} />
+        </Section>
+      )}
+
+      <Section title="Historique" action={<span className="tabular-nums">{timeline.length}</span>}>
+        <ol className="flex max-h-[28rem] flex-col overflow-y-auto pr-2">
+          {timeline.map((t) => (
+            <li
+              key={t.key}
+              className="grid gap-x-5 gap-y-1 border-b border-line py-3 text-sm last:border-0 sm:grid-cols-[9rem_minmax(0,1fr)]"
+            >
+              <time dateTime={t.at.toISOString()} className="tabular-nums text-mute">
+                {t.dayOnly ? dayMonthYear.format(t.at) : formatDateTimeYear(t.at)}
+              </time>
+              <span className={cn('text-pretty', t.tone === 'bad' ? 'text-danger' : 'text-ink')}>
+                {t.text}
+              </span>
+            </li>
+          ))}
+        </ol>
       </Section>
     </>
   );
