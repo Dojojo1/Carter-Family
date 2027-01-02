@@ -23,9 +23,10 @@ export function ManageSafes({ warehouses, grades }: { warehouses: Warehouse[]; g
       action={<span className="tabular-nums">{warehouses.length}</span>}
     >
       <Help>
-        Chaque entrepôt a son salon registre sur Discord. Pour l’identifiant : clic droit sur le
-        salon, « Copier l’identifiant » (mode développeur de Discord activé). Sans catégorie
-        choisie, elle est devinée du nom du salon (« entrepot-drogue-01 » : Drogue).
+        Chaque entrepôt a son salon registre sur Discord ; un salon « entrepot-… » ou « logs_… »
+        crée son coffre tout seul. Pour l’identifiant : clic droit sur le salon, « Copier
+        l’identifiant » (mode développeur de Discord activé). Sans catégorie choisie, elle est
+        devinée du nom du salon (« entrepot-drogue-01 » : Drogue).
       </Help>
       <ul className="mb-6 flex flex-col gap-2">
         {warehouses.map((w) => (

@@ -144,6 +144,9 @@ describe('warehouse category from the Discord channel', () => {
   });
 
   it('gives nothing for an unknown or missing name', () => {
+    expect(categoryFromChannel('logs_drogue1')).toBe('DRUGS');
+    expect(categoryFromChannel('logs-entrepot-labo')).toBe('LAB');
+    expect(categoryFromChannel('logs_cave1')).toBeNull();
     expect(categoryFromChannel('registre-general')).toBeNull();
     expect(categoryFromChannel('entrepot-garage-01')).toBeNull();
     expect(categoryFromChannel(undefined)).toBeNull();
@@ -155,6 +158,10 @@ describe('warehouses from Discord channels', () => {
     expect(isWarehouseChannel('📦・entrepot-drogue-01')).toBe(true);
     expect(isWarehouseChannel('Entrepôt-labo')).toBe(true);
     expect(isWarehouseChannel('registre-general')).toBe(false);
+    expect(isWarehouseChannel('logs_cave1')).toBe(true);
+    expect(isWarehouseChannel('📋・logs_patate1')).toBe(true);
+    expect(isWarehouseChannel('logs_')).toBe(false);
+    expect(isWarehouseChannel('logs-moderation')).toBe(false);
   });
 
   it('gives the warehouse a readable name', () => {
@@ -163,5 +170,7 @@ describe('warehouses from Discord channels', () => {
     expect(warehouseNameFromChannel('🔫')).toBe('Entrepôt');
     expect(warehouseNameFromChannel('logs-entrepot-labo')).toBe('Entrepôt labo');
     expect(warehouseNameFromChannel('📋・registre-luna-house')).toBe('Luna house');
+    expect(warehouseNameFromChannel('logs_cave1')).toBe('Cave 1');
+    expect(warehouseNameFromChannel('📋・logs_patate_2')).toBe('Patate 2');
   });
 });

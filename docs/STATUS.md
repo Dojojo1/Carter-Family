@@ -1,6 +1,6 @@
 # État du projet
 
-Dernière mise à jour : 2026-12-22.
+Dernière mise à jour : 2027-01-02.
 
 ## Objectif
 
@@ -66,7 +66,7 @@ Onglet « en ligne » au bord droit de l'écran : qui est sur la gestion en ce m
 Icône d'onglet : l'emblème du logo (couronne, CF, lauriers).
 Un événement supprimé efface ses messages Discord ([ADR 0028](decisions/0028-delete-event-messages.md)).
 Revue de qualité du 2026-12-22 (site ; bot inchangé depuis la précédente) : doublons retirés, mêmes comportements.
-Coffres créés et renommés depuis les salons Discord `entrepot-…` ; objets inconnus rangés d'après leur nom, noms
+Coffres créés et renommés depuis les salons Discord `entrepot-…` et `logs_…` ; objets inconnus rangés d'après leur nom, noms
 comparés sans accents ([ADR 0014](decisions/0014-warehouses-from-discord.md)).
 Justifications retirées entièrement (plus de règle par objet ni de calcul d'écart) : chacun note ses actions
 en cinq écrans simples ([ADR 0010](decisions/0010-self-declared-actions.md)).

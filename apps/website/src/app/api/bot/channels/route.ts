@@ -10,7 +10,7 @@ import { syncWarehouseChannels } from '@/server/stock';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-/** Le bot envoie les salons texte du serveur ; chaque salon « entrepot » a son coffre (ADR 0014). */
+/** Le bot envoie les salons texte du serveur ; chaque salon « entrepot » ou « logs_ » a son coffre (ADR 0014). */
 export async function PUT(request: Request) {
   return handleBotRequest(
     request,

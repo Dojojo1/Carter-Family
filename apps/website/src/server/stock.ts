@@ -140,7 +140,7 @@ async function ensureWarehouse(prisma: Database, channel: DiscordChannel) {
 }
 
 /**
- * Liste des salons envoyée par le bot : chaque salon « entrepot » a son coffre, à jour.
+ * Liste des salons envoyée par le bot : chaque salon « entrepot » ou « logs_ » a son coffre, à jour.
  * Renvoie aussi les salons reliés à un coffre (y compris à la main) avec leur dernier message
  * enregistré : le bot rattrape ce qui a été posté depuis.
  */
@@ -187,7 +187,7 @@ export async function recordRegistreMovement(
   prisma: Database,
   movement: RegistreMovement,
 ): Promise<'recorded' | 'duplicate' | 'ignored'> {
-  // Un salon « entrepot » inconnu devient un coffre ; les autres salons doivent être reliés à la main.
+  // Un salon « entrepot » ou « logs_ » inconnu devient un coffre ; les autres salons doivent être reliés à la main.
   const { channelId, channelName } = movement;
   const warehouse =
     channelName && isWarehouseChannel(channelName)

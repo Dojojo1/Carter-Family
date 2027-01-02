@@ -1,5 +1,10 @@
 # Historique
 
+## 2027-01-02 — Coffres : salons « logs_… »
+
+- Un salon Discord dont le nom commence par `logs_` a son coffre tout seul, comme `entrepot-…` :
+  `logs_cave1` devient « Cave 1 », `logs_patate1` « Patate 1 ». `logs-moderation` (tiret) reste ignoré.
+
 ## 2026-12-29 — Copies de construction trop lourdes
 
 - Les copies gardées par Turborepo (`.turbo/cache`) n’embarquent plus les fichiers du site local

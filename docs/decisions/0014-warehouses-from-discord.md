@@ -13,7 +13,8 @@ dans « Divers ».
 
 - Le bot envoie au site la liste des salons texte du serveur (identifiant et nom) à la connexion, puis
   après chaque salon créé, renommé ou supprimé (`PUT /api/bot/channels`, même modèle que les rôles,
-  ADR 0006). Le site seul décide lesquels sont des coffres : ceux dont le nom contient `entrepot`.
+  ADR 0006). Le site seul décide lesquels sont des coffres : ceux dont le nom contient `entrepot`
+  ou commence par `logs_` (2027-01-02 : `logs_cave1` → « Cave 1 »).
 - Un salon `entrepot` inconnu devient un coffre : nom lisible tiré du salon (« Entrepôt drogue 01 »),
   catégorie devinée (ADR 0013). Une ligne de registre venue d'un tel salon crée aussi le coffre.
 - Un salon renommé renomme son coffre, sauf si le nom a été changé sur le site
