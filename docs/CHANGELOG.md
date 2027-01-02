@@ -12,6 +12,7 @@
 - Menu : le bouton « Gestion » ne déborde plus sur les écrans d'environ 1024 px.
 - « Revoir l'introduction » se termine sur l'accueil, plus sur le bas de la page.
 - Espace privé : « Accès réservé » ouvre la gestion.
+- Bas de page : la mention « Visuels provisoires » est retirée.
 
 ## 2027-01-02 — Absences, présence, groupes, historique et notes privées
 

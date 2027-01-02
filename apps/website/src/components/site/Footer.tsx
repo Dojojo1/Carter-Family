@@ -45,8 +45,8 @@ export function Footer({ brand, sections }: { brand: Brand; sections: SectionMet
 
       <div className="mx-auto mt-14 flex max-w-[100rem] flex-col gap-3 border-t border-ivoire/10 pt-6 text-xs text-ivoire/35 md:flex-row md:items-center md:justify-between">
         <p>
-          © {new Date().getFullYear()} {brand.name} — univers fictif de jeu de rôle. Visuels
-          provisoires, à remplacer par les archives de la famille.
+          © {new Date().getFullYear()} {brand.name} — univers fictif de jeu de rôle, sans lien avec
+          des personnes réelles.
         </p>
         <button
           type="button"
