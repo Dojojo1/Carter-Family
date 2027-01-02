@@ -21,8 +21,8 @@ export function Family({ section, members }: { section: SectionMeta; members: Me
           />
           <Reveal className="lg:order-1 lg:col-span-4 lg:pb-3">
             <p className="max-w-sm text-base text-ivoire/60 md:text-lg">
-              Chaque membre porte une part de la famille. Portraits, noms et rôles seront présentés
-              ici.
+              Chaque membre porte une part de la famille. Un visage, un nom, un rôle : personne
+              n’est là par hasard.
             </p>
           </Reveal>
         </div>
